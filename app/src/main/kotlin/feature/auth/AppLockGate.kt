@@ -12,6 +12,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,8 +21,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.yousuf.toolkit.R
 import core.security.BiometricAuth
 import core.security.MainExecutor
@@ -30,8 +34,16 @@ import data.local.LocalStore
 @Composable
 fun AppLockGate(content: @Composable () -> Unit) {
     val store = LocalStore.current
+    val owner = LocalLifecycleOwner.current
     var unlocked by remember { mutableStateOf(false) }
     LaunchedEffect(store.lockEpoch) { unlocked = false }
+    DisposableEffect(owner, store.lockEnabled) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) unlocked = false
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
     if (!store.lockEnabled || unlocked) {
         content()
     } else {

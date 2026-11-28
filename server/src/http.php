@@ -5,6 +5,10 @@ declare(strict_types=1);
 function respond(array $data, int $status = 200): never
 {
     http_response_code($status);
+    if (!headers_sent()) {
+        // بيانات الإصدارات والمحتوى تتغيّر عند النشر فقط؛ منع التخزين يخفي التحديث خلف الكاش.
+        header('Cache-Control: no-store');
+    }
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
@@ -53,7 +57,8 @@ function cors(array $config): void
         header('Access-Control-Allow-Origin: ' . $origin);
         header('Vary: Origin');
     }
-    header('Access-Control-Allow-Headers: Content-Type, Authorization');
+    // التطبيق يرسل X-App-Token وX-Session-Token إلى بوابة اللوحة الأم؛ يجب التصريح بهما وإلا رفض المتصفح الطلب.
+    header('Access-Control-Allow-Headers: Content-Type, Authorization, X-App-Token, X-Session-Token');
     header('Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS');
     if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
         http_response_code(204);

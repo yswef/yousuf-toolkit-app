@@ -57,8 +57,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.json.JSONArray
-import org.json.JSONObject
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -386,6 +384,15 @@ private fun NotificationsTab(store: Store) {
                 context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             }
         )
+        ToggleRow(
+            title = stringResource(R.string.notif_log_toggle),
+            subtitle = stringResource(R.string.notif_log_toggle_desc),
+            checked = store.notificationLogEnabled,
+            onChange = { store.setNotificationLogEnabled(it) }
+        )
+        if (!store.notificationLogEnabled) {
+            InfoCard(text = stringResource(R.string.notif_log_off_hint), tone = InfoTone.WARN)
+        }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -613,7 +620,7 @@ private fun SyncTab(store: Store) {
                                 status = ""
                                 scope.launch {
                                     runCatching {
-                                        Api.sync(Api.normalizeBase(server), store.authToken, payload(store))
+                                        Api.sync(Api.normalizeBase(server), store.authToken, store.syncPayload())
                                     }.onSuccess {
                                         status = context.getString(R.string.sync_ok)
                                     }.onFailure {
@@ -720,60 +727,5 @@ private fun SyncTab(store: Store) {
     }
 }
 
-private fun payload(store: Store): JSONObject {
-    val root = JSONObject()
-    root.put("points", store.points)
-    root.put("xp", store.xp)
-    root.put("level", store.level)
-    root.put("profile", JSONObject().apply {
-        put("name", store.profileName)
-        put("age", store.profileAge)
-        put("goal", store.profileGoal)
-        put("team", store.profileTeam)
-    })
-    root.put("journal", JSONArray().apply {
-        store.journal.forEach { entry ->
-            put(JSONObject().apply {
-                put("id", entry.id)
-                put("title", entry.title)
-                put("body", entry.body)
-                put("at", entry.at)
-            })
-        }
-    })
-    root.put("ledger", JSONArray().apply {
-        store.ledger.forEach { entry ->
-            put(JSONObject().apply {
-                put("id", entry.id)
-                put("title", entry.title)
-                put("amount", entry.amount)
-                put("income", entry.income)
-                put("category", entry.category)
-                put("at", entry.at)
-                put("note", entry.note)
-            })
-        }
-    })
-    root.put("books", JSONArray().apply {
-        store.books.forEach { book ->
-            put(JSONObject().apply {
-                put("id", book.id)
-                put("title", book.title)
-                put("page", book.page)
-                put("pages", book.pages)
-            })
-        }
-    })
-    root.put("wallets", JSONArray().apply {
-        store.wallets.forEach { wallet ->
-            put(JSONObject().apply {
-                put("id", wallet.id)
-                put("name", wallet.name)
-                put("balance", wallet.balance)
-            })
-        }
-    })
-    return root
-}
 
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

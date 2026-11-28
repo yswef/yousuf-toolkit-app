@@ -83,6 +83,26 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
+      - name: verify version matches tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -1)
+          CODE=$(grep -oP 'versionCode\s*=\s*\K[0-9]+' app/build.gradle.kts | head -1)
+          echo "tag=$TAG versionName=$NAME versionCode=$CODE"
+          CORE=${TAG#v}
+          CORE=${CORE%%-*}
+          if [ "$CORE" != "$NAME" ]; then
+            echo "::error::tag $TAG requires versionName \"$CORE\" but app/build.gradle.kts says \"$NAME\"; bump the version before tagging"
+            exit 1
+          fi
+          echo "version guard passed for $TAG (versionCode $CODE)"
+
+      - name: unit tests
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon testDebugUnitTest 2>&1 | tee test.log | tail -60
+
       - name: build
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}

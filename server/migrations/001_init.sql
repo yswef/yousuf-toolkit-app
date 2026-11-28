@@ -1,4 +1,6 @@
-CREATE TABLE users (
+-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
+-- آمن للاستيراد على قاعدة موحّدة: كل الجداول IF NOT EXISTS، وجدول users لا يُعاد إنشاؤه.
+CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(80) NOT NULL,
     email VARCHAR(190) NOT NULL,
@@ -11,7 +13,7 @@ CREATE TABLE users (
     UNIQUE KEY uq_users_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE tokens (
+CREATE TABLE IF NOT EXISTS tokens (
     token_hash CHAR(64) NOT NULL,
     user_id INT UNSIGNED NOT NULL,
     created_at BIGINT NOT NULL,
@@ -21,7 +23,7 @@ CREATE TABLE tokens (
     CONSTRAINT fk_tokens_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE profiles (
+CREATE TABLE IF NOT EXISTS profiles (
     user_id INT UNSIGNED NOT NULL,
     name VARCHAR(80) NOT NULL DEFAULT '',
     age INT NOT NULL DEFAULT 0,
@@ -32,7 +34,7 @@ CREATE TABLE profiles (
     CONSTRAINT fk_profiles_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE journal (
+CREATE TABLE IF NOT EXISTS journal (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     client_id BIGINT NOT NULL,
@@ -44,7 +46,7 @@ CREATE TABLE journal (
     CONSTRAINT fk_journal_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE ledger (
+CREATE TABLE IF NOT EXISTS ledger (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     client_id BIGINT NOT NULL,
@@ -58,7 +60,7 @@ CREATE TABLE ledger (
     CONSTRAINT fk_ledger_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE books (
+CREATE TABLE IF NOT EXISTS books (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     client_id BIGINT NOT NULL,
@@ -70,7 +72,7 @@ CREATE TABLE books (
     CONSTRAINT fk_books_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE wallets (
+CREATE TABLE IF NOT EXISTS wallets (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     client_id BIGINT NOT NULL,
@@ -81,7 +83,7 @@ CREATE TABLE wallets (
     CONSTRAINT fk_wallets_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE threads (
+CREATE TABLE IF NOT EXISTS threads (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     title VARCHAR(200) NOT NULL,
@@ -92,7 +94,7 @@ CREATE TABLE threads (
     CONSTRAINT fk_threads_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE posts (
+CREATE TABLE IF NOT EXISTS posts (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     thread_id BIGINT UNSIGNED NOT NULL,
     user_id INT UNSIGNED NOT NULL,
@@ -104,7 +106,7 @@ CREATE TABLE posts (
     CONSTRAINT fk_posts_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE items (
+CREATE TABLE IF NOT EXISTS items (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     title VARCHAR(120) NOT NULL,
     description VARCHAR(400) NOT NULL DEFAULT '',
@@ -114,7 +116,7 @@ CREATE TABLE items (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE purchases (
+CREATE TABLE IF NOT EXISTS purchases (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NOT NULL,
     item_id BIGINT UNSIGNED NOT NULL,
@@ -126,7 +128,7 @@ CREATE TABLE purchases (
     CONSTRAINT fk_purchases_item FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE raid_seasons (
+CREATE TABLE IF NOT EXISTS raid_seasons (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     goal INT NOT NULL DEFAULT 0,
     starts_at BIGINT NOT NULL,
@@ -134,7 +136,7 @@ CREATE TABLE raid_seasons (
     PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE raid_members (
+CREATE TABLE IF NOT EXISTS raid_members (
     season_id BIGINT UNSIGNED NOT NULL,
     user_id INT UNSIGNED NOT NULL,
     progress INT NOT NULL DEFAULT 0,
@@ -144,7 +146,7 @@ CREATE TABLE raid_members (
     CONSTRAINT fk_raid_members_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE licenses (
+CREATE TABLE IF NOT EXISTS licenses (
     user_id INT UNSIGNED NOT NULL,
     code_hash CHAR(64) NOT NULL,
     activated_at BIGINT NOT NULL,
@@ -152,7 +154,7 @@ CREATE TABLE licenses (
     CONSTRAINT fk_licenses_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE vault_items (
+CREATE TABLE IF NOT EXISTS vault_items (
     user_id INT UNSIGNED NOT NULL,
     client_id BIGINT NOT NULL,
     payload LONGTEXT NOT NULL,
