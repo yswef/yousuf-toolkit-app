@@ -1,5 +1,4 @@
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
-<div id="yd-home-fab" style="position:fixed;bottom:18px;left:18px;z-index:9999;display:flex;gap:6px"><a href="https://yousef.romoozbasmah.com/" style="background:#6c4cf1;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font:700 13px system-ui">🏠 الموقع الأساسي</a><a href="https://yousef.romoozbasmah.com/panel/" style="background:#1d1b29;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font:700 13px system-ui">⚙ لوحة التحكم الأساسية</a></div>
 
 # MOTHER_PANEL_HANDOFF.md — من لوحة تحكم Y- Dimensions إلى موديل لوحة التحكم الأم
 
@@ -72,7 +71,7 @@
 2. التحقق من ترتيب التثبيت وبصمات `MAP.json` (25 ملفاً، 13 فحصاً).
 3. التأكد أن `users` موحّد ولم يتكرر، وأن كل استعلام مقيّد بـ `app_id`.
 4. التأكد أن كل نقطة API تعيد JSON لا HTML، وأن `content.manifest` يُسحب عند بدء التشغيل.
-5. التأكد من وجود الزر العائم في كل صفحة/وثيقة/لوحة، وأن الصفحة المقفلة تعيد للوحة الأساسية.
+5. التأكد أن الزر العائم يظهر فقط في الصفحات واللوحات التي عليها علامة `yd-fab` (لا على كل الموقع)، وأن الصفحة المقفلة تعيد للوحة الأساسية.
 6. التأكد أن تبويب «متطلبات التطبيقات» يعرض القسمين مع الفرز والتأشير.
 7. كتابة تقرير تحقق موقّت باسم `VERIFY.md`.
 

@@ -1,16 +1,19 @@
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
-<div id="yd-home-fab" style="position:fixed;bottom:18px;left:18px;z-index:9999;display:flex;gap:6px"><a href="https://yousef.romoozbasmah.com/" style="background:#6c4cf1;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font:700 13px system-ui">🏠 الموقع الأساسي</a><a href="https://yousef.romoozbasmah.com/panel/" style="background:#1d1b29;color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font:700 13px system-ui">⚙ لوحة التحكم الأساسية</a></div>
 
 # خطة التطبيق
 
-صفحتان فقط:
+القائمة الكاملة لمساحة الخطة (البرومتات محذوفة منها عمداً):
+
+- **المراجعة:** `plan.html` الفكرة والقرارات، `compare.html` المقارنة، `checklist.html` قائمة التحقق، `notes.html` ملاحظاتي، `suggestions.html` اقتراحات جديدة، `review.html` المميزات وأدوات التطبيق وتعريف التطبيق وملاحظات الاختبار.
+- **التفاصيل:** `features.html` المميزات، `refs.html` التطبيقات المرجعية، `paid.html` المميزات المدفوعة، `tech.html` التقنية، `admin.html` لوحة التحكم، `sources.html` المصادر.
+- **أدوات:** `steps.html` الخطوات.
+
+الصفحات الأخرى:
 
 - `index.html`: شرح بسيط كأنه لطفل، وملخص آخر تحديثات `0.19.0`.
-- `feedback.html`: صفحة واحدة جميلة للاقتراحات والملاحظات. الاقتراح له «اسم» و«وصف» فقط. الملاحظة لها «مكان المشكلة» و«النص» وصور اختيارية. لا يوجد حقل «المسار».
+- `feedback.html`: صفحة الاقتراحات والملاحظات الموحّدة مع الصور وZIP والمحرر.
+- `review-2026-11-20.md`: نص مراجعة 20 نوفمبر الأصلي.
 
-نافذة صغيرة تطلب النوع والخيار الثاني والاسم، ثم «بدء التسجيل» يفتح محرراً كبيراً قابلاً للتكبير مع قوائم مرقمة ونقطية وأبجدية ومستويات متعددة. المدخلات تُعرض في صناديق كود، ويمكن تعديلها أو حذفها أو حذف الكل. زر التنزيل ينتج ZIP بلا مكتبات خارجية.
+الملفات المشتركة: `plan-site.css` و`plan-site.js` و`plan-ui.js` لصفحات المراجعة، و`plan.css` و`plan.js` و`feedback-zip.js` لصفحتي `index.html` و`feedback.html`.
 
-تم اختيار التخطيط A: مجلد لكل مدخل فيه `note.md` وصوره، و`all-notes.md` في الجذر. المدخلات التي معها صور يظهر في الجذر اسم الميزة ومسار المجلد فقط. أسماء الصور «الأولى» و«الثانية» وهكذا، وتظهر مع معاينة وحذف في الموقع. فوق الإدخال يوجد برومت جاهز للنسخ مع الملف.
-
-`plan.html` مجرد تحويل للرابط القديم إلى `index.html`. `plan.css` و`plan.js` و`feedback-zip.js` مشتركة بين الصفحتين. البيانات تُحفظ في `localStorage` تحت `yd-plan-feedback-v2` مع ترحيل تلقائي من `yd-plan-feedback-v1` والملاحظات والاقتراحات القديمة. حجم خط الموقع مكبّر. التصنيف `[عام]` مقبول للملاحظات القادمة، ولا نطلب تصنيفاً أدق.
-<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
+لا يوجد زر عائم على صفحات الخطة. الأزرار العائمة تظهر فقط في الصفحات واللوحات التي يضيفها المطوّر صراحةً.
