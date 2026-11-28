@@ -11,6 +11,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import core.config.AppConfig
 import core.net.Api
+import core.net.syncLevel
+import core.security.PasswordHash
 import core.security.VaultCrypto
 import domain.model.AccountDevice
 import domain.model.AccountDraft
@@ -40,8 +42,6 @@ import domain.model.Workout
 import domain.model.prayerKeys
 import org.json.JSONArray
 import org.json.JSONObject
-import javax.crypto.SecretKeyFactory
-import javax.crypto.spec.PBEKeySpec
 import java.io.File
 import java.io.FileOutputStream
 import java.security.SecureRandom
@@ -57,10 +57,12 @@ import java.util.concurrent.Executors
 val LocalStore = staticCompositionLocalOf<Store> { error("Store is not provided") }
 
 class Store(context: Context) {
-    val config = AppConfig.load(context)
+    private val appContext = context.applicationContext
+    var config = AppConfig.load(appContext)
+        private set
 
-    private val file = File(context.applicationContext.filesDir, "state.json")
-    private val accountsFile = File(context.applicationContext.filesDir, "accounts.json")
+    private val file = File(appContext.filesDir, "state.json")
+    private val accountsFile = File(appContext.filesDir, "accounts.json")
     private val io = Executors.newSingleThreadExecutor()
     private var seq = 1L
     private var energyDay = LocalDate.now().toString()
@@ -108,6 +110,9 @@ class Store(context: Context) {
     var wallets by mutableStateOf<List<Wallet>>(emptyList())
         private set
     var notifications by mutableStateOf<List<NotifEntry>>(emptyList())
+        private set
+    /** تسجيل الإشعارات اختيار صريح: بلا موافقة لا يُحفظ نص أي إشعار على الجهاز. */
+    var notificationLogEnabled by mutableStateOf(false)
         private set
     var vault by mutableStateOf<List<VaultNote>>(emptyList())
         private set
@@ -230,6 +235,7 @@ class Store(context: Context) {
     init {
         readAccounts()
         read()
+        reloadConfig()
         if (deviceUid.isBlank()) {
             deviceUid = "android-" + java.util.UUID.randomUUID().toString()
             save()
@@ -244,7 +250,52 @@ class Store(context: Context) {
         get() = LocalDate.now().toString()
 
     val level: Int
-        get() = if (config.xpPerLevel <= 0) 1 else xp / config.xpPerLevel + 1
+        get() = syncLevel(xp, config.xpPerLevel)
+
+    /**
+     * حمولة المزامنة بحقول صريحة فقط. لا تُبنى من snapshot() لأنها تحوي أسرار الجهاز
+     * (authToken وgitToken وlicenseCode وتجزئة الحساب المحلي) وليست مطلوبة على الخادم.
+     * الحقول هنا هي ما يقرأه server/public/api/sync.php فعلاً.
+     */
+    fun syncPayload(): JSONObject = JSONObject()
+        .put("points", points)
+        .put("xp", xp)
+        .put("level", syncLevel(xp, config.xpPerLevel))
+        .put("profile", JSONObject()
+            .put("name", profileName)
+            .put("age", profileAge)
+            .put("goal", profileGoal)
+            .put("team", profileTeam))
+        .put("journal", JSONArray().apply { journal.forEach { put(it.toJournalJson()) } })
+        .put("ledger", JSONArray().apply {
+            ledger.forEach { entry ->
+                put(JSONObject()
+                    .put("id", entry.id)
+                    .put("title", entry.title)
+                    .put("amount", entry.amount)
+                    .put("income", entry.income)
+                    .put("category", entry.category)
+                    .put("at", entry.at)
+                    .put("note", entry.note))
+            }
+        })
+        .put("books", JSONArray().apply {
+            books.forEach { book ->
+                put(JSONObject()
+                    .put("id", book.id)
+                    .put("title", book.title)
+                    .put("page", book.page)
+                    .put("pages", book.pages))
+            }
+        })
+        .put("wallets", JSONArray().apply {
+            wallets.forEach { wallet ->
+                put(JSONObject()
+                    .put("id", wallet.id)
+                    .put("name", wallet.name)
+                    .put("balance", wallet.balance))
+            }
+        })
 
     val faithDaysCount: Int get() = faithDays.size
 
@@ -352,6 +403,7 @@ class Store(context: Context) {
     }
 
     fun addNotification(pkg: String, title: String, text: String) {
+        if (!notificationLogEnabled) return
         if (title.isBlank() && text.isBlank()) return
         notifications = (
             listOf(
@@ -369,6 +421,12 @@ class Store(context: Context) {
 
     fun clearNotifications() {
         notifications = emptyList()
+        save()
+    }
+
+    fun setNotificationLogEnabled(enabled: Boolean) {
+        notificationLogEnabled = enabled
+        if (!enabled) notifications = emptyList()
         save()
     }
 
@@ -493,6 +551,11 @@ class Store(context: Context) {
     }
 
     fun devSnapshot(): String = snapshot()
+
+    /** يعيد قراءة app.json/environments.json بعد تحديث المحتوى الفرعي بلا إعادة تشغيل التطبيق. */
+    fun reloadConfig() {
+        config = AppConfig.load(appContext)
+    }
 
     fun devRestore(json: String): Boolean = runCatching {
         read(JSONObject(json))
@@ -625,17 +688,8 @@ class Store(context: Context) {
         save()
     }
 
-    private fun hashPassword(password: String, salt: ByteArray): String {
-        val spec = PBEKeySpec(password.toCharArray(), salt, 20000, 256)
-        return try {
-            Base64.encodeToString(
-                SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded,
-                Base64.NO_WRAP
-            )
-        } finally {
-            spec.clearPassword()
-        }
-    }
+    private fun hashPassword(password: String, salt: ByteArray): String =
+        PasswordHash.hash(password, salt)
 
     fun addCampaign(title: String, target: Int): Boolean {
         if (title.isBlank() || target <= 0) return false
@@ -1053,22 +1107,19 @@ class Store(context: Context) {
         save()
     }
 
-    fun journalSyncPayload(): JSONObject {
-        val entries = JSONArray().apply { journal.forEach { put(it.toJournalJson()) } }
-        return JSONObject()
-            .put("points", points)
-            .put("xp", xp)
-            .put("level", (xp / 1000 + 1).coerceAtLeast(1))
-            .put("profile", JSONObject()
-                .put("name", profileName)
-                .put("age", profileAge)
-                .put("goal", profileGoal)
-                .put("team", profileTeam))
-            .put("journal", entries)
-            .put("ledger", JSONArray())
-            .put("books", JSONArray())
-            .put("wallets", JSONArray())
-    }
+    fun journalSyncPayload(): JSONObject = JSONObject()
+        .put("points", points)
+        .put("xp", xp)
+        .put("level", syncLevel(xp, config.xpPerLevel))
+        .put("profile", JSONObject()
+            .put("name", profileName)
+            .put("age", profileAge)
+            .put("goal", profileGoal)
+            .put("team", profileTeam))
+        .put("journal", JSONArray().apply { journal.forEach { put(it.toJournalJson()) } })
+        .put("ledger", JSONArray())
+        .put("books", JSONArray())
+        .put("wallets", JSONArray())
 
     fun markJournalSynced() {
         val now = System.currentTimeMillis()
@@ -1526,6 +1577,7 @@ class Store(context: Context) {
             }
         })
         root.put("smsSeen", JSONArray().apply { smsSeen.forEach { put(it) } })
+        root.put("notificationLogEnabled", notificationLogEnabled)
         root.put("blockerOn", blockerOn)
         root.put("blockStart", blockStart)
         root.put("blockEnd", blockEnd)
@@ -1805,8 +1857,8 @@ class Store(context: Context) {
             developerRole = root.optString("developerRole", "")
             accent = root.optString("accent", "violet")
             avatar = root.optInt("avatar", 0).coerceIn(0, 7)
-            premium = root.optBoolean("premium", false)
             licenseCode = root.optString("licenseCode", "")
+            premium = root.optBoolean("premium", false) && licenseCode.isNotBlank()
             ownedBackgrounds = root.stringSet("ownedBackgrounds").ifEmpty { setOf("cream", "sky") }
             ownedStickerPacks = root.stringSet("ownedStickerPacks").ifEmpty { setOf("free-1", "free-2") }
             ownedEmojiPacks = root.stringSet("ownedEmojiPacks").ifEmpty { setOf("free-1", "free-2") }
@@ -1839,6 +1891,7 @@ class Store(context: Context) {
                     balance = it.optDouble("balance", 0.0)
                 )
             }
+            notificationLogEnabled = root.optBoolean("notificationLogEnabled", false)
             notifications = root.optJSONArray("notifications").mapObjects {
                 NotifEntry(
                     id = it.optLong("id"),
@@ -1848,6 +1901,7 @@ class Store(context: Context) {
                     at = it.optLong("at")
                 )
             }
+            if (!notificationLogEnabled) notifications = emptyList()
             vault = root.optJSONArray("vault").mapObjects {
                 VaultNote(
                     id = it.optLong("id"),

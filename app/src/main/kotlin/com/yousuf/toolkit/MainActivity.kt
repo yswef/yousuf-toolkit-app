@@ -41,7 +41,8 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalStore provides store) {
                 AppTheme(mode = ui.mode, dark = ui.dark, accent = store.accent, fontScale = ui.fontScale, motion = ui.effectiveMotion) {
                     LaunchedEffect(Unit) {
-                        ContentUpdate.sync(applicationContext, store.serverUrl)
+                        val result = ContentUpdate.sync(applicationContext, store.serverUrl)
+                        if (result.changed.isNotEmpty()) store.reloadConfig()
                         if (store.journalAutoSync && store.premium) runCatching { JournalSync.push(store) }
                     }
                     AppLockGate { AppNav(ui = ui) }

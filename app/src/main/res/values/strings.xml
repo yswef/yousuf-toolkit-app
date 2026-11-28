@@ -277,6 +277,9 @@
     <string name="notif_clear">مسح السجل</string>
     <string name="notif_hint">تُحفظ آخر 200 إشعار محلياً فقط.</string>
     <string name="notif_money_hint">إشعارات محفظة جيب تُسجَّل تلقائياً في المال مع طرف التحويل والرصيد بعد العملية.</string>
+    <string name="notif_log_toggle">حفظ نصوص الإشعارات في السجل</string>
+    <string name="notif_log_toggle_desc">عند الإيقاف لا يُحفظ نص أي إشعار على الجهاز، ويبقى استخراج عمليات المحفظة في المال يعمل.</string>
+    <string name="notif_log_off_hint">حفظ نصوص الإشعارات موقوف؛ لا شيء يُسجَّل محلياً الآن.</string>
 
     <string name="vault_desc">ملاحظات مشفّرة بمفتاح الجهاز، ولا تُقرأ خارج التطبيق.</string>
     <string name="vault_add">ملاحظة جديدة</string>
