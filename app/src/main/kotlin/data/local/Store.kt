@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import core.config.AppConfig
+import core.net.Api
 import core.security.VaultCrypto
 import domain.model.AccountDevice
 import domain.model.AccountDraft
@@ -124,6 +125,10 @@ class Store(context: Context) {
         private set
     var authToken by mutableStateOf("")
         private set
+    /** مفتاح ربط التطبيق من اللوحة الأم (X-App-Token). فارغ = خادم التطبيق المستقل. */
+    var appToken by mutableStateOf(config.appToken)
+        private set
+    private var deviceUid by mutableStateOf("")
     var accountId by mutableStateOf(0L)
         private set
     var accountName by mutableStateOf("")
@@ -225,6 +230,12 @@ class Store(context: Context) {
     init {
         readAccounts()
         read()
+        if (deviceUid.isBlank()) {
+            deviceUid = "android-" + java.util.UUID.randomUUID().toString()
+            save()
+        }
+        Api.appToken = appToken
+        Api.deviceUid = deviceUid
         ensureDefaultWallet()
         ensureDay(false)
     }
@@ -424,7 +435,13 @@ class Store(context: Context) {
     }
 
     fun saveServerUrl(value: String) {
-        serverUrl = value.trim().trimEnd('/')
+        serverUrl = Api.normalizeBase(value)
+        save()
+    }
+
+    fun saveAppToken(value: String) {
+        appToken = value.trim()
+        Api.appToken = appToken
         save()
     }
 
@@ -1443,6 +1460,8 @@ class Store(context: Context) {
         root.put("joinedAt", joinedAt)
         root.put("serverUrl", serverUrl)
         root.put("authToken", authToken)
+        root.put("appToken", appToken)
+        root.put("deviceUid", deviceUid)
         root.put("accountId", accountId)
         root.put("accountName", accountName)
         root.put("accountEmail", accountEmail)
@@ -1764,8 +1783,10 @@ class Store(context: Context) {
             profileGoal = root.optString("profileGoal", "")
             profileTeam = root.optString("profileTeam", "")
             joinedAt = root.optLong("joinedAt", 0L)
-            serverUrl = root.optString("serverUrl", config.apiBase)
+            serverUrl = Api.normalizeBase(root.optString("serverUrl", config.apiBase))
             authToken = root.optString("authToken", "")
+            appToken = root.optString("appToken", config.appToken).ifBlank { config.appToken }
+            if (deviceUid.isBlank()) deviceUid = root.optString("deviceUid", "")
             accountId = root.optLong("accountId", 0L)
             accountName = root.optString("accountName", "")
             accountEmail = root.optString("accountEmail", "")

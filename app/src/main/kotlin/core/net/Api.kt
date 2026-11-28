@@ -44,13 +44,42 @@ object Api {
         return value.startsWith("https://") || value.startsWith("http://")
     }
 
-    fun normalizeBase(raw: String): String = raw.trim().trimEnd('/')
+    /**
+     * مفتاح ربط التطبيق الصادر من اللوحة الأم. إن وُجد يتكلم التطبيق مع بوابة اللوحة الأم `/api/v1/...`
+     * (ترويسة X-App-Token)، وإن كان فارغاً يتكلم مع خادم التطبيق المستقل (ملفات auth.php وsync.php ... تحت `/api`).
+     */
+    @Volatile var appToken: String = ""
+
+    /** معرّف ثابت لهذا الجهاز تحتاجه بوابة اللوحة الأم لتمييز الأجهزة. */
+    @Volatile var deviceUid: String = ""
+
+    private val gateway: Boolean get() = appToken.isNotBlank()
+
+    /**
+     * يُرجع جذر الخادم دون شرطة أخيرة ودون لاحقة `/api` أو `/api/v1`: كل المسارات أدناه تبدأ أصلاً بـ `/api/...`،
+     * فكتابة `https://host/api` كانت تنتج `/api/api/...` وتصل إلى بوابة اللوحة الأم بدل خادم التطبيق.
+     */
+    fun normalizeBase(raw: String): String {
+        var value = raw.trim().trimEnd('/')
+        while (true) {
+            val stripped = value.replace(Regex("/api(/v1)?$", RegexOption.IGNORE_CASE), "").trimEnd('/')
+            if (stripped == value) return value
+            value = stripped
+        }
+    }
 
     suspend fun register(
         base: String, name: String, email: String, password: String,
         deviceLabel: String = "", deviceModel: String = ""
     ): AuthResult =
         withContext(Dispatchers.IO) {
+            if (gateway) {
+                val response = call(
+                    base, "/api/v1/auth/register", "POST",
+                    gatewayAuthBody(email, password, deviceLabel, deviceModel).put("display_name", name)
+                )
+                return@withContext gatewayAuthResult(response)
+            }
             val response = call(
                 base, "/api/auth.php?action=register", "POST",
                 JSONObject().put("name", name).put("email", email).put("password", password)
@@ -64,6 +93,13 @@ object Api {
         deviceLabel: String = "", deviceModel: String = ""
     ): AuthResult =
         withContext(Dispatchers.IO) {
+            if (gateway) {
+                val response = call(
+                    base, "/api/v1/auth/login", "POST",
+                    gatewayAuthBody(email, password, deviceLabel, deviceModel)
+                )
+                return@withContext gatewayAuthResult(response)
+            }
             val response = call(
                 base, "/api/auth.php?action=login", "POST",
                 JSONObject().put("email", email).put("password", password)
@@ -79,11 +115,45 @@ object Api {
     }
 
     suspend fun logout(base: String, token: String) {
-        withContext(Dispatchers.IO) { call(base, "/api/auth.php?action=logout", "POST", null, token) }
+        withContext(Dispatchers.IO) {
+            if (gateway) call(base, "/api/v1/auth/logout", "POST", JSONObject(), token)
+            else call(base, "/api/auth.php?action=logout", "POST", null, token)
+        }
     }
 
     suspend fun sync(base: String, token: String, payload: JSONObject): JSONObject =
-        withContext(Dispatchers.IO) { call(base, "/api/sync.php", "POST", payload, token) }
+        withContext(Dispatchers.IO) {
+            if (gateway) {
+                // بوابة اللوحة الأم تحفظ حمولة المزامنة كاملة كـ sync_data واحد لكل حساب وتزيد sync_version.
+                val body = JSONObject()
+                    .put("action", "push")
+                    .put("sync_data", payload)
+                    .put("force", true)
+                    .put("device_uid", deviceUid)
+                    .put("platform", "android")
+                call(base, "/api/v1/sync", "POST", body, token)
+            } else {
+                call(base, "/api/sync.php", "POST", payload, token)
+            }
+        }
+
+    private fun gatewayAuthBody(email: String, password: String, deviceLabel: String, deviceModel: String) =
+        JSONObject()
+            .put("email", email)
+            .put("password", password)
+            .put("device_uid", deviceUid)
+            .put("platform", "android")
+            .put("device_name", deviceLabel.ifBlank { deviceModel }.ifBlank { "Android" })
+
+    private fun gatewayAuthResult(response: JSONObject): AuthResult {
+        val token = response.optString("session_token", "")
+        if (token.isBlank()) throw ApiException(0, BAD_JSON)
+        val u = response.optJSONObject("user") ?: throw ApiException(0, BAD_JSON)
+        return AuthResult(
+            token,
+            RemoteUser(u.optLong("id"), u.optString("display_name").ifBlank { u.optString("name") }, u.optString("email"))
+        )
+    }
 
     suspend fun threads(base: String, token: String): List<BoardThread> = withContext(Dispatchers.IO) {
         val response = call(base, "/api/forum.php?action=threads", "GET", null, token)
@@ -255,11 +325,24 @@ object Api {
     suspend fun health(base: String): String {
         if (!validBase(base)) return INVALID_BASE
         return withContext(Dispatchers.IO) {
+            if (gateway) {
+                // نتحقق من المفتاح نفسه: status يرفض المفتاح الخاطئ ولا يكتفي بأن البوابة تعمل.
+                val gw = runCatching { call(base, "/api/v1/status", "GET", null) }
+                if (gw.getOrNull()?.optBoolean("ok") == true) return@withContext "ok"
+                val failure = gw.exceptionOrNull()
+                return@withContext if (failure is ApiException) {
+                    failure.serverCode.ifBlank { failure.message ?: NETWORK_ERROR }
+                } else NETWORK_ERROR
+            }
             val root = runCatching { call(base, "/", "GET", null) }
             if (root.getOrNull()?.optBoolean("ok") == true) return@withContext "ok"
             val probe = runCatching { call(base, "/api/auth.php?action=login", "GET", null) }
             val failure = probe.exceptionOrNull()
             if (failure is ApiException) {
+                // العنوان يشير إلى بوابة اللوحة الأم (لا خادم التطبيق المستقل): تحتاج مفتاح ربط، وليس "خادماً سليماً".
+                if (failure.serverCode == "missing_app_token" || failure.serverCode == "legacy_endpoint") {
+                    return@withContext "missing_app_token"
+                }
                 val msg = failure.message ?: NETWORK_ERROR
                 val benign = setOf(
                     "use POST", "unknown action", "missing token", "invalid json",
@@ -368,7 +451,12 @@ object Api {
             connection.connectTimeout = 8000
             connection.readTimeout = 15000
             connection.setRequestProperty("Accept", "application/json")
-            if (token.isNotBlank()) connection.setRequestProperty("Authorization", "Bearer $token")
+            if (gateway) {
+                connection.setRequestProperty("X-App-Token", appToken)
+                if (token.isNotBlank()) connection.setRequestProperty("X-Session-Token", token)
+            } else if (token.isNotBlank()) {
+                connection.setRequestProperty("Authorization", "Bearer $token")
+            }
             if (body != null) {
                 connection.doOutput = true
                 connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
@@ -386,8 +474,13 @@ object Api {
                 val fallback = parseServerError(text, code)
                 throw ApiException(code, fallback.message, fallback.code)
             }
-            val serverCode = parsed.optString("code", "").takeIf { it in KNOWN_ERROR_CODES }.orEmpty()
-            val serverMessage = parsed.optString("error", "").ifBlank { parsed.optString("message", "") }
+            // خادم التطبيق المستقل يرد {"error":"..."}، وبوابة اللوحة الأم ترد {"error":{"code":"...","message":"..."}}.
+            val errorObject = parsed.optJSONObject("error")
+            val rawCode = errorObject?.optString("code", "") ?: parsed.optString("code", "")
+            val serverCode = rawCode.takeIf { it in KNOWN_ERROR_CODES }.orEmpty()
+            val serverMessage = errorObject?.optString("message", "")?.takeIf { it.isNotBlank() }
+                ?: (if (errorObject == null) parsed.optString("error", "") else "")
+                    .ifBlank { parsed.optString("message", "") }
             if (code !in 200..299) {
                 throw ApiException(
                     code,

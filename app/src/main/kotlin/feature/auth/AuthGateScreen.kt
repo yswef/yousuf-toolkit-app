@@ -34,6 +34,7 @@ import core.design.V3Chip
 import core.net.Api
 import core.net.ApiException
 import core.net.authError
+import core.net.healthStatus
 import data.local.LocalStore
 import kotlinx.coroutines.launch
 
@@ -47,6 +48,7 @@ fun AuthGateScreen() {
     var email by remember { mutableStateOf(store.accountEmail) }
     var password by remember { mutableStateOf("") }
     var server by remember { mutableStateOf(store.serverUrl) }
+    var appToken by remember { mutableStateOf(store.appToken) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     val label = remember { "${Build.MANUFACTURER} ${Build.MODEL}".trim() }
@@ -74,14 +76,17 @@ fun AuthGateScreen() {
             label = { Text(stringResource(R.string.auth_gate_server)) },
             singleLine = true, modifier = Modifier.fillMaxWidth()
         )
+        OutlinedTextField(
+            value = appToken, onValueChange = { appToken = it },
+            label = { Text(stringResource(R.string.auth_app_token_field)) },
+            singleLine = true, modifier = Modifier.fillMaxWidth()
+        )
         OutlinedButton(
             onClick = {
                 busy = true
+                store.saveAppToken(appToken)
                 scope.launch {
-                    status = when (val r = Api.health(Api.normalizeBase(server))) {
-                        "ok" -> context.getString(R.string.auth_server_ok)
-                        else -> context.getString(R.string.auth_server_fail, r.take(120))
-                    }
+                    status = healthStatus(context, Api.health(Api.normalizeBase(server)))
                     busy = false
                 }
             },
@@ -109,6 +114,7 @@ fun AuthGateScreen() {
             onClick = {
                 busy = true
                 status = ""
+                store.saveAppToken(appToken)
                 scope.launch {
                     val base = Api.normalizeBase(server)
                     runCatching {

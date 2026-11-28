@@ -10,7 +10,9 @@ fun authError(context: Context, t: Throwable): String {
     val recovered = parseServerError(raw.orEmpty(), e?.code ?: 0)
     val fallback = context.getString(R.string.auth_failed)
 
-    if (e?.serverCode == "missing_app_token" || recovered.code == "missing_app_token") {
+    if (e?.serverCode in setOf("missing_app_token", "legacy_endpoint") ||
+        recovered.code in setOf("missing_app_token", "legacy_endpoint")
+    ) {
         return context.getString(R.string.auth_missing_app_token)
     }
     if (e?.serverCode in setOf(
@@ -25,7 +27,12 @@ fun authError(context: Context, t: Throwable): String {
         Api.NETWORK_ERROR -> context.getString(R.string.auth_network_error)
         Api.BAD_JSON -> context.getString(R.string.auth_server_bad_json)
         Api.INVALID_BASE -> context.getString(R.string.sync_no_server)
-        else -> displayMessage(recovered.message.takeIf { it.isNotBlank() } ?: raw, fallback)
+        // الرسالة النصية الصريحة (مثل "invalid credentials" أو رسالة عربية من البوابة) تُعرض كما هي؛
+        // الاستعادة من JSON مقطوع تخص الردود التي تحمل أقواساً فقط، وإلا ظهر "HTTP 401" بدل السبب الحقيقي.
+        else -> displayMessage(
+            if (raw.orEmpty().contains('{') || raw.orEmpty().contains("\":")) recovered.message.takeIf { it.isNotBlank() } ?: raw else raw,
+            fallback
+        )
     }
 }
 
@@ -42,6 +49,8 @@ private fun displayMessage(raw: String?, fallback: String): String {
 
 fun healthStatus(context: Context, result: String): String = when (result) {
     "ok" -> context.getString(R.string.auth_server_ok)
+    "missing_app_token", "legacy_endpoint" -> context.getString(R.string.auth_missing_app_token)
+    "invalid_app_token", "app_token_invalid", "invalid_token", "unauthorized" -> context.getString(R.string.auth_invalid_app_token)
     Api.SERVER_HTML -> context.getString(R.string.auth_server_html)
     Api.NETWORK_ERROR -> context.getString(R.string.auth_network_error)
     Api.BAD_JSON -> context.getString(R.string.auth_server_bad_json)

@@ -3,7 +3,7 @@ package core.net
 
 internal val KNOWN_ERROR_CODES = setOf(
     "missing_app_token", "invalid_app_token", "app_token_invalid",
-    "missing_token", "invalid_token", "unauthorized", "forbidden"
+    "missing_token", "invalid_token", "unauthorized", "forbidden", "legacy_endpoint"
 )
 
 data class ServerError(val code: String, val message: String)

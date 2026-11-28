@@ -82,6 +82,7 @@ fun AccountTab(
     val context = LocalContext.current
     val base = store.serverUrl.ifBlank { store.config.apiBase }
     var serverInput by remember { mutableStateOf(base) }
+    var appTokenInput by remember { mutableStateOf(store.appToken) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -182,10 +183,18 @@ fun AccountTab(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                OutlinedTextField(
+                    value = appTokenInput,
+                    onValueChange = { appTokenInput = it },
+                    label = { Text(stringResource(R.string.auth_app_token_field)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(
                         onClick = {
                             store.saveServerUrl(serverInput)
+                            store.saveAppToken(appTokenInput)
                             authStatus = context.getString(R.string.sync_saved)
                         }
                     ) { Text(stringResource(R.string.common_save)) }
@@ -193,6 +202,7 @@ fun AccountTab(
                         onClick = {
                             busy = true
                             authStatus = ""
+                            store.saveAppToken(appTokenInput)
                             scope.launch {
                                 authStatus = healthStatus(context, Api.health(Api.normalizeBase(serverInput)))
                                 busy = false

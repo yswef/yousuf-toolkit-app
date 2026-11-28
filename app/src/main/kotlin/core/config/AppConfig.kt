@@ -31,7 +31,8 @@ data class AppConfig(
     val ranks: List<Pair<String, Int>> = emptyList(),
     val developerName: String = "",
     val developerEmail: String = "",
-    val sisterApps: List<SisterApp> = emptyList()
+    val sisterApps: List<SisterApp> = emptyList(),
+    val appToken: String = ""
 ) {
     companion object {
         private fun assetText(context: Context, name: String): String {
@@ -94,7 +95,8 @@ data class AppConfig(
                 ranks = ranks.sortedBy { it.second },
                 developerName = developer?.optString("name", "") ?: "",
                 developerEmail = developer?.optString("email", "") ?: "",
-                sisterApps = sisters
+                sisterApps = sisters,
+                appToken = env.optString("appToken", "").trim()
             )
         } catch (t: Throwable) {
             Log.e("AppConfig", "Failed to load app.json", t)
