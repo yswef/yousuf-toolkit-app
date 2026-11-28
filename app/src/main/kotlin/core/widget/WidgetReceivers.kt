@@ -19,3 +19,13 @@ class QuickMoneyWidget : YdWidgetProvider(WidgetCatalog.QUICK_MONEY)
 class QuickWaterWidget : YdWidgetProvider(WidgetCatalog.QUICK_WATER)
 class QuickJournalWidget : YdWidgetProvider(WidgetCatalog.QUICK_JOURNAL)
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
+
+// ---- ويدجت لكل قسم من أقسام الأدوات ----
+class SectionCoreWidget : YdWidgetProvider(WidgetCatalog.SECTION_CORE)
+class SectionDailyWidget : YdWidgetProvider(WidgetCatalog.SECTION_DAILY)
+class SectionGameWidget : YdWidgetProvider(WidgetCatalog.SECTION_GAME)
+class SectionDeviceWidget : YdWidgetProvider(WidgetCatalog.SECTION_DEVICE)
+class SectionMoreWidget : YdWidgetProvider(WidgetCatalog.SECTION_MORE)
+
+// ---- ويدجت لكل المميزات مع بعض ----
+class AllFeaturesWidget : YdWidgetProvider(WidgetCatalog.ALL)

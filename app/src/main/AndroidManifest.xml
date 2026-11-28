@@ -239,6 +239,78 @@
                 android:resource="@xml/widget_info_tile" />
         </receiver>
 
+        <receiver
+            android:name="core.widget.SectionCoreWidget"
+            android:exported="false"
+            android:label="@string/widget_label_section_core">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_tile" />
+        </receiver>
+
+        <receiver
+            android:name="core.widget.SectionDailyWidget"
+            android:exported="false"
+            android:label="@string/widget_label_section_daily">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_tile" />
+        </receiver>
+
+        <receiver
+            android:name="core.widget.SectionGameWidget"
+            android:exported="false"
+            android:label="@string/widget_label_section_game">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_tile" />
+        </receiver>
+
+        <receiver
+            android:name="core.widget.SectionDeviceWidget"
+            android:exported="false"
+            android:label="@string/widget_label_section_device">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_tile" />
+        </receiver>
+
+        <receiver
+            android:name="core.widget.SectionMoreWidget"
+            android:exported="false"
+            android:label="@string/widget_label_section_more">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_tile" />
+        </receiver>
+
+        <receiver
+            android:name="core.widget.AllFeaturesWidget"
+            android:exported="false"
+            android:label="@string/widget_label_all">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_grid" />
+        </receiver>
+
         <service
             android:name="core.device.BlockingAccessibilityService"
             android:exported="false"
