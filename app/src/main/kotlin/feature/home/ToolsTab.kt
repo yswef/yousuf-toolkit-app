@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -58,11 +59,11 @@ import data.local.LocalStore
 private data class ToolLink(val title: Int, val subtitle: Int, val route: String, val icon: ImageVector)
 
 @Composable
-fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier) {
+fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initialQuery: String = "") {
     val store = LocalStore.current
     val context = LocalContext.current
     var opening by remember { mutableStateOf<MagicBook?>(null) }
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable(initialQuery) { mutableStateOf(initialQuery) }
     val hidden = store.hiddenRoutes + moodHiddenRoutes(store.mood)
     val allRoutes = bookSections.flatMap { it.books }.map { it.route }
     val order = (store.routeOrder.filter { it in allRoutes } + allRoutes.filter { it !in store.routeOrder }).distinct()

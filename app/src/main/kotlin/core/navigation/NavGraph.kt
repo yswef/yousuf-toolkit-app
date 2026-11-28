@@ -72,6 +72,22 @@ import feature.workouts.WorkoutsScreen
 fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
     val store = LocalStore.current
     val spec = tween<Float>(300)
+    val routeRequest = core.widget.WidgetRouter.pendingRoute.value
+    val homeRequest = core.widget.WidgetRouter.homeRequest.value
+    LaunchedEffect(routeRequest) {
+        val route = routeRequest ?: return@LaunchedEffect
+        core.widget.WidgetRouter.pendingRoute.value = null
+        if (store.authToken.isBlank() || !store.onboarded) return@LaunchedEffect
+        nav.navigate(route) { launchSingleTop = true }
+    }
+    LaunchedEffect(homeRequest?.id) {
+        if (homeRequest == null) return@LaunchedEffect
+        if (store.authToken.isBlank() || !store.onboarded) {
+            core.widget.WidgetRouter.homeRequest.value = null
+            return@LaunchedEffect
+        }
+        nav.navigate(Routes.HOME) { launchSingleTop = true }
+    }
     NavHost(
         navController = nav,
         startDestination = when {

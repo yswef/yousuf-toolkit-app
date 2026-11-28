@@ -21,8 +21,15 @@ import feature.auth.AppLockGate
 import feature.journal.JournalSync
 
 class MainActivity : ComponentActivity() {
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        core.widget.WidgetRouter.accept(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        core.widget.WidgetRouter.accept(intent)
         enableEdgeToEdge()
         SoundFx.init(applicationContext)
         feature.watch.WatchScheduler.ensure(applicationContext)
