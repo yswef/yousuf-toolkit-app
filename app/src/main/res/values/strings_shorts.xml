@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
+<resources>
+    <string name="shorts_service_label">زر التنزيل والإرسال</string>
+    <string name="shorts_service_desc">يظهر زر عائم فوق الشورت والريلز والحالات فقط، لحفظ ما على الشاشة أو إرساله.</string>
+    <string name="shorts_action_download">تنزيل الفيديو أو الصورة</string>
+    <string name="shorts_action_send_person">إرسال لشخص</string>
+    <string name="shorts_action_send_status">إرسال إلى حالة واتساب</string>
+    <string name="shorts_fab_desc">أدوات التنزيل والإرسال</string>
+    <string name="shorts_saved">تم الحفظ في الصور ← Y-Dimensions</string>
+    <string name="shorts_capture_failed">تعذّر التقاط الشاشة. حاول مرة أخرى.</string>
+    <string name="shorts_save_failed">تعذّر حفظ الصورة. تأكد من المساحة المتاحة.</string>
+    <string name="shorts_target_missing">واتساب غير مثبت، لذلك فُتحت قائمة المشاركة العامة.</string>
+    <string name="shorts_chooser_title">إرسال عبر</string>
+    <string name="perm_shorts_title">زر التنزيل والإرسال العائم</string>
+    <string name="perm_shorts_why">يظهر فوق الشورت والريلز والحالات فقط، لحفظ ما على الشاشة أو إرساله. لا يقرأ الرسائل ولا يرسل شيئاً بدون ضغطك.</string>
+</resources>
