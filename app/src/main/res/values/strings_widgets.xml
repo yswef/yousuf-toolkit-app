@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
+<resources>
+    <string name="widget_open">افتح</string>
+    <string name="widget_open_section">افتح القسم</string>
+    <string name="widget_quick_add">إضافة سريعة</string>
+    <string name="widget_quick_task">إضافة مهمة</string>
+    <string name="widget_quick_money">إضافة مصروف</string>
+    <string name="widget_quick_water">تسجيل ماء</string>
+    <string name="widget_quick_journal">مذكرة جديدة</string>
+    <string name="widget_all_title">كل المميزات</string>
+    <string name="widget_desc">اختصار يفتح من الشاشة الرئيسية مباشرة.</string>
+
+    <string name="widget_label_tasks">ويدجت: المهام</string>
+    <string name="widget_label_money">ويدجت: المال</string>
+    <string name="widget_label_workouts">ويدجت: التمارين</string>
+    <string name="widget_label_journal">ويدجت: المذكرات</string>
+    <string name="widget_label_water">ويدجت: الماء</string>
+    <string name="widget_label_sleep">ويدجت: النوم</string>
+    <string name="widget_label_faith">ويدجت: الإيمان</string>
+    <string name="widget_label_adhkar">ويدجت: حصن المسلم</string>
+    <string name="widget_label_learn">ويدجت: التعلم</string>
+    <string name="widget_label_library">ويدجت: المكتبة</string>
+    <string name="widget_label_section_core">ويدجت قسم: الأساسيات</string>
+    <string name="widget_label_section_daily">ويدجت قسم: الحياة اليومية</string>
+    <string name="widget_label_section_game">ويدجت قسم: اللعبة</string>
+    <string name="widget_label_section_device">ويدجت قسم: أدوات الجهاز</string>
+    <string name="widget_label_section_more">ويدجت قسم: المزيد</string>
+    <string name="widget_label_all">ويدجت: كل المميزات</string>
+    <string name="widget_label_quick_task">ويدجت: إضافة مهمة</string>
+    <string name="widget_label_quick_money">ويدجت: إضافة مصروف</string>
+    <string name="widget_label_quick_water">ويدجت: تسجيل ماء</string>
+    <string name="widget_label_quick_journal">ويدجت: مذكرة جديدة</string>
+</resources>
+<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

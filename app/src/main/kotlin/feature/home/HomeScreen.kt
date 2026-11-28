@@ -59,6 +59,8 @@ import core.design.LocalMotionLevel
 import core.design.ms
 import core.design.V3Avatar
 import core.navigation.Routes
+import core.widget.WidgetRouter
+import androidx.compose.runtime.key
 import data.local.LocalStore
 import feature.money.MoneyScreen
 import feature.tasks.TasksScreen
@@ -77,6 +79,17 @@ fun HomeScreen(
     LaunchedEffect(Unit) { store.seedStarterTasks(starterTasks) }
     var tab by rememberSaveable { mutableStateOf(0) }
     var adding by remember { mutableStateOf(false) }
+    var toolsQuery by remember { mutableStateOf("") }
+    var toolsRequest by remember { mutableStateOf(0L) }
+    val homeRequest = WidgetRouter.homeRequest.value
+    LaunchedEffect(homeRequest?.id) {
+        val req = homeRequest ?: return@LaunchedEffect
+        if (req.tab >= 0) tab = req.tab.coerceIn(0, 3)
+        toolsQuery = req.toolsQuery
+        toolsRequest = req.id
+        if (req.quickAdd) adding = true
+        WidgetRouter.homeRequest.value = null
+    }
     val motionMs = LocalMotionLevel.current.ms(220)
     BackHandler(enabled = tab != 0 && !adding) { tab = 0 }
     val tabs = listOf(
@@ -192,7 +205,9 @@ fun HomeScreen(
                         onWallets = { onFeature(Routes.WALLETS) },
                         onMore = { onFeature(Routes.MONEYPRO) }
                     )
-                    else -> ToolsTab(onFeature, Modifier.fillMaxSize())
+                    else -> key(toolsRequest) {
+                        ToolsTab(onFeature, Modifier.fillMaxSize(), initialQuery = toolsQuery)
+                    }
                 }
                 }
             }
