@@ -28,6 +28,8 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
     </queries>
 
     <application
@@ -322,6 +324,19 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/blocker_service" />
+        </service>
+
+        <service
+            android:name="core.shorts.ShortsAccessibilityService"
+            android:exported="false"
+            android:label="@string/shorts_service_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/shorts_service" />
         </service>
 
         <service

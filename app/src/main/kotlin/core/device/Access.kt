@@ -24,6 +24,16 @@ object Access {
         return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
     }
 
+    /** خدمة زر التنزيل والإرسال فوق الشورت والريلز والحالات، وهي منفصلة عن خدمة الحاجب. */
+    fun shortsAccessibility(context: Context): Boolean {
+        val enabled = Settings.Secure.getString(
+            context.contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ).orEmpty()
+        val expected = ComponentName(context, core.shorts.ShortsAccessibilityService::class.java).flattenToString()
+        return enabled.split(':').any { it.equals(expected, ignoreCase = true) }
+    }
+
     fun installedApps(context: Context): List<Pair<String, String>> {
         val manager = context.packageManager
         return manager.getInstalledApplications(0)

@@ -86,6 +86,8 @@ private val perms = listOf(
         granted = ::usageGranted, settings = { Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS) }),
     Perm("access", R.string.perm_access_title, R.string.perm_access_why, special = true,
         granted = Access::accessibility, settings = { Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS) }),
+    Perm("shorts", R.string.perm_shorts_title, R.string.perm_shorts_why, special = true,
+        granted = Access::shortsAccessibility, settings = { Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS) }),
     Perm("listener", R.string.perm_listener_title, R.string.perm_listener_why, special = true,
         granted = Access::notificationListener, settings = { Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS) }),
     Perm("sms", R.string.perm_sms_title, R.string.perm_sms_why, Manifest.permission.READ_SMS,
