@@ -188,6 +188,13 @@ class Store(context: Context) {
         private set
     var lockType by mutableStateOf("pin")
         private set
+    var hidePattern by mutableStateOf(false)
+        private set
+
+    fun saveHidePattern(value: Boolean) {
+        hidePattern = value
+        save()
+    }
     var lockSecretHash by mutableStateOf("")
         private set
     var lockSalt by mutableStateOf("")
@@ -1489,6 +1496,7 @@ class Store(context: Context) {
         root.put("journalLastSync", journalLastSync)
         root.put("lockEnabled", lockEnabled)
         root.put("lockType", lockType)
+        root.put("hidePattern", hidePattern)
         root.put("lockSecretHash", lockSecretHash)
         root.put("lockSalt", lockSalt)
         root.put("biometricEnabled", biometricEnabled)
@@ -1814,6 +1822,7 @@ class Store(context: Context) {
             journalLastSync = root.optLong("journalLastSync", 0L)
             lockEnabled = root.optBoolean("lockEnabled", false)
             lockType = root.optString("lockType", "pin")
+            hidePattern = root.optBoolean("hidePattern", false)
             lockSecretHash = root.optString("lockSecretHash", "")
             lockSalt = root.optString("lockSalt", "")
             biometricEnabled = root.optBoolean("biometricEnabled", false)

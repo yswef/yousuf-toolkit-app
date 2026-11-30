@@ -18,6 +18,7 @@
     <string name="v3_tools_sub_device">المنظف والاستخدام</string>
     <string name="v3_tools_sub_vault">ملاحظات مشفرة</string>
     <string name="v3_sister_apps">التطبيقات الأخرى</string>
+    <string name="feature_other_apps">تطبيقات أخرى</string>
     <string name="v3_sister_apps_empty">تظهر هنا بطاقات تطبيقات المطوّر الأخرى عند توفّرها من لوحة الأم.</string>
     <string name="v3_appearance">المظهر وسهولة الاستخدام</string>
     <string name="v3_font_size">حجم الخط</string>

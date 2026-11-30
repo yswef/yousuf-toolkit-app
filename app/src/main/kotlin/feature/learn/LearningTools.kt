@@ -57,6 +57,8 @@ fun LearningPromptCard() {
     var minutes by remember { mutableStateOf("30") }
     var mode by remember { mutableStateOf("daily") }
     var prompt by remember { mutableStateOf("") }
+    val minutesUnit = stringResource(R.string.learn_minutes_unit)
+    val dailyDuration = stringResource(R.string.learn_daily_duration)
     val modeText = stringResource(if (mode == "daily") R.string.learn_mode_daily else R.string.learn_mode_time)
 
     fun updateGoal(index: Int, value: String) {
@@ -81,9 +83,11 @@ fun LearningPromptCard() {
                 FilterChip(selected = mode == "daily", onClick = { mode = "daily" }, label = { Text(stringResource(R.string.learn_mode_daily)) })
                 FilterChip(selected = mode == "time", onClick = { mode = "time" }, label = { Text(stringResource(R.string.learn_mode_time)) })
             }
-            OutlinedTextField(value = minutes, onValueChange = { minutes = it }, label = { Text(stringResource(R.string.learn_prompt_minutes)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.fillMaxWidth())
+            if (mode == "time") {
+                OutlinedTextField(value = minutes, onValueChange = { minutes = it.filter(Char::isDigit) }, label = { Text(stringResource(R.string.learn_prompt_minutes)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), singleLine = true, modifier = Modifier.fillMaxWidth())
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { prompt = LearningPrompt.build(template, subject, level, goals, modeText, minutes) }) { Text(stringResource(R.string.learn_prompt_build)) }
+                Button(onClick = { prompt = LearningPrompt.build(template, subject, level, goals, modeText, if (mode == "time") minutes.trim() + " " + minutesUnit else dailyDuration) }) { Text(stringResource(R.string.learn_prompt_build)) }
                 if (prompt.isNotBlank()) {
                     TextButton(onClick = { clipboard.setText(AnnotatedString(prompt)) }) { Text(stringResource(R.string.learn_prompt_copy)) }
                 }

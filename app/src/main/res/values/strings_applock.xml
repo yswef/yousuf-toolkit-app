@@ -14,6 +14,7 @@
     <string name="applock_disabled">تم إيقاف القفل.</string>
     <string name="applock_unlock_title">افتح التطبيق</string>
     <string name="applock_unlock_button">دخول</string>
+    <string name="applock_hide_pattern">إخفاء النمط أثناء الرسم (اهتزاز خفيف)</string>
     <string name="applock_unlock_failed">الرمز غير صحيح.</string>
     <string name="applock_biometric_on">البصمة مفعّلة.</string>
     <string name="applock_biometric_off">البصمة غير مفعّلة.</string>

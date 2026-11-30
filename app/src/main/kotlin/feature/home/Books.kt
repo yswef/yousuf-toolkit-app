@@ -59,6 +59,7 @@ val bookSections = listOf(
     BookSection(
         R.string.section_more,
         listOf(
+            MagicBook(Routes.OTHER_APPS, R.string.feature_other_apps, Color(0xFF0EA5E9), Color(0xFF0C4A6E), Color(0xFFC9ECFF), BookSymbol.ORB),
             MagicBook(Routes.FORUM, R.string.feature_forum, Color(0xFF6366F1), Color(0xFF312E81), Color(0xFFD5D4FF), BookSymbol.RUNE),
             MagicBook(Routes.ALARM, R.string.feature_alarm, Color(0xFFF59E0B), Color(0xFF7C2D12), Color(0xFFFFE8B8), BookSymbol.STAR),
             MagicBook(Routes.LICENSE, R.string.feature_license, Color(0xFFA8A29E), Color(0xFF44403C), Color(0xFFEDE9E4), BookSymbol.STAR),

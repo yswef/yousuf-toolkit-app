@@ -51,13 +51,27 @@ private fun AppLockUnlockScreen(onUnlocked: () -> Unit) {
     val biometricSubtitle = stringResource(R.string.applock_biometric_subtitle)
     val negative = stringResource(R.string.applock_biometric_negative)
 
-    fun verify() {
-        if (store.verifyAppLock(secret)) {
+    var errorToken by remember { mutableStateOf(0) }
+    fun promptBiometric() {
+        BiometricAuth.prompt(
+            context, biometricTitle, biometricSubtitle, negative, executor,
+            onSuccess = onUnlocked,
+            onFail = { status = context.getString(R.string.applock_biometric_failed) }
+        )
+    }
+    LaunchedEffect(Unit) {
+        if (store.biometricEnabled && !store.lockSetupPending && BiometricAuth.available(context)) promptBiometric()
+    }
+
+    fun verify(value: String = secret) {
+        if (store.verifyAppLock(value)) {
             secret = ""
             status = ""
             if (store.lockSetupPending) askBiometric = true else onUnlocked()
         } else {
             status = context.getString(R.string.applock_unlock_failed)
+            secret = ""
+            errorToken += 1
         }
     }
 
@@ -68,12 +82,14 @@ private fun AppLockUnlockScreen(onUnlocked: () -> Unit) {
     ) {
         Text(stringResource(R.string.applock_unlock_title))
         if (store.lockType == "pattern") {
-            PatternPad(onDone = { secret = it })
+            PatternPad(hidden = store.hidePattern, errorToken = errorToken, onDone = { secret = it; verify(it) })
         } else {
             SecretField(secret, { secret = it }, store.lockType, stringResource(R.string.applock_secret))
         }
-        Button(onClick = { verify() }, enabled = secret.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.applock_unlock_button))
+        if (store.lockType != "pattern") {
+            Button(onClick = { verify() }, enabled = secret.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.applock_unlock_button))
+            }
         }
         if (store.biometricEnabled && BiometricAuth.available(context)) {
             OutlinedButton(

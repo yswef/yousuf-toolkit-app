@@ -53,6 +53,10 @@ fun AppLockSettingsScreen(onBack: () -> Unit) {
             Text(stringResource(if (store.lockEnabled) R.string.applock_status_on else R.string.applock_status_off))
             Text(stringResource(if (store.biometricEnabled) R.string.applock_biometric_on else R.string.applock_biometric_off))
             if (type == "pattern") {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(stringResource(R.string.applock_hide_pattern), modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Switch(checked = store.hidePattern, onCheckedChange = { store.saveHidePattern(it) })
+                }
                 Text(stringResource(R.string.applock_secret))
                 PatternPad(onDone = { secret = it })
                 Text(stringResource(R.string.applock_confirm))

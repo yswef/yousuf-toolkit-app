@@ -30,28 +30,50 @@ private fun dotCenters(width: Float, height: Float): List<Offset> {
 }
 
 @Composable
-fun PatternPad(onDone: (String) -> Unit) {
+fun PatternPad(
+    hidden: Boolean = false,
+    errorToken: Int = 0,
+    onDone: (String) -> Unit
+) {
     var selected by remember { mutableStateOf(listOf<Int>()) }
+    var failed by remember { mutableStateOf(false) }
+    val lineColor = if (failed) Color(0xFFE53935) else Color(0xFF6C4CF1)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.LaunchedEffect(errorToken) {
+        if (errorToken > 0) {
+            failed = true
+            kotlinx.coroutines.delay(450)
+            selected = emptyList()
+            failed = false
+        }
+    }
+    fun tick() {
+        if (!hidden) return
+        runCatching {
+            val vibrator = context.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+            vibrator?.vibrate(android.os.VibrationEffect.createOneShot(12, 60))
+        }
+    }
     val radius = with(LocalDensity.current) { 42.dp.toPx() }
     Canvas(
         Modifier.fillMaxWidth().height(260.dp).pointerInput(Unit) {
             fun addDot(position: Offset) {
                 val index = dotCenters(size.width.toFloat(), size.height.toFloat())
                     .indexOfFirst { (it - position).getDistance() < radius }
-                if (index >= 0 && index !in selected) selected = selected + index
+                if (index >= 0 && index !in selected) { selected = selected + index; tick() }
             }
             detectDragGestures(
-                onDragStart = { position -> selected = emptyList(); addDot(position) },
-                onDrag = { change, _ -> addDot(change.position) },
-                onDragEnd = { onDone(selected.joinToString("")) },
+                onDragStart = { position -> if (!failed) { selected = emptyList(); addDot(position) } },
+                onDrag = { change, _ -> if (!failed) addDot(change.position) },
+                onDragEnd = { if (!failed && selected.isNotEmpty()) onDone(selected.joinToString("")) },
                 onDragCancel = { selected = emptyList() }
             )
         }
     ) {
         val points = dotCenters(size.width, size.height)
-        selected.zipWithNext().forEach { (a, b) ->
+        if (!hidden || failed) selected.zipWithNext().forEach { (a, b) ->
             drawLine(
-                color = Color(0xFF6C4CF1),
+                color = lineColor,
                 start = points[a],
                 end = points[b],
                 strokeWidth = 6.dp.toPx(),
@@ -60,8 +82,8 @@ fun PatternPad(onDone: (String) -> Unit) {
         }
         points.forEachIndexed { index, point ->
             drawCircle(
-                color = if (index in selected) Color(0xFF6C4CF1) else Color(0xFFB9AECF),
-                radius = if (index in selected) 18.dp.toPx() else 12.dp.toPx(),
+                color = if (index in selected && (!hidden || failed)) lineColor else Color(0xFFB9AECF),
+                radius = if (index in selected && (!hidden || failed)) 18.dp.toPx() else 12.dp.toPx(),
                 center = point
             )
         }

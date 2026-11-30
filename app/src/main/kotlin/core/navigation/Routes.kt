@@ -55,6 +55,7 @@ object Routes {
     const val AUTH = "auth"
     const val DEVICES = "devices"
     const val APPS = "apps"
+    const val OTHER_APPS = "other_apps"
     const val VISIBILITY = "visibility"
     const val MEDIA = "media"
     const val FILES = "files"

@@ -29,10 +29,6 @@ fun AccountSwitcher(
     val store = LocalStore.current
     val accounts = store.savedAccounts
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        InfoCard(
-            text = stringResource(R.string.accounts_max, accounts.size, store.maxAccounts),
-            tone = InfoTone.INFO
-        )
         if (accounts.isEmpty()) {
             InfoCard(text = stringResource(R.string.accounts_none), tone = InfoTone.INFO)
         }

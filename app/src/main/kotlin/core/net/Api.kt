@@ -30,6 +30,7 @@ data class CheckinResult(val connected: Boolean, val nextInSeconds: Int, val day
 data class DeviceInfo(val id: Long, val label: String, val model: String, val lastSeen: Long, val createdAt: Long)
 data class ContentFile(val name: String, val sha256: String, val size: Long, val url: String)
 data class ContentManifest(val version: String, val files: List<ContentFile>)
+data class SiblingApp(val name: String, val summary: String, val version: String, val type: String, val url: String)
 data class DeveloperStatus(val developer: Boolean, val role: String, val maxAccounts: Int, val tests: List<String>)
 data class LearningPlanSummary(val serverId: Long, val title: String, val category: String, val courseType: String, val level: String, val minutes: Int, val siteUrl: String)
 
@@ -156,7 +157,7 @@ object Api {
     }
 
     suspend fun threads(base: String, token: String): List<BoardThread> = withContext(Dispatchers.IO) {
-        val response = call(base, "/api/forum.php?action=threads", "GET", null, token)
+        val response = call(base, if (gateway) "/api/v1/forum/threads" else "/api/forum.php?action=threads", "GET", null, token)
         response.optJSONArray("threads").mapObjects {
             BoardThread(
                 id = it.optLong("id"),
@@ -170,7 +171,11 @@ object Api {
 
     suspend fun posts(base: String, token: String, threadId: Long): List<BoardPost> =
         withContext(Dispatchers.IO) {
-            val response = call(base, "/api/forum.php?action=posts&thread_id=$threadId", "GET", null, token)
+            val response = call(
+                base,
+                if (gateway) "/api/v1/forum/posts?thread_id=$threadId" else "/api/forum.php?action=posts&thread_id=$threadId",
+                "GET", null, token
+            )
             response.optJSONArray("posts").mapObjects {
                 BoardPost(
                     id = it.optLong("id"),
@@ -184,7 +189,7 @@ object Api {
     suspend fun newThread(base: String, token: String, title: String, body: String) {
         withContext(Dispatchers.IO) {
             call(
-                base, "/api/forum.php?action=new_thread", "POST",
+                base, if (gateway) "/api/v1/forum/new_thread" else "/api/forum.php?action=new_thread", "POST",
                 JSONObject().put("title", title).put("body", body), token
             )
         }
@@ -193,7 +198,7 @@ object Api {
     suspend fun newPost(base: String, token: String, threadId: Long, body: String) {
         withContext(Dispatchers.IO) {
             call(
-                base, "/api/forum.php?action=new_post", "POST",
+                base, if (gateway) "/api/v1/forum/new_post" else "/api/forum.php?action=new_post", "POST",
                 JSONObject().put("thread_id", threadId).put("body", body), token
             )
         }
@@ -243,6 +248,10 @@ object Api {
 
     suspend fun activateLicense(base: String, token: String, code: String): String =
         withContext(Dispatchers.IO) {
+            if (gateway) {
+                val response = call(base, "/api/v1/licenses/activate", "POST", JSONObject().put("code", code), token)
+                return@withContext response.optJSONObject("license")?.optString("code").orEmpty().ifBlank { code }
+            }
             val response = call(
                 base, "/api/license.php", "POST", JSONObject().put("code", code), token
             )
@@ -273,7 +282,7 @@ object Api {
     }
 
     suspend fun devices(base: String, token: String): List<DeviceInfo> = withContext(Dispatchers.IO) {
-        val response = call(base, "/api/devices.php?action=list", "GET", null, token)
+        val response = call(base, if (gateway) "/api/v1/devices" else "/api/devices.php?action=list", "GET", null, token)
         response.optJSONArray("devices").mapObjects {
             DeviceInfo(
                 id = it.optLong("id"),
@@ -288,7 +297,7 @@ object Api {
     suspend fun revokeDevice(base: String, token: String, deviceId: Long) {
         withContext(Dispatchers.IO) {
             call(
-                base, "/api/devices.php?action=revoke", "POST",
+                base, if (gateway) "/api/v1/devices/revoke" else "/api/devices.php?action=revoke", "POST",
                 JSONObject().put("device_id", deviceId), token
             )
         }
@@ -358,9 +367,24 @@ object Api {
         }
     }
 
+    /** تطبيقات المطوّر الأخرى المسجلة في اللوحة الأم (تحتاج مفتاح الربط؛ فارغة مع خادم التطبيق المستقل). */
+    suspend fun siblingApps(base: String): List<SiblingApp> = withContext(Dispatchers.IO) {
+        if (!gateway) return@withContext emptyList()
+        val response = call(base, "/api/v1/status", "GET", null)
+        response.optJSONArray("sibling_apps").mapObjects {
+            SiblingApp(
+                name = it.optString("app_name"),
+                summary = it.optString("summary"),
+                version = it.optString("version"),
+                type = it.optString("app_type"),
+                url = it.optString("repo_url")
+            )
+        }
+    }
+
     suspend fun devmodeStatus(base: String, token: String): DeveloperStatus =
         withContext(Dispatchers.IO) {
-            val response = call(base, "/api/devmode.php?action=status", "GET", null, token)
+            val response = call(base, if (gateway) "/api/v1/devmode/status" else "/api/devmode.php?action=status", "GET", null, token)
             val tests = response.optJSONArray("tests").mapObjects { it.optString("id") }
             DeveloperStatus(
                 developer = response.optBoolean("developer", false),

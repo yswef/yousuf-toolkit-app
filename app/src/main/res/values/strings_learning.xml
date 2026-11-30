@@ -10,19 +10,21 @@
     <string name="learn_goal">الهدف %1$d</string>
     <string name="learn_goal_add">إضافة هدف</string>
     <string name="learn_goal_remove">حذف</string>
+    <string name="learn_minutes_unit">دقيقة</string>
+    <string name="learn_daily_duration">تقدّرها أنت لكل درس بما يناسب المتعلم</string>
     <string name="learn_mode_daily">درس واحد يومياً</string>
-    <string name="learn_mode_time">وقت أحدده بنفسي</string>
+    <string name="learn_mode_time">وقت محدد</string>
     <string name="learn_zip_hint">المخرجات: ملف مضغوط فيه course.md وroadmap.xml وsite.html وplan.json.</string>
     <string name="learn_import_title">استيراد خطة جاهزة</string>
     <string name="learn_import_pick">اختر ملف ZIP</string>
-    <string name="learn_import_done">استُوردت الخطة: %1$s</string>
+    <string name="learn_import_done">استُوردت الخطة: {{SUBJECT}}</string>
     <string name="learn_import_failed">تعذّر قراءة الملف المضغوط.</string>
     <string name="learn_plans_title">الخطط التعليمية</string>
     <string name="learn_plans_empty">لا توجد خطط مستوردة بعد.</string>
     <string name="learn_unknown">غير محدد</string>
-    <string name="learn_plan_category">النوع: %1$s</string>
+    <string name="learn_plan_category">النوع: {{SUBJECT}}</string>
     <string name="learn_plan_lessons">الدروس: %1$d</string>
-    <string name="learn_status">الحالة: %1$s</string>
+    <string name="learn_status">الحالة: {{SUBJECT}}</string>
     <string name="learn_status_local">محلية</string>
     <string name="learn_status_pending">بانتظار المراجعة</string>
     <string name="learn_status_approved">معتمدة</string>
@@ -40,11 +42,11 @@
     <string name="learn_ready_download">تنزيل الخطة</string>
     <string name="learn_ready_done">أُضيفت الخطة الجاهزة.</string>
     <string name="learn_ready_failed">تعذّر تنزيل الخطة.</string>
-    <string name="learn_plan_course_type">نوع الكورس: %1$s</string>
-    <string name="learn_prompt_template">أنشئ حزمة تعليمية كاملة لموضوع %1$s بمستوى %2$s.
+    <string name="learn_plan_course_type">نوع الكورس: {{SUBJECT}}</string>
+    <string name="learn_prompt_template">أنشئ حزمة تعليمية كاملة لموضوع {{SUBJECT}} بمستوى {{LEVEL}}.
 الأهداف (أكثر من هدف، استخدمها لاحقاً في التحفيز):
-%3$s
-نظام الدراسة: %4$s. المدة المتاحة: %5$s دقيقة.
+{{GOALS}}
+نظام الدراسة: {{MODE}}. المدة المتاحة: {{MINUTES}}.
 
 المخرجات المطلوبة داخل ملف ZIP واحد فقط، بأسماء ثابتة:
 1) course.md: ملف Markdown منظم بعناوين ثابتة: بيانات الكورس، الأهداف، خطة الدروس، عبارات تحفيزية كثيرة، مهام مجدولة، عادات مراجعة، اختبارات لكل درس، وخطوات الاستيراد. يجب أن يفهم التطبيق هذه الأقسام عند المراجعة والاستيراد.

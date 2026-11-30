@@ -1,4 +1,3 @@
-// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package core.net
 
 import org.junit.Assert.assertEquals

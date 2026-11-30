@@ -180,33 +180,6 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
                 MagicBookCard(book = book, onClick = { opening = book })
             }
         }
-
-        item(span = { GridItemSpan(maxLineSpan) }, key = "sister-apps") {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                V3SectionHeader(title = stringResource(R.string.v3_sister_apps))
-                if (store.config.sisterApps.isEmpty()) {
-                    InfoCard(text = stringResource(R.string.v3_sister_apps_empty))
-                } else {
-                    V3Group {
-                        store.config.sisterApps.forEachIndexed { index, app ->
-                            V3Row(
-                                title = app.name,
-                                subtitle = app.url,
-                                icon = Icons.Filled.Info,
-                                divider = index > 0,
-                                onClick = {
-                                    if (app.url.isNotBlank()) {
-                                        runCatching {
-                                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(app.url)))
-                                        }
-                                    }
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        }
     }
 
     opening?.let { book ->

@@ -92,23 +92,12 @@ fun SettingsScreen(
                 )
             }
 
-            Text(stringResource(R.string.v3_font_size), style = MaterialTheme.typography.labelLarge)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                V3Chip(stringResource(R.string.v3_font_normal), ui.fontScale == 1f, { ui.setFontScale(1f) }, Modifier.weight(1f))
-                V3Chip(stringResource(R.string.v3_font_large), ui.fontScale == 1.15f, { ui.setFontScale(1.15f) }, Modifier.weight(1f))
-                V3Chip(stringResource(R.string.v3_font_xlarge), ui.fontScale == 1.3f, { ui.setFontScale(1.3f) }, Modifier.weight(1f))
-            }
-
             Text(stringResource(R.string.v3_motion), style = MaterialTheme.typography.labelLarge)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 V3Chip(stringResource(R.string.v3_motion_full), ui.motion == MotionLevel.FULL, { ui.motion = MotionLevel.FULL }, Modifier.weight(1f))
                 V3Chip(stringResource(R.string.v3_motion_light), ui.motion == MotionLevel.LIGHT, { ui.motion = MotionLevel.LIGHT }, Modifier.weight(1f))
                 V3Chip(stringResource(R.string.v3_motion_none), ui.motion == MotionLevel.NONE, { ui.motion = MotionLevel.NONE }, Modifier.weight(1f))
             }
-            if (ui.systemReducedMotion) {
-                InfoCard(text = stringResource(R.string.v3_motion_system), tone = InfoTone.WARN)
-            }
-
             Text(stringResource(R.string.v3_accent), style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Accent.entries.forEach { accent ->
@@ -118,22 +107,6 @@ fun SettingsScreen(
                         onClick = { store.saveSkin(accent.key) }
                     )
                 }
-            }
-
-            Text(stringResource(R.string.ui_mode), style = MaterialTheme.typography.labelLarge)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                V3Chip(
-                    stringResource(R.string.ui_professional),
-                    ui.mode == UiMode.PROFESSIONAL,
-                    { ui.mode = UiMode.PROFESSIONAL },
-                    Modifier.weight(1f)
-                )
-                V3Chip(
-                    stringResource(R.string.ui_simple),
-                    ui.mode == UiMode.SIMPLE,
-                    { ui.mode = UiMode.SIMPLE },
-                    Modifier.weight(1f)
-                )
             }
 
             V3SectionHeader(title = stringResource(R.string.feature_settings))

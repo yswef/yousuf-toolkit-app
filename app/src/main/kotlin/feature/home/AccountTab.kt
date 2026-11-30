@@ -176,6 +176,7 @@ fun AccountTab(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (store.developerRole.isNotBlank()) {
                 OutlinedTextField(
                     value = serverInput,
                     onValueChange = { serverInput = it },
@@ -209,6 +210,7 @@ fun AccountTab(
                             }
                         }
                     ) { Text(stringResource(R.string.auth_server_check)) }
+                }
                 }
                 if (store.hasLocalAccount) {
                     Row(verticalAlignment = Alignment.CenterVertically) {

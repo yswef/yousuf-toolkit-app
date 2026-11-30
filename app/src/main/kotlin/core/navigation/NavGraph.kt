@@ -238,6 +238,7 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
             )
         }
         composable(Routes.APPS) { AppsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.OTHER_APPS) { feature.apps.SiblingAppsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.VISIBILITY) { VisibilityScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.MEDIA) { MediaVaultScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.FILES) { FileManagerScreen(onBack = { nav.popBackStack() }) }
