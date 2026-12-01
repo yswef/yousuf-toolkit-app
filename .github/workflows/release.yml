@@ -5,6 +5,12 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to build and attach
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -16,11 +22,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: classify tag
         id: kind
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-test\.[0-9]+$ ]]; then
             echo "task=assembleTester" >> "$GITHUB_OUTPUT"
@@ -120,13 +127,16 @@ jobs:
           fi
 
       - name: collect apk
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          mkdir out
-          find app/build/outputs/apk -name '*.apk' -exec cp {} out/ \;
-          if [ -z "$(ls -A out)" ]; then
+          mkdir -p out
+          APK="$(find app/build/outputs/apk -name '*.apk' -type f | head -n 1)"
+          if [ -z "$APK" ]; then
             echo "::error::no apk produced"
             exit 1
           fi
+          cp "$APK" "out/Y-Dimension-${TAG}.apk"
 
       - name: verify mother-panel package
         run: |
@@ -137,10 +147,13 @@ jobs:
       - name: publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
           PRE: ${{ steps.kind.outputs.pre }}
         run: |
           flag=""
           if [ "$PRE" = "true" ]; then flag="--prerelease"; fi
-          gh release create "$TAG" out/*.apk docs/mother-panel/y-dimensions-mother-panel.zip --title "$TAG" --generate-notes $flag
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "$TAG" --generate-notes $flag
+          fi
+          gh release upload "$TAG" out/*.apk docs/mother-panel/y-dimensions-mother-panel.zip --clobber
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

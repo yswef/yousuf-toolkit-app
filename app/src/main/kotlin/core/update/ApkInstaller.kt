@@ -15,11 +15,14 @@ object ApkInstaller {
     fun canInstall(context: Context): Boolean =
         context.packageManager.canRequestPackageInstalls()
 
-    suspend fun download(context: Context, url: String): File = withContext(Dispatchers.IO) {
+    suspend fun download(context: Context, url: String, version: String = ""): File = withContext(Dispatchers.IO) {
         val bytes = Api.download(url)
         val dir = File(context.filesDir, "updates").apply { mkdirs() }
         dir.listFiles()?.forEach { if (it.name.endsWith(".apk")) it.delete() }
-        val target = File(dir, "y-dimensions-update.apk")
+        val versionLabel = version.ifBlank {
+            runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull().orEmpty()
+        }.replace(Regex("[^A-Za-z0-9._-]"), "").ifBlank { "latest" }
+        val target = File(dir, "Y-Dimension-$versionLabel.apk")
         target.writeBytes(bytes)
         target
     }

@@ -37,6 +37,7 @@ import domain.model.Task
 import domain.model.VaultNote
 import domain.model.Wallet
 import domain.model.Workout
+import domain.model.UsageLimitRule
 import domain.model.prayerKeys
 import org.json.JSONArray
 import org.json.JSONObject
@@ -112,6 +113,10 @@ class Store(context: Context) {
     var vault by mutableStateOf<List<VaultNote>>(emptyList())
         private set
     var blockedApps by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var blockedInternalFeatures by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var usageLimits by mutableStateOf<List<UsageLimitRule>>(emptyList())
         private set
     var blockerOn by mutableStateOf(false)
         private set
@@ -277,7 +282,7 @@ class Store(context: Context) {
         }
 
     val balance: Double
-        get() = ledger.sumOf { if (it.income) it.amount else -it.amount }
+        get() = ledger.filter { it.currency == "YER" }.sumOf { if (it.income) it.amount else -it.amount }
 
     val hasProfile: Boolean
         get() = profileName.isNotBlank()
@@ -318,21 +323,42 @@ class Store(context: Context) {
         save()
     }
 
-    fun addWallet(name: String, initial: Double = 0.0) {
+    fun addWallet(name: String, initial: Double = 0.0, currency: String = "YER") {
         if (name.isBlank() || initial < 0.0) return
-        wallets = wallets + Wallet(nextId(), name.trim(), initial)
+        wallets = wallets + Wallet(nextId(), name.trim(), initial, normalizeCurrency(currency))
         save()
     }
 
     private fun ensureDefaultWallet() {
         if (wallets.any { it.name == DEFAULT_WALLET }) return
-        wallets = listOf(Wallet(nextId(), DEFAULT_WALLET, balance)) + wallets
+        wallets = listOf(Wallet(nextId(), DEFAULT_WALLET, balance, "YER")) + wallets
         save()
     }
 
-    private fun adjustDefaultWallet(delta: Double) {
-        if (wallets.none { it.name == DEFAULT_WALLET }) ensureDefaultWallet()
-        wallets = wallets.map { if (it.name == DEFAULT_WALLET) it.copy(balance = it.balance + delta) else it }
+    private fun adjustWalletForCurrency(currency: String, delta: Double) {
+        val code = normalizeCurrency(currency)
+        var target = wallets.firstOrNull { it.currency == code }
+        if (target == null && code == "YER") {
+            ensureDefaultWallet()
+            target = wallets.firstOrNull { it.name == DEFAULT_WALLET }
+        }
+        if (target == null) {
+            val name = if (code == "SAR") "محفظة الريال السعودي" else "محفظة الريال اليمني"
+            target = Wallet(nextId(), name, 0.0, code)
+            wallets = wallets + target
+        }
+        val targetId = target.id
+        wallets = wallets.map { if (it.id == targetId) it.copy(balance = it.balance + delta) else it }
+    }
+
+    private fun normalizeCurrency(currency: String): String = when (currency.trim().uppercase()) {
+        "SAR", "ر.س", "ريال سعودي", "السعودي" -> "SAR"
+        else -> "YER"
+    }
+
+    private fun currencyFromWalletName(name: String): String {
+        val value = name.lowercase()
+        return if (value.contains("سعود") || value.contains("saudi") || value.contains("sar") || value.contains("ر.س")) "SAR" else "YER"
     }
 
     fun isDefaultWallet(wallet: Wallet) = wallet.name == DEFAULT_WALLET
@@ -417,14 +443,85 @@ class Store(context: Context) {
     }
 
     fun isBlockingNow(): Boolean {
-        if (!blockerOn || blockedApps.isEmpty()) return false
-        val minute = LocalTime.now().let { it.hour * 60 + it.minute }
-        return when {
-            blockStart == blockEnd -> true
-            blockStart < blockEnd -> minute in blockStart until blockEnd
-            else -> minute >= blockStart || minute < blockEnd
+        if (!blockerOn) return false
+        val globalWindow = (blockedApps.isNotEmpty() || blockedDomains.isNotEmpty()) && inMinuteWindow(blockStart, blockEnd)
+        val ruleWindow = usageLimits.any { rule ->
+            rule.active && when (rule.mode) {
+                "always" -> true
+                "daily" -> false
+                else -> inMinuteWindow(rule.startMinutes, rule.endMinutes)
+            }
+        }
+        return globalWindow || ruleWindow
+    }
+
+    fun addUsageLimit(rule: UsageLimitRule) {
+        val packages = rule.packages.filter { it.isNotBlank() }.toSet()
+        val domains = rule.domains.map(::normalizeDomain).filter { it.isNotBlank() }.toSet()
+        if (packages.isEmpty() && domains.isEmpty()) return
+        usageLimits = listOf(rule.copy(id = nextId(), name = rule.name.trim().ifBlank { "حد استخدام" }, packages = packages, domains = domains)) + usageLimits
+        save()
+    }
+
+    fun toggleUsageLimit(id: Long, active: Boolean) {
+        usageLimits = usageLimits.map { if (it.id == id) it.copy(active = active) else it }
+        save()
+    }
+
+    fun deleteUsageLimit(id: Long) {
+        usageLimits = usageLimits.filterNot { it.id == id }
+        save()
+    }
+
+    fun shouldBlockPackage(pkg: String, dailyMinutes: Int = 0): Boolean {
+        if (!blockerOn) return false
+        if (pkg in blockedApps && inMinuteWindow(blockStart, blockEnd)) return true
+        return usageLimits.any { rule ->
+            rule.active && pkg in rule.packages && when (rule.mode) {
+                "always" -> true
+                "daily" -> dailyMinutes >= rule.dailyMinutes
+                else -> inMinuteWindow(rule.startMinutes, rule.endMinutes)
+            }
         }
     }
+
+    fun shouldBlockDomain(domain: String): Boolean {
+        if (!blockerOn) return false
+        val candidate = normalizeDomain(domain)
+        if (candidate.isBlank()) return false
+        if (blockedDomains.any { blocked -> normalizeDomain(blocked).let { candidate == it || candidate.endsWith(".$it") } } && inMinuteWindow(blockStart, blockEnd)) return true
+        return usageLimits.any { rule ->
+            rule.active && rule.domains.any { candidate == it || candidate.endsWith(".$it") } && when (rule.mode) {
+                "always" -> true
+                "daily" -> false
+                else -> inMinuteWindow(rule.startMinutes, rule.endMinutes)
+            }
+        }
+    }
+
+    fun addBlockedInternalFeature(key: String) {
+        if (key.isBlank() || key in blockedInternalFeatures) return
+        blockedInternalFeatures = blockedInternalFeatures + key
+        save()
+    }
+
+    fun removeBlockedInternalFeature(key: String) {
+        if (key !in blockedInternalFeatures) return
+        blockedInternalFeatures = blockedInternalFeatures - key
+        save()
+    }
+
+    private fun inMinuteWindow(start: Int, end: Int): Boolean {
+        val minute = LocalTime.now().let { it.hour * 60 + it.minute }
+        return when {
+            start == end -> true
+            start < end -> minute in start until end
+            else -> minute >= start || minute < end
+        }
+    }
+
+    private fun normalizeDomain(value: String): String = value.trim().lowercase()
+        .removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore(':').removePrefix("www.")
 
     fun addDomain(value: String) {
         val domain = value.trim().lowercase()
@@ -744,27 +841,31 @@ class Store(context: Context) {
         return added
     }
 
-    fun importSms(items: List<SmsMoney>): Int {
-        var added = 0
+    fun importSms(items: List<SmsMoney>): Int = importSmsDetailed(items).size
+
+    fun importSmsDetailed(items: List<SmsMoney>): List<Ledger> {
+        val imported = ArrayList<Ledger>()
         items.forEach { item ->
-            if (item.key in smsSeen) return@forEach
+            if (item.key in smsSeen || item.amount <= 0.0 || !item.amount.isFinite()) return@forEach
             smsSeen = smsSeen + item.key
-            ledger = listOf(
-                Ledger(
-                    id = nextId(),
-                    title = item.title.ifBlank { item.sender.ifBlank { item.body.take(60) } }.take(160),
-                    amount = item.amount,
-                    income = item.income,
-                    category = item.category.ifBlank { "other" },
-                    at = if (item.at > 0L) item.at else System.currentTimeMillis(),
-                    note = item.note.ifBlank { item.body.take(200) }.take(240)
-                )
-            ) + ledger
-            adjustDefaultWallet(if (item.income) item.amount else -item.amount)
-            added++
+            val currency = normalizeCurrency(item.currency)
+            val row = Ledger(
+                id = nextId(),
+                title = item.title.ifBlank { item.sender.ifBlank { item.body.take(60) } }.take(160),
+                amount = item.amount,
+                income = item.income,
+                category = "uncategorized",
+                at = if (item.at > 0L) item.at else System.currentTimeMillis(),
+                note = item.note.ifBlank { item.body.take(200) }.take(240),
+                currency = currency,
+                source = if (item.transferBetweenAccounts) "${item.source}_transfer" else item.source
+            )
+            ledger = listOf(row) + ledger
+            adjustWalletForCurrency(currency, if (item.income) item.amount else -item.amount)
+            imported.add(row)
         }
-        if (added > 0) save()
-        return added
+        if (imported.isNotEmpty()) save()
+        return imported
     }
 
     fun addTask(title: String, note: String, priority: Priority, dueAt: Long = 0L, repeat: String = "", list: String = "") {
@@ -871,10 +972,17 @@ class Store(context: Context) {
         save()
     }
 
-    fun addLedger(title: String, amount: Double, income: Boolean, category: String, at: Long = System.currentTimeMillis(), note: String = "") {
+    fun addLedger(title: String, amount: Double, income: Boolean, category: String, at: Long = System.currentTimeMillis(), note: String = "", currency: String = "YER") {
         if (title.isBlank() || !amount.isFinite() || amount <= 0.0) return
-        ledger = ledger + Ledger(nextId(), title.trim(), amount, income, category, at, note.trim())
-        adjustDefaultWallet(if (income) amount else -amount)
+        val code = normalizeCurrency(currency)
+        ledger = ledger + Ledger(nextId(), title.trim(), amount, income, category, at, note.trim(), code)
+        adjustWalletForCurrency(code, if (income) amount else -amount)
+        save()
+    }
+
+    fun updateLedgerCategory(id: Long, category: String) {
+        if (category !in domain.model.categoryKeys) return
+        ledger = ledger.map { if (it.id == id) it.copy(category = category) else it }
         save()
     }
 
@@ -915,6 +1023,14 @@ class Store(context: Context) {
         return true
     }
 
+    fun applyRewardTask(taskId: String, earnedXp: Int, earnedCoins: Int, totalXp: Int, balance: Int) {
+        if (extras.any { it.kind == "reward_task" && it.title == taskId }) return
+        extras = listOf(ExtraRecord(nextId(), "reward_task", taskId, earnedCoins.toString(), earnedXp.toDouble(), "done", 0L, System.currentTimeMillis())) + extras
+        xp = totalXp.coerceAtLeast(0)
+        points = balance.coerceAtLeast(0)
+        save()
+    }
+
     fun lessonDone(key: String): Boolean = extras.any { it.kind == "lesson" && it.title == key }
 
     fun toggleLesson(key: String): Boolean {
@@ -934,7 +1050,7 @@ class Store(context: Context) {
     fun restoreLedger(item: Ledger) {
         if (ledger.any { it.id == item.id }) return
         ledger = ledger + item
-        adjustDefaultWallet(if (item.income) item.amount else -item.amount)
+        adjustWalletForCurrency(item.currency, if (item.income) item.amount else -item.amount)
         save()
     }
 
@@ -970,7 +1086,9 @@ class Store(context: Context) {
     }
 
     fun deleteLedger(id: Long) {
-        ledger.firstOrNull { it.id == id }?.let { adjustDefaultWallet(if (it.income) -it.amount else it.amount) }
+        ledger.firstOrNull { it.id == id }?.let { entry ->
+            adjustWalletForCurrency(entry.currency, if (entry.income) -entry.amount else entry.amount)
+        }
         ledger = ledger.filterNot { it.id == id }
         save()
     }
@@ -1402,19 +1520,20 @@ class Store(context: Context) {
         save()
     }
 
-    fun transferBetweenWallets(fromId: Long, toId: Long, amount: Double): Boolean {
-        if (amount <= 0.0 || fromId == toId) return false
+    fun transferBetweenWallets(fromId: Long, toId: Long, amount: Double, receivedAmount: Double = amount): Boolean {
+        if (amount <= 0.0 || receivedAmount <= 0.0 || !amount.isFinite() || !receivedAmount.isFinite() || fromId == toId) return false
         val from = wallets.firstOrNull { it.id == fromId } ?: return false
         val to = wallets.firstOrNull { it.id == toId } ?: return false
         if (from.balance < amount) return false
         wallets = wallets.map {
             when (it.id) {
                 fromId -> it.copy(balance = it.balance - amount)
-                toId -> it.copy(balance = it.balance + amount)
+                toId -> it.copy(balance = it.balance + receivedAmount)
                 else -> it
             }
         }
-        extras = listOf(ExtraRecord(nextId(), "transfer", from.name + " > " + to.name, "", amount, "done", 0L, System.currentTimeMillis())) + extras
+        val note = "خصم ${domain.model.currencyAmount(amount, from.currency)} · إضافة ${domain.model.currencyAmount(receivedAmount, to.currency)}"
+        extras = listOf(ExtraRecord(nextId(), "transfer", from.name + " > " + to.name, note, amount, "done", 0L, System.currentTimeMillis())) + extras
         save()
         return true
     }
@@ -1543,6 +1662,7 @@ class Store(context: Context) {
                     put("id", w.id)
                     put("name", w.name)
                     put("balance", w.balance)
+                    put("currency", w.currency)
                 })
             }
         })
@@ -1568,6 +1688,17 @@ class Store(context: Context) {
         })
         root.put("blockedApps", JSONArray().apply { blockedApps.forEach { put(it) } })
         root.put("blockedDomains", JSONArray().apply { blockedDomains.forEach { put(it) } })
+        root.put("blockedInternalFeatures", JSONArray().apply { blockedInternalFeatures.forEach { put(it) } })
+        root.put("usageLimits", JSONArray().apply {
+            usageLimits.forEach { rule ->
+                put(JSONObject().apply {
+                    put("id", rule.id); put("name", rule.name)
+                    put("packages", JSONArray(rule.packages)); put("domains", JSONArray(rule.domains))
+                    put("mode", rule.mode); put("dailyMinutes", rule.dailyMinutes)
+                    put("startMinutes", rule.startMinutes); put("endMinutes", rule.endMinutes); put("active", rule.active)
+                })
+            }
+        })
 
         root.put("tasks", JSONArray().apply {
             tasks.forEach { t ->
@@ -1607,6 +1738,8 @@ class Store(context: Context) {
                     put("category", t.category)
                     put("at", t.at)
                     put("note", t.note)
+                    put("currency", t.currency)
+                    put("source", t.source)
                 })
             }
         })
@@ -1845,7 +1978,8 @@ class Store(context: Context) {
                 Wallet(
                     id = it.optLong("id"),
                     name = it.optString("name"),
-                    balance = it.optDouble("balance", 0.0)
+                    balance = it.optDouble("balance", 0.0),
+                    currency = normalizeCurrency(it.optString("currency").ifBlank { currencyFromWalletName(it.optString("name")) })
                 )
             }
             notifications = root.optJSONArray("notifications").mapObjects {
@@ -1866,6 +2000,16 @@ class Store(context: Context) {
             }
             blockedApps = root.stringSet("blockedApps")
             blockedDomains = root.optJSONArray("blockedDomains").strings()
+            blockedInternalFeatures = root.optJSONArray("blockedInternalFeatures").strings().toSet()
+            usageLimits = root.optJSONArray("usageLimits").mapObjects {
+                UsageLimitRule(
+                    id = it.optLong("id"), name = it.optString("name", "حد استخدام"),
+                    packages = it.optJSONArray("packages").strings().toSet(), domains = it.optJSONArray("domains").strings().toSet(),
+                    mode = it.optString("mode", "schedule"), dailyMinutes = it.optInt("dailyMinutes", 60).coerceAtLeast(1),
+                    startMinutes = it.optInt("startMinutes", 22 * 60).coerceIn(0, 1439), endMinutes = it.optInt("endMinutes", 6 * 60).coerceIn(0, 1439),
+                    active = it.optBoolean("active", true)
+                )
+            }
 
             tasks = root.optJSONArray("tasks").mapObjects {
                 Task(
@@ -1899,7 +2043,9 @@ class Store(context: Context) {
                     income = it.optBoolean("income"),
                     category = it.optString("category", "other"),
                     at = it.optLong("at"),
-                    note = it.optString("note")
+                    note = it.optString("note"),
+                    currency = normalizeCurrency(it.optString("currency", "YER")),
+                    source = it.optString("source", "manual")
                 )
             }
             workouts = root.optJSONArray("workouts").mapObjects {

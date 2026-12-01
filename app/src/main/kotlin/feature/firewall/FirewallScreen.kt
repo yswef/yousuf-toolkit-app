@@ -7,5 +7,5 @@ import feature.device.DeviceScreen
 
 @Composable
 fun FirewallScreen(onBack: () -> Unit) {
-    DeviceScreen(onBack = onBack, initialTab = 2, titleOverride = stringResource(R.string.feature_firewall))
+    DeviceScreen(onBack = onBack, initialTab = 2, titleOverride = stringResource(R.string.device_tab_domains), showTabs = false)
 }

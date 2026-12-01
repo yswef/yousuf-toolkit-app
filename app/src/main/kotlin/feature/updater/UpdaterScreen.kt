@@ -118,7 +118,7 @@ fun UpdaterScreen(onBack: () -> Unit) {
                             onClick = {
                                 scope.launch {
                                     updateStatus = runCatching {
-                                        apk = ApkInstaller.download(context, info.apk)
+                                        apk = ApkInstaller.download(context, info.apk, info.tag)
                                         context.getString(R.string.update_ready)
                                     }.getOrElse { it.message ?: "" }
                                 }

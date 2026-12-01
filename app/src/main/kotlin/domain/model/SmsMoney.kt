@@ -13,6 +13,8 @@ data class SmsMoney(
     val counterparty: String = "",
     val note: String = "",
     val category: String = "other",
-    val source: String = "sms"
+    val source: String = "sms",
+    val currency: String = "YER",
+    val transferBetweenAccounts: Boolean = false
 )
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

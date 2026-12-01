@@ -7,5 +7,5 @@ import feature.device.DeviceScreen
 
 @Composable
 fun VaultScreen(onBack: () -> Unit) {
-    DeviceScreen(onBack = onBack, initialTab = 4, titleOverride = stringResource(R.string.feature_vault))
+    DeviceScreen(onBack = onBack, initialTab = 4, titleOverride = stringResource(R.string.feature_vault), showTabs = false)
 }

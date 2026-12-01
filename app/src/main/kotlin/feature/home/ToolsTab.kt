@@ -157,7 +157,10 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
                     ToolGroupCard(
                         stringResource(R.string.v3_tools_device),
                         listOf(
-                            ToolLink(R.string.feature_device, R.string.v3_tools_sub_device, Routes.DEVICE, Icons.Filled.Settings),
+                            ToolLink(R.string.device_tab_usage, R.string.usage_hint, Routes.DEVICE_USAGE, Icons.Filled.Info),
+                            ToolLink(R.string.feature_blocker, R.string.blocker_desc, Routes.BLOCKER, Icons.Filled.Settings),
+                            ToolLink(R.string.device_tab_domains, R.string.domains_desc, Routes.FIREWALL, Icons.Filled.Search),
+                            ToolLink(R.string.device_tab_notifications, R.string.device_tab_notifications, Routes.DEVICE_NOTIFICATIONS, Icons.Filled.CheckCircle),
                             ToolLink(R.string.feature_vault, R.string.v3_tools_sub_vault, Routes.VAULT, Icons.Filled.List)
                         ),
                         onFeature
