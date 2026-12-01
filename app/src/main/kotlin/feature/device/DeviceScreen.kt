@@ -382,7 +382,7 @@ private fun NotificationsTab(store: Store) {
             title = "تسجيل إشعارات التطبيقات المحددة",
             subtitle = "لا يُحفظ إشعار جيب أو إشعار التطبيق نفسه أو غيرهما إلا بعد اختيار التطبيق هنا.",
             checked = store.notificationCaptureEnabled,
-            onChange = { enabled -> store.setNotificationCaptureEnabled(enabled) }
+            onChange = { enabled -> store.updateNotificationCaptureEnabled(enabled) }
         )
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { capturePicker = true }, modifier = Modifier.weight(1f)) {
@@ -396,7 +396,7 @@ private fun NotificationsTab(store: Store) {
             title = "تنظيف درج الإشعارات تلقائياً",
             subtitle = "سيُسحب إشعار التطبيقات المختارة عند وصوله. لا تعمل الميزة إلا بعد تفعيلها صراحةً.",
             checked = store.notificationCleanupEnabled,
-            onChange = { enabled -> store.setNotificationCleanupEnabled(enabled) }
+            onChange = { enabled -> store.updateNotificationCleanupEnabled(enabled) }
         )
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { cleanupPicker = true }, modifier = Modifier.weight(1f)) {

@@ -396,14 +396,14 @@ class Store(context: Context) {
         return true
     }
 
-    fun setNotificationCaptureEnabled(enabled: Boolean) { notificationCaptureEnabled = enabled; save() }
+    fun updateNotificationCaptureEnabled(enabled: Boolean) { notificationCaptureEnabled = enabled; save() }
 
     fun toggleNotificationCapturePackage(pkg: String) {
         notificationCapturePackages = if (pkg in notificationCapturePackages) notificationCapturePackages - pkg else notificationCapturePackages + pkg
         save()
     }
 
-    fun setNotificationCleanupEnabled(enabled: Boolean) { notificationCleanupEnabled = enabled; save() }
+    fun updateNotificationCleanupEnabled(enabled: Boolean) { notificationCleanupEnabled = enabled; save() }
 
     fun toggleNotificationCleanupPackage(pkg: String) {
         notificationCleanupPackages = if (pkg in notificationCleanupPackages) notificationCleanupPackages - pkg else notificationCleanupPackages + pkg
