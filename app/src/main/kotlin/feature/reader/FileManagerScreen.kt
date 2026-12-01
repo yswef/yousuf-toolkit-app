@@ -2,6 +2,7 @@
 package feature.reader
 
 import android.Manifest
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -9,6 +10,7 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Environment
+import android.webkit.MimeTypeMap
 import android.os.ParcelFileDescriptor
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -26,8 +28,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -44,6 +48,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import com.yousuf.toolkit.R
 import core.design.InfoCard
 import core.design.InfoTone
@@ -56,6 +61,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 @Composable
 fun FileManagerScreen(onBack: () -> Unit) {
@@ -78,6 +85,9 @@ fun FileManagerScreen(onBack: () -> Unit) {
     var pdfPage by remember { mutableStateOf(0) }
     var pdfBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var status by remember { mutableStateOf("") }
+    var installedApps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+    var showAppPicker by remember { mutableStateOf(false) }
+    var shareBusy by remember { mutableStateOf(false) }
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         granted = canReadFiles()
@@ -107,6 +117,66 @@ fun FileManagerScreen(onBack: () -> Unit) {
         }
     }
 
+    fun sendShare(files: List<File>, mime: String, chooserTitle: String) {
+        val uris = files.map { FileProvider.getUriForFile(context, "${context.packageName}.files", it) }
+        val intent = if (uris.size == 1) {
+            Intent(Intent.ACTION_SEND).apply { type = mime; putExtra(Intent.EXTRA_STREAM, uris.first()) }
+        } else {
+            Intent(Intent.ACTION_SEND_MULTIPLE).apply { type = mime; putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris)) }
+        }.apply {
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            if (uris.isNotEmpty()) {
+                clipData = ClipData.newUri(context.contentResolver, chooserTitle, uris.first()).apply {
+                    uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+                }
+            }
+        }
+        context.startActivity(Intent.createChooser(intent, chooserTitle))
+    }
+
+    fun shareFileOrFolder(file: File) {
+        scope.launch {
+            shareBusy = true
+            status = "جارٍ تجهيز المشاركة…"
+            runCatching {
+                val prepared = withContext(Dispatchers.IO) {
+                    if (file.isDirectory) {
+                        val shareDir = File(context.cacheDir, "shared").apply { mkdirs() }
+                        val zip = File(shareDir, "${file.name.replace(Regex("[^A-Za-z0-9._-]"), "_")}-${System.currentTimeMillis()}.zip")
+                        zipFolder(file, zip)
+                    } else file
+                }
+                val mime = if (file.isDirectory) "application/zip" else MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*"
+                sendShare(listOf(prepared), mime, if (file.isDirectory) "مشاركة مجلد مضغوط" else "مشاركة ملف")
+                status = "اختر تطبيق الإرسال من قائمة المشاركة."
+            }.onFailure { status = "تعذرت مشاركة العنصر: ${it.message.orEmpty()}" }
+            shareBusy = false
+        }
+    }
+
+    fun shareApplication(pkg: String, label: String) {
+        showAppPicker = false
+        scope.launch {
+            shareBusy = true
+            status = "جارٍ تجهيز حزمة التطبيق…"
+            runCatching {
+                val info = context.packageManager.getApplicationInfo(pkg, 0)
+                val sourceFiles = listOf(info.sourceDir) + info.splitSourceDirs.orEmpty()
+                val copied = withContext(Dispatchers.IO) {
+                    val dir = File(context.cacheDir, "shared/apps").apply { mkdirs() }
+                    dir.listFiles()?.forEach { it.delete() }
+                    sourceFiles.mapIndexed { index, path ->
+                        val suffix = if (index == 0) "base" else "split$index"
+                        File(dir, "${label.replace(Regex("[^A-Za-z0-9._-]"), "_")}-$suffix.apk").also { target -> File(path).copyTo(target, overwrite = true) }
+                    }
+                }
+                sendShare(copied, "application/vnd.android.package-archive", "مشاركة تطبيق $label")
+                status = "تم تجهيز ملفات APK؛ اختر وسيلة الإرسال. قد تتطلب التطبيقات المقسمة إرسال كل ملفات APK معاً."
+            }.onFailure { status = "تعذرت مشاركة التطبيق: ${it.message.orEmpty()}" }
+            shareBusy = false
+        }
+    }
+
     if (!granted) {
         ScreenScaffold(title = stringResource(R.string.files_title), onBack = onBack) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -133,6 +203,16 @@ fun FileManagerScreen(onBack: () -> Unit) {
                 V3Chip(stringResource(R.string.files_library), tab == 1, { tab = 1; docs = FileManager.scanDocuments(root) }, Modifier.weight(1f))
                 V3Chip(stringResource(R.string.files_reader), tab == 2, { tab = 2 }, Modifier.weight(1f))
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    scope.launch {
+                        installedApps = withContext(Dispatchers.IO) { core.device.Access.installedApps(context) }
+                        showAppPicker = true
+                    }
+                }, enabled = !shareBusy) { Text("مشاركة تطبيق APK") }
+                if (shareBusy) CircularProgressIndicator(modifier = Modifier.height(32.dp))
+            }
+            Text("تُرسل الملفات والمجلدات المضغوطة عبر قائمة مشاركة Android؛ الإرسال المباشر عبر Wi‑Fi إلى جهاز قريب سيأتي كمرحلة لاحقة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SortMode.entries.forEach { mode ->
@@ -171,9 +251,12 @@ fun FileManagerScreen(onBack: () -> Unit) {
                 if (items.isEmpty()) InfoCard(text = stringResource(R.string.files_empty), tone = InfoTone.INFO)
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(items, key = { it.file.absolutePath }) { item ->
-                        FileRow(item, grid) {
-                            if (item.isDir) current = item.file else openFile(item.file)
-                        }
+                        FileRow(
+                            item = item,
+                            grid = grid,
+                            onClick = { if (item.isDir) current = item.file else openFile(item.file) },
+                            onShare = { shareFileOrFolder(item.file) }
+                        )
                         if (item.isDir) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OutlinedButton(onClick = { clipboard = item.file to false }) { Text(stringResource(R.string.files_copy)) }
@@ -187,10 +270,10 @@ fun FileManagerScreen(onBack: () -> Unit) {
                 if (docs.isEmpty()) InfoCard(text = stringResource(R.string.files_empty), tone = InfoTone.INFO)
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(docs.filter { it.name.contains(query, ignoreCase = true) }, key = { it.file.absolutePath }) { item ->
-                        FileRow(item, false) {
+                        FileRow(item, false, onClick = {
                             openFile(item.file)
                             tab = 2
-                        }
+                        }, onShare = { shareFileOrFolder(item.file) })
                     }
                 }
             } else {
@@ -240,19 +323,48 @@ fun FileManagerScreen(onBack: () -> Unit) {
             if (status.isNotBlank()) InfoCard(text = status, tone = InfoTone.INFO)
         }
     }
+    if (showAppPicker) {
+        AlertDialog(
+            onDismissRequest = { showAppPicker = false },
+            title = { Text("اختر تطبيقاً لمشاركة APK") },
+            text = {
+                LazyColumn(Modifier.height(420.dp)) {
+                    items(installedApps, key = { it.first }) { (pkg, label) ->
+                        TextButton(onClick = { shareApplication(pkg, label) }, modifier = Modifier.fillMaxWidth()) {
+                            Text("$label · مشاركة ملف التثبيت", maxLines = 2)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showAppPicker = false }) { Text("إغلاق") } }
+        )
+    }
 }
 
 @Composable
-private fun FileRow(item: FileItem, grid: Boolean, onClick: () -> Unit) {
+private fun FileRow(item: FileItem, grid: Boolean, onClick: () -> Unit, onShare: () -> Unit) {
     Card(Modifier.fillMaxWidth().then(if (grid) Modifier.height(90.dp) else Modifier)) {
-        Row(Modifier.padding(12.dp).clickable(onClick = onClick)) {
-            Column(Modifier.weight(1f)) {
+        Row(Modifier.padding(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).clickable(onClick = onClick)) {
                 Text(item.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2)
                 Text(
                     if (item.isDir) "مجلد" else "${item.extension.uppercase()} · ${FileManager.sizeText(item.size)}",
                     style = MaterialTheme.typography.labelSmall
                 )
             }
+            TextButton(onClick = onShare) { Text("مشاركة") }
+        }
+    }
+}
+
+private fun zipFolder(source: File, destination: File) {
+    require(source.isDirectory) { "Not a folder" }
+    ZipOutputStream(destination.outputStream().buffered()).use { zip ->
+        source.walkTopDown().filter { it.isFile }.forEach { file ->
+            val entryName = file.relativeTo(source.parentFile ?: source).invariantSeparatorsPath
+            zip.putNextEntry(ZipEntry(entryName))
+            file.inputStream().buffered().use { it.copyTo(zip) }
+            zip.closeEntry()
         }
     }
 }

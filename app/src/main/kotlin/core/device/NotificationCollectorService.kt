@@ -19,10 +19,40 @@ import domain.model.Ledger
 import domain.model.currencyAmount
 
 class NotificationCollectorService : NotificationListenerService() {
+    companion object {
+        @Volatile private var activeService: NotificationCollectorService? = null
+        fun clearSystemNotificationDrawer(): Boolean = runCatching {
+            val service = activeService ?: return false
+            service.cancelAllNotifications()
+            true
+        }.getOrDefault(false)
+    }
+
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        activeService = this
+    }
+
+    override fun onListenerDisconnected() {
+        if (activeService === this) activeService = null
+        super.onListenerDisconnected()
+    }
+
+    override fun onDestroy() {
+        if (activeService === this) activeService = null
+        super.onDestroy()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val notification: Notification = sbn.notification
         if (notification.flags and Notification.FLAG_ONGOING_EVENT != 0) return
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
+        val store = Store.of(this)
+        val packageName = sbn.packageName
+        if (store.notificationCleanupEnabled && packageName in store.notificationCleanupPackages && packageName !in store.notificationCleanupKeepPackages) {
+            runCatching { cancelNotification(sbn.key) }
+        }
+        if (!store.notificationCaptureEnabled || packageName !in store.notificationCapturePackages) return
         val extras = notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
@@ -33,8 +63,7 @@ class NotificationCollectorService : NotificationListenerService() {
         val bodies = listOf(text, bigText).plus(lines).filter { it.isNotBlank() }.distinct()
         if (title.isBlank() && bodies.isEmpty()) return
         val combined = bodies.joinToString("\n")
-        val store = Store.of(this)
-        store.addNotification(sbn.packageName, title, combined)
+        store.addNotification(sbn.packageName, title, combined, sbn.postTime)
         val parsed = WalletTxParser.parseAll(
             context = this,
             source = "notification",

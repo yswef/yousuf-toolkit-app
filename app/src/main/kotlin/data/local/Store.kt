@@ -110,6 +110,18 @@ class Store(context: Context) {
         private set
     var notifications by mutableStateOf<List<NotifEntry>>(emptyList())
         private set
+    var notificationCaptureEnabled by mutableStateOf(false)
+        private set
+    var notificationCapturePackages by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var notificationCleanupEnabled by mutableStateOf(false)
+        private set
+    var notificationCleanupPackages by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var notificationCleanupKeepPackages by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var favoriteNotificationIds by mutableStateOf<Set<Long>>(emptySet())
+        private set
     var vault by mutableStateOf<List<VaultNote>>(emptyList())
         private set
     var blockedApps by mutableStateOf<Set<String>>(emptySet())
@@ -384,24 +396,55 @@ class Store(context: Context) {
         return true
     }
 
-    fun addNotification(pkg: String, title: String, text: String) {
-        if (title.isBlank() && text.isBlank()) return
-        notifications = (
-            listOf(
-                NotifEntry(
-                    nextId(),
-                    pkg,
-                    title.take(160),
-                    text.take(400),
-                    System.currentTimeMillis()
-                )
-            ) + notifications
-            ).take(200)
+    fun setNotificationCaptureEnabled(enabled: Boolean) { notificationCaptureEnabled = enabled; save() }
+
+    fun toggleNotificationCapturePackage(pkg: String) {
+        notificationCapturePackages = if (pkg in notificationCapturePackages) notificationCapturePackages - pkg else notificationCapturePackages + pkg
         save()
     }
 
-    fun clearNotifications() {
-        notifications = emptyList()
+    fun setNotificationCleanupEnabled(enabled: Boolean) { notificationCleanupEnabled = enabled; save() }
+
+    fun toggleNotificationCleanupPackage(pkg: String) {
+        notificationCleanupPackages = if (pkg in notificationCleanupPackages) notificationCleanupPackages - pkg else notificationCleanupPackages + pkg
+        save()
+    }
+
+    fun toggleNotificationCleanupKeepPackage(pkg: String) {
+        notificationCleanupKeepPackages = if (pkg in notificationCleanupKeepPackages) notificationCleanupKeepPackages - pkg else notificationCleanupKeepPackages + pkg
+        save()
+    }
+
+    fun addNotification(pkg: String, title: String, text: String, at: Long = System.currentTimeMillis()) {
+        if (title.isBlank() && text.isBlank()) return
+        notifications = (listOf(NotifEntry(nextId(), pkg, title.take(160), text.take(400), at)) + notifications).take(500)
+        favoriteNotificationIds = favoriteNotificationIds.intersect(notifications.map { it.id }.toSet())
+        save()
+    }
+
+    fun toggleFavoriteNotification(id: Long) {
+        favoriteNotificationIds = if (id in favoriteNotificationIds) favoriteNotificationIds - id else favoriteNotificationIds + id
+        save()
+    }
+
+    fun deleteNotification(id: Long) {
+        notifications = notifications.filterNot { it.id == id }
+        favoriteNotificationIds = favoriteNotificationIds - id
+        save()
+    }
+
+    fun clearOldNotifications(days: Int = 30): Int {
+        val cutoff = System.currentTimeMillis() - days.coerceAtLeast(1) * 86_400_000L
+        val before = notifications.size
+        notifications = notifications.filter { it.at >= cutoff || it.id in favoriteNotificationIds }
+        favoriteNotificationIds = favoriteNotificationIds.intersect(notifications.map { it.id }.toSet())
+        save()
+        return before - notifications.size
+    }
+
+    fun clearNotifications(keepFavorites: Boolean = false) {
+        notifications = if (keepFavorites) notifications.filter { it.id in favoriteNotificationIds } else emptyList()
+        favoriteNotificationIds = favoriteNotificationIds.intersect(notifications.map { it.id }.toSet())
         save()
     }
 
@@ -1684,6 +1727,12 @@ class Store(context: Context) {
                 })
             }
         })
+        root.put("notificationCaptureEnabled", notificationCaptureEnabled)
+        root.put("notificationCapturePackages", JSONArray(notificationCapturePackages.toList()))
+        root.put("notificationCleanupEnabled", notificationCleanupEnabled)
+        root.put("notificationCleanupPackages", JSONArray(notificationCleanupPackages.toList()))
+        root.put("notificationCleanupKeepPackages", JSONArray(notificationCleanupKeepPackages.toList()))
+        root.put("favoriteNotificationIds", JSONArray().apply { favoriteNotificationIds.forEach { put(it) } })
         root.put("vault", JSONArray().apply {
             vault.forEach { v ->
                 put(JSONObject().apply {
@@ -1998,6 +2047,12 @@ class Store(context: Context) {
                     at = it.optLong("at")
                 )
             }
+            notificationCaptureEnabled = root.optBoolean("notificationCaptureEnabled", false)
+            notificationCapturePackages = root.optJSONArray("notificationCapturePackages").strings().toSet()
+            notificationCleanupEnabled = root.optBoolean("notificationCleanupEnabled", false)
+            notificationCleanupPackages = root.optJSONArray("notificationCleanupPackages").strings().toSet()
+            notificationCleanupKeepPackages = root.optJSONArray("notificationCleanupKeepPackages").strings().toSet()
+            favoriteNotificationIds = root.optJSONArray("favoriteNotificationIds").let { array -> (0 until (array?.length() ?: 0)).map { index -> array?.optLong(index) ?: 0L }.filter { it > 0L }.toSet() }
             vault = root.optJSONArray("vault").mapObjects {
                 VaultNote(
                     id = it.optLong("id"),
