@@ -177,7 +177,7 @@ fun FileManagerScreen(onBack: () -> Unit) {
             runCatching {
                 val info = context.packageManager.getApplicationInfo(pkg, 0)
                 val sourceFiles = listOf(info.sourceDir) + info.splitSourceDirs.orEmpty()
-                val copied = withContext(Dispatchers.IO) {
+                val copied: List<File> = withContext(Dispatchers.IO) {
                     val dir = File(context.cacheDir, "shared/apps").apply { mkdirs() }
                     dir.listFiles()?.forEach { it.delete() }
                     sourceFiles.mapIndexed { index, path ->
