@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -144,6 +145,7 @@ fun FileManagerScreen(onBack: () -> Unit) {
                         val shareDir = File(context.cacheDir, "shared").apply { mkdirs() }
                         val zip = File(shareDir, "${file.name.replace(Regex("[^A-Za-z0-9._-]"), "_")}-${System.currentTimeMillis()}.zip")
                         zipFolder(file, zip)
+                        zip
                     } else file
                 }
                 val mime = if (file.isDirectory) "application/zip" else MimeTypeMap.getSingleton().getMimeTypeFromExtension(file.extension.lowercase()) ?: "*/*"
