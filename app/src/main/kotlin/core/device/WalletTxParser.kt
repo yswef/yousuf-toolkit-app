@@ -95,6 +95,7 @@ object WalletTxParser {
         val balanceRegex = Regex(
             """(?:${rules.balanceWords.joinToString("|") { Regex.escape(it) }})\s*:?\s*([\d,]+(?:\.\d+)?)"""
         )
+        parseOwnAccountCurrencyTransfer(rules, source, sender, title, normalized, at)?.let { return listOf(it) }
         val matches = amountRegex.findAll(normalized).toList()
         if (matches.isEmpty()) return emptyList()
         return matches.mapIndexed { index, match ->
@@ -111,6 +112,52 @@ object WalletTxParser {
                 at = at
             )
         }.filterNotNull()
+    }
+
+    private fun parseOwnAccountCurrencyTransfer(
+        rules: WalletRules,
+        source: String,
+        sender: String,
+        title: String,
+        text: String,
+        at: Long
+    ): SmsMoney? {
+        val ownTransfer = listOf("تحويل بين حساباتي", "تحويل بين الحسابات").any { text.contains(it, true) }
+        if (!ownTransfer || (source == "notification" && rules.sources.none { text.contains(it, true) || sender.contains(it, true) })) return null
+        val tokenRegex = Regex("""([\\d,]+(?:\\.\\d+)?)\\s*(ر\\s*\\.\\s*[يس]|ريال\\s+(?:يمني|سعودي)|YER|SAR)""", RegexOption.IGNORE_CASE)
+        val tokens = tokenRegex.findAll(text).mapNotNull { match ->
+            val amount = match.groupValues[1].replace(",", "").toDoubleOrNull() ?: return@mapNotNull null
+            val currencyText = match.groupValues[2].replace(" ", "").lowercase()
+            val currency = when {
+                currencyText.contains("س") || currencyText == "sar" || currencyText.contains("سعودي") -> "SAR"
+                else -> "YER"
+            }
+            val prefix = text.substring((match.range.first - 16).coerceAtLeast(0), match.range.first)
+            if (Regex("رصيد|الرصيد|رص\\s*:?").containsMatchIn(prefix)) null else Triple(amount, currency, match.range)
+        }.toList()
+        if (tokens.size < 2) return null
+        val sourceIndex = tokens.indices.firstOrNull { i -> tokens.drop(i + 1).any { it.second != tokens[i].second } } ?: return null
+        val sourceToken = tokens[sourceIndex]
+        val targetToken = tokens.drop(sourceIndex + 1).firstOrNull { it.second != sourceToken.second } ?: return null
+        if (sourceToken.first <= 0.0 || targetToken.first <= 0.0) return null
+        val key = String.format(Locale.US, "wallet-transfer:%s:%.2f:%s:%.2f:%d", sourceToken.second, sourceToken.first, targetToken.second, targetToken.first, at / 86_400_000L)
+        return SmsMoney(
+            key = key,
+            sender = sender,
+            body = text.trim().take(400),
+            amount = sourceToken.first,
+            balance = null,
+            income = false,
+            at = at,
+            title = title.trim().take(120),
+            note = text.trim().take(rules.maxNoteChars),
+            category = "uncategorized",
+            source = source,
+            currency = sourceToken.second,
+            transferBetweenAccounts = true,
+            transferReceivedAmount = targetToken.first,
+            transferTargetCurrency = targetToken.second
+        )
     }
 
     private fun parseSegment(
