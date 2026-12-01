@@ -7,6 +7,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
@@ -16,25 +18,69 @@ import core.navigation.Routes
 import core.widget.WidgetRouter
 import data.local.Store
 import domain.model.Ledger
+import domain.model.NotificationRule
 import domain.model.currencyAmount
 
 class NotificationCollectorService : NotificationListenerService() {
+    companion object {
+        @Volatile private var activeService: NotificationCollectorService? = null
+        fun clearSystemNotificationDrawer(): Boolean = runCatching {
+            val service = activeService ?: return false
+            service.cancelAllNotifications()
+            true
+        }.getOrDefault(false)
+    }
+
+    override fun onListenerConnected() {
+        super.onListenerConnected()
+        activeService = this
+    }
+
+    override fun onListenerDisconnected() {
+        if (activeService === this) activeService = null
+        super.onListenerDisconnected()
+    }
+
+    override fun onDestroy() {
+        if (activeService === this) activeService = null
+        super.onDestroy()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val notification: Notification = sbn.notification
         if (notification.flags and Notification.FLAG_ONGOING_EVENT != 0) return
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
+        val store = Store.of(this)
+        val packageName = sbn.packageName
+        val captureSelected = store.notificationCaptureEnabled && packageName in store.notificationCapturePackages
         val extras = notification.extras
         val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
         val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString().orEmpty()
-        val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)
-            ?.map { it?.toString().orEmpty() }
-            .orEmpty()
+        val lines = extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.map { it?.toString().orEmpty() }.orEmpty()
         val bodies = listOf(text, bigText).plus(lines).filter { it.isNotBlank() }.distinct()
-        if (title.isBlank() && bodies.isEmpty()) return
         val combined = bodies.joinToString("\n")
-        val store = Store.of(this)
-        store.addNotification(sbn.packageName, title, combined)
+        val rule = if (captureSelected && (title.isNotBlank() || combined.isNotBlank())) store.matchingNotificationRule(packageName, title, combined) else null
+
+        val cleanerMatches = store.notificationCleanupEnabled &&
+            packageName in store.notificationCleanupPackages &&
+            packageName !in store.notificationCleanupKeepPackages &&
+            rule?.action != "keep"
+        if (cleanerMatches) runCatching { cancelNotification(sbn.key) }
+        if (!captureSelected || (title.isBlank() && combined.isBlank())) return
+
+        if (rule?.action == "discard") {
+            runCatching { cancelNotification(sbn.key) }
+            return
+        }
+        if (rule?.action == "learn") {
+            val learningTitle = listOf(title, combined).filter { it.isNotBlank() }.joinToString(" — ").take(180)
+            store.addLearn(learningTitle, 10)
+            runCatching { cancelNotification(sbn.key) }
+        }
+
+        val entry = store.addNotification(sbn.packageName, title, combined, sbn.postTime, favorite = rule?.action == "favorite")
+        if (rule?.action == "favorite" && entry != null) postFavoriteNotification(rule, title, combined)
         val parsed = WalletTxParser.parseAll(
             context = this,
             source = "notification",
@@ -44,6 +90,31 @@ class NotificationCollectorService : NotificationListenerService() {
             at = sbn.postTime
         )
         store.importSmsDetailed(parsed).forEach(::postRecordedTransaction)
+    }
+
+    private fun postFavoriteNotification(rule: NotificationRule, title: String, text: String) {
+        runCatching {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val mayBypassDnd = Build.VERSION.SDK_INT >= 23 && manager.isNotificationPolicyAccessGranted && rule.bypassDnd
+            val channelId = "notification-rule-${rule.id}-${rule.soundUri.hashCode()}-${if (mayBypassDnd) "dnd" else "normal"}"
+            if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(channelId) == null) {
+                val attributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                val channel = NotificationChannel(channelId, "تنبيه مميز · ${rule.keyword}", NotificationManager.IMPORTANCE_HIGH).apply {
+                    enableVibration(true)
+                    if (rule.soundUri.isNotBlank()) setSound(Uri.parse(rule.soundUri), attributes)
+                    if (mayBypassDnd) setBypassDnd(true)
+                }
+                manager.createNotificationChannel(channel)
+            }
+            val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channelId) else Notification.Builder(this)
+            manager.notify((rule.id % Int.MAX_VALUE).toInt().coerceAtLeast(1), builder
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title.ifBlank { "إشعار مميز" })
+                .setContentText(text.take(180))
+                .setAutoCancel(true)
+                .build())
+        }
     }
 
     private fun postRecordedTransaction(entry: Ledger) {

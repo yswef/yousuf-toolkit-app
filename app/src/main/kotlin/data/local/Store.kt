@@ -29,6 +29,7 @@ import domain.model.LearningPlan
 import domain.model.LearningPlanDraft
 import domain.model.Ledger
 import domain.model.NotifEntry
+import domain.model.NotificationRule
 import domain.model.Priority
 import domain.model.ScreenshotItem
 import domain.model.SleepLog
@@ -109,6 +110,22 @@ class Store(context: Context) {
     var wallets by mutableStateOf<List<Wallet>>(emptyList())
         private set
     var notifications by mutableStateOf<List<NotifEntry>>(emptyList())
+        private set
+    var notificationCaptureEnabled by mutableStateOf(false)
+        private set
+    var usageStatusEnabled by mutableStateOf(false)
+        private set
+    var notificationCapturePackages by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var notificationCleanupEnabled by mutableStateOf(false)
+        private set
+    var notificationCleanupPackages by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var notificationCleanupKeepPackages by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var favoriteNotificationIds by mutableStateOf<Set<Long>>(emptySet())
+        private set
+    var notificationRules by mutableStateOf<List<NotificationRule>>(emptyList())
         private set
     var vault by mutableStateOf<List<VaultNote>>(emptyList())
         private set
@@ -384,24 +401,79 @@ class Store(context: Context) {
         return true
     }
 
-    fun addNotification(pkg: String, title: String, text: String) {
-        if (title.isBlank() && text.isBlank()) return
-        notifications = (
-            listOf(
-                NotifEntry(
-                    nextId(),
-                    pkg,
-                    title.take(160),
-                    text.take(400),
-                    System.currentTimeMillis()
-                )
-            ) + notifications
-            ).take(200)
+    fun updateNotificationCaptureEnabled(enabled: Boolean) { notificationCaptureEnabled = enabled; save() }
+    fun updateUsageStatusEnabled(enabled: Boolean) { usageStatusEnabled = enabled; save() }
+
+    fun toggleNotificationCapturePackage(pkg: String) {
+        notificationCapturePackages = if (pkg in notificationCapturePackages) notificationCapturePackages - pkg else notificationCapturePackages + pkg
         save()
     }
 
-    fun clearNotifications() {
-        notifications = emptyList()
+    fun updateNotificationCleanupEnabled(enabled: Boolean) { notificationCleanupEnabled = enabled; save() }
+
+    fun toggleNotificationCleanupPackage(pkg: String) {
+        notificationCleanupPackages = if (pkg in notificationCleanupPackages) notificationCleanupPackages - pkg else notificationCleanupPackages + pkg
+        save()
+    }
+
+    fun toggleNotificationCleanupKeepPackage(pkg: String) {
+        notificationCleanupKeepPackages = if (pkg in notificationCleanupKeepPackages) notificationCleanupKeepPackages - pkg else notificationCleanupKeepPackages + pkg
+        save()
+    }
+
+    fun addNotification(pkg: String, title: String, text: String, at: Long = System.currentTimeMillis(), favorite: Boolean = false): NotifEntry? {
+        if (title.isBlank() && text.isBlank()) return null
+        val row = NotifEntry(nextId(), pkg, title.take(160), text.take(400), at)
+        notifications = (listOf(row) + notifications).take(500)
+        favoriteNotificationIds = (if (favorite) favoriteNotificationIds + row.id else favoriteNotificationIds).intersect(notifications.map { it.id }.toSet())
+        save()
+        return row
+    }
+
+    fun addNotificationRule(packageName: String, keyword: String, action: String, soundUri: String = "", bypassDnd: Boolean = false) {
+        val safeAction = action.takeIf { it in setOf("favorite", "learn", "discard", "keep") } ?: return
+        if (keyword.isBlank()) return
+        val existing = notificationRules.firstOrNull { it.packageName == packageName && it.keyword.equals(keyword.trim(), true) }
+        val rule = NotificationRule(existing?.id ?: nextId(), packageName, keyword.trim().take(100), safeAction, soundUri.take(500), bypassDnd)
+        notificationRules = listOf(rule) + notificationRules.filterNot { it.id == rule.id }
+        save()
+    }
+
+    fun deleteNotificationRule(id: Long) {
+        notificationRules = notificationRules.filterNot { it.id == id }
+        save()
+    }
+
+    fun matchingNotificationRule(pkg: String, title: String, text: String): NotificationRule? {
+        val content = "$title $text"
+        return notificationRules.firstOrNull { rule ->
+            (rule.packageName.isBlank() || rule.packageName == pkg) && content.contains(rule.keyword, ignoreCase = true)
+        }
+    }
+
+    fun toggleFavoriteNotification(id: Long) {
+        favoriteNotificationIds = if (id in favoriteNotificationIds) favoriteNotificationIds - id else favoriteNotificationIds + id
+        save()
+    }
+
+    fun deleteNotification(id: Long) {
+        notifications = notifications.filterNot { it.id == id }
+        favoriteNotificationIds = favoriteNotificationIds - id
+        save()
+    }
+
+    fun clearOldNotifications(days: Int = 30): Int {
+        val cutoff = System.currentTimeMillis() - days.coerceAtLeast(1) * 86_400_000L
+        val before = notifications.size
+        notifications = notifications.filter { it.at >= cutoff || it.id in favoriteNotificationIds }
+        favoriteNotificationIds = favoriteNotificationIds.intersect(notifications.map { it.id }.toSet())
+        save()
+        return before - notifications.size
+    }
+
+    fun clearNotifications(keepFavorites: Boolean = false) {
+        notifications = if (keepFavorites) notifications.filter { it.id in favoriteNotificationIds } else emptyList()
+        favoriteNotificationIds = favoriteNotificationIds.intersect(notifications.map { it.id }.toSet())
         save()
     }
 
@@ -1684,6 +1756,16 @@ class Store(context: Context) {
                 })
             }
         })
+        root.put("notificationCaptureEnabled", notificationCaptureEnabled)
+        root.put("usageStatusEnabled", usageStatusEnabled)
+        root.put("notificationCapturePackages", JSONArray(notificationCapturePackages.toList()))
+        root.put("notificationCleanupEnabled", notificationCleanupEnabled)
+        root.put("notificationCleanupPackages", JSONArray(notificationCleanupPackages.toList()))
+        root.put("notificationCleanupKeepPackages", JSONArray(notificationCleanupKeepPackages.toList()))
+        root.put("favoriteNotificationIds", JSONArray().apply { favoriteNotificationIds.forEach { put(it) } })
+        root.put("notificationRules", JSONArray().apply { notificationRules.forEach { rule -> put(JSONObject().apply {
+            put("id", rule.id); put("packageName", rule.packageName); put("keyword", rule.keyword); put("action", rule.action); put("soundUri", rule.soundUri); put("bypassDnd", rule.bypassDnd)
+        }) } })
         root.put("vault", JSONArray().apply {
             vault.forEach { v ->
                 put(JSONObject().apply {
@@ -1997,6 +2079,16 @@ class Store(context: Context) {
                     text = it.optString("text"),
                     at = it.optLong("at")
                 )
+            }
+            notificationCaptureEnabled = root.optBoolean("notificationCaptureEnabled", false)
+            usageStatusEnabled = root.optBoolean("usageStatusEnabled", false)
+            notificationCapturePackages = root.optJSONArray("notificationCapturePackages").strings().toSet()
+            notificationCleanupEnabled = root.optBoolean("notificationCleanupEnabled", false)
+            notificationCleanupPackages = root.optJSONArray("notificationCleanupPackages").strings().toSet()
+            notificationCleanupKeepPackages = root.optJSONArray("notificationCleanupKeepPackages").strings().toSet()
+            favoriteNotificationIds = root.optJSONArray("favoriteNotificationIds").let { array -> (0 until (array?.length() ?: 0)).map { index -> array?.optLong(index) ?: 0L }.filter { it > 0L }.toSet() }
+            notificationRules = root.optJSONArray("notificationRules").mapObjects {
+                NotificationRule(it.optLong("id"), it.optString("packageName"), it.optString("keyword"), it.optString("action"), it.optString("soundUri"), it.optBoolean("bypassDnd", false))
             }
             vault = root.optJSONArray("vault").mapObjects {
                 VaultNote(
