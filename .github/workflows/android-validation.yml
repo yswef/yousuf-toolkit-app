@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   validate:
@@ -28,7 +29,18 @@ jobs:
           fi
           echo "android.builder.sdkDownload=true" >> "$HOME/.gradle/gradle.properties"
       - name: Run unit tests and release compilation
-        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon testDebugUnitTest assembleRelease 2>&1 | tee build.log
+      - name: Report build failure to PR
+        if: failure() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          tail -n 120 build.log > /tmp/build-failure.txt
+          { echo '### Android validation failure'; echo '```text'; cat /tmp/build-failure.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PR_NUMBER" --body-file /tmp/build-failure.txt || true
       - name: Upload build diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
