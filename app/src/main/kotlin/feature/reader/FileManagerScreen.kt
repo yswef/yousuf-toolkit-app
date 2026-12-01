@@ -10,6 +10,7 @@ import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.os.Environment
+import android.os.Build
 import android.webkit.MimeTypeMap
 import android.os.ParcelFileDescriptor
 import android.provider.Settings
@@ -32,12 +33,14 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +49,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.input.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -55,6 +60,8 @@ import core.design.InfoCard
 import core.design.InfoTone
 import core.design.ScreenScaffold
 import core.design.V3Chip
+import core.device.LanShareManager
+import core.device.NearbySharePeer
 import core.files.FileItem
 import core.files.FileManager
 import core.files.SortMode
@@ -69,7 +76,13 @@ import java.util.zip.ZipOutputStream
 fun FileManagerScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val lanShare = remember(context) { LanShareManager(context) }
+    var nearbyFile by remember { mutableStateOf<File?>(null) }
+    var nearbyFileTemporary by remember { mutableStateOf(false) }
+    var selectedPeer by remember { mutableStateOf<NearbySharePeer?>(null) }
+    var nearbyCode by remember { mutableStateOf("") }
     var tab by remember { mutableStateOf(0) }
+    DisposableEffect(lanShare) { onDispose { lanShare.close() } }
     var granted by remember { mutableStateOf(canReadFiles()) }
     var root by remember { mutableStateOf(runCatching { Environment.getExternalStorageDirectory() }.getOrNull() ?: context.filesDir) }
     var current by remember { mutableStateOf(root) }
@@ -179,6 +192,42 @@ fun FileManagerScreen(onBack: () -> Unit) {
         }
     }
 
+    fun openNearbyShare(file: File, temporary: Boolean = false) {
+        nearbyFileTemporary = temporary
+        nearbyFile = file
+        selectedPeer = null
+        nearbyCode = ""
+        if (lanShare.peers.isEmpty()) {
+            status = "جارٍ اكتشاف جهاز الاستقبال على الشبكة المحلية…"
+            lanShare.discover(scope)
+        }
+    }
+
+    fun shareApplicationNearby(pkg: String, label: String) {
+        showAppPicker = false
+        scope.launch {
+            shareBusy = true
+            status = "جارٍ تجهيز APK للإرسال القريب…"
+            runCatching {
+                val archive = withContext(Dispatchers.IO) {
+                    val info = context.packageManager.getApplicationInfo(pkg, 0)
+                    val folder = File(context.cacheDir, "shared/apps").apply { mkdirs() }
+                    folder.listFiles()?.forEach { it.delete() }
+                    val sources = listOf(info.sourceDir) + info.splitSourceDirs.orEmpty()
+                    sources.forEachIndexed { index, path ->
+                        val suffix = if (index == 0) "base" else "split$index"
+                        File(folder, "${label.replace(Regex("[^A-Za-z0-9._-]"), "_")}-$suffix.apk").also { File(path).copyTo(it, overwrite = true) }
+                    }
+                    val zip = File(context.cacheDir, "shared/${label.replace(Regex("[^A-Za-z0-9._-]"), "_")}-${System.currentTimeMillis()}.zip")
+                    zipFolder(folder, zip)
+                    zip
+                }
+                openNearbyShare(archive, temporary = true)
+            }.onFailure { status = "تعذّر تجهيز APK: ${it.message.orEmpty()}" }
+            shareBusy = false
+        }
+    }
+
     if (!granted) {
         ScreenScaffold(title = stringResource(R.string.files_title), onBack = onBack) { padding ->
             Column(Modifier.fillMaxSize().padding(padding).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -212,9 +261,21 @@ fun FileManagerScreen(onBack: () -> Unit) {
                         showAppPicker = true
                     }
                 }, enabled = !shareBusy) { Text("مشاركة تطبيق APK") }
+                OutlinedButton(onClick = {
+                    if (lanShare.receiving) lanShare.stopReceiving() else lanShare.startReceiving(scope, Build.MODEL.ifBlank { "Android device" })
+                }) { Text(if (lanShare.receiving) "إيقاف الاستقبال" else "استقبال عبر Wi-Fi") }
                 if (shareBusy) CircularProgressIndicator(modifier = Modifier.height(32.dp))
             }
-            Text("تُرسل الملفات والمجلدات المضغوطة عبر قائمة مشاركة Android؛ الإرسال المباشر عبر Wi‑Fi إلى جهاز قريب سيأتي كمرحلة لاحقة.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                OutlinedButton(onClick = { lanShare.discover(scope) }) { Text("اكتشاف أجهزة قريبة") }
+                if (lanShare.receiving) Text("رمز الجلسة: ${lanShare.receiveCode}", style = MaterialTheme.typography.titleSmall)
+            }
+            lanShare.peers.forEach { peer ->
+                TextButton(onClick = { selectedPeer = peer; status = "الجهاز المحدد: ${peer.name}" }) { Text("${peer.name} · ${peer.host}") }
+            }
+            if (lanShare.status.isNotBlank()) Text(lanShare.status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            if (lanShare.progress > 0f && lanShare.progress < 1f) LinearProgressIndicator(progress = { lanShare.progress }, modifier = Modifier.fillMaxWidth())
+            Text("الإرسال القريب مشفّر ويتطلب موافقة المستقبِل ورمز جلسة مؤقتاً. يمكن كذلك استخدام قائمة مشاركة Android.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(value = query, onValueChange = { query = it }, singleLine = true, modifier = Modifier.fillMaxWidth())
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SortMode.entries.forEach { mode ->
@@ -257,7 +318,8 @@ fun FileManagerScreen(onBack: () -> Unit) {
                             item = item,
                             grid = grid,
                             onClick = { if (item.isDir) current = item.file else openFile(item.file) },
-                            onShare = { shareFileOrFolder(item.file) }
+                            onShare = { shareFileOrFolder(item.file) },
+                            onNearbyShare = { openNearbyShare(item.file) }
                         )
                         if (item.isDir) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -275,7 +337,7 @@ fun FileManagerScreen(onBack: () -> Unit) {
                         FileRow(item, false, onClick = {
                             openFile(item.file)
                             tab = 2
-                        }, onShare = { shareFileOrFolder(item.file) })
+                        }, onShare = { shareFileOrFolder(item.file) }, onNearbyShare = { openNearbyShare(item.file) })
                     }
                 }
             } else {
@@ -325,6 +387,64 @@ fun FileManagerScreen(onBack: () -> Unit) {
             if (status.isNotBlank()) InfoCard(text = status, tone = InfoTone.INFO)
         }
     }
+    if (nearbyFile != null) {
+        AlertDialog(
+            onDismissRequest = { nearbyFile = null; selectedPeer = null },
+            title = { Text("إرسال قريب عبر Wi‑Fi") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val peer = selectedPeer
+                    if (peer == null) {
+                        Text("اختر جهازاً مستعداً للاستقبال.")
+                        if (lanShare.peers.isEmpty()) TextButton(onClick = { lanShare.discover(scope) }) { Text("بحث مجدداً") }
+                        LazyColumn(Modifier.height(280.dp)) {
+                            items(lanShare.peers, key = { "${it.host}:${it.port}" }) { found ->
+                                TextButton(onClick = { selectedPeer = found }, modifier = Modifier.fillMaxWidth()) { Text("${found.name} · ${found.host}") }
+                            }
+                        }
+                    } else {
+                        Text("إرسال إلى ${peer.name} · أدخل رمز الجلسة الظاهر على جهاز الاستقبال.")
+                        OutlinedTextField(value = nearbyCode, onValueChange = { nearbyCode = it.mapNotNull { char -> char.digitToIntOrNull()?.digitToChar() }.joinToString("").take(12) }, label = { Text("رمز الاستقبال") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                        TextButton(onClick = { selectedPeer = null }) { Text("اختيار جهاز آخر") }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = selectedPeer != null && nearbyCode.length == 12, onClick = {
+                    val source = nearbyFile ?: return@TextButton
+                    val destinationPeer = selectedPeer ?: return@TextButton
+                    scope.launch {
+                        shareBusy = true
+                        val prepared = withContext(Dispatchers.IO) {
+                            if (source.isDirectory) {
+                                val output = File(context.cacheDir, "shared/${source.name.replace(Regex("[^A-Za-z0-9._-]"), "_")}-${System.currentTimeMillis()}.zip")
+                                output.parentFile?.mkdirs()
+                                zipFolder(source, output)
+                                output
+                            } else source
+                        }
+                        val sent = lanShare.sendFile(destinationPeer, prepared, nearbyCode)
+                        status = lanShare.status
+                        if (source.isDirectory || (nearbyFileTemporary && sent)) prepared.delete()
+                        nearbyFileTemporary = false
+                        nearbyFile = null
+                        selectedPeer = null
+                        shareBusy = false
+                    }
+                }) { Text("إرسال مشفّر") }
+            },
+            dismissButton = { TextButton(onClick = { nearbyFile = null; selectedPeer = null }) { Text("إلغاء") } }
+        )
+    }
+    lanShare.incomingOffer?.let { offer ->
+        AlertDialog(
+            onDismissRequest = { lanShare.acceptOffer(false) },
+            title = { Text("طلب استقبال ملف") },
+            text = { Text("${offer.sender} يريد إرسال ${offer.fileName} (${android.text.format.Formatter.formatFileSize(context, offer.size)}). وافق فقط إذا كنت تنتظر هذا النقل.") },
+            confirmButton = { TextButton(onClick = { lanShare.acceptOffer(true) }) { Text("قبول") } },
+            dismissButton = { TextButton(onClick = { lanShare.acceptOffer(false) }) { Text("رفض") } }
+        )
+    }
     if (showAppPicker) {
         AlertDialog(
             onDismissRequest = { showAppPicker = false },
@@ -332,8 +452,9 @@ fun FileManagerScreen(onBack: () -> Unit) {
             text = {
                 LazyColumn(Modifier.height(420.dp)) {
                     items(installedApps, key = { it.first }) { (pkg, label) ->
-                        TextButton(onClick = { shareApplication(pkg, label) }, modifier = Modifier.fillMaxWidth()) {
-                            Text("$label · مشاركة ملف التثبيت", maxLines = 2)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            TextButton(onClick = { shareApplication(pkg, label) }, modifier = Modifier.weight(1f)) { Text("$label · مشاركة APK", maxLines = 2) }
+                            TextButton(onClick = { shareApplicationNearby(pkg, label) }) { Text("قريب") }
                         }
                     }
                 }
@@ -344,7 +465,7 @@ fun FileManagerScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun FileRow(item: FileItem, grid: Boolean, onClick: () -> Unit, onShare: () -> Unit) {
+private fun FileRow(item: FileItem, grid: Boolean, onClick: () -> Unit, onShare: () -> Unit, onNearbyShare: () -> Unit) {
     Card(Modifier.fillMaxWidth().then(if (grid) Modifier.height(90.dp) else Modifier)) {
         Row(Modifier.padding(12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Column(Modifier.weight(1f).clickable(onClick = onClick)) {
@@ -354,7 +475,10 @@ private fun FileRow(item: FileItem, grid: Boolean, onClick: () -> Unit, onShare:
                     style = MaterialTheme.typography.labelSmall
                 )
             }
-            TextButton(onClick = onShare) { Text("مشاركة") }
+            Column {
+                TextButton(onClick = onShare) { Text("مشاركة") }
+                TextButton(onClick = onNearbyShare) { Text("إرسال قريب") }
+            }
         }
     }
 }

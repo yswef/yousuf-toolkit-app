@@ -1,10 +1,15 @@
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.device
 
+import android.Manifest
 import android.app.TimePickerDialog
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,6 +30,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,6 +70,7 @@ import core.design.ToggleRow
 import core.device.Access
 import core.device.AppUsage
 import core.device.NotificationCollectorService
+import core.device.UsageStatusNotifier
 import domain.model.expandCurrencyAbbreviations
 import core.net.Api
 import core.net.authError
@@ -363,7 +370,26 @@ private fun NotificationsTab(store: Store) {
     var keepPicker by remember { mutableStateOf(false) }
     var filterPicker by remember { mutableStateOf(false) }
     var confirmClearShade by remember { mutableStateOf(false) }
+    var showRuleManager by remember { mutableStateOf(false) }
+    var showRulePackagePicker by remember { mutableStateOf(false) }
+    var ruleKeyword by remember { mutableStateOf("") }
+    var rulePackage by remember { mutableStateOf("") }
+    var ruleAction by remember { mutableStateOf("favorite") }
+    var ruleSoundUri by remember { mutableStateOf("") }
+    var ruleBypassDnd by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
+    val soundPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            ruleSoundUri = uri.toString()
+        }
+    }
+    val usageNotificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted && AppUsage.hasAccess(context)) {
+            store.updateUsageStatusEnabled(true)
+            UsageStatusNotifier.enable(context)
+        } else status = "يحتاج ملخص الاستخدام إلى إذن الإشعارات وإحصاءات الاستخدام."
+    }
 
     LaunchedEffect(Unit) { apps = withContext(Dispatchers.IO) { Access.installedApps(context) } }
 
@@ -393,6 +419,25 @@ private fun NotificationsTab(store: Store) {
             }
         }
         ToggleRow(
+            title = "إظهار ملخص الاستخدام أعلى الإشعارات",
+            subtitle = "إشعار دائم يحدّث وقت استخدام اليوم وبيانات التطبيق والبطارية كل 15 دقيقة.",
+            checked = store.usageStatusEnabled,
+            onChange = { enabled ->
+                if (!enabled) {
+                    store.updateUsageStatusEnabled(false)
+                    UsageStatusNotifier.disable(context)
+                } else if (!AppUsage.hasAccess(context)) {
+                    status = "امنح إذن إحصاءات الاستخدام ثم فعّل هذا الخيار مرة أخرى."
+                    context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                } else if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    usageNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else {
+                    store.updateUsageStatusEnabled(true)
+                    UsageStatusNotifier.enable(context)
+                }
+            }
+        )
+        ToggleRow(
             title = "تنظيف درج الإشعارات تلقائياً",
             subtitle = "سيُسحب إشعار التطبيقات المختارة عند وصوله. لا تعمل الميزة إلا بعد تفعيلها صراحةً.",
             checked = store.notificationCleanupEnabled,
@@ -406,7 +451,8 @@ private fun NotificationsTab(store: Store) {
                 Text("استثناءات (${store.notificationCleanupKeepPackages.size})")
             }
         }
-        Text("الإشعارات المحفوظة", Modifier.padding(start = 16.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
+        TextButton(onClick = { showRuleManager = true }, modifier = Modifier.padding(horizontal = 12.dp)) { Text("قواعد القنوات والأشخاص (${store.notificationRules.size})") }
+        Text("الإشعارات المحفوظة",  Modifier.padding(start = 16.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             TextButton(onClick = { status = "تم حذف ${store.clearOldNotifications(30)} إشعاراً أقدم من 30 يوماً." }) { Text("تنظيف الأقدم من 30 يوماً") }
             TextButton(onClick = { store.clearNotifications(keepFavorites = true); status = "حُذفت الإشعارات غير المفضلة." }, enabled = store.notifications.any { it.id !in store.favoriteNotificationIds }) { Text("حذف غير المفضلة") }
@@ -467,6 +513,51 @@ private fun NotificationsTab(store: Store) {
         }) { Text("مسح الآن") } },
         dismissButton = { TextButton(onClick = { confirmClearShade = false }) { Text("إلغاء") } }
     )
+    if (showRuleManager) AlertDialog(
+        onDismissRequest = { showRuleManager = false },
+        title = { Text("قواعد القنوات والأشخاص") },
+        text = {
+            Column(Modifier.heightIn(max = 540.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (store.notificationRules.isNotEmpty()) LazyColumn(Modifier.heightIn(max = 150.dp)) {
+                    items(store.notificationRules, key = { it.id }) { rule ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("${rule.keyword} · ${when (rule.action) { "favorite" -> "مميز"; "learn" -> "تعلم"; "discard" -> "حذف"; else -> "احتفاظ" }}${if (rule.bypassDnd) " · تخطي DND" else ""}")
+                                Text(rule.packageName.ifBlank { "كل التطبيقات المختارة" }, style = MaterialTheme.typography.labelSmall)
+                            }
+                            TextButton(onClick = { store.deleteNotificationRule(rule.id) }) { Text("حذف") }
+                        }
+                    }
+                }
+                OutlinedTextField(value = ruleKeyword, onValueChange = { ruleKeyword = it.take(100) }, label = { Text("اسم شخص أو قناة أو كلمة مميزة") }, singleLine = true)
+                TextButton(onClick = { showRulePackagePicker = true }) { Text(if (rulePackage.isBlank()) "تنطبق على كل التطبيقات المختارة" else apps.firstOrNull { it.first == rulePackage }?.second ?: rulePackage) }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilterChip(selected = ruleAction == "favorite", onClick = { ruleAction = "favorite" }, label = { Text("مميز") })
+                        FilterChip(selected = ruleAction == "learn", onClick = { ruleAction = "learn" }, label = { Text("حفظ للتعلم") })
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        FilterChip(selected = ruleAction == "discard", onClick = { ruleAction = "discard" }, label = { Text("حذف") })
+                        FilterChip(selected = ruleAction == "keep", onClick = { ruleAction = "keep" }, label = { Text("احتفاظ") })
+                    }
+                }
+                if (ruleAction == "favorite") {
+                    TextButton(onClick = { soundPicker.launch(arrayOf("audio/*")) }) { Text(if (ruleSoundUri.isBlank()) "اختيار نغمة مميزة" else "تم اختيار نغمة؛ اختيار أخرى") }
+                    TextButton(onClick = {
+                        ruleBypassDnd = !ruleBypassDnd
+                        if (ruleBypassDnd) context.startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+                    }) { Text(if (ruleBypassDnd) "✓ طلب تجاوز عدم الإزعاج لهذه القاعدة" else "السماح بطلب تجاوز عدم الإزعاج") }
+                }
+                Text("تجاوز عدم الإزعاج اختياري ويتطلب موافقة Android الخاصة؛ يظل وضع الصامت وأحكام الجهاز تحت تحكم النظام.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        confirmButton = { TextButton(enabled = ruleKeyword.isNotBlank(), onClick = {
+            store.addNotificationRule(rulePackage, ruleKeyword, ruleAction, ruleSoundUri, ruleBypassDnd)
+            ruleKeyword = ""; rulePackage = ""; ruleSoundUri = ""; ruleAction = "favorite"; ruleBypassDnd = false
+        }) { Text("حفظ القاعدة") } },
+        dismissButton = { TextButton(onClick = { showRuleManager = false }) { Text("إغلاق") } }
+    )
+    if (showRulePackagePicker) NotificationFilterPicker(apps, rulePackage.ifBlank { null }, { rulePackage = it.orEmpty(); showRulePackagePicker = false }, { showRulePackagePicker = false })
 }
 
 @Composable
