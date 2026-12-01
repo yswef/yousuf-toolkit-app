@@ -28,10 +28,23 @@ jobs:
             "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "platform-tools"
           fi
           echo "android.builder.sdkDownload=true" >> "$HOME/.gradle/gradle.properties"
-      - name: Run unit tests and release compilation
+      - name: Run unit tests and release compilation (retry transient repository failures)
         run: |
           set -o pipefail
-          ./gradlew --no-daemon testDebugUnitTest assembleRelease 2>&1 | tee build.log
+          status=1
+          for attempt in 1 2 3; do
+            echo "Gradle build attempt ${attempt}/3"
+            ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleRelease 2>&1 | tee build.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed with exit ${status}; retrying in 20 seconds."
+              sleep 20
+            fi
+          done
+          exit "$status"
       - name: Collect versioned APK artifact
         if: success()
         run: |
