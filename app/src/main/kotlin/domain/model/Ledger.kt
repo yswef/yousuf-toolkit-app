@@ -8,7 +8,9 @@ data class Ledger(
     val income: Boolean,
     val category: String,
     val at: Long,
-    val note: String = ""
+    val note: String = "",
+    val currency: String = "YER",
+    val source: String = "manual"
 )
 
 val categoryKeys = listOf("salary", "food", "transport", "bills", "shopping", "other")

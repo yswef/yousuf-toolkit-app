@@ -2,9 +2,21 @@
 package core.device
 
 import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.yousuf.toolkit.MainActivity
+import com.yousuf.toolkit.R
+import core.navigation.Routes
+import core.widget.WidgetRouter
 import data.local.Store
+import domain.model.Ledger
+import domain.model.currencyAmount
 
 class NotificationCollectorService : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification) {
@@ -31,9 +43,44 @@ class NotificationCollectorService : NotificationListenerService() {
             text = combined,
             at = sbn.postTime
         )
-        if (parsed.isNotEmpty()) store.importSms(parsed)
+        store.importSmsDetailed(parsed).forEach(::postRecordedTransaction)
+    }
+
+    private fun postRecordedTransaction(entry: Ledger) {
+        runCatching {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val channelId = "wallet-recorded-transactions"
+            if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(channelId) == null) {
+                manager.createNotificationChannel(NotificationChannel(channelId, "حركات الحساب", NotificationManager.IMPORTANCE_DEFAULT))
+            }
+            val tap = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                putExtra(WidgetRouter.EXTRA_HAS, true)
+                putExtra(WidgetRouter.EXTRA_ROUTE, Routes.MONEY)
+                putExtra(WidgetRouter.EXTRA_LEDGER_ID, entry.id)
+            }
+            val pending = PendingIntent.getActivity(
+                this,
+                (entry.id % Int.MAX_VALUE).toInt(),
+                tap,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            )
+            val amount = currencyAmount(entry.amount, entry.currency)
+            val title = if (entry.source.endsWith("_transfer")) "تم تسجيل تحويل بمبلغ $amount" else "تم تسجيل عملية بمبلغ $amount"
+            val content = "$title. انقر للتعديل."
+            val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channelId) else Notification.Builder(this)
+            val notification = builder
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText("انقر للتعديل")
+                .setStyle(Notification.BigTextStyle().bigText(content))
+                .setContentIntent(pending)
+                .setAutoCancel(true)
+                .build()
+            manager.notify((entry.id % Int.MAX_VALUE).toInt().coerceAtLeast(1), notification)
+        }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) = Unit
 }
-// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

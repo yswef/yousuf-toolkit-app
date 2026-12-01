@@ -21,16 +21,19 @@ data class HomeRequest(
 object WidgetRouter {
     const val EXTRA_HAS = "yd_widget_has"
     const val EXTRA_ROUTE = "yd_widget_route"
+    const val EXTRA_LEDGER_ID = "yd_ledger_id"
     const val EXTRA_TAB = "yd_widget_tab"
     const val EXTRA_QUERY = "yd_widget_query"
     const val EXTRA_QUICK = "yd_widget_quick"
 
     val pendingRoute: MutableState<String?> = mutableStateOf(null)
+    val pendingLedgerId: MutableState<Long?> = mutableStateOf(null)
     val homeRequest: MutableState<HomeRequest?> = mutableStateOf(null)
 
     fun accept(intent: Intent?) {
         if (intent == null || !intent.getBooleanExtra(EXTRA_HAS, false)) return
         val route = intent.getStringExtra(EXTRA_ROUTE)
+        pendingLedgerId.value = intent.getLongExtra(EXTRA_LEDGER_ID, 0L).takeIf { it > 0L }
         if (!route.isNullOrBlank()) {
             pendingRoute.value = route
         } else {
@@ -43,6 +46,7 @@ object WidgetRouter {
         }
         // نمنع إعادة التنفيذ عند إعادة إنشاء النشاط بنفس الـ Intent.
         intent.removeExtra(EXTRA_HAS)
+        intent.removeExtra(EXTRA_LEDGER_ID)
     }
 }
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

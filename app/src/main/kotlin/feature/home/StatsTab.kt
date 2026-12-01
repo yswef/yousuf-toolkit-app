@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
 import core.design.BookSymbol
+import domain.model.currencyAmount
 import core.design.drawBookSymbol
 import data.local.Store
 import domain.model.prayerKeys
@@ -52,8 +53,8 @@ fun StatsTab(store: Store, modifier: Modifier = Modifier) {
     val animated by animateFloatAsState(progress, tween(900), label = "today")
     val week = weekActivity(store)
     val maxWeek = week.maxOfOrNull { it.second }?.coerceAtLeast(1f) ?: 1f
-    val income = store.ledger.filter { it.income }.sumOf { it.amount }
-    val expense = store.ledger.filterNot { it.income }.sumOf { it.amount }
+    val income = store.ledger.filter { it.income && it.currency == "YER" }.sumOf { it.amount }
+    val expense = store.ledger.filter { !it.income && it.currency == "YER" }.sumOf { it.amount }
     val streak = streak(store)
     val doneTasks = store.tasks.count { it.done }
     val waterTotal = store.water.values.sum()
@@ -381,7 +382,7 @@ private fun streak(store: Store): Int {
     return count
 }
 
-private fun money(value: Double): String = String.format(Locale.US, "%,.0f", value)
+private fun money(value: Double): String = currencyAmount(value, "YER")
 
 private fun dayOf(at: Long): String =
     Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate().toString()

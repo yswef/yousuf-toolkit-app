@@ -42,6 +42,7 @@ import core.design.ScreenScaffold
 import data.local.LocalStore
 import domain.model.ExtraRecord
 import domain.model.categoryKeys
+import domain.model.currencyName
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -83,7 +84,7 @@ private fun BudgetTab() {
     var adding by remember { mutableStateOf(false) }
     val now = LocalDate.now()
     fun spent(category: String): Double = store.ledger.filter {
-        !it.income && it.category == category && monthOf(it.at) == now.monthValue && yearOf(it.at) == now.year
+        !it.income && it.currency == "YER" && it.category == category && monthOf(it.at) == now.monthValue && yearOf(it.at) == now.year
     }.sumOf { it.amount }
     val budgets = store.extras.filter { it.kind == "budget" }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -297,7 +298,11 @@ private fun TransferTab() {
     var fromId by remember { mutableStateOf(store.wallets.firstOrNull()?.id ?: 0L) }
     var toId by remember { mutableStateOf(store.wallets.getOrNull(1)?.id ?: 0L) }
     var amount by remember { mutableStateOf("") }
+    var receivedAmount by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
+    val fromWallet = store.wallets.firstOrNull { it.id == fromId }
+    val toWallet = store.wallets.firstOrNull { it.id == toId }
+    val needsConversion = fromWallet != null && toWallet != null && fromWallet.currency != toWallet.currency
     val doneText = stringResource(R.string.moneypro_transfer_done)
     val failText = stringResource(R.string.moneypro_insufficient)
     val history = store.extras.filter { it.kind == "transfer" }
@@ -309,21 +314,24 @@ private fun TransferTab() {
                     Text(stringResource(R.string.moneypro_from))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(store.wallets, key = { it.id }) { wallet ->
-                            FilterChip(selected = fromId == wallet.id, onClick = { fromId = wallet.id }, label = { Text(wallet.name) })
+                            FilterChip(selected = fromId == wallet.id, onClick = { fromId = wallet.id }, label = { Text(wallet.name + " · " + currencyName(wallet.currency)) })
                         }
                     }
                     Text(stringResource(R.string.moneypro_to))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(store.wallets, key = { it.id }) { wallet ->
-                            FilterChip(selected = toId == wallet.id, onClick = { toId = wallet.id }, label = { Text(wallet.name) })
+                            FilterChip(selected = toId == wallet.id, onClick = { toId = wallet.id }, label = { Text(wallet.name + " · " + currencyName(wallet.currency)) })
                         }
                     }
-                    OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text(stringResource(R.string.moneypro_amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text(stringResource(R.string.moneypro_amount) + (fromWallet?.let { " · ${currencyName(it.currency)}" } ?: "")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                    if (needsConversion) OutlinedTextField(value = receivedAmount, onValueChange = { receivedAmount = it }, label = { Text(stringResource(R.string.moneypro_received_amount) + (toWallet?.let { " · ${currencyName(it.currency)}" } ?: "")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                     OutlinedButton(onClick = {
-                        val ok = store.transferBetweenWallets(fromId, toId, amount.toDoubleOrNull() ?: 0.0)
+                        val sent = amount.toDoubleOrNull() ?: 0.0
+                        val received = if (needsConversion) receivedAmount.toDoubleOrNull() ?: 0.0 else sent
+                        val ok = store.transferBetweenWallets(fromId, toId, sent, received)
                         status = if (ok) doneText else failText
-                        if (ok) amount = ""
-                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.moneypro_convert)) }
+                        if (ok) { amount = ""; receivedAmount = "" }
+                    }, enabled = (amount.toDoubleOrNull() ?: 0.0) > 0.0 && (!needsConversion || (receivedAmount.toDoubleOrNull() ?: 0.0) > 0.0) && fromId != toId, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.moneypro_convert)) }
                     if (status.isNotBlank()) Text(status)
                 }
             }
@@ -332,7 +340,7 @@ private fun TransferTab() {
         items(history, key = { it.id }) { item ->
             Card(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.title + " · " + money(item.amount), modifier = Modifier.weight(1f))
+                    Text(item.title + " · " + item.detail.ifBlank { money(item.amount) }, modifier = Modifier.weight(1f))
                     TextButton(onClick = { store.deleteExtra(item.id) }) { Text(stringResource(R.string.delete)) }
                 }
             }

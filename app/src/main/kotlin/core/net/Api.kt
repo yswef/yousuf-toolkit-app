@@ -22,6 +22,10 @@ data class BoardPost(val id: Long, val author: String, val body: String, val cre
 data class ShopItem(val id: Long, val title: String, val description: String, val price: Int, val kind: String)
 
 data class ShopBuyResult(val balance: Int, val title: String)
+data class RewardTask(val id: String, val title: String, val description: String, val xp: Int, val coins: Int, val kind: String, val claimed: Boolean)
+data class RewardRank(val name: String, val xp: Int, val coins: Int)
+data class RewardBoard(val tasks: List<RewardTask>, val ranks: List<RewardRank>, val emailVerified: Boolean)
+data class RewardClaim(val xp: Int, val coins: Int, val balance: Int, val totalXp: Int)
 
 data class RaidInfo(val season: Long, val progress: Int, val goal: Int, val members: Int, val rank: Int)
 
@@ -224,6 +228,30 @@ object Api {
             )
             ShopBuyResult(response.optInt("balance"), response.optString("title"))
         }
+
+    suspend fun rewardBoard(base: String, token: String): RewardBoard = withContext(Dispatchers.IO) {
+        val response = call(base, "/api/rewards.php?action=list", "GET", null, token)
+        val tasks = response.optJSONArray("tasks").mapObjects {
+            RewardTask(it.optString("id"), it.optString("title"), it.optString("description"), it.optInt("xp"), it.optInt("coins"), it.optString("kind"), it.optBoolean("claimed"))
+        }
+        val ranks = response.optJSONArray("leaders").mapObjects {
+            RewardRank(it.optString("name"), it.optInt("xp"), it.optInt("coins"))
+        }
+        RewardBoard(tasks, ranks, response.optBoolean("email_verified"))
+    }
+
+    suspend fun claimRewardTask(base: String, token: String, taskId: String, note: String = ""): RewardClaim = withContext(Dispatchers.IO) {
+        val response = call(base, "/api/rewards.php?action=claim", "POST", JSONObject().put("task_id", taskId).put("note", note), token)
+        RewardClaim(response.optInt("xp"), response.optInt("coins"), response.optInt("balance"), response.optInt("total_xp"))
+    }
+
+    suspend fun sendRewardEmailCode(base: String, token: String) = withContext(Dispatchers.IO) {
+        call(base, "/api/rewards.php?action=send_code", "POST", JSONObject(), token)
+    }
+
+    suspend fun verifyRewardEmail(base: String, token: String, code: String) = withContext(Dispatchers.IO) {
+        call(base, "/api/rewards.php?action=verify_email", "POST", JSONObject().put("code", code), token)
+    }
 
     suspend fun raid(base: String, token: String): RaidInfo = withContext(Dispatchers.IO) {
         val response = call(base, "/api/raids.php?action=info", "GET", null, token)

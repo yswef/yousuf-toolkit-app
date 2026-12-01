@@ -11,7 +11,7 @@ data class WalletRules(
     val sources: List<String> = listOf("جيب", "Jaib", "jaib"),
     val incomeWords: List<String> = listOf("أضيف", "اضيف", "أُضيف", "إيداع", "ايداع", "دخل", "استلمت", "وارد"),
     val expenseWords: List<String> = listOf("خصم", "سحب", "دفع", "شراء"),
-    val transferWords: List<String> = listOf("تحويل مشترك", "حوالة"),
+    val transferWords: List<String> = listOf("تحويل مشترك", "حوالة", "تحويل بين حساباتي", "تحويل بين الحسابات"),
     val purchaseWords: List<String> = listOf("دفع مشتريات", "مشتريات", "شراء"),
     val balanceWords: List<String> = listOf("رصيد", "الرصيد", "رص"),
     val fromWord: String = "من",
@@ -148,17 +148,23 @@ object WalletTxParser {
         val note = noteParts.joinToString(rules.noteSeparator).take(rules.maxNoteChars)
         val phone = Regex("""\d{6,}""").find(counterparty)?.value.orEmpty()
         val fingerprint = if (phone.isNotBlank()) phone else counterparty.hashCode().toString()
+        val currency = when {
+            Regex("ر\\s*\\.\\s*س|ريال\\s+سعودي").containsMatchIn(segment) -> "SAR"
+            Regex("ر\\s*\\.\\s*ي|ريال\\s+يمني").containsMatchIn(segment) -> "YER"
+            else -> "YER"
+        }
         val day = at / 86_400_000L
         val key = String.format(
             Locale.US,
-            "wallet:%d:%.2f:%.2f:%s:%d",
+            "wallet:%d:%.2f:%.2f:%s:%s:%d",
             if (isIncome) 1 else 0,
             amount,
             balance ?: -1.0,
+            currency,
             fingerprint,
             day
         )
-        val category = if (rules.purchaseWords.any { segment.contains(it) }) "shopping" else "other"
+        val transferBetweenAccounts = rules.transferWords.any { segment.contains(it, ignoreCase = true) }
         return SmsMoney(
             key = key,
             sender = sender,
@@ -170,8 +176,10 @@ object WalletTxParser {
             title = title.trim().take(120),
             counterparty = counterparty,
             note = note,
-            category = category,
-            source = source
+            category = "uncategorized",
+            source = source,
+            currency = currency,
+            transferBetweenAccounts = transferBetweenAccounts
         )
     }
 

@@ -143,6 +143,30 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $id = (int) ($_POST['id'] ?? 0);
     try {
         switch ($a) {
+            case 'reward_save':
+                $taskId = substr(preg_replace('/[^a-zA-Z0-9_-]/', '', trim((string) ($_POST['task_id'] ?? ''))), 0, 80);
+                $title = trim(mb_substr((string) ($_POST['title'] ?? ''), 0, 160));
+                $description = trim(mb_substr((string) ($_POST['description'] ?? ''), 0, 600));
+                $xp = max(0, min(100000, (int) ($_POST['xp'] ?? 10)));
+                $coins = max(0, min(100000, (int) ($_POST['coins'] ?? 2)));
+                $kind = (string) ($_POST['kind'] ?? 'claim');
+                if (!in_array($kind, ['claim', 'note', 'email', 'purchase', 'license'], true)) $kind = 'claim';
+                $active = isset($_POST['active']) ? 1 : 0;
+                if ($taskId === '' || $title === '') { $flash = 'المعرّف والعنوان مطلوبان'; break; }
+                $exists = (int) one('SELECT COUNT(*) FROM reward_tasks WHERE id=?', [$taskId]);
+                if ($exists) {
+                    run('UPDATE reward_tasks SET title=?,description=?,xp=?,coins=?,kind=?,active=? WHERE id=?', [$title,$description,$xp,$coins,$kind,$active,$taskId]);
+                } else {
+                    run('INSERT INTO reward_tasks(id,title,description,xp,coins,kind,active,created_at) VALUES(?,?,?,?,?,?,?,?)', [$taskId,$title,$description,$xp,$coins,$kind,$active,time()]);
+                }
+                logit('reward_save', "task=$taskId xp=$xp coins=$coins");
+                $flash = 'تم حفظ مهمة المكافآت';
+                break;
+            case 'reward_delete':
+                run('DELETE FROM reward_tasks WHERE id=?', [(string) ($_POST['task_id'] ?? '')]);
+                logit('reward_delete', (string) ($_POST['task_id'] ?? ''));
+                $flash = 'حُذفت المهمة ومطالباتها';
+                break;
             case 'user_points':
                 $pts = (int) ($_POST['points'] ?? 0);
                 $lvl = max(1, (int) ($_POST['level'] ?? 1));
@@ -256,7 +280,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 // ---------- views ----------
 $tabs = ['overview' => 'نظرة عامة', 'speed' => 'السرعة والصحة', 'users' => 'المستخدمون', 'licenses' => 'التراخيص',
-         'shop' => 'المتجر', 'raids' => 'الحملات', 'ann' => 'الإعلانات', 'forum' => 'المنتدى', 'log' => 'السجل'];
+         'shop' => 'المتجر', 'rewards' => 'مهام المكافآت', 'raids' => 'الحملات', 'ann' => 'الإعلانات', 'forum' => 'المنتدى', 'log' => 'السجل'];
 if (!isset($tabs[$page])) $page = 'overview';
 
 function form_post(string $a, int $id, string $label, string $cls = '', string $confirmMsg = ''): string {
@@ -362,6 +386,25 @@ try {
         echo '<h2>آخر المشتريات</h2><table><tr><th>الوقت</th><th>المستخدم</th><th>العنصر</th><th>السعر</th></tr>';
         foreach ($pur as $r) echo '<tr><td>' . ago((int) $r['created_at']) . '</td><td>' . h($r['name']) . '</td><td>' . h($r['title']) . '</td><td>' . $r['price'] . '</td></tr>';
         echo '</table>';
+    } elseif ($page === 'rewards') {
+        $edit = trim((string) ($_GET['e'] ?? ''));
+        $cur = $edit !== '' ? (q('SELECT * FROM reward_tasks WHERE id=?', [$edit])[0] ?? null) : null;
+        echo '<h2>' . ($cur ? 'تعديل المهمة' : 'إضافة مهمة') . '</h2><form method="post" class="card">' . csrf_fields('reward_save')
+            . '<input name="task_id" placeholder="معرّف ثابت باللغة الإنجليزية (مثل share_forum)" value="' . h($cur['id'] ?? '') . '" ' . ($cur ? 'readonly' : '') . ' required>'
+            . '<input name="title" placeholder="عنوان المهمة" value="' . h($cur['title'] ?? '') . '" required>'
+            . '<textarea name="description" rows="3" placeholder="شرح المهمة وطريقة إنجازها">' . h($cur['description'] ?? '') . '</textarea>'
+            . '<div class="row"><label>XP <input type="number" name="xp" min="0" max="100000" value="' . h($cur['xp'] ?? '10') . '"></label><label>عملات <input type="number" name="coins" min="0" max="100000" value="' . h($cur['coins'] ?? '2') . '"></label>'
+            . '<label>نوع التحقق <select name="kind">';
+        foreach (['claim'=>'إكمال مباشر','note'=>'إكمال مع ملاحظة','email'=>'توثيق البريد','purchase'=>'شراء (غير مفعّل حتى ربط الدفع)','license'=>'ترخيص التطبيق مفعّل'] as $k=>$v) echo '<option value="' . h($k) . '" ' . (($cur['kind'] ?? 'claim')===$k?'selected':'') . '>' . h($v) . '</option>';
+        echo '</select></label></div><label><input type="checkbox" name="active" ' . (!$cur || $cur['active'] ? 'checked' : '') . '> إظهار المهمة للمستخدمين</label><button class="b">حفظ المهمة</button></form>';
+        $rows=q('SELECT t.*, (SELECT COUNT(*) FROM reward_task_claims c WHERE c.task_id=t.id) AS claims FROM reward_tasks t ORDER BY t.created_at,t.id');
+        echo '<div class="scroll"><table><tr><th>المعرّف</th><th>المهمة</th><th>المكافأة</th><th>النوع</th><th>مطالبات</th><th>الحالة</th><th></th></tr>';
+        foreach ($rows as $r) echo '<tr><td dir="ltr">' . h($r['id']) . '</td><td>' . h($r['title']) . '<div class="m">' . h($r['description']) . '</div></td><td>' . (int)$r['xp'] . ' XP · ' . (int)$r['coins'] . ' عملة</td><td>' . h($r['kind']) . '</td><td>' . (int)$r['claims'] . '</td><td>' . ($r['active']?'نشطة':'مخفية') . '</td><td><a class="b" href="?p=rewards&amp;e=' . rawurlencode($r['id']) . '">تعديل</a><form method="post" class="inl" onsubmit="return confirm(&quot;حذف المهمة وكل مطالباتها؟&quot;)">' . csrf_fields('reward_delete') . '<input type="hidden" name="task_id" value="' . h($r['id']) . '"><button class="b dg">حذف</button></form></td></tr>';
+        echo '</table></div><p class="m">النوع purchase يحتاج ربط تحقق دفع موثوق، والنوع license يشترط تفعيل ترخيص الحساب. المهام الجديدة افتراضياً 10 XP و2 عملة.</p>';
+        $submissions=q('SELECT c.claimed_at,c.note,u.name,t.title FROM reward_task_claims c JOIN users u ON u.id=c.user_id JOIN reward_tasks t ON t.id=c.task_id WHERE c.note <> ? ORDER BY c.claimed_at DESC LIMIT 100', ['']);
+        echo '<h2>ملاحظات المستخدمين على المهام</h2><div class="scroll"><table><tr><th>التاريخ</th><th>المستخدم</th><th>المهمة</th><th>الملاحظة</th></tr>';
+        foreach($submissions as $submission) echo '<tr><td>' . dt((int)$submission['claimed_at']) . '</td><td>' . h($submission['name']) . '</td><td>' . h($submission['title']) . '</td><td>' . nl2br(h($submission['note'])) . '</td></tr>';
+        echo '</table></div>';
     } elseif ($page === 'raids') {
         $edit = (int) ($_GET['e'] ?? 0);
         $cur = $edit ? (q('SELECT * FROM raid_seasons WHERE id = ?', [$edit])[0] ?? null) : null;

@@ -20,6 +20,8 @@ import feature.blocker.BlockerScreen
 import feature.cleaner.CleanerScreen
 import feature.contacts.ContactsScreen
 import feature.device.DeviceScreen
+import feature.device.DeviceUsageScreen
+import feature.device.DeviceNotificationsScreen
 import feature.diagnostics.DiagnosticsScreen
 import feature.devicepro.DeviceProScreen
 import feature.devmode.DevmodeScreen
@@ -54,6 +56,7 @@ import feature.profile.ProfileScreen
 import feature.reader.FileManagerScreen
 import feature.reader.PdfReaderScreen
 import feature.raids.RaidsScreen
+import feature.rewards.RewardsScreen
 import feature.settings.SettingsScreen
 import feature.settings.VisibilityScreen
 import feature.shop.ShopScreen
@@ -176,6 +179,8 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.CLEANER) { CleanerScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.CONTACTS) { ContactsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.DEVICE) { DeviceScreen(onBack = { nav.popBackStack() }, onMore = { nav.navigate(Routes.DEVICEPRO) }) }
+        composable(Routes.DEVICE_USAGE) { DeviceUsageScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.DEVICE_NOTIFICATIONS) { DeviceNotificationsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.DEVICEPRO) { DeviceProScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
         composable(Routes.DEVMODE) {
             DevmodeScreen(onBack = { nav.popBackStack() }, onFeature = { nav.navigate(it) })
@@ -201,12 +206,21 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.LEARN) { LearnScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.LIBRARY) { LibraryScreen(onBack = { nav.popBackStack() }, onPdf = { nav.navigate(Routes.PDFREADER) }) }
         composable(Routes.LICENSE) { LicenseScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.MONEY) { MoneyScreen(onBack = { nav.popBackStack() }, onWallets = { nav.navigate(Routes.WALLETS) }, onMore = { nav.navigate(Routes.MONEYPRO) }) }
+        composable(Routes.MONEY) {
+            MoneyScreen(
+                onBack = { nav.popBackStack() },
+                onWallets = { nav.navigate(Routes.WALLETS) },
+                onMore = { nav.navigate(Routes.MONEYPRO) },
+                editLedgerId = core.widget.WidgetRouter.pendingLedgerId.value,
+                onEditConsumed = { core.widget.WidgetRouter.pendingLedgerId.value = null }
+            )
+        }
         composable(Routes.MONEYPRO) { MoneyProScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.NOTIFLOG) { NotiflogScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.PROFILE) { ProfileScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.PDFREADER) { PdfReaderScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.RAIDS) { RaidsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.REWARDS) { RewardsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.SHOP) { ShopScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.SKIN) { SkinScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.SLEEP) { SleepScreen(onBack = { nav.popBackStack() }) }

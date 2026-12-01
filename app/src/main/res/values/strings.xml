@@ -108,7 +108,15 @@
     <string name="money_amount">المبلغ</string>
     <string name="money_kind">النوع</string>
     <string name="money_category">التصنيف</string>
+    <string name="money_currency">العملة</string>
     <string name="money_none">لا توجد حركات مالية بعد.</string>
+    <string name="money_uncategorized">بحاجة إلى تصنيف</string>
+    <string name="money_review_category">مراجعة تصنيف %1$d عملية</string>
+    <string name="money_review_hint">حدّد فئة العمليات المستوردة يدوياً عند المراجعة.</string>
+    <string name="money_review_action">تعديل الفئة</string>
+    <string name="money_notification_permission_request">اسمح بإشعارات تأكيد العمليات المسجلة</string>
+    <string name="money_notification_permission_granted">ستصلك إشعارات تأكيد العمليات الجديدة.</string>
+    <string name="money_notification_permission_denied">لم يُسمح بإشعارات تأكيد العمليات.</string>
     <string name="money_row_meta">%1$s · %2$s</string>
     <string name="cat_salary">راتب</string>
     <string name="cat_food">طعام</string>
@@ -247,14 +255,14 @@
     <string name="usage_minutes">%1$d دقيقة</string>
 
     <string name="blocker_title">حاجب التطبيقات</string>
-    <string name="blocker_desc">إعادة التطبيقات المختارة إلى الشاشة الرئيسية خلال فترة الحجب.</string>
+    <string name="blocker_desc">اعتراض التطبيقات أو المواقع والميزات التي اخترتها عند نشاط حد الاستخدام.</string>
     <string name="blocker_window">فترة الحجب</string>
     <string name="blocker_window_desc">الفترة التي يعمل فيها الحاجب يومياً.</string>
     <string name="blocker_start">البداية</string>
     <string name="blocker_end">النهاية</string>
     <string name="blocker_apps">التطبيقات المحجوبة</string>
     <string name="blocker_accessibility">خدمة إمكانية الوصول</string>
-    <string name="blocker_accessibility_desc">يلزم تشغيل خدمة الحاجب من إعدادات إمكانية الوصول.</string>
+    <string name="blocker_accessibility_desc">تقرأ الخدمة اسم التطبيق والنص الظاهر فقط لمطابقته مع التطبيقات والعبارات والمواقع التي اخترتها؛ لا تحفظ محتوى الشاشة.</string>
     <string name="blocker_now_active">الحاجب يعمل الآن.</string>
     <string name="blocker_now_idle">الحاجب غير نشط الآن.</string>
     <string name="blocker_loading">جارٍ تحميل التطبيقات…</string>
@@ -724,6 +732,7 @@
     <string name="moneypro_rate">قيمتها مقابل الريال</string>
     <string name="moneypro_convert">تحويل</string>
     <string name="moneypro_amount">المبلغ</string>
+    <string name="moneypro_received_amount">المبلغ المضاف للمحفظة المستقبلة</string>
     <string name="moneypro_from">من</string>
     <string name="moneypro_to">إلى</string>
     <string name="moneypro_result">النتيجة: %1$s</string>
@@ -983,5 +992,6 @@
     <string name="today_done">منجزة</string>
     <string name="today_ratio">نسبة الإنجاز</string>
     <string name="tools_search">ابحث عن كتاب أو أداة</string>
+    <string name="rewards_title">المهام والمكافآت</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

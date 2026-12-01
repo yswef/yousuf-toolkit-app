@@ -3,7 +3,7 @@
   "schema": "y-dimensions.book-catalog/1.0",
   "source": "app/src/main/kotlin/feature/home/Books.kt (استخراج تلقائي)",
   "app_id": "y-dimensions",
-  "count": 24,
+  "count": 31,
   "sections": [
     {
       "title": "الأساسيات",
@@ -110,6 +110,13 @@
           "to": "#7A1040"
         },
         {
+          "route": "REWARDS",
+          "key": "rewards_title",
+          "title": "المهام والمكافآت",
+          "from": "#3B82F6",
+          "to": "#172554"
+        },
+        {
           "route": "SHOP",
           "key": "feature_shop",
           "title": "المتجر",
@@ -143,9 +150,44 @@
       "title": "أدوات الجهاز",
       "books": [
         {
-          "route": "DEVICE",
-          "key": "feature_device",
-          "title": "الجهاز",
+          "route": "DEVICE_USAGE",
+          "key": "device_tab_usage",
+          "title": "الاستخدام",
+          "from": "#2563EB",
+          "to": "#172554"
+        },
+        {
+          "route": "BLOCKER",
+          "key": "feature_blocker",
+          "title": "الحاجب",
+          "from": "#DC2626",
+          "to": "#7F1D1D"
+        },
+        {
+          "route": "FIREWALL",
+          "key": "device_tab_domains",
+          "title": "المواقع",
+          "from": "#0D9488",
+          "to": "#134E4A"
+        },
+        {
+          "route": "DEVICE_NOTIFICATIONS",
+          "key": "device_tab_notifications",
+          "title": "التنبيهات",
+          "from": "#D97706",
+          "to": "#78350F"
+        },
+        {
+          "route": "VAULT",
+          "key": "feature_vault",
+          "title": "الخزنة",
+          "from": "#7C3AED",
+          "to": "#3B0764"
+        },
+        {
+          "route": "DEVICEPRO",
+          "key": "feature_device_pro",
+          "title": "أدوات الجهاز المتقدمة",
           "from": "#475569",
           "to": "#0F172A"
         },
@@ -161,6 +203,13 @@
     {
       "title": "المزيد",
       "books": [
+        {
+          "route": "OTHER_APPS",
+          "key": "feature_other_apps",
+          "title": "تطبيقات أخرى",
+          "from": "#0EA5E9",
+          "to": "#0C4A6E"
+        },
         {
           "route": "FORUM",
           "key": "feature_forum",

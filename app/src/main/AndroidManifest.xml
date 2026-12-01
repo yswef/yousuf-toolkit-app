@@ -314,6 +314,12 @@
                 android:resource="@xml/widget_info_grid" />
         </receiver>
 
+        <activity
+            android:name="core.device.BlockedFeatureActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop" />
+
         <service
             android:name="core.device.BlockingAccessibilityService"
             android:exported="false"

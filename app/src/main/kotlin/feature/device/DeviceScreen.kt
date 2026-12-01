@@ -50,6 +50,7 @@ import core.design.ScreenScaffold
 import core.design.ToggleRow
 import core.device.Access
 import core.device.AppUsage
+import domain.model.expandCurrencyAbbreviations
 import core.net.Api
 import core.net.authError
 import data.local.Store
@@ -65,7 +66,7 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-fun DeviceScreen(onBack: () -> Unit, initialTab: Int = 0, titleOverride: String? = null, onMore: () -> Unit = {}) {
+fun DeviceScreen(onBack: () -> Unit, initialTab: Int = 0, titleOverride: String? = null, onMore: () -> Unit = {}, showTabs: Boolean = true) {
     val store = LocalStore.current
     var tab by remember { mutableStateOf(initialTab.coerceIn(0, 4)) }
     val labels = listOf(
@@ -78,10 +79,10 @@ fun DeviceScreen(onBack: () -> Unit, initialTab: Int = 0, titleOverride: String?
     ScreenScaffold(
         title = titleOverride ?: stringResource(R.string.feature_device),
         onBack = onBack,
-        actions = { TextButton(onClick = onMore) { Text(stringResource(R.string.device_more)) } }
+        actions = { if (showTabs) TextButton(onClick = onMore) { Text(stringResource(R.string.device_more)) } }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            MagicTabs(labels = labels, selected = tab, onSelect = { tab = it })
+            if (showTabs) MagicTabs(labels = labels, selected = tab, onSelect = { tab = it })
             when (tab) {
                 0 -> UsageTab()
                 1 -> BlockerTab(store)
@@ -94,86 +95,15 @@ fun DeviceScreen(onBack: () -> Unit, initialTab: Int = 0, titleOverride: String?
 }
 
 @Composable
-private fun UsageTab() {
-    val context = LocalContext.current
-    var hasAccess by remember { mutableStateOf(AppUsage.hasAccess(context)) }
-    var entries by remember { mutableStateOf<List<core.device.UsageEntry>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
-    var tick by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(hasAccess, tick) {
-        if (!hasAccess) {
-            entries = emptyList()
-            return@LaunchedEffect
-        }
-        loading = true
-        entries = withContext(Dispatchers.IO) { AppUsage.today(context) }
-        loading = false
-    }
-
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-        if (!hasAccess) {
-            InfoCard(
-                text = stringResource(R.string.usage_access_desc),
-                tone = InfoTone.WARN,
-                action = {
-                    Button(onClick = {
-                        context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                    }) { Text(stringResource(R.string.usage_access_open)) }
-                }
-            )
-            TextButton(onClick = { hasAccess = AppUsage.hasAccess(context) }) {
-                Text(stringResource(R.string.usage_refresh))
-            }
-            return@Column
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                stringResource(R.string.usage_today),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
-            )
-            TextButton(onClick = { tick++ }) { Text(stringResource(R.string.usage_refresh)) }
-        }
-        if (loading) {
-            CircularProgressIndicator(Modifier.padding(24.dp))
-            return@Column
-        }
-        if (entries.isEmpty()) {
-            Text(
-                stringResource(R.string.usage_empty),
-                modifier = Modifier.padding(16.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        entries.forEach { entry ->
-            RowItem(
-                title = entry.label,
-                subtitle = String.format(
-                    Locale.getDefault(),
-                    stringResource(R.string.usage_minutes),
-                    entry.minutes
-                )
-            )
-        }
-        Text(
-            stringResource(R.string.usage_hint),
-            modifier = Modifier.padding(16.dp),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-@Composable
 private fun BlockerTab(store: Store) {
     val context = LocalContext.current
     var apps by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     var accessibility by remember { mutableStateOf(Access.accessibility(context)) }
     var showApps by remember { mutableStateOf(false) }
+    var showLimitEditor by remember { mutableStateOf(false) }
+    var showFeatureEditor by remember { mutableStateOf(false) }
+    var chosenFeatureApp by remember { mutableStateOf<String?>(null) }
+    var featurePhrase by remember { mutableStateOf("") }
     var clock by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
@@ -189,6 +119,8 @@ private fun BlockerTab(store: Store) {
         clock,
         store.blockerOn,
         store.blockedApps,
+        store.blockedDomains,
+        store.usageLimits,
         store.blockStart,
         store.blockEnd
     ) { store.isBlockingNow() }
@@ -297,6 +229,33 @@ private fun BlockerTab(store: Store) {
                 )
             }
         }
+        SectionTitle("حدود الاستخدام", Modifier.padding(horizontal = 16.dp))
+        if (store.usageLimits.any { it.mode == "daily" } && !AppUsage.hasAccess(context)) {
+            InfoCard(text = "حد الوقت اليومي يحتاج إذن إحصاءات الاستخدام. فعّله كي يعمل الحد بدقة.", tone = InfoTone.WARN)
+            OutlinedButton(onClick = { context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }, modifier = Modifier.padding(horizontal = 16.dp)) { Text("فتح إذن إحصاءات الاستخدام") }
+        }
+        TextButton(onClick = { showLimitEditor = true }, modifier = Modifier.padding(horizontal = 8.dp)) { Text("＋ إضافة حد للتطبيقات أو المواقع") }
+        store.usageLimits.forEach { rule ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(rule.name, style = MaterialTheme.typography.titleSmall)
+                    Text("${rule.packages.size} تطبيق · ${rule.domains.size} موقع · ${when(rule.mode) { "always" -> "دائماً"; "daily" -> "حد يومي"; else -> "حسب الجدول" }}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                androidx.compose.material3.Switch(checked = rule.active, onCheckedChange = { store.toggleUsageLimit(rule.id, it) })
+                IconButton(onClick = { store.deleteUsageLimit(rule.id) }) { Icon(Icons.Filled.Delete, contentDescription = "حذف الحد") }
+            }
+        }
+        SectionTitle("حجب ميزة داخل تطبيق", Modifier.padding(horizontal = 16.dp))
+        TextButton(onClick = { showFeatureEditor = true }, modifier = Modifier.padding(horizontal = 8.dp)) { Text("＋ تحديد تطبيق وعبارة الميزة") }
+        store.blockedInternalFeatures.forEach { key ->
+            val split = key.indexOf('|')
+            val pkg = if (split > 0) key.substring(0, split) else key
+            val phrase = if (split > 0) key.substring(split + 1) else ""
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("${AppUsage.label(context.packageManager, pkg)} · $phrase", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                IconButton(onClick = { store.removeBlockedInternalFeature(key) }) { Icon(Icons.Filled.Delete, contentDescription = "إزالة الحجب") }
+            }
+        }
         Text(
             stringResource(R.string.blocker_hint),
             modifier = Modifier.padding(16.dp),
@@ -304,6 +263,16 @@ private fun BlockerTab(store: Store) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
+    if (showLimitEditor) UsageLimitEditorDialog(apps, store, onDismiss = { showLimitEditor = false })
+    if (showFeatureEditor) InternalFeatureEditorDialog(
+        apps = apps,
+        store = store,
+        chosenPackage = chosenFeatureApp,
+        onChoosePackage = { chosenFeatureApp = it },
+        phrase = featurePhrase,
+        onPhraseChange = { featurePhrase = it },
+        onDismiss = { showFeatureEditor = false; chosenFeatureApp = null; featurePhrase = "" }
+    )
 }
 
 @Composable
@@ -410,8 +379,8 @@ private fun NotificationsTab(store: Store) {
         val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
         store.notifications.forEach { entry ->
             RowItem(
-                title = entry.title.ifBlank { entry.pkg },
-                subtitle = entry.text.ifBlank { timeFormat.format(Date(entry.at)) }
+                title = expandCurrencyAbbreviations(entry.title.ifBlank { entry.pkg }),
+                subtitle = expandCurrencyAbbreviations(entry.text.ifBlank { timeFormat.format(Date(entry.at)) })
             )
         }
         Text(
@@ -751,6 +720,8 @@ private fun payload(store: Store): JSONObject {
                 put("category", entry.category)
                 put("at", entry.at)
                 put("note", entry.note)
+                put("currency", entry.currency)
+                put("source", entry.source)
             })
         }
     })
