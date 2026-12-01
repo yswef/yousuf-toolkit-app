@@ -124,7 +124,7 @@ object WalletTxParser {
     ): SmsMoney? {
         val ownTransfer = listOf("تحويل بين حساباتي", "تحويل بين الحسابات").any { text.contains(it, true) }
         if (!ownTransfer || (source == "notification" && rules.sources.none { text.contains(it, true) || sender.contains(it, true) })) return null
-        val tokenRegex = Regex("""([\\d,]+(?:\\.\\d+)?)\\s*(ر\\s*\\.\\s*[يس]|ريال\\s+(?:يمني|سعودي)|YER|SAR)""", RegexOption.IGNORE_CASE)
+        val tokenRegex = Regex("""([\d,]+(?:\.\d+)?)\s*(ر\s*\.\s*[يس]|ريال\s+(?:يمني|سعودي)|YER|SAR)""", RegexOption.IGNORE_CASE)
         val tokens = tokenRegex.findAll(text).mapNotNull { match ->
             val amount = match.groupValues[1].replace(",", "").toDoubleOrNull() ?: return@mapNotNull null
             val currencyText = match.groupValues[2].replace(" ", "").lowercase()

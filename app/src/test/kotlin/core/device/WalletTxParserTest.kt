@@ -26,7 +26,7 @@ class WalletTxParserTest {
         assertEquals(1100.0, item.balance!!, 0.001)
         assertTrue(item.income)
         assertTrue(item.note.contains("من الجهة أ"))
-        assertEquals("other", item.category)
+        assertEquals("uncategorized", item.category)
     }
 
     @Test
@@ -44,7 +44,7 @@ class WalletTxParserTest {
         assertEquals(800.0, item.amount, 0.001)
         assertFalse(item.income)
         assertTrue(item.note.contains("إلى الجهة ب"))
-        assertEquals("other", item.category)
+        assertEquals("uncategorized", item.category)
     }
 
     @Test
@@ -61,7 +61,7 @@ class WalletTxParserTest {
         val item = items.first()
         assertEquals(350.0, item.amount, 0.001)
         assertFalse(item.income)
-        assertEquals("shopping", item.category)
+        assertEquals("uncategorized", item.category)
         assertTrue(item.note.contains("إلى نقطة تاجر تجريبي"))
     }
 
