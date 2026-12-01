@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -126,7 +125,7 @@ fun UsageTab() {
                 DatePickerDialog(context, { _, year, month, day -> selectedDate = LocalDate.of(year, month + 1, day) }, selectedDate.year, selectedDate.monthValue - 1, selectedDate.dayOfMonth).apply {
                     datePicker.maxDate = System.currentTimeMillis()
                 }.show()
-            }) { Icon(Icons.Filled.CalendarMonth, contentDescription = "اختيار اليوم") }
+            }) { Icon(Icons.Filled.Refresh, contentDescription = "اختيار اليوم") }
             IconButton(onClick = { refreshTick++ }) { Icon(Icons.Filled.Refresh, contentDescription = "تحديث") }
         }
         LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

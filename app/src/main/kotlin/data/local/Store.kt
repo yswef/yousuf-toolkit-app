@@ -861,7 +861,14 @@ class Store(context: Context) {
                 source = if (item.transferBetweenAccounts) "${item.source}_transfer" else item.source
             )
             ledger = listOf(row) + ledger
-            adjustWalletForCurrency(currency, if (item.income) item.amount else -item.amount)
+            val receivedAmount = item.transferReceivedAmount
+            val targetCurrency = item.transferTargetCurrency
+            if (item.transferBetweenAccounts && receivedAmount != null && targetCurrency != null && receivedAmount > 0.0 && receivedAmount.isFinite()) {
+                adjustWalletForCurrency(currency, -item.amount)
+                adjustWalletForCurrency(normalizeCurrency(targetCurrency), receivedAmount)
+            } else {
+                adjustWalletForCurrency(currency, if (item.income) item.amount else -item.amount)
+            }
             imported.add(row)
         }
         if (imported.isNotEmpty()) save()

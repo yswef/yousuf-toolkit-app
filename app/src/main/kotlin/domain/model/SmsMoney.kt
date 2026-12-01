@@ -15,6 +15,8 @@ data class SmsMoney(
     val category: String = "other",
     val source: String = "sms",
     val currency: String = "YER",
-    val transferBetweenAccounts: Boolean = false
+    val transferBetweenAccounts: Boolean = false,
+    val transferReceivedAmount: Double? = null,
+    val transferTargetCurrency: String? = null
 )
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

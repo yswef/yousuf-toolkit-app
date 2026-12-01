@@ -39,7 +39,7 @@ class BlockingAccessibilityService : AccessibilityService() {
             val split = key.indexOf('|')
             if (split <= 0 || key.substring(0, split) != pkg) null else key.substring(split + 1).trim().takeIf(String::isNotBlank)
         }
-        val eventPieces = buildList {
+        val eventPieces = mutableListOf<String>().apply {
             event.text?.forEach { add(it.toString()) }
             event.contentDescription?.toString()?.let(::add)
         }

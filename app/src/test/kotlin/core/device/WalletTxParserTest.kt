@@ -102,6 +102,26 @@ class WalletTxParserTest {
     }
 
     @Test
+    fun ownAccountCurrencyTransferCapturesBothSides() {
+        val items = WalletTxParser.parseAll(
+            rules,
+            "notification",
+            "com.example.wallet",
+            "جيب - تحويل بين حساباتي",
+            "تحويل بين حساباتي: خصم 1000 ر.ي من الحساب اليمني وإضافة 3.8 ر.س إلى الحساب السعودي",
+            at
+        )
+        assertEquals(1, items.size)
+        val transfer = items.single()
+        assertTrue(transfer.transferBetweenAccounts)
+        assertFalse(transfer.income)
+        assertEquals(1000.0, transfer.amount, 0.001)
+        assertEquals("YER", transfer.currency)
+        assertEquals(3.8, transfer.transferReceivedAmount!!, 0.001)
+        assertEquals("SAR", transfer.transferTargetCurrency)
+    }
+
+    @Test
     fun unrelatedNotificationIsIgnored() {
         val items = WalletTxParser.parseAll(
             rules,

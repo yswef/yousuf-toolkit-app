@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
@@ -148,14 +147,14 @@ fun RewardsScreen(onBack: () -> Unit) {
                     if (sorted.isEmpty()) item { InfoCard(text = "لا توجد مهام حالياً.") }
                 }
             } else {
-                val leaders = board!!.leaders.sortedWith(compareByDescending<core.net.RewardRank> { it.xp }.thenByDescending { it.coins })
+                val leaders = board!!.ranks.sortedWith(compareByDescending<core.net.RewardRank> { it.xp }.thenByDescending { it.coins })
                 LazyColumn(Modifier.weight(1f), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     item { InfoCard(text = "الترتيب حسب الخبرة من الأعلى إلى الأقل، وعند التعادل تُقدّم العملات الأكثر.") }
                     items(leaders.size) { index ->
                         val person = leaders[index]
                         Card(Modifier.fillMaxWidth()) {
                             Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Icon(Icons.Filled.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Text("${index + 1}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                                 Column(Modifier.weight(1f)) {
                                     Text(person.name, style = MaterialTheme.typography.titleMedium)
