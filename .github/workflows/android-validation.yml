@@ -39,8 +39,12 @@ jobs:
             if [ "$status" -eq 0 ]; then
               exit 0
             fi
+            if ! grep -Eiq 'Could not (find|GET|HEAD)|UnknownHostException|Connection timed out|Temporary failure in name resolution' build.log; then
+              echo "Failure does not look like a transient repository/network issue; not retrying."
+              break
+            fi
             if [ "$attempt" -lt 3 ]; then
-              echo "Build failed with exit ${status}; retrying in 20 seconds."
+              echo "Repository/network failure; retrying in 20 seconds."
               sleep 20
             fi
           done
@@ -66,7 +70,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          tail -n 120 build.log > /tmp/build-failure.txt
+          { grep -E -A 3 -B 1 '^(e:|.*error:|FAILURE:|.*Could not (find|GET|HEAD)|.*timed out|.*UnknownHostException)' build.log || tail -n 120 build.log; } > /tmp/build-failure.txt
           { echo '### Android validation failure'; echo '```text'; cat /tmp/build-failure.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           gh pr comment "$PR_NUMBER" --body-file /tmp/build-failure.txt || true
       - name: Upload build diagnostics
@@ -75,6 +79,7 @@ jobs:
         with:
           name: android-validation-logs
           path: |
+            build.log
             app/build/reports/
             app/build/outputs/logs/
           if-no-files-found: ignore
