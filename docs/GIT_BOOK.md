@@ -70,10 +70,16 @@ files/<image>.placeholder.txt  # في الحزمة الخفيفة
 
 ## 6. الاختبارات
 
-- JVM Unit (`app/src/test/kotlin/core/git/...`): `DiffParserTest`, `ArchivePathsTest`, `PackageFormatTest`, `PackageBuilderTest`, `FileDiffBuilderTest`, `SyncAnalyzerTest`, `ChangePlannerTest`, `GitReposTest`, `GitAccountsTest`, `RepositoryScannerTest`.
-  `./gradlew testDebugUnitTest`
-- Android Instrumented (`app/src/androidTest/kotlin/core/git/...`): اختبار لفتح الكتاب من مسار Git، التأكد من وجود الصفحات الـ13، والتأكد من أن الرمز لا يظهر في التفضيلات العادية.
-- CI: `android-validation.yml` يشغّل Unit + build + instrumentation على API 34 ثم يرفع APK.
+- JVM Unit (`app/src/test/kotlin/`)، تُشغَّل بـ`./gradlew testDebugUnitTest`:
+  - `core/git/engine/DiffParserTest.kt`: `DiffParserTest` (Unified diff، إعادة تسمية)، `ArchivePathsTest` (Zip Slip، المسارات المطلقة، الملفات الحساسة، `resolveInside`).
+  - `core/git/engine/ChangePlannerTest.kt`: `ChangePlannerTest` (Commit لكل ملف/مجمّع، تجاهل غير المتغير)، `SyncAnalyzerTest` (Clean/Ahead/Behind/Diverged)، `FileDiffBuilderTest`، `GitRepoRefTest`.
+  - `core/git/engine/GitReposTest.kt`: `GitReposTest` (إضافة/تحديث/إزالة/ترشيح)، `GitAccountsTest` (تعدد الحسابات، عدم تخزين الرمز في JSON).
+  - `core/git/packageformat/PackageFormatTest.kt`: الحزمة الخفيفة، With Images، manifest/checksums، رفض SHA غير المطابق، تجاهل Placeholder، رفض Zip Slip عند الاستخراج.
+  - ملاحظة: اختبارات JVM تحتاج `testOptions { unitTests.isReturnDefaultValues = true }` و`org.json:json` لأن stubs الخاصة بـ`android.jar` ترمي «not mocked».
+- Android Instrumented (`app/src/androidTest/kotlin/core/git/GitBookNavigationTest.kt`): فتح الكتاب من مسار `git`، التأكد من الصفحات الـ13، بقاء المستودع المحدد أثناء التنقل، وعدم ظهور الرمز في التفضيلات العادية.
+- `ci/annotate_unit_tests.py` يحوّل نتائج JUnit XML إلى تعليقات على الـPR حتى لا تضيع الأعطال خلف حد التعليقات.
+- CI: `android-validation.yml` يشغّل Unit + `assembleRelease` في وظيفة `validate`، ثم وظيفة `instrumentation` مستقلة تشغّل الاختبارات على محاكي API 34 وترفع APK للاختبار (ليس إصداراً).
+- `server-validation.yml` يعيد بناء كتالوج اللوحة ويقارنه بالملف الملتزم؛ أي تعديل في `feature/home/Books.kt` يتطلب تحديث `server/public/panel/data` و`docs/mother-panel/*.zip` (أمر: `python3 server/tools/build_panel_data.py && python3 server/tools/build_mother_panel_zip.py`).
 
 ## 7. قيود بيئة الهاتف (مذكورة للمستخدم)
 
