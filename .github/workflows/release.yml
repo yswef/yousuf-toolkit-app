@@ -111,10 +111,19 @@ jobs:
           TASK: ${{ steps.kind.outputs.task }}
         run: |
           set -o pipefail
-          ./gradlew --no-daemon --stacktrace "$TASK" 2>&1 | tee build.log
-          status=${PIPESTATUS[0]}
+          set +e
+          status=1
+          for attempt in 1 2 3; do
+            extra=()
+            if [ "$attempt" -gt 1 ]; then extra+=(--refresh-dependencies); fi
+            ./gradlew --no-daemon --stacktrace "${extra[@]}" "$TASK" 2>&1 | tee build.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then break; fi
+            if ! grep -Eiq 'Plugin .* was not found|Could not (find|resolve|GET|HEAD)|UnknownHostException|Connection timed out|Temporary failure in name resolution' build.log; then break; fi
+            if [ "$attempt" -lt 3 ]; then sleep 20; fi
+          done
           if [ "$status" -ne 0 ]; then
-            tail -60 build.log | while IFS= read -r line; do
+            { grep -E -A 6 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|Plugin .* was not found|.*Could not (find|resolve|GET|HEAD))' build.log || tail -60 build.log; } | tail -n 80 | while IFS= read -r line; do
               echo "::error::$line"
             done
           fi
@@ -183,7 +192,18 @@ jobs:
               exit 1
             fi
           else
-            printf '%s\n' "تتضمن هذه النسخة تطبيق أندرويد وحزمة لوحة التحكم المحدثة." > /tmp/release-notes.md
+            cat > /tmp/release-notes.md <<'NOTES'
+          ## أبرز التحسينات
+          - مهام متكررة ومؤقت تركيز أوضح، وتحسين احتساب المال والميزانيات بالريال اليمني والسعودي.
+          - بحث في المذكرات والكتب، وتحسينات للماء والنوم والتخطيطات الصغيرة وإمكانية التراجع.
+          - فصل بيانات الحسابات حسب المستخدم والخادم، وحماية استعادة النسخ الاحتياطية.
+          - لوحة تحكم متجاوبة مع بحث، وتدقيق الجلسات، وعرض تفاعلي معزول لمواقع التعلّم.
+
+          ## التثبيت واللوحة
+          - يدعم APK أجهزة Android 14 (API 34) وما بعدها. احتفظ بنسخة احتياطية قبل التحديث.
+          - أرفقنا حزمة اللوحة في الإصدار نفسه؛ استخرجها في المجلد المخصص لها واتبع INSTALL.md داخلها، ثم راجع إعداد قاعدة البيانات والترحيل 008 قبل المزامنة.
+          - أعد نشر مواقع التعلم القديمة لتطبيق العزل الجديد. يتطلب النشر عنوان base_url صحيحاً.
+          NOTES
             if [ "$TEST_KEY" = "true" ]; then
               printf '\n%s\n' "⚠️ هذا APK موقّع بمفتاح اختبار عام مضمّن في المستودع، وليس مفتاح إنتاج سرياً. طابق توقيعه آخر APK رسمي متاح ($BASELINE)، لكن لا يمكن ضمان التحديث من نسخ موقّعة بمفاتيح أخرى. احتفظ بنسخة احتياطية قبل أي إعادة تثبيت." >> /tmp/release-notes.md
             fi

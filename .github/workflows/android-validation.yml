@@ -23,6 +23,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - name: Prepare Android SDK
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -37,10 +39,12 @@ jobs:
           set +e
           status=1
           for attempt in 1 2 3; do
-            ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleRelease assembleDebugAndroidTest 2>&1 | tee build.log
+            extra=()
+            if [ "$attempt" -gt 1 ]; then extra+=(--refresh-dependencies); fi
+            ./gradlew --no-daemon --stacktrace "${extra[@]}" testDebugUnitTest assembleRelease assembleDebugAndroidTest 2>&1 | tee build.log
             status=${PIPESTATUS[0]}
             if [ "$status" -eq 0 ]; then exit 0; fi
-            if ! grep -Eiq 'Could not (find|GET|HEAD)|UnknownHostException|Connection timed out|Temporary failure in name resolution' build.log; then break; fi
+            if ! grep -Eiq 'Plugin .* was not found|Could not (find|resolve|GET|HEAD)|UnknownHostException|Connection timed out|Temporary failure in name resolution' build.log; then break; fi
             if [ "$attempt" -lt 3 ]; then sleep 20; fi
           done
           { grep -E -A 4 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD))' build.log || tail -n 40 build.log; } | tail -n 80 | while IFS= read -r line; do echo "::error::$line"; done
@@ -100,6 +104,8 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - name: Enable emulator acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

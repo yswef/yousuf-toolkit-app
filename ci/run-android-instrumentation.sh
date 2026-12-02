@@ -3,7 +3,9 @@
 set -uo pipefail
 status=1
 for attempt in 1 2 3; do
-  ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee /tmp/android-instrumentation.log
+  extra=()
+  if [ "$attempt" -gt 1 ]; then extra+=(--refresh-dependencies); fi
+  ./gradlew --no-daemon --stacktrace "${extra[@]}" connectedDebugAndroidTest 2>&1 | tee /tmp/android-instrumentation.log
   status=${PIPESTATUS[0]}
   if [ "$status" -eq 0 ]; then exit 0; fi
   if ! grep -Eiq 'Plugin .* was not found|Could not (find|resolve|GET|HEAD)|UnknownHostException|Connection timed out|Temporary failure in name resolution' /tmp/android-instrumentation.log; then break; fi
