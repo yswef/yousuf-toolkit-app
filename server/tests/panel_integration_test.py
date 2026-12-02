@@ -144,23 +144,29 @@ def main():
     expect(status, 200, content)
     assert hashlib.sha256(content.encode()).hexdigest() == item["sha256"]
 
-    status, _, body = request(primary, "/panel/?p=developers", form={"csrf": token_csrf, "dev_action": "admin_add", "admin_label": "Secondary"})
-    expect(status, 200, body)
-    match = re.search(r'رمز الحساب الجديد[^<]*</h2><pre>([0-9a-f]{48})</pre>', body)
-    assert match, "secondary token was not displayed once"
-    secondary_token = match.group(1)
-    match = re.search(r'name="admin_id" value="(\d+)"', body)
-    assert match, "secondary admin id not found"
-    admin_id = match.group(1)
-    secondary = client()
-    status, _, body = request(secondary, "/panel/", form={"code": secondary_token})
-    expect(status, 200, body)
-    assert "لوحة التحكم / الرئيسية" in body
-    status, _, body = request(primary, "/panel/?p=developers", form={"csrf": token_csrf, "dev_action": "admin_drop", "admin_id": admin_id})
-    expect(status, 200, body)
-    status, _, body = request(secondary, "/panel/?p=users")
-    expect(status, 200, body)
-    assert 'name="code"' in body and "رمز الدخول" in body
+    # Exercise multiple randomly generated accounts: selecting the ID by token hash
+    # avoids accidentally disabling a different administrator in a populated table.
+    for index in range(16):
+        status, _, body = request(primary, "/panel/?p=developers", form={"csrf": token_csrf, "dev_action": "admin_add", "admin_label": f"Secondary {index}"})
+        expect(status, 200, body)
+        match = re.search(r'رمز الحساب الجديد[^<]*</h2><pre>([0-9a-f]{48})</pre>', body)
+        assert match, f"secondary token was not displayed once (iteration {index})"
+        secondary_token = match.group(1)
+        token_hash = hashlib.sha256(secondary_token.encode()).hexdigest()
+        admin_id = database(f"SELECT id FROM panel_admins WHERE token_hash='{token_hash}' AND active=1")
+        assert admin_id.isdigit(), f"new administrator not found (iteration {index})"
+        assert f'name="admin_id" value="{admin_id}"' in body, "new administrator missing from panel"
+        secondary = client()
+        status, _, body = request(secondary, "/panel/", form={"code": secondary_token})
+        expect(status, 200, body)
+        assert "لوحة التحكم / الرئيسية" in body, f"secondary login failed (iteration {index})"
+        status, _, body = request(primary, "/panel/?p=developers", form={"csrf": token_csrf, "dev_action": "admin_drop", "admin_id": admin_id})
+        expect(status, 200, body)
+        assert "عُطّل حساب المشرف." in body, f"admin disable did not succeed (iteration {index})"
+        assert database(f"SELECT active FROM panel_admins WHERE id={int(admin_id)}") == "0", "admin is still active in database"
+        status, _, body = request(secondary, "/panel/?p=users")
+        expect(status, 200, body)
+        assert 'name="code"' in body and "رمز الدخول" in body, f"revoked session remained active (iteration {index}, admin {admin_id})"
 
     old = CONFIG.read_text()
     assert ADMIN in old
