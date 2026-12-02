@@ -44,6 +44,10 @@ android {
         }
     }
 
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName("test")
@@ -93,6 +97,9 @@ dependencies {
     implementation(libs.navigation.compose)
 
     testImplementation(libs.junit)
+    // JVM unit tests run against the android.jar stubs, where org.json throws
+    // "not mocked"; the real parser keeps package/JSON tests meaningful.
+    testImplementation(libs.org.json)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
