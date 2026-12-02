@@ -199,6 +199,9 @@
     <string name="gitbook_sync_ahead">محلي متقدم</string>
     <string name="gitbook_sync_behind">الخادم متقدم</string>
     <string name="gitbook_sync_diverged">متشعب</string>
+    <string name="gitbook_sync_conflicted">متعارض</string>
+    <string name="gitbook_conflicted_explain">%1$d ملف تغيّر على الجهتين. لا يُنفَّذ Merge تلقائي؛ عالج التعارض أولاً.</string>
+    <string name="gitbook_merge_blocked_conflict">لا يمكن الدمج: توجد ملفات متعارضة.</string>
     <string name="gitbook_sync_unknown">غير معروف</string>
     <string name="gitbook_capabilities">القدرات المتاحة</string>
     <string name="gitbook_changes_staged">مؤجَّل</string>

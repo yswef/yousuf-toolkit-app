@@ -40,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -316,6 +317,13 @@ fun SuccessBadge(text: String) {
 }
 
 /** Monospaced block for hashes, diffs and file contents. */
+/**
+ * Scrollable monospace block for diffs, commit messages and file contents.
+ *
+ * The content is source code (English identifiers, `+`/`-` diff markers), so it
+ * is forced to LTR even when the app runs in Arabic. Without this the bidi
+ * algorithm reorders the diff and makes added/removed lines unreadable.
+ */
 @Composable
 fun MonoBlock(text: String, maxLines: Int = Int.MAX_VALUE) {
     Surface(
@@ -325,10 +333,18 @@ fun MonoBlock(text: String, maxLines: Int = Int.MAX_VALUE) {
     ) {
         Text(
             text,
-            modifier = Modifier.padding(10.dp).horizontalScroll(rememberScrollState()),
-            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace, fontSize = 12.sp, lineHeight = 17.sp),
+            modifier = Modifier
+                .padding(10.dp)
+                .horizontalScroll(rememberScrollState()),
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.sp,
+                lineHeight = 17.sp
+            ),
             maxLines = maxLines,
-            softWrap = false
+            softWrap = false,
+            textAlign = TextAlign.Start,
+            textDirection = TextDirection.Content
         )
     }
 }

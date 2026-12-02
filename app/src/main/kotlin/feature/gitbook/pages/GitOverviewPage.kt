@@ -54,6 +54,7 @@ fun OverviewContent(
                             core.git.engine.SyncState.AHEAD -> R.string.gitbook_sync_ahead
                             core.git.engine.SyncState.BEHIND -> R.string.gitbook_sync_behind
                             core.git.engine.SyncState.DIVERGED -> R.string.gitbook_sync_diverged
+                            core.git.engine.SyncState.CONFLICTED -> R.string.gitbook_sync_conflicted
                             core.git.engine.SyncState.UNKNOWN -> R.string.gitbook_sync_unknown
                         }
                     ) + if (s.sync.upstream != null) " · ${s.sync.upstream}" else ""

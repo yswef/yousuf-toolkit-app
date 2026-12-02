@@ -48,12 +48,33 @@ class ChangePlannerTest {
 class SyncAnalyzerTest {
 
     @Test
-    fun classifiesAllFourSyncStates() {
+    fun classifiesAllFiveSyncStates() {
         assertEquals(SyncState.CLEAN, SyncAnalyzer.classify(0, 0, "origin/main").state)
         assertEquals(SyncState.AHEAD, SyncAnalyzer.classify(2, 0, "origin/main").state)
         assertEquals(SyncState.BEHIND, SyncAnalyzer.classify(0, 3, "origin/main").state)
         assertEquals(SyncState.DIVERGED, SyncAnalyzer.classify(1, 1, "origin/main").state)
         assertEquals(SyncState.UNKNOWN, SyncAnalyzer.classify(0, 0, null).state)
+    }
+
+    @Test
+    fun aFileChangedOnBothSidesIsConflictedNotDiverged() {
+        val status = SyncAnalyzer.classify(1, 1, "origin/main", conflictedFiles = 2)
+        assertEquals(SyncState.CONFLICTED, status.state)
+        assertTrue(status.message.orEmpty().contains("2"))
+    }
+
+    @Test
+    fun conflictWinsOverAPurelyFastForwardComparison() {
+        // Even with nothing ahead, an overlapping change must not look clean.
+        assertEquals(SyncState.CONFLICTED, SyncAnalyzer.classify(0, 2, "origin/main", 1).state)
+        assertEquals(SyncState.BEHIND, SyncAnalyzer.classify(0, 2, "origin/main", 0).state)
+    }
+
+    @Test
+    fun conflictedComparisonIsDescribedWithoutOfferingAMerge() {
+        val text = SyncAnalyzer.describeComparison("dev", "main", SyncStatus(SyncState.CONFLICTED, 1, 1, "x"))
+        assertTrue(text.contains("conflict"))
+        assertFalse(text.contains("have diverged"))
     }
 
     @Test

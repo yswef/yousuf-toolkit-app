@@ -83,8 +83,15 @@ data class RepoBranch(
     val behind: Int = 0
 )
 
-/** Result of comparing the checked-out branch with its upstream after a fetch. */
-enum class SyncState { CLEAN, AHEAD, BEHIND, DIVERGED, UNKNOWN }
+/**
+ * Result of comparing the checked-out branch with its upstream after a fetch.
+ *
+ * `CONFLICTED` is separate from `DIVERGED`: diverged only means both sides have
+ * commits, while conflicted means the two sides touch the same files and a merge
+ * cannot be completed without a human. The sync page must never offer an
+ * automatic merge in that case.
+ */
+enum class SyncState { CLEAN, AHEAD, BEHIND, DIVERGED, CONFLICTED, UNKNOWN }
 
 data class SyncStatus(
     val state: SyncState,

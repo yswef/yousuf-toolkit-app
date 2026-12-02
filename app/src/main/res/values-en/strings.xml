@@ -339,5 +339,8 @@
     <string name="gitbook_transfer_confirm">Press “Transfer” again to move %1$s to %2$s. This cannot be undone from the app.</string>
     <string name="tools_title">Tools</string>
     <string name="git_title">Git Repositories</string>
+    <string name="gitbook_sync_conflicted">Conflicted</string>
+    <string name="gitbook_conflicted_explain">%1$d file(s) changed on both sides. No automatic merge; resolve the conflict first.</string>
+    <string name="gitbook_merge_blocked_conflict">Cannot merge: there are conflicting files.</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

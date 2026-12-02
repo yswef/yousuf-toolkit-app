@@ -118,6 +118,26 @@ class GitHubClient(private val baseUrl: String = "https://api.github.com") {
     suspend fun compare(token: String, owner: String, name: String, base: String, head: String): JSONObject =
         json(token, "GET", "/repos/$owner/$name/compare/${enc(base)}...${enc(head)}", null)
 
+    /**
+     * Files changed on each side since their common ancestor.
+     *
+     * `compare(base, head)` only lists the differences between the two tips, so
+     * it cannot tell which side changed a file. Conflicts need the merge base:
+     * a path touched by both lists is a file both sides edited independently.
+     */
+    suspend fun conflictingFiles(token: String, owner: String, name: String, base: String, head: String): List<String> {
+        if (base == head) return emptyList()
+        val comparison = compare(token, owner, name, base, head)
+        val mergeBase = comparison.optJSONObject("merge_base_commit")?.optString("sha").orEmpty()
+        // Without a merge base there is nothing reliable to compare; report no
+        // conflicts rather than guessing and blocking a valid merge.
+        if (mergeBase.isBlank()) return emptyList()
+        val local = compareFiles(token, owner, name, mergeBase, base).map { it.path }.toSet()
+        if (local.isEmpty()) return emptyList()
+        val remote = compareFiles(token, owner, name, mergeBase, head).map { it.path }.toSet()
+        return local.intersect(remote).sorted()
+    }
+
     suspend fun compareFiles(token: String, owner: String, name: String, base: String, head: String): List<GhContent> =
         compare(token, owner, name, base, head).optJSONArray("files")?.objects().orEmpty().map {
             GhContent(

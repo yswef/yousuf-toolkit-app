@@ -65,6 +65,7 @@ fun GitSyncScreen(
     var ahead by remember { mutableStateOf(0) }
     var behind by remember { mutableStateOf(0) }
     var stateName by remember { mutableStateOf(SyncState.UNKNOWN) }
+    var conflicted by remember { mutableStateOf(0) }
     var fetchedAt by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<Throwable?>(null) }
@@ -89,14 +90,22 @@ fun GitSyncScreen(
                     // Fetch step: reading remote refs now means later actions use
                     // the current remote state, never a stale one.
                     val comparison = state.github.compare(s.token, pair.first, pair.second, base, head.ifBlank { base })
-                    Triple(list, comparison, System.currentTimeMillis())
+                    // Files both sides changed since the merge base: the only
+                    // reliable signal that a merge will need manual resolution.
+                    val remoteRef = head.ifBlank { base }
+                    val overlap = state.github.conflictingFiles(
+                        s.token, pair.first, pair.second, base = base, head = remoteRef
+                    ).size
+                    Triple(list, comparison, overlap to System.currentTimeMillis())
                 }
-            }.onSuccess { (list, compare, now) ->
+            }.onSuccess { (list, compare, conflictInfo) ->
+                val (overlap, now) = conflictInfo
                 branches = list
                 if (head.isBlank()) head = list.firstOrNull { it.name == base }?.name ?: base
                 ahead = compare.optInt("ahead_by")
                 behind = compare.optInt("behind_by")
-                stateName = SyncAnalyzer.classify(ahead, behind, head).state
+                conflicted = overlap
+                stateName = SyncAnalyzer.classify(ahead, behind, head, conflicted).state
                 fetchedAt = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(now))
             }.onFailure { error = it }
             loading = false
@@ -142,6 +151,7 @@ fun GitSyncScreen(
                                 SyncState.AHEAD -> R.string.gitbook_sync_ahead
                                 SyncState.BEHIND -> R.string.gitbook_sync_behind
                                 SyncState.DIVERGED -> R.string.gitbook_sync_diverged
+                                SyncState.CONFLICTED -> R.string.gitbook_sync_conflicted
                                 SyncState.UNKNOWN -> R.string.gitbook_sync_unknown
                             }
                         ),
@@ -151,6 +161,13 @@ fun GitSyncScreen(
                     if (stateName == SyncState.DIVERGED) {
                         Text(stringResource(R.string.gitbook_diverged_explain), style = MaterialTheme.typography.bodySmall)
                     }
+                    if (stateName == SyncState.CONFLICTED) {
+                        Text(
+                            stringResource(R.string.gitbook_conflicted_explain, conflicted),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
             }
         }
@@ -158,7 +175,15 @@ fun GitSyncScreen(
         item {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
-                    onClick = { confirmMerge = true },
+                    onClick = {
+                        // A conflicted comparison must never reach the merge API:
+                        // the server would either reject it or merge blindly.
+                        if (stateName == SyncState.CONFLICTED) {
+                            message = context.getString(R.string.gitbook_merge_blocked_conflict)
+                        } else {
+                            confirmMerge = true
+                        }
+                    },
                     enabled = session != null && pair != null && branches.isNotEmpty() && base != head
                 ) { Text(stringResource(R.string.gitbook_remote_merge)) }
                 OutlinedButton(
