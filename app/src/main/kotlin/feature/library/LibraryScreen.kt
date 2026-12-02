@@ -48,14 +48,20 @@ import core.design.ScreenScaffold
 import data.local.LocalStore
 import domain.model.Book
 
+/**
+ * Book library. Besides personal books it hosts the independent **Git
+ * repositories** book entry, so the Git feature is reachable as a book from the
+ * main navigation without duplicating its screens here.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LibraryScreen(onBack: () -> Unit, onPdf: () -> Unit = {}) {
+fun LibraryScreen(onBack: () -> Unit, onPdf: () -> Unit = {}, onGit: () -> Unit = {}) {
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val books = store.books
     val visibleBooks = books.filter { query.isBlank() || it.title.contains(query.trim(), ignoreCase = true) }
+    val gitMatches = query.isBlank() || stringResource(R.string.git_title).contains(query.trim(), ignoreCase = true)
 
     ScreenScaffold(
         title = stringResource(R.string.feature_library),
@@ -73,12 +79,35 @@ fun LibraryScreen(onBack: () -> Unit, onPdf: () -> Unit = {}) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (books.isNotEmpty()) {
+            if (books.isNotEmpty() || gitMatches) {
                 item {
                     OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.library_search)) },
                         singleLine = true, modifier = Modifier.fillMaxWidth())
                 }
-                if (visibleBooks.isEmpty()) item { Text(stringResource(R.string.search_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            if (books.isNotEmpty() && visibleBooks.isEmpty() && !gitMatches) {
+                item { Text(stringResource(R.string.search_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+            if (gitMatches) {
+                item(key = "git-book") {
+                    Card(Modifier.fillMaxWidth()) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(R.string.git_title), style = MaterialTheme.typography.titleMedium)
+                                Text(
+                                    stringResource(R.string.gitbook_overview_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            TextButton(onClick = onGit) { Text(stringResource(R.string.git_title)) }
+                        }
+                    }
+                }
             }
             if (books.isEmpty()) {
                 item {
@@ -179,8 +208,8 @@ private fun BookDialog(onDismiss: () -> Unit, onAdd: (String, Int) -> Unit) {
             value = pages,
             onValueChange = { pages = it },
             label = { Text(stringResource(R.string.library_pages)) },
-            singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
     }

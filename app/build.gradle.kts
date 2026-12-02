@@ -12,8 +12,8 @@ android {
         applicationId = "com.yousuf.toolkit"
         minSdk = 34
         targetSdk = 36
-        versionCode = 29
-        versionName = "0.25.3"
+        versionCode = 30
+        versionName = "0.25.4"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -42,6 +42,10 @@ android {
                 storeType = "PKCS12"
             }
         }
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
     }
 
     buildTypes {
@@ -93,6 +97,9 @@ dependencies {
     implementation(libs.navigation.compose)
 
     testImplementation(libs.junit)
+    // JVM unit tests run against the android.jar stubs, where org.json throws
+    // "not mocked"; the real parser keeps package/JSON tests meaningful.
+    testImplementation(libs.org.json)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)

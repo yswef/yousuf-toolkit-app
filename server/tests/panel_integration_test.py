@@ -60,7 +60,7 @@ def main():
     api = client()
     status, _, body = request(api, "/")
     expect(status, 200, body)
-    assert json.loads(body)["version"] == "0.25.3"
+    assert json.loads(body)["version"] == "0.25.4"
 
     status, _, body = request(api, "/api/auth.php?action=register", payload={
         "name": "<form><script>alert(1)</script></form>", "email": "integration@example.test", "password": "test-password-123"

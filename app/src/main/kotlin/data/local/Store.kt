@@ -177,6 +177,11 @@ class Store(context: Context) {
         private set
     var mood by mutableStateOf("all")
         private set
+    /**
+     * Legacy GitHub token left in old snapshots. It is never read by the Git
+     * book (which uses the Keystore-backed store) and is erased by
+     * [clearLegacyGitToken] after migration. Kept only so old saves can be read.
+     */
     var gitToken by mutableStateOf("")
         private set
     var gitOwner by mutableStateOf("yswef")
@@ -872,6 +877,39 @@ class Store(context: Context) {
         if (j < 0 || j >= all.size) return
         java.util.Collections.swap(all, i, j)
         routeOrder = all
+        save()
+    }
+
+    /**
+     * Reads and erases the legacy plaintext GitHub token once.
+     *
+     * Old `state.json` snapshots stored `gitToken`. The migration reads it from
+     * the file, moves it to the Keystore store and immediately rewrites the file
+     * without the token, so no plaintext copy remains on disk.
+     */
+    fun takeLegacyToken(): String {
+        if (gitToken.isNotBlank()) {
+            val value = gitToken
+            gitToken = ""
+            save()
+            return value
+        }
+        val legacy = runCatching {
+            if (file.isFile) JSONObject(file.readText()).optString("gitToken", "") else ""
+        }.getOrDefault("")
+        if (legacy.isBlank()) return ""
+        runCatching {
+            val root = JSONObject(file.readText())
+            root.remove("gitToken")
+            writeAtomic(file, root.toString())
+        }
+        return legacy
+    }
+
+    /** Removes the legacy plaintext token from the snapshot and rewrites it. */
+    fun clearLegacyGitToken() {
+        if (gitToken.isBlank()) return
+        gitToken = ""
         save()
     }
 
@@ -1780,7 +1818,6 @@ class Store(context: Context) {
         root.put("hiddenRoutes", JSONArray(hiddenRoutes))
         root.put("routeOrder", JSONArray(routeOrder))
         root.put("mood", mood)
-        root.put("gitToken", gitToken)
         root.put("gitOwner", gitOwner)
         root.put("gitRepo", gitRepo)
         root.put("gitProjects", JSONArray(gitProjects))
@@ -2157,7 +2194,9 @@ class Store(context: Context) {
             hiddenRoutes = root.optJSONArray("hiddenRoutes").strings().toSet()
             routeOrder = root.optJSONArray("routeOrder").strings()
             mood = root.optString("mood", "all")
-            gitToken = root.optString("gitToken", "")
+            // Never restored into state: the migration reads it once from disk and
+            // moves it to the Keystore store; it is not written back.
+            gitToken = ""
             gitOwner = root.optString("gitOwner", "yswef")
             gitRepo = root.optString("gitRepo", "yousuf-toolkit-app")
             gitProjects = root.optJSONArray("gitProjects").strings()

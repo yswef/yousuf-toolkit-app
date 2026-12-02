@@ -63,6 +63,7 @@ object Routes {
     const val MEDIA = "media"
     const val FILES = "files"
     const val GIT = "git"
+    const val GIT_DETAIL = "gitbook_detail/{pane}"
     const val DIAGNOSTICS = "diagnostics"
 }
 // توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

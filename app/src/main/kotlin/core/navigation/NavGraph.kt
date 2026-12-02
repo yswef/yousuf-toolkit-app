@@ -32,7 +32,10 @@ import feature.apps.AppsScreen
 import feature.auth.AppLockSettingsScreen
 import feature.auth.AuthGateScreen
 import feature.game.GameScreen
-import feature.git.GitScreen
+import feature.gitbook.GitBookPage
+import feature.gitbook.GitBookRoutes
+import feature.gitbook.GitDetailHost
+import feature.gitbook.GitPanes
 import feature.home.AccountScreen
 import feature.home.HomeScreen
 import feature.home.PathScreen
@@ -74,6 +77,20 @@ import feature.workouts.WorkoutsScreen
 @Composable
 fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
     val store = LocalStore.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    // The Git book keeps one state instance per app process so the selected
+    // repository survives navigation between its pages.
+    val gitState = androidx.compose.runtime.remember {
+        core.git.book.GitBookState(core.git.book.GitSetup.repository(context))
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        // One-time migration: the legacy token is read from disk, moved into the
+        // Keystore-backed store and erased from state.json in the same step.
+        val legacy = store.takeLegacyToken()
+        if (legacy.isNotBlank()) {
+            core.git.book.GitSetup.repository(context).accounts.migrateLegacy(legacy, store.gitOwner)
+        }
+    }
     val spec = tween<Float>(300)
     val routeRequest = core.widget.WidgetRouter.pendingRoute.value
     val homeRequest = core.widget.WidgetRouter.homeRequest.value
@@ -204,7 +221,13 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
             })
         }
         composable(Routes.LEARN) { LearnScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.LIBRARY) { LibraryScreen(onBack = { nav.popBackStack() }, onPdf = { nav.navigate(Routes.PDFREADER) }) }
+        composable(Routes.LIBRARY) {
+            LibraryScreen(
+                onBack = { nav.popBackStack() },
+                onPdf = { nav.navigate(Routes.PDFREADER) },
+                onGit = { nav.navigate(Routes.GIT) { launchSingleTop = true } }
+            )
+        }
         composable(Routes.LICENSE) { LicenseScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.MONEY) {
             MoneyScreen(
@@ -259,7 +282,50 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.VISIBILITY) { VisibilityScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.MEDIA) { MediaVaultScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.FILES) { FileManagerScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.GIT) { GitScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.GIT) {
+            GitBookPage(
+                route = GitBookRoutes.OVERVIEW,
+                state = gitState,
+                onBack = { nav.popBackStack() },
+                onPage = { route -> nav.navigate(route) { launchSingleTop = true } },
+                onDetail = { pane -> nav.navigate(GitBookRoutes.detail(pane)) { launchSingleTop = true } }
+            )
+        }
+        // Each book page is registered as its own destination; the shared
+        // GitBookState keeps the selected repository while navigating.
+        val gitPages = listOf(
+            GitBookRoutes.LOCAL,
+            GitBookRoutes.GITHUB,
+            GitBookRoutes.CHANGES,
+            GitBookRoutes.COMMITS,
+            GitBookRoutes.BRANCHES,
+            GitBookRoutes.HISTORY,
+            GitBookRoutes.SYNC,
+            GitBookRoutes.BACKUPS,
+            GitBookRoutes.MIGRATION,
+            GitBookRoutes.QUALITY,
+            GitBookRoutes.TAGS,
+            GitBookRoutes.SETTINGS
+        )
+        gitPages.forEach { page ->
+            composable(page) {
+                GitBookPage(
+                    route = page,
+                    state = gitState,
+                    onBack = { nav.popBackStack() },
+                    onPage = { target -> nav.navigate(target) { launchSingleTop = true } },
+                    onDetail = { pane -> nav.navigate(GitBookRoutes.detail(pane)) { launchSingleTop = true } }
+                )
+            }
+        }
+        composable(GitBookRoutes.DETAIL_PATTERN) { entry ->
+            GitDetailHost(
+                pane = entry.arguments?.getString("pane") ?: GitPanes.REPO,
+                state = gitState,
+                onBack = { nav.popBackStack() },
+                onPage = { target -> nav.navigate(target) { launchSingleTop = true } }
+            )
+        }
     }
 }
 // توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

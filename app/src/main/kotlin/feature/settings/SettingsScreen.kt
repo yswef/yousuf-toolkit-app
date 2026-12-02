@@ -155,7 +155,7 @@ fun SettingsScreen(
                 )
             }
 
-            V3SectionHeader(title = stringResource(R.string.git_title))
+            V3SectionHeader(title = stringResource(R.string.tools_title))
             V3Group {
                 V3Row(
                     title = stringResource(R.string.devices_title),
@@ -185,12 +185,6 @@ fun SettingsScreen(
                     icon = Icons.Filled.List,
                     divider = true,
                     onClick = { onFeature(core.navigation.Routes.FILES) }
-                )
-                V3Row(
-                    title = stringResource(R.string.git_title),
-                    icon = Icons.Filled.Settings,
-                    divider = true,
-                    onClick = { onFeature(core.navigation.Routes.GIT) }
                 )
                 V3Row(
                     title = stringResource(R.string.diagnostics_title),

@@ -73,6 +73,14 @@ class UsageStatusNotifierTest {
             assertNotNull(active)
             val dismissed = requireNotNull(active!!.notification.deleteIntent)
             manager.cancel(UsageStatusNotifier.NOTIFICATION_ID)
+            // NotificationManager.cancel() is asynchronous: the system removes the
+            // record slightly after the call, so poll instead of asserting at once.
+            val cancelDeadline = android.os.SystemClock.elapsedRealtime() + 5_000L
+            while (manager.activeNotifications.any { it.id == UsageStatusNotifier.NOTIFICATION_ID } &&
+                android.os.SystemClock.elapsedRealtime() < cancelDeadline
+            ) {
+                Thread.sleep(50)
+            }
             assertNull(manager.activeNotifications.firstOrNull { it.id == UsageStatusNotifier.NOTIFICATION_ID })
 
             val restored = CountDownLatch(1)
@@ -89,8 +97,14 @@ class UsageStatusNotifierTest {
             val stopped = CountDownLatch(1)
             dismissed.send(context, 0, null, { _, _, _, _, _ -> stopped.countDown() }, Handler(Looper.getMainLooper()))
             assertTrue("Dismiss broadcast was not delivered", stopped.await(20, TimeUnit.SECONDS))
-            // The send callback may precede completion of a receiver using goAsync().
-            Thread.sleep(1_000)
+            // The send callback may precede completion of a receiver using goAsync();
+            // again, removal is asynchronous, so wait for the record to disappear.
+            val stopDeadline = android.os.SystemClock.elapsedRealtime() + 10_000L
+            while (manager.activeNotifications.any { it.id == UsageStatusNotifier.NOTIFICATION_ID } &&
+                android.os.SystemClock.elapsedRealtime() < stopDeadline
+            ) {
+                Thread.sleep(100)
+            }
             assertNull(manager.activeNotifications.firstOrNull { it.id == UsageStatusNotifier.NOTIFICATION_ID })
         } finally {
             store.updateUsageStatusEnabled(wasEnabled)
