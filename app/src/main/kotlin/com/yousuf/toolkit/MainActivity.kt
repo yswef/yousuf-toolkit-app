@@ -33,6 +33,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         SoundFx.init(applicationContext)
         feature.watch.WatchScheduler.ensure(applicationContext)
+        core.device.UsageStatusNotifier.ensure(applicationContext)
         setContent {
             val store = remember { Store.of(applicationContext) }
             val systemDark = isSystemInDarkTheme()

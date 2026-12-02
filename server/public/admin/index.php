@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 /*
+ * Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
  * Y-Dimension control panel — self-contained folder: everything lives in public/admin/.
  * Upload this whole folder as public_html/admin/ (or merge it into another panel).
  * Login with `admin_token` from config/config.php (the "code").
@@ -22,8 +23,10 @@ if (!is_file($configFile)) {
     http_response_code(500);
     exit('config/config.php is missing (server_root: ' . htmlspecialchars($serverRoot, ENT_QUOTES, 'UTF-8') . ')');
 }
-$config = require $configFile;
+require_once $serverRoot . '/src/config_loader.php';
+$config = yd_load_config($configFile);
 require_once $serverRoot . '/src/license.php';
+require_once $serverRoot . '/src/panel_session.php';
 date_default_timezone_set('UTC');
 
 $t0 = microtime(true);
@@ -51,6 +54,10 @@ function dt(int $ts): string { return $ts > 0 ? date('Y-m-d H:i', $ts) : '—'; 
 
 $selfUrl = (string) strtok((string) ($_SERVER['REQUEST_URI'] ?? 'index.php'), '?');
 $adminToken = (string) ($config['admin_token'] ?? '');
+if (strlen($adminToken) < 12 || (!empty($_SESSION['ok']) && !panel_session_valid($config, $_SESSION))) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
 $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 
 // ---------- login ----------
@@ -75,6 +82,7 @@ if (empty($_SESSION['ok'])) {
             @unlink($lockFile);
             session_regenerate_id(true);
             $_SESSION['ok'] = true;
+            $_SESSION['auth_config_hash'] = hash('sha256', $adminToken);
             $_SESSION['csrf'] = bin2hex(random_bytes(16));
             $_SESSION['at'] = time();
             header('Location: ' . $selfUrl);

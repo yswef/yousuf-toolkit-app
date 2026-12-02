@@ -123,8 +123,19 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash ci/run-android-instrumentation.sh
-      - name: Retry Android emulator if setup or tests failed
+      - name: Classify emulator failure
+        id: emulator_failure
         if: steps.emulator_first.outcome == 'failure'
+        run: |
+          if [ -f /tmp/android-instrumentation.log ]; then
+            echo 'retry=false' >> "$GITHUB_OUTPUT"
+            echo 'Tests started; their failure must not be hidden by a retry.'
+          else
+            echo 'retry=true' >> "$GITHUB_OUTPUT"
+            echo 'Emulator setup failed before the test script started.'
+          fi
+      - name: Retry emulator setup
+        if: steps.emulator_first.outcome == 'failure' && steps.emulator_failure.outputs.retry == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -134,13 +145,16 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash ci/run-android-instrumentation.sh
+      - name: Fail when the instrumentation tests failed
+        if: steps.emulator_first.outcome == 'failure' && steps.emulator_failure.outputs.retry == 'false'
+        run: exit 1
       - name: Surface instrumentation failures
         if: failure()
         run: |
           if [ ! -f /tmp/android-instrumentation.log ]; then
             echo '::error::The emulator failed before the Android test script started.'
           else
-            { grep -E -A 4 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD))' /tmp/android-instrumentation.log || tail -n 50 /tmp/android-instrumentation.log; } | tail -n 80 | while IFS= read -r line; do echo "::error::$line"; done
+            { grep -E -A 6 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD)|.* FAILED|.*Exception|.*Tests run:)' /tmp/android-instrumentation.log || tail -n 80 /tmp/android-instrumentation.log; } | tail -n 120 | while IFS= read -r line; do echo "::error::$line"; done
           fi
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
@@ -150,8 +164,10 @@ jobs:
                   for case in root.iter('testcase'):
                       for result in list(case):
                           if result.tag in ('failure', 'error'):
-                              message = (result.get('message', '') + ' ' + (result.text or '')).replace('\n', ' ')[:1500]
-                              print(f"::error::{case.get('classname')}.{case.get('name')}: {message}")
+                              message = (result.get('message', '') + ' ' + (result.text or '')).replace('\n', ' ').strip()
+                              if not message:
+                                  message = ET.tostring(case, encoding='unicode').replace('\n', ' ')
+                              print(f"::error::{case.get('classname')}.{case.get('name')}: {message[:1500]}")
               except ET.ParseError:
                   pass
           PY
@@ -164,5 +180,104 @@ jobs:
             app/build/reports/androidTests/
             app/build/outputs/androidTest-results/
           if-no-files-found: ignore
+
+  stage-matching-draft:
+    # A draft must explicitly target this exact tested dev commit. Never publish here.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: [validate, instrumentation]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      checks: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find an explicitly requested matching draft
+        id: draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -nE 's/.*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          TAG="v$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          # `gh release view` can find untagged drafts that the REST list omits.
+          if draft="$(gh release view "$TAG" --json isDraft,targetCommitish 2>/tmp/draft-error)"; then
+            :
+          elif grep -qi 'release not found' /tmp/draft-error; then
+            echo 'No draft for this version; leaving releases untouched.'
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          else
+            cat /tmp/draft-error >&2
+            exit 1
+          fi
+          if [ "$(jq -r .isDraft <<< "$draft")" != true ] || [ "$(jq -r .targetCommitish <<< "$draft")" != "$GITHUB_SHA" ]; then
+            echo 'No draft explicitly targets this commit; leaving releases untouched.'
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # Publishing a draft with an existing tag could point at different source.
+          existing_tag="$(git ls-remote --tags origin "refs/tags/$TAG")"
+          if [ -n "$existing_tag" ]; then
+            echo '::error::A tag already exists for the requested draft; refusing to stage it.'
+            exit 1
+          fi
+          server_success="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.name == "server" and .status == "completed" and .conclusion == "success")] | length')"
+          if [ "$server_success" -lt 1 ]; then
+            echo '::error::No successful server validation exists for this commit.'
+            exit 1
+          fi
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v4
+        if: steps.draft.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare APK verification tools
+        if: steps.draft.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SM" --licenses > /dev/null || true
+          "$SM" --install 'build-tools;36.0.0'
+      - uses: actions/download-artifact@v4
+        if: steps.draft.outputs.ready == 'true'
+        with:
+          name: Y-Dimension-v${{ steps.draft.outputs.version }}-testing
+          path: candidate
+      - name: Verify the tested APK and reproducible panel package
+        id: signing
+        if: steps.draft.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.draft.outputs.tag }}
+        run: |
+          set -euo pipefail
+          APK="candidate/Y-Dimension-${TAG}.apk"
+          test -s "$APK"
+          python3 server/tools/build_panel_data.py
+          python3 server/tools/build_mother_panel_zip.py
+          git diff --exit-code -- server/public/panel/data server/public/panel/assets docs/mother-panel/y-dimensions-mother-panel.zip
+          unzip -t docs/mother-panel/y-dimensions-mother-panel.zip | tail -1
+          bash ci/verify-release-signing.sh "$APK" "$TAG"
+      - name: Attach tested files to the draft only
+        if: steps.draft.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.draft.outputs.tag }}
+          TEST_KEY: ${{ steps.signing.outputs.test_key }}
+        run: |
+          set -euo pipefail
+          release="$(gh release view "$TAG" --json isDraft,targetCommitish)"
+          if [ "$(jq -r .isDraft <<< "$release")" != true ] || [ "$(jq -r .targetCommitish <<< "$release")" != "$GITHUB_SHA" ]; then
+            echo '::error::The draft changed during verification; refusing to attach files.'
+            exit 1
+          fi
+          test -z "$(git ls-remote --tags origin "refs/tags/$TAG")"
+          gh release upload "$TAG" "candidate/Y-Dimension-${TAG}.apk" docs/mother-panel/y-dimensions-mother-panel.zip
+          echo "Staged $TAG at $GITHUB_SHA; bundled test key: $TEST_KEY. The release remains a draft." >> "$GITHUB_STEP_SUMMARY"
 
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

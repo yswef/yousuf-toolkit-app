@@ -14,7 +14,8 @@ if (!is_file($configFile)) {
     http_response_code(500);
     exit('config/config.php is missing');
 }
-$config = require $configFile;
+require_once dirname(__DIR__) . '/src/config_loader.php';
+$config = yd_load_config($configFile);
 require_once dirname(__DIR__) . '/src/license.php';
 require_once dirname(__DIR__) . '/src/panel_session.php';
 date_default_timezone_set('UTC');

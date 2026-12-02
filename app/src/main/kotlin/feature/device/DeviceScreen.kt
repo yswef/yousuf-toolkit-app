@@ -384,26 +384,24 @@ private fun NotificationsTab(store: Store) {
             ruleSoundUri = uri.toString()
         }
     }
-    val usageNotificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted && AppUsage.hasAccess(context)) {
-            store.updateUsageStatusEnabled(true)
-            UsageStatusNotifier.enable(context)
-        } else status = "يحتاج ملخص الاستخدام إلى إذن الإشعارات وإحصاءات الاستخدام."
-    }
-
     LaunchedEffect(Unit) { apps = withContext(Dispatchers.IO) { Access.installedApps(context) } }
 
     if (!granted) {
-        InfoCard(
-            text = stringResource(R.string.notif_permission_desc),
-            tone = InfoTone.WARN,
-            action = { Button(onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text(stringResource(R.string.notif_permission_open)) } }
-        )
-        TextButton(onClick = { granted = Access.notificationListener(context) }) { Text(stringResource(R.string.usage_refresh)) }
+        Column(Modifier.fillMaxSize()) {
+            UsageStatusToggle(store) { status = it }
+            if (status.isNotBlank()) Text(status, Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.primary)
+            InfoCard(
+                text = stringResource(R.string.notif_permission_desc),
+                tone = InfoTone.WARN,
+                action = { Button(onClick = { context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }) { Text(stringResource(R.string.notif_permission_open)) } }
+            )
+            TextButton(onClick = { granted = Access.notificationListener(context) }) { Text(stringResource(R.string.usage_refresh)) }
+        }
         return
     }
 
     Column(Modifier.fillMaxSize()) {
+        UsageStatusToggle(store) { status = it }
         ToggleRow(
             title = "تسجيل إشعارات التطبيقات المحددة",
             subtitle = "لا يُحفظ إشعار جيب أو إشعار التطبيق نفسه أو غيرهما إلا بعد اختيار التطبيق هنا.",
@@ -418,25 +416,6 @@ private fun NotificationsTab(store: Store) {
                 Text("صلاحية النظام")
             }
         }
-        ToggleRow(
-            title = "إظهار ملخص الاستخدام أعلى الإشعارات",
-            subtitle = "إشعار دائم يحدّث وقت استخدام اليوم وبيانات التطبيق والبطارية كل 15 دقيقة.",
-            checked = store.usageStatusEnabled,
-            onChange = { enabled ->
-                if (!enabled) {
-                    store.updateUsageStatusEnabled(false)
-                    UsageStatusNotifier.disable(context)
-                } else if (!AppUsage.hasAccess(context)) {
-                    status = "امنح إذن إحصاءات الاستخدام ثم فعّل هذا الخيار مرة أخرى."
-                    context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
-                } else if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-                    usageNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    store.updateUsageStatusEnabled(true)
-                    UsageStatusNotifier.enable(context)
-                }
-            }
-        )
         ToggleRow(
             title = "تنظيف درج الإشعارات تلقائياً",
             subtitle = "سيُسحب إشعار التطبيقات المختارة عند وصوله. لا تعمل الميزة إلا بعد تفعيلها صراحةً.",
@@ -558,6 +537,42 @@ private fun NotificationsTab(store: Store) {
         dismissButton = { TextButton(onClick = { showRuleManager = false }) { Text("إغلاق") } }
     )
     if (showRulePackagePicker) NotificationFilterPicker(apps, rulePackage.ifBlank { null }, { rulePackage = it.orEmpty(); showRulePackagePicker = false }, { showRulePackagePicker = false })
+}
+
+@Composable
+private fun UsageStatusToggle(store: Store, onStatus: (String) -> Unit) {
+    val context = LocalContext.current
+    fun enableIfAllowed() {
+        if (!UsageStatusNotifier.notificationsAllowed(context)) {
+            onStatus(context.getString(R.string.usage_status_notifications_blocked))
+            context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+            return
+        }
+        store.updateUsageStatusEnabled(true)
+        UsageStatusNotifier.enable(context)
+        onStatus("")
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted && AppUsage.hasAccess(context)) enableIfAllowed()
+        else onStatus(context.getString(R.string.usage_status_permission_needed))
+    }
+    ToggleRow(
+        title = stringResource(R.string.usage_status_setting_title),
+        subtitle = stringResource(R.string.usage_status_setting_subtitle),
+        checked = store.usageStatusEnabled,
+        onChange = { enabled ->
+            if (!enabled) {
+                store.updateUsageStatusEnabled(false)
+                UsageStatusNotifier.disable(context)
+                onStatus("")
+            } else if (!AppUsage.hasAccess(context)) {
+                onStatus(context.getString(R.string.usage_status_enable_access))
+                context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+            } else if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                permission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else enableIfAllowed()
+        }
+    )
 }
 
 @Composable

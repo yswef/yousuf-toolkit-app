@@ -32,6 +32,8 @@ class StoreRegressionTest {
         context = object : ContextWrapper(target) {
             override fun getApplicationContext(): Context = this
             override fun getFilesDir(): File = directory
+            override fun getSharedPreferences(name: String, mode: Int): android.content.SharedPreferences =
+                target.getSharedPreferences("${directory.name}-$name", mode)
         }
     }
 
@@ -50,7 +52,26 @@ class StoreRegressionTest {
             flush(it)
             executor(it).shutdown()
         }
+        InstrumentationRegistry.getInstrumentation().targetContext.deleteSharedPreferences("${directory.name}-device_settings")
         directory.deleteRecursively()
+    }
+
+    @Test
+    fun deviceUsageOptInMigratesAndSurvivesAccountSwitchLogoutAndRestore() {
+        File(directory, "state.json").writeText("""{"points":0,"usageStatusEnabled":true}""")
+        val store = newStore()
+        assertTrue(store.usageStatusEnabled)
+        assertTrue(store.attachAccount("token-a", 1, "A", "a@example.test"))
+        val backup = store.backupText()
+        assertTrue(store.attachAccount("token-b", 2, "B", "b@example.test"))
+        assertTrue(store.usageStatusEnabled)
+        store.logout()
+        assertTrue(store.usageStatusEnabled)
+        store.updateUsageStatusEnabled(false)
+        assertTrue(store.restoreBackup(backup))
+        assertFalse(store.usageStatusEnabled)
+        flush(store)
+        assertFalse(newStore().usageStatusEnabled)
     }
 
     @Test
