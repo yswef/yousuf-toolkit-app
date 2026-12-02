@@ -339,12 +339,14 @@ fun MonoBlock(text: String, maxLines: Int = Int.MAX_VALUE) {
             style = MaterialTheme.typography.bodySmall.copy(
                 fontFamily = FontFamily.Monospace,
                 fontSize = 12.sp,
-                lineHeight = 17.sp
+                lineHeight = 17.sp,
+                // Diffs and file paths are source text: keep them LTR even in the
+                // Arabic UI, otherwise bidi reorders the +/- markers.
+                textDirection = TextDirection.Content,
+                textAlign = TextAlign.Start
             ),
             maxLines = maxLines,
-            softWrap = false,
-            textAlign = TextAlign.Start,
-            textDirection = TextDirection.Content
+            softWrap = false
         )
     }
 }
