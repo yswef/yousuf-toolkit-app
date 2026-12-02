@@ -37,7 +37,7 @@ signatures() {
   local report
   report=$("$signer" verify --print-certs "$1" 2>&1)
   echo "::notice::APK certificate report for $(basename "$1"): ${report//$'\n'/ | }" >&2
-  printf '%s\n' "$report" | sed -nE 's/^[[:space:]]*Signer #[0-9]+ certificate SHA-256 digest:[[:space:]]*([0-9a-fA-F:]+).*/\1/p' | tr -d ':' | tr '[:upper:]' '[:lower:]' | sort
+  printf '%s\n' "$report" | sed -nE 's/^[[:space:]]*(V[0-9]+[[:space:]]+)?Signer( #[0-9]+)?:?[[:space:]]+certificate SHA-256 digest:[[:space:]]*([0-9a-fA-F:]+).*/\3/p' | tr -d ':' | tr '[:upper:]' '[:lower:]' | sort -u
 }
 previous=$(signatures "$old")
 current=$(signatures "$candidate")
