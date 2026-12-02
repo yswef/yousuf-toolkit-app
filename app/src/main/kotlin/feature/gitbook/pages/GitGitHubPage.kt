@@ -58,6 +58,10 @@ fun GitGitHubScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val session = state.session
+    // The dialogs below run outside the page body, where `session` is still
+    // nullable; capture the pieces they need while it is smart-cast here.
+    val sessionToken = session?.token.orEmpty()
+    val sessionAccountId = session?.account?.id.orEmpty()
     var repos by remember { mutableStateOf<List<GhRepo>>(emptyList()) }
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(0) }
@@ -98,14 +102,9 @@ fun GitGitHubScreen(
             }
             return@BookPage
         }
-        // Bind the signed-in session to plain non-null values: the page body and
-        // its button handlers are separate lambdas, so relying on a smart cast of
-        // the nullable `session` there is fragile.
-        val account = session.account
-        val githubToken = session.token
         item {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MetaLine(stringResource(R.string.gitbook_account_active), "@${account.login}" + if (account.scopes.isNotEmpty()) " · ${account.scopes.joinToString(",")}" else "")
+                MetaLine(stringResource(R.string.gitbook_account_active), "@${session.account.login}" + if (session.account.scopes.isNotEmpty()) " · ${session.account.scopes.joinToString(",")}" else "")
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -175,7 +174,7 @@ fun GitGitHubScreen(
                                 path = null,
                                 remoteUrl = remote,
                                 defaultBranch = repo.defaultBranch,
-                                accountId = account.id,
+                                accountId = sessionAccountId,
                                 addedAt = System.currentTimeMillis(),
                                 lastOpenedAt = System.currentTimeMillis()
                             )
@@ -219,7 +218,7 @@ fun GitGitHubScreen(
                     if (name.isBlank()) return@TextButton
                     scope.launch {
                         withContext(Dispatchers.IO) {
-                            runCatching { state.github.createRepo(githubToken, name, createDesc.trim(), createPrivate, autoInit = false) }
+                            runCatching { state.github.createRepo(sessionToken, name, createDesc.trim(), createPrivate, autoInit = false) }
                         }.onSuccess {
                             message = context.getString(R.string.gitbook_repo_created, it.fullName)
                             load()
@@ -243,7 +242,7 @@ fun GitGitHubScreen(
                     if (name.isBlank() || name == repo.name) return@TextButton
                     scope.launch {
                         withContext(Dispatchers.IO) {
-                            runCatching { state.github.renameRepo(githubToken, repo.owner, repo.name, name) }
+                            runCatching { state.github.renameRepo(sessionToken, repo.owner, repo.name, name) }
                         }.onSuccess {
                             message = context.getString(R.string.gitbook_renamed, it.fullName)
                             load()
@@ -256,7 +255,6 @@ fun GitGitHubScreen(
     }
 
     transferring?.let { repo ->
-        val token = session?.token
         var owner by remember { mutableStateOf("") }
         var confirmTransfer by remember { mutableStateOf(false) }
         androidx.compose.material3.AlertDialog(
@@ -289,10 +287,7 @@ fun GitGitHubScreen(
                         transferring = null
                         scope.launch {
                             withContext(Dispatchers.IO) {
-                                runCatching {
-                                    token?.let { state.github.transferRepo(it, repo.owner, repo.name, target) }
-                                        ?: throw IllegalStateException("Sign in to transfer a repository")
-                                }
+                                runCatching { state.github.transferRepo(sessionToken, repo.owner, repo.name, target) }
                             }.onSuccess {
                                 message = context.getString(R.string.gitbook_transferred, it.fullName)
                                 load()
