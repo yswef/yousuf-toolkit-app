@@ -187,12 +187,6 @@ fun SettingsScreen(
                     onClick = { onFeature(core.navigation.Routes.FILES) }
                 )
                 V3Row(
-                    title = stringResource(R.string.git_title),
-                    icon = Icons.Filled.Settings,
-                    divider = true,
-                    onClick = { onFeature(core.navigation.Routes.GIT) }
-                )
-                V3Row(
                     title = stringResource(R.string.diagnostics_title),
                     icon = Icons.Filled.Info,
                     divider = true,

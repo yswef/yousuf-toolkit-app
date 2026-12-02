@@ -59,6 +59,7 @@ val bookSections = listOf(
             MagicBook(Routes.DEVICE_NOTIFICATIONS, R.string.device_tab_notifications, Color(0xFFD97706), Color(0xFF78350F), Color(0xFFFDE68A), BookSymbol.ORB),
             MagicBook(Routes.VAULT, R.string.feature_vault, Color(0xFF7C3AED), Color(0xFF3B0764), Color(0xFFE9D5FF), BookSymbol.DIAMOND),
             MagicBook(Routes.DEVICEPRO, R.string.feature_device_pro, Color(0xFF475569), Color(0xFF0F172A), Color(0xFFCBD8E8), BookSymbol.DIAMOND),
+            MagicBook(Routes.GIT, R.string.git_title, Color(0xFFEA6D2C), Color(0xFF5C1E04), Color(0xFFFFD9BF), BookSymbol.RUNE),
             MagicBook(Routes.ACCOUNTS, R.string.feature_accounts, Color(0xFF1D4ED8), Color(0xFF0B1F52), Color(0xFFC7D8FF), BookSymbol.RUNE)
         )
     ),

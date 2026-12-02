@@ -123,7 +123,12 @@ fun DevmodeScreen(onBack: () -> Unit, onFeature: (String) -> Unit = {}) {
                 val list = Api.devices(Api.normalizeBase(store.serverUrl), store.authToken)
                 "الأجهزة المسجّلة: ${list.size}"
             }
-            "check_git" -> "المستودع: ${store.gitOwner}/${store.gitRepo} · التوكن: ${if (store.gitToken.isBlank()) "غير مضبوط" else "مضبوط"}"
+            "check_git" -> {
+                val git = core.git.book.GitSetup.repository(context)
+                val repoCount = git.repos.all().size
+                val hasToken = git.accounts.current() != null
+                "المستودع: ${store.gitOwner}/${store.gitRepo} · حسابات Git: $repoCount مستودع · التوكن: ${if (hasToken) "مضبوط" else "غير مضبوط"}"
+            }
             "run_diagnostics" -> withContext(Dispatchers.IO) {
                 val input = DiagnosticsCollector.collect(context, emptyList(), emptyMap())
                 val output = DiagnosticEngine.analyze(input)
