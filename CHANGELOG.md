@@ -2,7 +2,9 @@
 
 # سجل التغييرات — Y- Dimensions
 
-## Unreleased — كتاب Git المستقل (Repo Migrator)
+> `versionCode` 30 · نُشر ضمن الإصدار `v0.25.4` مع حزمة لوحة التحكم نفسها.
+
+## 0.25.4 — كتاب Git المستقل (Repo Migrator)
 
 ### أُضيف
 
