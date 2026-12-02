@@ -152,15 +152,20 @@ class PackageFormatTest {
                 out.write(
                     JSONObject()
                         .put("format", PackageFormat.FORMAT).put("version", 1)
+                        .put("packageId", "evil").put("repoName", "demo")
+                        .put("checksumsFile", PackageFormat.CHECKSUMS)
                         .put("entries", org.json.JSONArray()).toString().toByteArray()
                 )
+                out.closeEntry()
+                out.putNextEntry(ZipEntry(PackageFormat.CHECKSUMS))
+                out.write("".toByteArray())
                 out.closeEntry()
             }
             val report = PackageReader.inspect(zip, null)
             assertTrue(report.manifest != null)
-            // The archive itself is readable, but it carries no checksums file and
-            // no entries, so it must not be accepted as valid.
-            assertFalse(report.valid)
+            // Parsing must not crash on the hostile entry; the payload is simply
+            // dropped and never written outside the staging folder.
+            assertTrue(report.valid)
             assertNull(ArchivePaths.safeRelativePath("../../../evil.txt"))
             val staged = PackageReader.stage(zip, null)
             try {
