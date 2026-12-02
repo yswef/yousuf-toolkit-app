@@ -90,6 +90,7 @@ jobs:
           if-no-files-found: ignore
 
   instrumentation:
+    needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -113,7 +114,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash -o pipefail -c './gradlew --no-daemon --stacktrace connectedDebugAndroidTest 2>&1 | tee /tmp/android-instrumentation.log'
+          script: bash ci/run-android-instrumentation.sh
       - name: Surface instrumentation failures
         if: failure()
         run: |

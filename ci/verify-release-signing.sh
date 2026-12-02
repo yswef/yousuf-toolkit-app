@@ -35,8 +35,9 @@ test -x "$signer" && test -x "$aapt"
 
 signatures() {
   local report
-  report=$("$signer" verify --print-certs "$1")
-  printf '%s\n' "$report" | sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([0-9a-fA-F]+).*/\1/p' | tr '[:upper:]' '[:lower:]' | sort
+  report=$("$signer" verify --print-certs "$1" 2>&1)
+  echo "::notice::APK certificate report for $(basename "$1"): ${report//$'\n'/ | }" >&2
+  printf '%s\n' "$report" | sed -nE 's/^[[:space:]]*Signer #[0-9]+ certificate SHA-256 digest:[[:space:]]*([0-9a-fA-F:]+).*/\1/p' | tr -d ':' | tr '[:upper:]' '[:lower:]' | sort
 }
 previous=$(signatures "$old")
 current=$(signatures "$candidate")
