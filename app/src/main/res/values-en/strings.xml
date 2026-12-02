@@ -34,7 +34,6 @@
     <string name="gitbook_working">Working…</string>
     <string name="gitbook_overview_title">Git repositories</string>
     <string name="gitbook_overview_subtitle">Your repositories, changes, history, sync and backups.</string>
-    <string name="gitbook_overview_github">GitHub accounts</string>
     <string name="gitbook_repo_details">Repository details</string>
     <string name="gitbook_section_repositories">Repositories</string>
     <string name="gitbook_section_workflow">Workflow</string>
@@ -63,7 +62,6 @@
     <string name="gitbook_tags_sub">Tags and draft releases, each step confirmed</string>
     <string name="gitbook_settings_title">Settings &amp; accounts</string>
     <string name="gitbook_settings_sub">GitHub accounts and the secure token store</string>
-    <string name="gitbook_settings_sub_short">Accounts</string>
     <string name="gitbook_no_repo">No repository selected yet. Link a GitHub repository or open a folder to start.</string>
     <string name="gitbook_choose_repo">Choose a repository</string>
     <string name="gitbook_repo_local">Linked local copy</string>
@@ -219,7 +217,6 @@
     <string name="gitbook_open_folder">Open folder</string>
     <string name="gitbook_clone_hint">Paste a GitHub repository URL (https or git@).</string>
     <string name="gitbook_clone_note">This copy is read-only and has no Git history: files only. No storage permission is requested.</string>
-    <string name="gitbook_clone">Clone</string>
     <string name="gitbook_invalid_github">Not a valid GitHub repository URL.</string>
     <string name="gitbook_snapshot_created">Read-only snapshot created.</string>
     <string name="gitbook_snapshot_done">%1$d file(s) copied, %2$s.</string>
@@ -324,10 +321,6 @@
     <string name="gitbook_diff_binary">Binary file; the diff cannot be shown.</string>
     <string name="gitbook_diff_empty">No textual differences.</string>
     <string name="gitbook_diff_truncated">Preview truncated to limit memory</string>
-    <string name="gitbook_commit">Commit</string>
-    <string name="gitbook_commit_changes">Create commit</string>
-    <string name="gitbook_no_changes">No changes.</string>
-    <string name="gitbook_changes_deleted_missing">Deleted files are not listed here.</string>
     <string name="gitbook_err_auth">Token expired or invalid. Sign in again from Settings &amp; accounts.</string>
     <string name="gitbook_err_rate">GitHub API rate limit reached. Wait or use another account.</string>
     <string name="gitbook_err_forbidden">GitHub refused the action (403). Check scopes and permissions.</string>
@@ -335,20 +328,7 @@
     <string name="gitbook_err_network">No connection. Check the network and retry.</string>
     <string name="gitbook_err_unsupported">Not supported in this build.</string>
     <string name="gitbook_err_other">Something went wrong.</string>
-    <string name="gitbook_commits_sub_short">Commits</string>
-    <string name="gitbook_confirm_merge">Continue the merge?</string>
-    <string name="gitbook_export">Export</string>
-    <string name="gitbook_import">Import</string>
-    <string name="gitbook_restore_confirm_short">Confirm restore</string>
     <string name="gitbook_scan_hint">Scanning is local only; nothing is uploaded.</string>
-    <string name="gitbook_health_note">A repository is not judged by large files alone.</string>
-    <string name="gitbook_refresh_short">Refresh</string>
-    <string name="gitbook_close">Close</string>
-    <string name="gitbook_merged_short">Merged</string>
-    <string name="gitbook_fetched">Fetched</string>
-    <string name="gitbook_analyzed">Analyzed</string>
-    <string name="gitbook_apply_backup">Backup before apply</string>
-    <string name="gitbook_cancel">Cancel</string>
     <string name="gitbook_compare_local_branch">Local branch</string>
     <string name="gitbook_compare_remote_branch">Remote branch</string>
     <string name="gitbook_private_repo">Private repository</string>
@@ -358,5 +338,6 @@
     <string name="gitbook_repo_description">Repository description (optional)</string>
     <string name="gitbook_transfer_confirm">Press “Transfer” again to move %1$s to %2$s. This cannot be undone from the app.</string>
     <string name="tools_title">Tools</string>
+    <string name="git_title">Git Repositories</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

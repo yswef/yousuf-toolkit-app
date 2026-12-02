@@ -33,6 +33,8 @@ jobs:
             "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "platform-tools"
           fi
           echo "android.builder.sdkDownload=true" >> "$HOME/.gradle/gradle.properties"
+      - name: Check string resources
+        run: python3 ci/check_strings.py
       - name: Run unit tests and release compilation
         run: |
           set -o pipefail

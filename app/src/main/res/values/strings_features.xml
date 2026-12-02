@@ -80,31 +80,6 @@
 
     <!-- Git book entry point kept for widget/deep-link compatibility. -->
     <string name="git_title">إدارة مستودعات Git</string>
-    <string name="git_local">المستودعات المحلية</string>
-    <string name="git_remote">مستودعات GitHub</string>
-    <string name="git_commands">العمليات</string>
-    <string name="git_releases">الوسوم والإصدارات</string>
-    <string name="git_token">رمز الوصول الشخصي (PAT)</string>
-    <string name="git_owner">المالك</string>
-    <string name="git_repo">المستودع</string>
-    <string name="git_save">حفظ</string>
-    <string name="git_branches">الفروع</string>
-    <string name="git_base">الفرع الأساسي</string>
-    <string name="git_newest">أحدث فرع</string>
-    <string name="git_last_commit">آخر تحديث: %1$s</string>
-    <string name="git_description">الوصف: %1$s</string>
-    <string name="git_ahead">جهازك متقدّم %1$d</string>
-    <string name="git_behind">جيت هاب أحدث بـ %1$d</string>
-    <string name="git_sync">المزامنة</string>
-    <string name="git_pull">Pull</string>
-    <string name="git_push">Push</string>
-    <string name="git_merge">دمج الفروع</string>
-    <string name="git_from">من</string>
-    <string name="git_into">إلى</string>
-    <string name="git_run">تنفيذ</string>
-    <string name="git_no_token">أضف حساب GitHub أولاً.</string>
-    <string name="git_apk">تنزيل APK</string>
-    <string name="git_repo_info">النجوم %1$d ·Forks %2$d · %3$s · حجم %4$d KB</string>
 
     <string name="update_download">تنزيل الإصدار داخل التطبيق</string>
     <string name="update_install">تثبيت الآن</string>
@@ -170,7 +145,6 @@
     <string name="gitbook_working">جارٍ العمل…</string>
     <string name="gitbook_overview_title">إدارة مستودعات Git</string>
     <string name="gitbook_overview_subtitle">مستودعاتك، تغييراتها، تاريخها، مزامنتها ونسخها الاحتياطية.</string>
-    <string name="gitbook_overview_github">حسابات GitHub</string>
     <string name="gitbook_repo_details">تفاصيل المستودع</string>
     <string name="gitbook_section_repositories">المستودعات</string>
     <string name="gitbook_section_workflow">سير العمل</string>
@@ -354,7 +328,6 @@
     <string name="gitbook_open_folder">فتح مجلد</string>
     <string name="gitbook_clone_hint">الصق رابط مستودع GitHub (https أو git@).</string>
     <string name="gitbook_clone_note">هذه النسخة للقراءة فقط وبدون تاريخ Git: تحوي الملفات فقط. لا تطلب صلاحية تخزين.</string>
-    <string name="gitbook_clone">Clone</string>
     <string name="gitbook_invalid_github">الرابط ليس مستودع GitHub صالحاً.</string>
     <string name="gitbook_snapshot_created">تم إنشاء نسخة للقراءة فقط.</string>
     <string name="gitbook_snapshot_done">تم نسخ %1$d ملفاً، %2$s.</string>
@@ -459,10 +432,6 @@
     <string name="gitbook_diff_binary">ملف ثنائي؛ الفرق غير قابل للعرض.</string>
     <string name="gitbook_diff_empty">لا فروق نصية.</string>
     <string name="gitbook_diff_truncated">معاينة مقتطعة للحد من الذاكرة</string>
-    <string name="gitbook_commit">Commit</string>
-    <string name="gitbook_commit_changes">إنشاء Commit</string>
-    <string name="gitbook_no_changes">لا تغييرات.</string>
-    <string name="gitbook_changes_deleted_missing">لا تعرض الملفات المحذوفة هنا.</string>
     <string name="gitbook_err_auth">انتهت صلاحية الرمز أو غير صالح. أعد تسجيل الدخول من الإعدادات والحسابات.</string>
     <string name="gitbook_err_rate">تجاوزت حد GitHub API. انتظر أو استخدم حساباً آخر.</string>
     <string name="gitbook_err_forbidden">رفض GitHub العملية (403). تحقق من الصلاحيات.</string>
@@ -470,24 +439,10 @@
     <string name="gitbook_err_network">لا اتصال. تحقق من الشبكة ثم أعد المحاولة.</string>
     <string name="gitbook_err_unsupported">غير مدعوم في هذا البناء.</string>
     <string name="gitbook_err_other">حدث خطأ غير متوقع.</string>
-    <string name="gitbook_confirm_merge">متابعة الدمج؟</string>
-    <string name="gitbook_export">تصدير</string>
-    <string name="gitbook_import">استيراد</string>
-    <string name="gitbook_restore_confirm_short">تأكيد الاستعادة</string>
     <string name="gitbook_scan_hint">الفحص محلي فقط؛ لا تُرفع ملفات.</string>
-    <string name="gitbook_health_note">لا يُحكَم على المستودع من مجرد وجود ملفات كبيرة.</string>
-    <string name="gitbook_refresh_short">تحديث</string>
-    <string name="gitbook_close">إغلاق</string>
-    <string name="gitbook_merged_short">تم الدمج</string>
-    <string name="gitbook_fetched">تم الجلب</string>
-    <string name="gitbook_analyzed">تم التحليل</string>
-    <string name="gitbook_apply_backup">نسخة احتياطية قبل التطبيق</string>
-    <string name="gitbook_cancel">إلغاء</string>
     <string name="gitbook_compare_local_branch">الفرع المحلي</string>
     <string name="gitbook_compare_remote_branch">الفرع البعيد</string>
     <string name="gitbook_private_repo">مستودع خاص</string>
-    <string name="gitbook_settings_sub_short">الحسابات</string>
-    <string name="gitbook_commits_sub_short">Commits</string>
     <string name="gitbook_need_local_folder">افتح مجلداً محلياً أو اختر مستودعاً فيه نسخة محلية أولاً.</string>
     <string name="gitbook_package_staged_gone">تعذّر تجهيز الملفات المؤقتة؛ أعد اختيار الحزمة.</string>
     <string name="gitbook_account_scopes">الصلاحيات</string>
