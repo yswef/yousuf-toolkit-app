@@ -1,3 +1,4 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.library
 
 import core.design.rememberUndoHost
@@ -30,6 +31,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,7 +53,9 @@ import domain.model.Book
 fun LibraryScreen(onBack: () -> Unit, onPdf: () -> Unit = {}) {
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
     val books = store.books
+    val visibleBooks = books.filter { query.isBlank() || it.title.contains(query.trim(), ignoreCase = true) }
 
     ScreenScaffold(
         title = stringResource(R.string.feature_library),
@@ -69,6 +73,13 @@ fun LibraryScreen(onBack: () -> Unit, onPdf: () -> Unit = {}) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            if (books.isNotEmpty()) {
+                item {
+                    OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.library_search)) },
+                        singleLine = true, modifier = Modifier.fillMaxWidth())
+                }
+                if (visibleBooks.isEmpty()) item { Text(stringResource(R.string.search_no_results), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
             if (books.isEmpty()) {
                 item {
                     Image(
@@ -84,7 +95,7 @@ fun LibraryScreen(onBack: () -> Unit, onPdf: () -> Unit = {}) {
                     )
                 }
             }
-            items(books, key = { it.id }) { book ->
+            items(visibleBooks, key = { it.id }) { book ->
                 val remove = { store.deleteBook(book.id); undo.deleted { store.restoreBook(book) } }
                 SwipeActionRow(Modifier.animateItem(), onSwipeEnd = remove) {
                     BookRow(book = book, onMore = { store.readMore(book.id, 10) }, onDelete = remove)
@@ -174,3 +185,5 @@ private fun BookDialog(onDismiss: () -> Unit, onAdd: (String, Int) -> Unit) {
         )
     }
 }
+
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

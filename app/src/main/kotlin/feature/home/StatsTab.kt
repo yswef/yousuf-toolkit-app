@@ -37,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
+import core.design.LocalMotionLevel
+import core.design.ms
 import core.design.BookSymbol
 import domain.model.currencyAmount
 import core.design.drawBookSymbol
@@ -51,7 +53,7 @@ import kotlin.math.roundToInt
 @Composable
 fun StatsTab(store: Store, modifier: Modifier = Modifier) {
     val progress = dailyProgress(store)
-    val animated by animateFloatAsState(progress, tween(900), label = "today")
+    val animated by animateFloatAsState(progress, tween(LocalMotionLevel.current.ms(900)), label = "today")
     val week = weekActivity(store)
     val maxWeek = week.maxOfOrNull { it.second }?.coerceAtLeast(1f) ?: 1f
     val income = store.ledger.filter { it.income && it.currency == "YER" }.sumOf { it.amount }

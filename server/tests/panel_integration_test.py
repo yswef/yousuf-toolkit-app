@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+# Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
+import hashlib
+import http.cookiejar
+import json
+import os
+import re
+import subprocess
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+BASE = os.environ["PANEL_TEST_BASE"].rstrip("/")
+ADMIN = os.environ["PANEL_TEST_ADMIN"]
+CONFIG = Path(os.environ["PANEL_TEST_CONFIG"])
+
+
+def client():
+    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+
+def request(opener, path, *, form=None, payload=None, token=None):
+    headers = {}
+    data = None
+    if form is not None:
+        data = urllib.parse.urlencode(form).encode()
+    if payload is not None:
+        data = json.dumps(payload, ensure_ascii=False).encode()
+        headers["Content-Type"] = "application/json"
+    if token:
+        headers["Authorization"] = "Bearer " + token
+    req = urllib.request.Request(BASE + path, data=data, headers=headers)
+    try:
+        with opener.open(req, timeout=15) as response:
+            return response.status, response.headers, response.read().decode("utf-8")
+    except urllib.error.HTTPError as error:
+        return error.code, error.headers, error.read().decode("utf-8")
+
+
+def expect(status, wanted, body):
+    assert status == wanted, f"expected {wanted}, got {status}: {body[:500]}"
+
+
+def csrf(html):
+    match = re.search(r'name="csrf" value="([0-9a-f]+)"', html)
+    assert match, "missing CSRF token"
+    return match.group(1)
+
+
+def database(query):
+    result = subprocess.check_output([
+        "mysql", "--host=127.0.0.1", "--user=toolkit", "--database=toolkit_test",
+        "--default-character-set=utf8mb4", "--batch", "--skip-column-names", "--execute", query,
+    ], text=True)
+    return result.strip()
+
+
+def main():
+    api = client()
+    status, _, body = request(api, "/")
+    expect(status, 200, body)
+    assert json.loads(body)["version"] == "0.25.3"
+
+    status, _, body = request(api, "/api/auth.php?action=register", payload={
+        "name": "<form><script>alert(1)</script></form>", "email": "integration@example.test", "password": "test-password-123"
+    })
+    expect(status, 201, body)
+    registered = json.loads(body)
+    token, user_id = registered["token"], registered["user"]["id"]
+
+    status, _, body = request(api, "/api/sync.php", token=token, payload={
+        "points": 1, "xp": 1, "level": 1, "profile": {},
+        "ledger": [{"id": 11, "title": "راتب", "amount": 32.5, "income": True, "category": "other", "at": 10, "currency": "SAR", "note": "تفاصيل", "source": "notification"}],
+        "wallets": [{"id": 12, "name": "محفظة", "balance": 32.5, "currency": "SAR"}],
+    })
+    expect(status, 200, body)
+    assert json.loads(body)["synced"]["ledger"] == 1
+    assert database(f"SELECT CONCAT(currency, '|', note, '|', source) FROM ledger WHERE user_id={int(user_id)} AND client_id=11") == "SAR|تفاصيل|notification"
+    assert database(f"SELECT currency FROM wallets WHERE user_id={int(user_id)} AND client_id=12") == "SAR"
+
+    primary = client()
+    status, _, body = request(primary, "/panel/", form={"code": ADMIN})
+    expect(status, 200, body)
+    assert "لوحة التحكم / الرئيسية" in body
+    status, _, users = request(primary, "/panel/?p=users")
+    expect(status, 200, users)
+    assert "&lt;form&gt;&lt;script&gt;" in users and "<script>alert(1)</script>" not in users
+
+    status, _, body = request(primary, "/panel/?p=developers", form={"csrf": "invalid", "dev_action": "dev_grant", "user_id": user_id})
+    expect(status, 403, body)
+    status, _, developers = request(primary, "/panel/?p=developers")
+    token_csrf = csrf(developers)
+    status, _, body = request(primary, "/panel/?p=developers", form={"csrf": token_csrf, "dev_action": "dev_grant", "user_id": user_id, "role": "developer"})
+    expect(status, 200, body)
+    status, _, body = request(api, "/api/devmode.php?action=status", token=token)
+    expect(status, 200, body)
+    assert json.loads(body)["developer"] is True
+    status, _, body = request(primary, "/panel/?p=developers", form={"csrf": token_csrf, "dev_action": "dev_revoke", "user_id": user_id})
+    expect(status, 200, body)
+    status, _, body = request(api, "/api/devmode.php?action=status", token=token)
+    assert json.loads(body)["developer"] is False
+
+    status, _, body = request(api, "/api/learning.php?action=upload", token=token, payload={"plan_json": "invalid", "site_html": "<html></html>"})
+    expect(status, 422, body)
+    status, _, body = request(api, "/api/learning.php?action=upload", token=token, payload={"plan_json": "{}", "site_html": "x" * (8 * 1024 * 1024 + 1)})
+    expect(status, 413, body)
+
+    plan = {"title": "Test course", "lessons": [{"title": "Lesson"}]}
+    status, _, body = request(api, "/api/learning.php?action=upload", token=token, payload={
+        "title": "Test course", "plan_json": json.dumps(plan), "course_md": "Course",
+        "roadmap_xml": "<roadmap/>", "site_html": "<!doctype html><html><head></head><body>license lesson<script>document.body.dataset.ok=1</script></body></html>"
+    })
+    expect(status, 201, body)
+    plan_id = json.loads(body)["id"]
+    status, _, body = request(primary, "/panel/?p=learning", form={"csrf": token_csrf, "learning_action": "publish", "learning_id": plan_id})
+    expect(status, 200, body)
+    assert "نُشر الموقع التعليمي" in body
+    status, _, body = request(api, "/api/learning.php?action=ready")
+    expect(status, 200, body)
+    published = json.loads(body)["plans"]
+    assert published[0]["site_url"] == f"{BASE}/learn/{plan_id}/"
+    status, _, body = request(api, f"/learn/{plan_id}/")
+    expect(status, 200, body)
+    assert 'sandbox="allow-scripts"' in body and "&lt;script&gt;" in body
+    status, headers, body = request(api, f"/api/learning.php?action=site&id={plan_id}")
+    expect(status, 200, body)
+    assert "connect-src 'none'" in headers["Content-Security-Policy"]
+    status, _, body = request(api, f"/api/learning.php?action=plan&id={plan_id}")
+    expect(status, 200, body)
+    assert json.loads(body)["id"] == plan_id
+    status, _, body = request(primary, "/panel/?p=learning", form={"csrf": token_csrf, "learning_action": "reject", "learning_id": plan_id})
+    expect(status, 200, body)
+    assert "رُفضت الخطة" in body
+    for name in ("index.html", "course.md", "roadmap.xml", "plan.json"):
+        status, _, body = request(api, f"/learn/{plan_id}/{name}")
+        expect(status, 404, body)
+
+    status, _, body = request(api, "/api/content.php?action=manifest")
+    expect(status, 200, body)
+    manifest = json.loads(body)
+    item = next(row for row in manifest["files"] if row["name"] == "app.json")
+    status, _, content = request(api, "/api/content.php?action=file&name=app.json")
+    expect(status, 200, content)
+    assert hashlib.sha256(content.encode()).hexdigest() == item["sha256"]
+
+    status, _, body = request(primary, "/panel/?p=developers", form={"csrf": token_csrf, "dev_action": "admin_add", "admin_label": "Secondary"})
+    expect(status, 200, body)
+    match = re.search(r'رمز الحساب الجديد[^<]*</h2><pre>([0-9a-f]{48})</pre>', body)
+    assert match, "secondary token was not displayed once"
+    secondary_token = match.group(1)
+    match = re.search(r'name="admin_id" value="(\d+)"', body)
+    assert match, "secondary admin id not found"
+    admin_id = match.group(1)
+    secondary = client()
+    status, _, body = request(secondary, "/panel/", form={"code": secondary_token})
+    expect(status, 200, body)
+    assert "لوحة التحكم / الرئيسية" in body
+    status, _, body = request(primary, "/panel/?p=developers", form={"csrf": token_csrf, "dev_action": "admin_drop", "admin_id": admin_id})
+    expect(status, 200, body)
+    status, _, body = request(secondary, "/panel/?p=users")
+    expect(status, 200, body)
+    assert 'name="code"' in body and "رمز الدخول" in body
+
+    old = CONFIG.read_text()
+    assert ADMIN in old
+    CONFIG.write_text(old.replace(ADMIN, ADMIN + "-rotated"))
+    status, _, body = request(primary, "/panel/?p=users")
+    expect(status, 200, body)
+    assert 'name="code"' in body
+    status, _, body = request(primary, "/admin.php")
+    expect(status, 200, body)
+    assert 'name="code"' in body
+    print("Panel integration checks passed: MySQL sync, currencies, XSS, CSRF, learning publication and session revocation.")
+
+
+if __name__ == "__main__":
+    main()
+# Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

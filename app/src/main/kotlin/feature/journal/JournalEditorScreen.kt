@@ -62,6 +62,8 @@ import java.io.StringReader
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 @Composable
@@ -133,14 +135,18 @@ fun JournalEditorScreen(onBack: () -> Unit) {
 
     val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val mime = context.contentResolver.getType(uri).orEmpty().ifBlank { "image/png" }
-        val bytes = runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull()
-        if (bytes == null || bytes.isEmpty() || bytes.size > 4 * 1024 * 1024) {
-            status = context.getString(R.string.journal_image_too_large)
-            return@rememberLauncherForActivityResult
+        scope.launch {
+            val mime = context.contentResolver.getType(uri).orEmpty().ifBlank { "image/png" }
+            val bytes = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openInputStream(uri)?.use { it.readNBytes(4 * 1024 * 1024 + 1) } }.getOrNull()
+            }
+            if (bytes == null || bytes.isEmpty() || bytes.size > 4 * 1024 * 1024) {
+                status = context.getString(R.string.journal_image_too_large)
+            } else {
+                val dataUrl = "data:$mime;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
+                web?.evaluateJavascript("window.insertImage(" + JSONObject.quote(dataUrl) + ")", null)
+            }
         }
-        val dataUrl = "data:$mime;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
-        web?.evaluateJavascript("window.insertImage(" + JSONObject.quote(dataUrl) + ")", null)
     }
 
     fun push(command: String) {

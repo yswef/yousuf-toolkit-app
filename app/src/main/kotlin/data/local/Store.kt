@@ -258,7 +258,27 @@ class Store(context: Context) {
 
     init {
         readAccounts()
-        read()
+        val active = savedAccounts.firstOrNull { it.key == activeAccountKey }
+        if (active == null) {
+            activeAccountKey = ""
+            read()
+        } else {
+            val saved = runCatching { JSONObject(active.state) }.getOrNull()
+            val disk = runCatching { if (file.isFile) JSONObject(file.readText()) else null }.getOrNull()
+            val diskMatches = disk != null && stateMatchesAccount(disk, active)
+            val savedMatches = saved != null && stateMatchesAccount(saved, active)
+            val selected = when {
+                diskMatches && (!savedMatches || file.lastModified() > accountsFile.lastModified()) -> disk
+                savedMatches -> saved
+                else -> null
+            }
+            if (selected == null || (!selected.has("points") && !selected.has("tasks")) || !read(selected)) {
+                preserveCorrupt()
+                activeAccountKey = ""
+                read(blankAccountState())
+                writeAccounts(savedAccounts)
+            }
+        }
         if (deviceUid.isBlank()) {
             deviceUid = "android-" + java.util.UUID.randomUUID().toString()
             save()
@@ -610,9 +630,13 @@ class Store(context: Context) {
         save()
     }
 
-    fun saveServerUrl(value: String) {
-        serverUrl = Api.normalizeBase(value)
+    fun saveServerUrl(value: String): Boolean {
+        val normalized = Api.normalizeBase(value)
+        if (!Api.validBase(normalized)) return false
+        if (authToken.isNotBlank() && normalized != Api.normalizeBase(serverUrl)) return false
+        serverUrl = normalized
         save()
+        return true
     }
 
     fun saveAppToken(value: String) {
@@ -621,28 +645,36 @@ class Store(context: Context) {
         save()
     }
 
-    fun saveAccount(token: String, id: Long, name: String, email: String) {
-        authToken = token
-        accountId = id
-        accountName = name
-        accountEmail = email
-        save()
-    }
+    fun saveAccount(token: String, id: Long, name: String, email: String): Boolean =
+        attachAccount(token, id, name, email)
+
+    private fun blankAccountState(): JSONObject = JSONObject()
+        .put("points", 0)
+        .put("serverUrl", serverUrl)
+        .put("appToken", appToken)
+        .put("deviceUid", deviceUid)
+        .put("rightsAccepted", rightsAccepted)
+        .put("energyDay", today)
 
     fun logout() {
-        val key = activeAccountKey
         val now = System.currentTimeMillis()
-        authToken = ""
-        accountId = 0L
-        accountName = ""
-        accountEmail = ""
-        val list = savedAccounts.map { account ->
-            if (account.key == key) account.copy(state = snapshot(), token = "", updatedAt = now)
+        val state = JSONObject(snapshot()).put("authToken", "").toString()
+        val legacyKey = if (accountId > 0 && accountEmail.isNotBlank()) accountKey(accountId, accountEmail) else ""
+        val key = activeAccountKey.ifBlank { legacyKey }
+        var list = savedAccounts.map { account ->
+            if (account.key == key) account.copy(state = state, token = "", updatedAt = now)
             else account
         }
+        if (key.isNotBlank() && list.none { it.key == key } && list.size < maxAccounts) {
+            list = list + SavedAccount(key, accountEmail, accountName, accountId, "", state, now)
+        }
+        val blank = blankAccountState()
         activeAccountKey = ""
         savedAccounts = list
+        read(blank)
+        Api.appToken = appToken
         writeAccounts(list)
+        ensureDefaultWallet()
         save()
     }
 
@@ -674,6 +706,7 @@ class Store(context: Context) {
         val incoming = runCatching { JSONObject(json) }.getOrNull() ?: return false
         if (!incoming.has("points") && !incoming.has("tasks")) return false
         val previous = JSONObject(snapshot())
+        preserveAccountIdentity(incoming, previous)
         if (!read(incoming)) {
             read(previous)
             return false
@@ -696,36 +729,60 @@ class Store(context: Context) {
 
     val maxAccounts: Int get() = 3
 
-    fun attachAccount(token: String, id: Long, name: String, email: String): Boolean {
-        val key = accountKey(id, email)
-        val existing = savedAccounts
-        if (existing.size >= maxAccounts && existing.none { it.key == key }) return false
+    fun attachAccount(
+        token: String, id: Long, name: String, email: String,
+        serverBase: String = serverUrl, applicationToken: String = appToken
+    ): Boolean {
+        if (token.isBlank() || id <= 0L || email.isBlank()) return false
+        val enteredServer = Api.normalizeBase(serverBase)
+        if (!Api.validBase(enteredServer)) return false
+        val key = accountKey(id, email, enteredServer)
+        val existing = savedAccounts.firstOrNull { it.key == key }
+        if (existing == null && savedAccounts.size >= maxAccounts) return false
+        val previousState = snapshot()
+        val previousKey = activeAccountKey
+        val previousAccounts = savedAccounts
+        val enteredAppToken = applicationToken.trim()
+        val incoming = when {
+            existing != null -> runCatching { JSONObject(existing.state) }.getOrNull() ?: return false
+            previousAccounts.isEmpty() && (accountId == 0L || accountKey(accountId, accountEmail) == key) -> JSONObject(previousState)
+            else -> blankAccountState()
+        }
+        if (!incoming.has("points") && !incoming.has("tasks")) return false
+        if (existing != null && !stateMatchesAccount(incoming, existing, allowLegacySignedOut = true)) return false
+        val now = System.currentTimeMillis()
+        val updated = previousAccounts.map { account ->
+            if (account.key == previousKey) account.copy(
+                state = previousState, token = authToken, name = accountName,
+                email = accountEmail, updatedAt = now
+            ) else account
+        }
+        if (!read(incoming)) {
+            read(JSONObject(previousState))
+            Api.appToken = appToken
+            return false
+        }
+        serverUrl = enteredServer
+        appToken = enteredAppToken
+        Api.appToken = appToken
         authToken = token
         accountId = id
         accountName = name
         accountEmail = email
-        val state = snapshot()
-        val entry = SavedAccount(key, email, name, id, token, state, System.currentTimeMillis())
-        val list = existing.toMutableList()
-        val index = list.indexOfFirst { it.key == key }
-        var ok = true
-        if (index >= 0) list[index] = entry
-        else if (list.size >= maxAccounts) ok = false
-        else list.add(entry)
-        if (ok) {
-            activeAccountKey = key
-            savedAccounts = list
-            writeAccounts(list)
-            save()
-        }
-        return ok
+        activeAccountKey = key
+        val entry = SavedAccount(key, email, name, id, token, snapshot(), now)
+        savedAccounts = if (existing == null) updated + entry else updated.map { if (it.key == key) entry else it }
+        ensureDefaultWallet()
+        save()
+        return true
     }
 
     fun switchAccount(key: String): Boolean {
         if (key == activeAccountKey) return true
         val fresh = savedAccounts.firstOrNull { it.key == key } ?: return false
+        if (fresh.token.isBlank()) return false
         val incoming = runCatching { JSONObject(fresh.state) }.getOrNull() ?: return false
-        if (!incoming.has("points") && !incoming.has("tasks")) return false
+        if ((!incoming.has("points") && !incoming.has("tasks")) || !stateMatchesAccount(incoming, fresh)) return false
         val previousState = snapshot()
         val previousKey = activeAccountKey
         val previousAccounts = savedAccounts
@@ -744,6 +801,10 @@ class Store(context: Context) {
             Api.appToken = appToken
             return false
         }
+        authToken = fresh.token
+        accountId = fresh.userId
+        accountName = fresh.name
+        accountEmail = fresh.email
         Api.appToken = appToken
         ensureDefaultWallet()
         save()
@@ -753,14 +814,14 @@ class Store(context: Context) {
     fun removeSavedAccount(key: String) {
         val list = savedAccounts.filterNot { it.key == key }
         if (key == activeAccountKey) {
-            authToken = ""
-            accountId = 0L
-            accountName = ""
-            accountEmail = ""
+            val blank = blankAccountState()
             activeAccountKey = ""
+            read(blank)
+            Api.appToken = appToken
         }
         savedAccounts = list
         writeAccounts(list)
+        ensureDefaultWallet()
         save()
     }
 
@@ -884,6 +945,7 @@ class Store(context: Context) {
         }
         if (!root.has("points") && !root.has("tasks")) return false
         val previous = JSONObject(snapshot())
+        preserveAccountIdentity(root, previous)
         if (!read(root)) {
             read(previous)
             return false
@@ -1388,15 +1450,13 @@ class Store(context: Context) {
         if (delta == 0) return
         val day = today
         val current = water[day] ?: 0
-        val cap = if (config.waterGoal > 0) config.waterGoal else Int.MAX_VALUE
-        val next = (current + delta).coerceIn(0, cap)
+        val next = (current.toLong() + delta.toLong()).coerceIn(0L, 100L).toInt()
         if (next == current) return
         water = water + (day to next)
-        if (delta > 0) {
-            if (config.waterGoal <= 0 || current < config.waterGoal) addPoints(config.pointsWater)
-        } else {
-            takePoints(config.pointsWater)
-        }
+        val rewardCap = if (config.waterGoal > 0) config.waterGoal.coerceAtMost(100) else 100
+        val rewardedChange = next.coerceAtMost(rewardCap) - current.coerceAtMost(rewardCap)
+        if (rewardedChange > 0) addPoints(config.pointsWater * rewardedChange)
+        if (rewardedChange < 0) takePoints(config.pointsWater * -rewardedChange)
         save()
     }
 
@@ -1421,7 +1481,7 @@ class Store(context: Context) {
     }
 
     fun addSleep(hours: Double) {
-        if (hours <= 0.0) return
+        if (!hours.isFinite() || hours <= 0.0) return
         ensureDay()
         sleep = (listOf(SleepLog(nextId(), hours.coerceAtMost(24.0), System.currentTimeMillis())) + sleep).take(400)
         val day = today
@@ -1936,11 +1996,11 @@ class Store(context: Context) {
                 ) else account
             }
         }
+        if (key.isNotBlank()) writeAccounts(savedAccounts)
         io.execute {
             runCatching { writeAtomic(file, text) }
                 .onFailure { Log.e("Store", "Failed to save state", it) }
         }
-        if (key.isNotBlank()) writeAccounts(savedAccounts)
     }
 
     private fun writeAtomic(target: File, text: String) {
@@ -1962,7 +2022,25 @@ class Store(context: Context) {
         }
     }
 
-    private fun accountKey(id: Long, email: String): String = "$id:" + email.trim().lowercase()
+    private fun legacyAccountKey(id: Long, email: String): String = "$id:" + email.trim().lowercase()
+
+    private fun accountKey(id: Long, email: String, base: String = serverUrl): String =
+        Api.normalizeBase(base) + "|" + legacyAccountKey(id, email)
+
+    private fun preserveAccountIdentity(target: JSONObject, current: JSONObject) {
+        listOf("authToken", "accountId", "accountName", "accountEmail", "serverUrl", "appToken", "deviceUid").forEach { key ->
+            if (current.has(key)) target.put(key, current.get(key))
+        }
+    }
+
+    private fun stateMatchesAccount(state: JSONObject, account: SavedAccount, allowLegacySignedOut: Boolean = false): Boolean {
+        val id = state.optLong("accountId", 0L)
+        val email = state.optString("accountEmail", "")
+        val base = state.optString("serverUrl", config.apiBase)
+        return accountKey(id, email, base) == account.key ||
+            (allowLegacySignedOut && account.token.isBlank() && id == 0L && email.isBlank() &&
+                accountKey(account.userId, account.email, base) == account.key)
+    }
 
     private fun readAccounts() {
         if (!accountsFile.isFile) return
@@ -1987,7 +2065,18 @@ class Store(context: Context) {
                     )
                 }
             }
-            savedAccounts = list.filter { it.key.isNotBlank() }
+            val previousActive = activeAccountKey
+            val migrated = list.filter { it.key.isNotBlank() }.map { account ->
+                if (account.key != legacyAccountKey(account.userId, account.email)) account
+                else {
+                    val base = runCatching { JSONObject(account.state).optString("serverUrl", config.apiBase) }
+                        .getOrDefault(config.apiBase)
+                    val newKey = accountKey(account.userId, account.email, base)
+                    if (account.key == previousActive) activeAccountKey = newKey
+                    account.copy(key = newKey)
+                }
+            }
+            savedAccounts = migrated
         }.onFailure { Log.e("Store", "Failed to read accounts", it) }
     }
 
@@ -2044,7 +2133,7 @@ class Store(context: Context) {
             joinedAt = root.optLong("joinedAt", 0L)
             serverUrl = Api.normalizeBase(root.optString("serverUrl", config.apiBase))
             authToken = root.optString("authToken", "")
-            appToken = root.optString("appToken", config.appToken).ifBlank { config.appToken }
+            appToken = root.optString("appToken", config.appToken)
             if (deviceUid.isBlank()) deviceUid = root.optString("deviceUid", "")
             accountId = root.optLong("accountId", 0L)
             accountName = root.optString("accountName", "")
@@ -2490,7 +2579,10 @@ data class SavedAccount(
     val token: String,
     val state: String,
     val updatedAt: Long
-)
+) {
+    val serverBase: String get() = runCatching { JSONObject(state).optString("serverUrl", "") }.getOrDefault("")
+    val applicationToken: String get() = runCatching { JSONObject(state).optString("appToken", "") }.getOrDefault("")
+}
 
 const val DEFAULT_WALLET = "الحساب الافتراضي"
 

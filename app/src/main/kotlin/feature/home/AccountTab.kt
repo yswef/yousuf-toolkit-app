@@ -81,8 +81,8 @@ fun AccountTab(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val base = store.serverUrl.ifBlank { store.config.apiBase }
-    var serverInput by remember { mutableStateOf(base) }
-    var appTokenInput by remember { mutableStateOf(store.appToken) }
+    var serverInput by remember(store.activeAccountKey) { mutableStateOf(base) }
+    var appTokenInput by remember(store.activeAccountKey) { mutableStateOf(store.appToken) }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
@@ -158,7 +158,7 @@ fun AccountTab(
         }
         item {
             AccountSwitcher(
-                onSwitch = {},
+                onSwitch = { if (!store.onboarded) onFeature(Routes.INTRO) },
                 onLogout = onLogout,
                 onAdd = { onFeature(Routes.AUTH) }
             )
@@ -194,19 +194,19 @@ fun AccountTab(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(
                         onClick = {
-                            store.saveServerUrl(serverInput)
-                            store.saveAppToken(appTokenInput)
-                            authStatus = context.getString(R.string.sync_saved)
+                            val saved = store.saveServerUrl(serverInput)
+                            if (saved) store.saveAppToken(appTokenInput)
+                            authStatus = context.getString(if (saved) R.string.sync_saved else R.string.accounts_server_change_blocked)
                         }
                     ) { Text(stringResource(R.string.common_save)) }
                     TextButton(
                         onClick = {
                             busy = true
                             authStatus = ""
-                            store.saveAppToken(appTokenInput)
+                            Api.appToken = appTokenInput.trim()
                             scope.launch {
-                                authStatus = healthStatus(context, Api.health(Api.normalizeBase(serverInput)))
-                                busy = false
+                                try { authStatus = healthStatus(context, Api.health(Api.normalizeBase(serverInput))) }
+                                finally { Api.appToken = store.appToken; busy = false }
                             }
                         }
                     ) { Text(stringResource(R.string.auth_server_check)) }
@@ -254,9 +254,9 @@ fun AccountTab(
                                     } else {
                                         runCatching { Api.login(Api.normalizeBase(base), email.trim(), password) }
                                             .onSuccess { result ->
-                                                store.saveAccount(result.token, result.user.id, result.user.name, result.user.email)
+                                                val ok = store.saveAccount(result.token, result.user.id, result.user.name, result.user.email)
                                                 password = ""
-                                                authStatus = context.getString(R.string.auth_logged_in)
+                                                authStatus = context.getString(if (ok) R.string.auth_logged_in else R.string.accounts_save_failed)
                                             }
                                             .onFailure { authStatus = authError(context, it) }
                                     }
@@ -403,10 +403,10 @@ fun AccountTab(
                 scope.launch {
                     runCatching { Api.register(Api.normalizeBase(base), regName.trim(), regEmail.trim(), regPassword) }
                         .onSuccess { result ->
-                            store.saveAccount(result.token, result.user.id, result.user.name, result.user.email)
+                            val ok = store.saveAccount(result.token, result.user.id, result.user.name, result.user.email)
                             regPassword = ""
                             showRegister = false
-                            authStatus = context.getString(R.string.auth_registered)
+                            authStatus = context.getString(if (ok) R.string.auth_registered else R.string.accounts_save_failed)
                         }
                         .onFailure { e ->
                             if (e is ApiException && (e.message == Api.SERVER_HTML ||

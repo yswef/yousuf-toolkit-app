@@ -20,6 +20,7 @@ $configFile = $serverRoot . '/config/config.php';
 $config = is_file($configFile) ? (array) require $configFile : [];
 $adminToken = (string) ($config['admin_token'] ?? '');
 $licenseSecret = (string) ($config['license_secret'] ?? '');
+require_once $serverRoot . '/src/panel_session.php';
 
 date_default_timezone_set('UTC');
 $previewFrame = getenv('YD_PANEL_PREVIEW') === '1';
@@ -32,11 +33,11 @@ header('Content-Security-Policy: ' . $csp);
 header('Cache-Control: no-store');
 
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
-session_name('yd_admin');
+session_name($previewFrame ? 'yd_panel_preview' : 'yd_admin');
 session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Strict']);
 session_start();
 
-function h($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
+function h($v): string { return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function num($v): string { return number_format((int) $v); }
 function ago($ts): string {
     $ts = (int) $ts;
@@ -49,8 +50,20 @@ $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 
 // ---------- login / accounts (max 3) ----------
 $loginError = '';
-$readOnly = ($adminToken === '' || strlen($adminToken) < 12);
+$readOnly = $previewFrame || $adminToken === '' || strlen($adminToken) < 12;
 $maxAccounts = 3;
+if ($readOnly && !$previewFrame) {
+    $_SESSION = [];
+    session_destroy();
+    http_response_code(503);
+    header('Content-Type: text/html; charset=UTF-8');
+    echo '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إعداد لوحة التحكم</title><body style="font-family:system-ui;padding:2rem"><h1>لوحة التحكم غير مهيّأة</h1><p>اضبط admin_token في إعدادات الخادم بطول 12 حرفاً على الأقل، ثم أعد المحاولة.</p></body></html>';
+    exit;
+}
+if (!$previewFrame && !empty($_SESSION['ok']) && !panel_session_valid($config, $_SESSION)) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
 if (!isset($_SESSION['accounts']) || !is_array($_SESSION['accounts'])) $_SESSION['accounts'] = [];
 
 function panel_admin_label(string $token): ?string {
@@ -101,8 +114,7 @@ if (($_GET['use'] ?? '') !== '' && !empty($_SESSION['ok'])) {
     exit;
 }
 $forceLogin = (($_GET['add'] ?? '') === '1');
-if ($readOnly && empty($_SESSION['ok'])) {
-    // config.php غير مضبوط: اعرض اللوحة بالبيانات المحلية بلا دخول، وامنع تنفيذ الأوامر.
+if ($previewFrame && empty($_SESSION['ok'])) {
     $_SESSION['ok'] = true;
     $_SESSION['csrf'] = bin2hex(random_bytes(16));
     $_SESSION['at'] = time();
@@ -155,6 +167,7 @@ if (empty($_SESSION['ok']) || $forceLogin) {
                     $_SESSION['active'] = $id;
                     if (empty($_SESSION['ok'])) session_regenerate_id(true);
                     $_SESSION['ok'] = true;
+                    $_SESSION['auth_config_hash'] = hash('sha256', $adminToken);
                     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
                     $_SESSION['at'] = time();
                     header('Location: ' . $self);
@@ -187,6 +200,7 @@ $csrf = (string) ($_SESSION['csrf'] ?? '');
 $pdo = null;
 $dbError = '';
 try {
+    if ($previewFrame) throw new RuntimeException('Preview uses local files only');
     $c = $config['db'] ?? [];
     if (($c['host'] ?? '') === '' || ($c['name'] ?? '') === '') {
         throw new RuntimeException('بيانات الاتصال ناقصة في config.php');
@@ -211,8 +225,8 @@ function one(string $sql, array $p = []) {
 }
 function run(string $sql, array $p = []): int {
     global $pdo;
-    if ($pdo === null) return 0;
-    try { $s = $pdo->prepare($sql); $s->execute($p); return $s->rowCount(); } catch (Throwable $e) { return 0; }
+    if ($pdo === null) return -1;
+    try { $s = $pdo->prepare($sql); $s->execute($p); return $s->rowCount(); } catch (Throwable $e) { return -1; }
 }
 function logit(string $action, string $detail = ''): void {
     global $ip;
@@ -298,6 +312,8 @@ function tableCount(string $name): int {
     return (int) one('SELECT COUNT(*) FROM `' . $name . '`');
 }
 function stats(): array {
+    global $pdo;
+    if ($pdo === null) return array_fill_keys(['المستخدمون', 'جدد اليوم', 'جلسات نشطة', 'تراخيص', 'عناصر المتجر', 'مشتريات', 'مواضيع', 'ردود وآراء', 'كتب قيد القراءة', 'محافظ', 'خزنة', 'إعلانات', 'سجل الأوامر'], null);
     $now = time();
     return [
         'المستخدمون' => tableCount('users'),
@@ -318,6 +334,7 @@ function stats(): array {
 function runCommand(string $cmd, string $arg): string {
     global $commands, $pdo, $dbError, $endpoints, $apiDir, $appInfo, $catalog, $licenseSecret, $configFile, $serverRoot, $adminToken, $apiBase, $sisters, $panelDir;
     if (!isset($commands[$cmd])) return 'أمر غير مسموح. استخدم القائمة فقط؛ لا يُنفَّذ SQL أو أوامر shell حرة.';
+    if ($pdo === null && in_array($cmd, ['stats.refresh', 'tokens.purge', 'user.logout', 'license.revoke', 'logs.tail', 'devices.list', 'releases.list', 'diagnostics.reports'], true)) return 'قاعدة البيانات غير متصلة؛ لم يُنفّذ الأمر.';
     $out = [];
     switch ($cmd) {
         case 'health.check':
@@ -441,37 +458,45 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array((string) ($_POST['
     if (!hash_equals($csrf, (string) ($_POST['csrf'] ?? ''))) { http_response_code(403); exit('CSRF'); }
     $devAction = (string) $_POST['dev_action'];
     if ($readOnly) {
-        $flash = 'وضع القراءة فقط: اضبط config.php و admin_token واستورد 004_devmode.sql أولاً.';
+        $flash = 'المعاينة للقراءة فقط ولا تسمح بالتعديل.';
+    } elseif ($pdo === null) {
+        $flash = 'قاعدة البيانات غير متصلة؛ لم يُنفّذ التعديل.';
     } else {
         if ($devAction === 'dev_grant') {
             $uid = (int) ($_POST['user_id'] ?? 0);
             $role = (string) ($_POST['role'] ?? 'developer');
             if (!in_array($role, ['developer', 'admin'], true)) $role = 'developer';
             if ($uid > 0) {
-                run('INSERT INTO developer_accounts (app_id, user_id, role, granted_by, granted_at, active)
+                $changed = run('INSERT INTO developer_accounts (app_id, user_id, role, granted_by, granted_at, active)
                      VALUES (?, ?, ?, ?, ?, 1)
                      ON DUPLICATE KEY UPDATE role = VALUES(role), granted_by = VALUES(granted_by),
                                              granted_at = VALUES(granted_at), active = 1',
                     ['y-dimensions', $uid, $role, 'panel', time()]);
-                logit('developer.grant', 'user=' . $uid . ' role=' . $role);
-                $flash = 'تم تعيين المستخدم #' . $uid . ' ' . ($role === 'admin' ? 'مشرفاً' : 'مطوراً') . '.';
+                if ($changed >= 0) {
+                    logit('developer.grant', 'user=' . $uid . ' role=' . $role);
+                    $flash = 'تم تعيين المستخدم #' . $uid . ' ' . ($role === 'admin' ? 'مشرفاً' : 'مطوراً') . '.';
+                } else $flash = 'تعذّر تعيين الصلاحية؛ تحقق من الجدول وصلاحيات قاعدة البيانات.';
             }
         } elseif ($devAction === 'dev_revoke') {
             $uid = (int) ($_POST['user_id'] ?? 0);
             if ($uid > 0) {
-                run('UPDATE developer_accounts SET active = 0 WHERE app_id = ? AND user_id = ?', ['y-dimensions', $uid]);
-                logit('developer.revoke', 'user=' . $uid);
-                $flash = 'أُلغيت صلاحية المطور للمستخدم #' . $uid . '.';
+                $changed = run('UPDATE developer_accounts SET active = 0 WHERE app_id = ? AND user_id = ? AND active = 1', ['y-dimensions', $uid]);
+                if ($changed > 0) {
+                    logit('developer.revoke', 'user=' . $uid);
+                    $flash = 'أُلغيت صلاحية المطور للمستخدم #' . $uid . '.';
+                } else $flash = 'لم تُلغَ الصلاحية؛ تحقق من المستخدم وقاعدة البيانات.';
             }
         } elseif ($devAction === 'test_toggle') {
             $testsData = readJson($panelTestsPath);
             $idx = (int) ($_POST['test_index'] ?? -1);
             if (isset($testsData['tests'][$idx])) {
                 $testsData['tests'][$idx]['enabled'] = empty($testsData['tests'][$idx]['enabled']);
-                file_put_contents($panelTestsPath,
+                $written = @file_put_contents($panelTestsPath,
                     json_encode($testsData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n", LOCK_EX);
-                logit('devmode.test_toggle', 'index=' . $idx);
-                $flash = 'تم تحديث حالة الاختبار.';
+                if ($written !== false) {
+                    logit('devmode.test_toggle', 'index=' . $idx);
+                    $flash = 'تم تحديث حالة الاختبار.';
+                } else $flash = 'تعذّر حفظ حالة الاختبار؛ تحقق من صلاحيات الملف.';
             }
         } elseif ($devAction === 'admin_add') {
             $label = trim((string) ($_POST['admin_label'] ?? ''));
@@ -481,17 +506,24 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array((string) ($_POST['
                 $flash = 'الحد الأقصى ثلاثة حسابات مشرفين. عطّل واحداً أولاً.';
             } else {
                 $generatedAdminToken = bin2hex(random_bytes(24));
-                run('INSERT INTO panel_admins (label, token_hash, role, created_at, active) VALUES (?, ?, ?, ?, 1)',
+                $inserted = run('INSERT INTO panel_admins (label, token_hash, role, created_at, active) VALUES (?, ?, ?, ?, 1)',
                     [mb_substr($label, 0, 80), hash('sha256', $generatedAdminToken), 'admin', time()]);
-                logit('panel.admin_add', 'label=' . $label);
-                $flash = 'أُنشئ حساب مشرف جديد. انسخ رمزه الآن (يُعرض مرة واحدة).';
+                if ($inserted === 1) {
+                    logit('panel.admin_add', 'label=' . $label);
+                    $flash = 'أُنشئ حساب مشرف جديد. انسخ رمزه الآن (يُعرض مرة واحدة).';
+                } else {
+                    $generatedAdminToken = '';
+                    $flash = 'تعذّر إنشاء المشرف؛ تحقق من جدول panel_admins وصلاحيات قاعدة البيانات.';
+                }
             }
         } elseif ($devAction === 'admin_drop') {
             $id = (int) ($_POST['admin_id'] ?? 0);
             if ($id > 0) {
-                run('UPDATE panel_admins SET active = 0 WHERE id = ?', [$id]);
-                logit('panel.admin_drop', 'id=' . $id);
-                $flash = 'عُطّل حساب المشرف.';
+                $changed = run('UPDATE panel_admins SET active = 0 WHERE id = ? AND active = 1', [$id]);
+                if ($changed > 0) {
+                    logit('panel.admin_drop', 'id=' . $id);
+                    $flash = 'عُطّل حساب المشرف.';
+                } else $flash = 'لم يُعطّل المشرف؛ تحقق من الحساب وقاعدة البيانات.';
             }
         }
     }
@@ -509,9 +541,11 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['req_index']))
         $idx = (int) $_POST['req_index'];
         if (isset($reqData['requirements'][$idx])) {
             $reqData['requirements'][$idx]['provided'] = empty($reqData['requirements'][$idx]['provided']);
-            file_put_contents($reqPath, json_encode($reqData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n", LOCK_EX);
-            logit('requirements.mark', 'index=' . $idx);
-            $flash = 'تم تحديث حالة المتطلب.';
+            $written = @file_put_contents($reqPath, json_encode($reqData, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) . "\n", LOCK_EX);
+            if ($written !== false) {
+                logit('requirements.mark', 'index=' . $idx);
+                $flash = 'تم تحديث حالة المتطلب.';
+            } else $flash = 'تعذّر حفظ المتطلب؛ تحقق من صلاحيات الملف.';
         }
     }
 }
@@ -526,8 +560,10 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['cmd'])) {
         $flash = 'وضع القراءة فقط: اضبط config.php وadmin_token لتفعيل تنفيذ الأوامر.';
     } else {
         $commandOutput = runCommand($cmd, $arg);
-        logit('panel.command', $cmd . ' arg=' . $arg);
-        $flash = 'نُفّذ: ' . ($commands[$cmd] ?? $cmd);
+        if (isset($commands[$cmd])) {
+            logit('panel.command', $cmd . ' arg=' . $arg);
+            $flash = 'اكتمل طلب: ' . $commands[$cmd] . '؛ راجع النتيجة أدناه.';
+        } else $flash = 'الأمر غير مسموح.';
     }
 }
 
@@ -549,7 +585,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['learning_acti
                 if ($issues !== []) {
                     $flash = 'راجع الموقع قبل النشر: ' . implode('، ', $issues);
                 } else {
-                    learning_publish_plan($pdo, $learningId, $publicRoot);
+                    learning_publish_plan($pdo, $learningId, $publicRoot, (string) ($config['base_url'] ?? ''));
                     logit('learning.publish', 'id=' . $learningId);
                     $flash = 'نُشر الموقع التعليمي للخطة #' . $learningId . '.';
                 }
@@ -563,7 +599,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['learning_acti
                 logit('learning.reject', 'id=' . $learningId);
                 $flash = 'رُفضت الخطة التعليمية #' . $learningId . '.';
             } catch (Throwable $error) {
-                $flash = 'تعذّر رفض الخطة التعليمية.';
+                $flash = 'تعذّر إكمال رفض الخطة أو حذف ملفاتها المنشورة؛ راجع صلاحيات مجلد learn واحذف الملفات المتبقية.';
                 logit('learning.reject_failed', 'id=' . $learningId);
             }
         }
@@ -587,22 +623,25 @@ function card(string $title, string $body): string {
     return '<section class="card"><h2>' . h($title) . '</h2>' . $body . '</section>';
 }
 function statc(string $label, $value): string {
-    return '<div class="st"><b>' . h(num($value)) . '</b><span>' . h($label) . '</span></div>';
+    return '<div class="st"><b>' . h($value === null ? '—' : num($value)) . '</b><span>' . h($label) . '</span></div>';
 }
+final class PanelHtml {
+    public function __construct(public string $value) {}
+}
+function panelHtml(string $value): PanelHtml { return new PanelHtml($value); }
 function table(array $headers, array $rows): string {
     if (!$rows) return '<p class="m">لا بيانات بعد.</p>';
-    $o = '<div class="scroll"><table><tr>';
-    foreach ($headers as $hd) $o .= '<th>' . h($hd) . '</th>';
-    $o .= '</tr>';
+    $o = '<div class="scroll"><table><thead><tr>';
+    foreach ($headers as $hd) $o .= '<th scope="col">' . h($hd) . '</th>';
+    $o .= '</tr></thead><tbody>';
     foreach ($rows as $r) {
         $o .= '<tr>';
         foreach ($r as $c) {
-            $isRaw = is_string($c) && (str_starts_with($c, '<form') || str_starts_with($c, '<button'));
-            $o .= '<td>' . ($isRaw ? $c : h($c)) . '</td>';
+            $o .= '<td>' . ($c instanceof PanelHtml ? $c->value : h($c)) . '</td>';
         }
         $o .= '</tr>';
     }
-    return $o . '</table></div>';
+    return $o . '</tbody></table></div>';
 }
 
 ob_start();
@@ -610,9 +649,15 @@ if ($page === 'home') {
     echo '<section class="hero"><img src="assets/icon.svg" alt="أيقونة Y- Dimensions"><div><h1>' . h($appInfo['name'] ?? 'Y- Dimensions')
         . '</h1><p>' . h($appInfo['description'] ?? '') . '</p><p class="m">الإصدار ' . h($appInfo['version'] ?? '—')
         . ' · ' . h($appInfo['type'] ?? 'mobile') . ' · ' . h($appInfo['developer_name'] ?? 'يوسف الحمزي') . '</p></div></section>';
-    if ($dbError !== '') {
+    if ($dbError !== '' && !$previewFrame) {
         echo '<div class="warn">قاعدة البيانات غير متصلة: ' . h($dbError) . ' — البيانات أدناه من الملفات المحلية، وستُملأ الأرقام تلقائياً بعد ضبط config.php.</div>';
     }
+    echo '<div class="quick-links">'
+        . '<a href="?p=users"><b>المستخدمون</b><span>مراجعة الحسابات</span></a>'
+        . '<a href="?p=learning"><b>خطط التعلم</b><span>مراجعة ونشر المحتوى</span></a>'
+        . '<a href="?p=diagnostics"><b>التشخيص</b><span>البلاغات والحلول</span></a>'
+        . '<a href="?p=releases"><b>الإصدارات</b><span>تفاصيل النشر</span></a></div>';
+    echo '<h2 class="sec">نظرة على البيانات</h2>';
     echo '<div class="grid">';
     foreach (stats() as $k => $v) echo statc($k, $v);
     echo '</div>';
@@ -804,8 +849,7 @@ GET ' . h($apiBase) . '/api/auth.php?action=login  →  {"error":"use POST"} (JS
     }, q('SELECT version, version_code, apk_path, notes, published_at, active FROM releases ORDER BY id DESC LIMIT 100'))));
     echo card('قاعدة تحديث واحدة', '<p>حزم البيانات → <code>content.php</code> بلا تنزيل APK. '
         . 'تغيير الكود → إصدار جديد في <code>releases</code> مع زر تنزيل وتثبيت داخل التطبيق.</p>'
-        . '<p class="m">سبب إعادة طلب الصلاحيات بعد التحديث سابقاً: اختلاف توقيع <code>ci/test-signing.p12</code> عن توقيع الإصدار الرسمي؛ '
-        . 'الإصدار 0.17.0 يوحّد التوقيع في <code>build.gradle.kts</code>.</p>');
+        . '<p class="m">يتحقق سير النشر من تطابق توقيع APK ومعرّفه مع آخر APK رسمي متاح قبل النشر. مفتاح الاختبار المضمّن عام، ولا يغني عن مفتاح إنتاج سري.</p>');
 } elseif ($page === 'developers') {
     echo '<h2 class="sec">القسم 1 — حسابات لوحة التحكم (الحد الأقصى 3)</h2>';
     echo card('إضافة مشرف', '<p>يُنشأ رمز عشوائي ويُعرض مرة واحدة؛ استخدمه في شاشة الدخول أو زر «حساب آخر».</p>'
@@ -817,9 +861,9 @@ GET ' . h($apiBase) . '/api/auth.php?action=login  →  {"error":"use POST"} (JS
     }
     echo card('المشرفون', table(['#', 'الاسم', 'الدور', 'التاريخ', ''], array_map(function ($r) use ($csrf) {
         return [$r['id'], $r['label'], $r['role'], ago($r['created_at']),
-            '<form method="post" class="inl"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
+            panelHtml('<form method="post" class="inl"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
             . '<input type="hidden" name="dev_action" value="admin_drop"><input type="hidden" name="admin_id" value="' . (int) $r['id'] . '">'
-            . '<button class="b">تعطيل</button></form>'];
+            . '<button class="b">تعطيل</button></form>')];
     }, q('SELECT id, label, role, created_at FROM panel_admins WHERE active = 1 ORDER BY id DESC'))));
     echo card('حسابات هذه الجلسة', '<p>المحفوظة: ' . count($_SESSION['accounts'] ?? []) . ' / 3 · النشط: '
         . h((string) ($_SESSION['active'] ?? '—')) . '</p><p><a href="?add=1">تسجيل الدخول بحساب آخر</a> · <a href="?logout=1">تسجيل الخروج من الحساب النشط</a></p>'
@@ -839,7 +883,7 @@ GET ' . h($apiBase) . '/api/auth.php?action=login  →  {"error":"use POST"} (JS
                 . '<input type="hidden" name="user_id" value="' . (int) $r['id'] . '">'
                 . '<input type="hidden" name="dev_action" value="dev_revoke"><button class="b">إلغاء</button></form>';
         }
-        return [$r['id'], $r['name'], $r['email'], $state, $forms];
+        return [$r['id'], $r['name'], $r['email'], $state, panelHtml($forms)];
     }, q('SELECT u.id, u.name, u.email, d.role FROM users u
           LEFT JOIN developer_accounts d ON d.app_id = ? AND d.user_id = u.id AND d.active = 1
           ORDER BY u.id DESC LIMIT 100', ['y-dimensions']))));
@@ -862,9 +906,9 @@ GET ' . h($apiBase) . '/api/auth.php?action=login  →  {"error":"use POST"} (JS
         foreach ($items as [$i, $t]) {
             $rows[] = [$t['id'] ?? '—', $t['title'] ?? '—', $t['data_key'] ?? '—', $t['action'] ?? '—',
                 !empty($t['enabled']) ? 'مفعّل' : 'معطّل',
-                '<form method="post" class="inl"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
+                panelHtml('<form method="post" class="inl"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
                 . '<input type="hidden" name="dev_action" value="test_toggle"><input type="hidden" name="test_index" value="' . $i . '">'
-                . '<button class="b">تبديل</button></form>'];
+                . '<button class="b">تبديل</button></form>')];
         }
         echo card('الاختبارات', table(['المعرّف', 'الميزة', 'بيانات', 'الإجراء', 'الحالة', ''], $rows));
     }
@@ -887,7 +931,7 @@ GET ' . h($apiBase) . '/api/auth.php?action=login  →  {"error":"use POST"} (JS
         return [
             (int) $r['id'], (int) $r['user_id'], (string) $r['title'], (string) $r['course_type'],
             (string) $r['category'], (string) $r['level'], (string) $r['mode'], (int) $r['minutes'],
-            (string) $r['status'], implode('، ', $issues), $actions,
+            (string) $r['status'], implode('، ', $issues), panelHtml($actions),
         ];
     }, $learningRows);
     echo card('الخطط المرفوعة', table(['#', 'المستخدم', 'العنوان', 'نوع الكورس', 'التصنيف', 'المستوى', 'النمط', 'الدقائق', 'الحالة', 'فحص الحقوق', 'المراجعة'], $learningTable));
@@ -923,54 +967,112 @@ $content = ob_get_clean();
 <title>اللوحة الأساسية — Y- Dimensions</title>
 <link rel="icon" href="assets/icon.svg">
 <style>
-:root{--bg:#12111a;--fg:#f0edfa;--card:#1d1b29;--sv:#262238;--pri:#8b6cf5;--bd:#3a3650;--m:#a9a3c0;--ok:#39c58a;--no:#ff7a88}
-@media(prefers-color-scheme:light){:root{--bg:#f7f5ff;--fg:#1b1926;--card:#fff;--sv:#f0ecfa;--pri:#6244d7;--bd:#ddd7ee;--m:#6b6580}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:14px}
-header{display:flex;align-items:center;gap:14px;padding:14px 20px;border-bottom:1px solid var(--bd);background:var(--card)}
-header img{width:48px;height:48px;border-radius:14px}header h1{font-size:17px;margin:0}header p{margin:2px 0 0;color:var(--m);font-size:12px}
-header .sp{flex:1}header a{color:var(--pri);text-decoration:none;font-size:13px}
-nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 20px;border-bottom:1px solid var(--bd);background:var(--sv)}
-nav a{padding:7px 12px;border-radius:10px;color:var(--fg);text-decoration:none;font-size:13px}nav a.on{background:var(--pri);color:#fff}
-main{padding:18px 20px 40px;max-width:1180px;margin:0 auto}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:14px}
-.card h2{font-size:15px;margin:0 0 12px}.hero{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:14px}
-.hero img{width:76px;height:76px;border-radius:20px}.hero h1{font-size:21px;margin:0 0 4px}.hero p{margin:0;color:var(--m);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:14px}
-.st{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px}.st b{display:block;font-size:20px}.st span{color:var(--m);font-size:12px}
-.m{color:var(--m);font-size:12px}.warn{background:rgba(255,122,136,.12);border:1px solid var(--no);color:var(--no);border-radius:12px;padding:12px;margin-bottom:14px;font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--m);font-weight:600}
-.scroll{overflow-x:auto}code{background:var(--sv);padding:1px 5px;border-radius:5px;font-size:12px}pre{background:var(--sv);border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap;font-size:12px;line-height:1.7}
-.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.book{display:flex;align-items:center;gap:10px;background:var(--sv);border-radius:12px;padding:8px}
-.book i{width:34px;height:34px;border-radius:9px;flex:none}.book small{color:var(--m)}
-.ico{width:64px;height:64px;border-radius:16px;margin-inline-end:10px}
-.sec{font-size:16px;margin:22px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--bd)}
-.inl{display:inline}.inl .b{padding:5px 10px}
-.home-fab{position:fixed;bottom:18px;left:18px;z-index:9999;display:flex;gap:6px;flex-wrap:wrap;max-width:60vw}
-.home-fab a{background:var(--pri);color:#fff;padding:10px 14px;border-radius:999px;text-decoration:none;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.cmd{display:grid;gap:8px;max-width:520px}.cmd label{font-size:12px;color:var(--m)}
-.cmd select,.cmd input{padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--sv);color:var(--fg);font:inherit}
-.cmd button{padding:11px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-weight:700;cursor:pointer}
-ul{margin:0;padding-inline-start:18px;line-height:1.9}
+:root{color-scheme:light dark;--bg:#f6f6fb;--fg:#1d1b2a;--card:#fff;--sv:#f0eff8;--pri:#5c45bd;--prisoft:#e9e5fb;--bd:#e1deed;--m:#625e73;--ok:#126c52;--no:#a52b3b;--shadow:0 12px 32px rgba(38,27,80,.05)}
+@media(prefers-color-scheme:dark){:root{--bg:#121119;--fg:#f0edf9;--card:#1e1c29;--sv:#2a2737;--pri:#bcaaff;--prisoft:#352e53;--bd:#3d394e;--m:#b7b1c8;--ok:#79d6b4;--no:#ff9ba6;--shadow:none}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:14px;line-height:1.65}
+a{color:var(--pri)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+.skip{position:absolute;inset-inline-start:12px;top:-100px;z-index:10;background:var(--card);padding:8px}.skip:focus{top:8px}
+header{display:flex;align-items:center;gap:14px;padding:14px clamp(16px,3vw,36px);border-bottom:1px solid var(--bd);background:var(--card)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand img{width:48px;height:48px;border-radius:14px}.brand h1{font-size:16px;margin:0}.brand p{margin:0;color:var(--m);font-size:12px}.sp{flex:1}
+.header-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.header-actions a{font-size:13px;text-decoration:none}.version{background:var(--prisoft);color:var(--pri);border-radius:99px;padding:5px 11px;font-weight:700;white-space:nowrap}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1600px;margin:auto;min-height:calc(100vh - 80px)}
+aside{padding:22px 16px;border-inline-end:1px solid var(--bd);background:var(--card)}.nav-disclosure>summary{display:none}.nav-title{font-size:12px;font-weight:700;color:var(--m);margin:18px 10px 5px}
+.nav-search,.table-search{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}.nav-search::placeholder,.table-search::placeholder{color:var(--m)}
+nav{display:grid;gap:3px}nav a{display:block;padding:8px 11px;border-radius:10px;color:var(--fg);text-decoration:none}nav a:hover{background:var(--sv)}nav a.on{background:var(--prisoft);color:var(--pri);font-weight:700}nav a[hidden],.nav-group[hidden]{display:none}.aside-footer{margin:22px 10px 0;padding-top:15px;border-top:1px solid var(--bd);font-size:12px}
+main{min-width:0;padding:24px clamp(16px,3vw,38px) 55px}.page-heading{display:flex;justify-content:space-between;gap:14px;align-items:center;margin-bottom:18px}.page-heading h1{font-size:24px;margin:0}.page-heading p{color:var(--m);margin:0;font-size:13px}.status{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:var(--sv);color:var(--m);font-size:12px;white-space:nowrap}.status.ok{color:var(--ok)}.status:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.card,.hero{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}.card h2{font-size:16px;margin:0 0 12px}.hero{display:flex;align-items:center;gap:18px}.hero img{width:70px;height:70px;border-radius:20px}.hero h1{font-size:21px;margin:0 0 4px}.hero p{margin:0;color:var(--m)}
+.quick-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}.quick-links a{display:grid;gap:4px;padding:16px;border:1px solid var(--bd);border-radius:14px;background:var(--card);text-decoration:none;color:var(--fg)}.quick-links a:hover{border-color:var(--pri)}.quick-links span{font-size:12px;color:var(--m)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:18px}.st{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px}.st b{display:block;font-size:23px;line-height:1.3}.st span,.m{color:var(--m);font-size:12px}
+.warn{background:color-mix(in srgb,var(--no) 9%,var(--card));border:1px solid var(--no);color:var(--no);border-radius:12px;padding:12px;margin-bottom:16px}.notice{border-color:var(--ok);color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:start;padding:10px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--m);font-weight:700;white-space:nowrap}.scroll{overflow-x:auto;max-width:100%}.table-search{max-width:350px;margin-bottom:12px}tr[hidden]{display:none}code{background:var(--sv);padding:2px 5px;border-radius:5px;font-size:12px}pre{background:var(--sv);border-radius:10px;padding:12px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.book{display:flex;align-items:center;gap:10px;background:var(--sv);border-radius:12px;padding:10px}.book i{width:34px;height:34px;border-radius:9px;flex:none}.book small{color:var(--m)}.ico{width:64px;height:64px;border-radius:16px;margin-inline-end:10px}.sec{font-size:16px;margin:22px 0 10px}.inl{display:inline}.inl .b{padding:7px 10px}.b{border:1px solid var(--bd);border-radius:8px;background:var(--sv);color:var(--fg);cursor:pointer;font:inherit}
+.cmd{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%;max-width:520px;min-width:0}.cmd label{font-size:12px;color:var(--m)}.cmd select,.cmd input{min-width:0;max-width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--sv);color:var(--fg);font:inherit}.cmd button{padding:11px;border:0;border-radius:10px;background:var(--pri);color:var(--card);font-weight:700;cursor:pointer}ul{margin:0;padding-inline-start:18px;line-height:1.9}
+@media(max-width:800px){header{align-items:flex-start;flex-wrap:wrap}.header-actions{width:100%;gap:10px}.layout{display:block}aside{padding:12px 16px;border-inline-end:0;border-bottom:1px solid var(--bd)}.nav-disclosure>summary{display:block;cursor:pointer;font-weight:700;padding:5px 0}.nav-content{padding-top:10px}.aside-footer{margin-top:14px}main{padding-top:20px}.page-heading h1{font-size:21px}.hero{align-items:flex-start}.hero img{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">انتقل إلى المحتوى</a>
 <header>
-  <img src="assets/icon.svg" alt="أيقونة Y- Dimensions">
-  <div><h1>اللوحة الأساسية — <?= h($appInfo['name'] ?? 'Y- Dimensions') ?></h1><p>API · تنفيذ أوامر · تطبيقات · كتب · <?= h($appInfo['version'] ?? '—') ?></p></div>
-  <span class="sp"></span>
-  <span class="m" style="margin-inline-end:8px">الحسابات <?= count($_SESSION['accounts'] ?? []) ?>/3:</span>
-  <?php foreach (($_SESSION['accounts'] ?? []) as $a): ?>
-    <a href="?use=<?= h((string) ($a['id'] ?? '')) ?>" style="margin-inline-end:8px;<?= ((string) ($_SESSION['active'] ?? '') === (string) ($a['id'] ?? '')) ? 'font-weight:700;text-decoration:underline' : '' ?>"><?= h((string) ($a['label'] ?? '')) ?></a>
-  <?php endforeach; ?>
-  <a href="?add=1" style="margin-inline-end:8px">حساب آخر</a><a href="?logout=1">خروج</a>
+  <div class="brand"><img src="assets/icon.svg" alt=""><div><h1>لوحة Y-Dimension</h1><p>إدارة التطبيق والمحتوى</p></div></div>
+  <span class="sp"></span><span class="version"><?= h($appInfo['version'] ?? '—') ?></span>
+  <div class="header-actions">
+    <?php if (!$previewFrame): ?>
+      <?php foreach (($_SESSION['accounts'] ?? []) as $a): ?>
+        <a href="?use=<?= h((string) ($a['id'] ?? '')) ?>"<?= ((string) ($_SESSION['active'] ?? '') === (string) ($a['id'] ?? '')) ? ' aria-current="true"' : '' ?>><?= h((string) ($a['label'] ?? '')) ?></a>
+      <?php endforeach; ?>
+      <a href="?add=1">حساب آخر</a><a href="?logout=1">خروج</a>
+    <?php else: ?><span class="status">معاينة محلية</span><?php endif; ?>
+  </div>
 </header>
-<nav><?php foreach ($tabs as $k => $v) echo '<a href="?p=' . h($k) . '"' . ($k === $page ? ' class="on"' : '') . '>' . h($v) . '</a>'; ?></nav>
-<div class="home-fab"><a href="../">🏠 الموقع الأساسي</a><a href="./">⚙ لوحة التحكم الأساسية</a></div>
-<main>
-<?php if ($readOnly) echo '<div class="warn">وضع القراءة فقط: config.php أو admin_token غير مضبوط. البيانات المعروضة منسحبة من الملفات المحلية، وتنفيذ الأوامر معطّل حتى يُضبط الإعداد.</div>'; ?>
-<?php if ($flash !== '') echo '<div class="card" style="border-color:var(--ok);color:var(--ok)">' . h($flash) . '</div>'; ?>
-<?= $content ?>
+<div class="layout">
+<aside>
+  <details class="nav-disclosure" open>
+    <summary>الأقسام · <?= h($tabs[$page]) ?></summary>
+    <div class="nav-content">
+      <label for="nav-search" class="m">ابحث عن قسم</label>
+      <input id="nav-search" class="nav-search" type="search" placeholder="مثال: الإصدارات" autocomplete="off">
+      <?php
+      $groups = [
+          'نظرة عامة' => ['home', 'apps', 'books', 'tools'],
+          'المستخدمون والمحتوى' => ['users', 'licenses', 'opinions', 'learning', 'devices'],
+          'التشغيل والتحديث' => ['commands', 'fields', 'api', 'requirements', 'content', 'releases'],
+          'المطور والتشخيص' => ['developers', 'devtests', 'diagnostics'],
+      ];
+      foreach ($groups as $label => $keys): ?>
+        <div class="nav-group"><div class="nav-title"><?= h($label) ?></div><nav aria-label="<?= h($label) ?>">
+        <?php foreach ($keys as $key): ?>
+          <a href="?p=<?= h($key) ?>"<?= $key === $page ? ' class="on" aria-current="page"' : '' ?>><?= h($tabs[$key]) ?></a>
+        <?php endforeach; ?>
+        </nav></div>
+      <?php endforeach; ?>
+      <div class="aside-footer"><a href="../">العودة إلى الموقع الأساسي</a></div>
+    </div>
+  </details>
+</aside>
+<main id="main" tabindex="-1">
+  <div class="page-heading"><div><p>لوحة التحكم / <?= h($tabs[$page]) ?></p><h1><?= h($tabs[$page]) ?></h1></div>
+    <span class="status<?= $pdo !== null ? ' ok' : '' ?>"><?= $pdo !== null ? 'قاعدة البيانات متصلة' : 'قاعدة البيانات غير متصلة' ?></span>
+  </div>
+  <?php if ($readOnly) echo '<div class="warn" role="status">معاينة معزولة للقراءة فقط: تُعرض الملفات المحلية فقط، دون اتصال بقاعدة البيانات أو السماح بأي تعديل.</div>'; ?>
+  <?php if (!$readOnly && $pdo === null) echo '<div class="warn" role="status">قاعدة البيانات غير متصلة؛ قد تكون الجداول والبيانات غير متاحة. تحقق من إعدادات الاتصال والترحيلات.</div>'; ?>
+  <?php if ($flash !== '') echo '<div class="card notice" role="status">' . h($flash) . '</div>'; ?>
+  <?= $content ?>
 </main>
+</div>
+<script>
+(() => {
+  const disclosure = document.querySelector('.nav-disclosure');
+  if (window.matchMedia('(max-width: 800px)').matches) disclosure.open = false;
+  const search = document.getElementById('nav-search');
+  search.addEventListener('input', () => {
+    const value = search.value.trim().toLocaleLowerCase();
+    document.querySelectorAll('.nav-group').forEach(group => {
+      let visible = 0;
+      group.querySelectorAll('a').forEach(link => {
+        const matches = link.textContent.toLocaleLowerCase().includes(value);
+        link.hidden = !matches;
+        if (matches) visible++;
+      });
+      group.hidden = visible === 0;
+    });
+  });
+  document.querySelectorAll('.scroll').forEach((container, index) => {
+    const table = container.querySelector('table');
+    if (!table) return;
+    const rows = Array.from(table.querySelectorAll('tr')).filter(row => !row.querySelector('th'));
+    if (rows.length < 6) return;
+    const input = document.createElement('input');
+    input.type = 'search'; input.className = 'table-search'; input.placeholder = 'بحث في الجدول';
+    input.setAttribute('aria-label', 'بحث في الجدول ' + (index + 1));
+    container.before(input);
+    input.addEventListener('input', () => {
+      const value = input.value.trim().toLocaleLowerCase();
+      rows.forEach(row => { row.hidden = !row.textContent.toLocaleLowerCase().includes(value); });
+    });
+  });
+})();
+</script>
 </body>
 </html>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

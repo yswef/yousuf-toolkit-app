@@ -1,7 +1,11 @@
 // توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
 package feature.learn
 
+import android.content.Context
+import android.content.Intent
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -247,17 +251,48 @@ private fun LearningPlanViewerDialog(plan: LearningPlan, onDismiss: () -> Unit) 
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.back)) } },
         title = { Text(plan.title) },
         text = {
-            AndroidView(
-                modifier = Modifier.fillMaxWidth().height(520.dp),
-                factory = { context ->
-                    WebView(context).apply {
-                        settings.javaScriptEnabled = true
-                        settings.domStorageEnabled = true
-                        loadDataWithBaseURL(null, plan.siteHtml, "text/html", "UTF-8", null)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.learn_sandbox_notice), style = MaterialTheme.typography.bodySmall)
+                AndroidView(
+                    modifier = Modifier.fillMaxWidth().height(360.dp),
+                    factory = { context ->
+                        createLearningWebView(context).apply {
+                            loadDataWithBaseURL(null, prepareLearningHtml(plan.siteHtml), "text/html", "UTF-8", null)
+                        }
                     }
-                }
-            )
+                )
+            }
         }
     )
+}
+
+internal open class LearningWebViewClient(private val context: Context) : WebViewClient() {
+    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+        val uri = request.url
+        if (request.hasGesture() && uri.scheme in setOf("http", "https")) {
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+        }
+        return uri.scheme !in setOf("about", "data")
+    }
+}
+
+internal fun createLearningWebView(context: Context): WebView = WebView(context).apply {
+    settings.javaScriptEnabled = true
+    settings.domStorageEnabled = false
+    settings.allowFileAccess = false
+    settings.allowContentAccess = false
+    settings.blockNetworkLoads = true
+    webViewClient = LearningWebViewClient(context)
+}
+
+internal fun prepareLearningHtml(html: String): String {
+    val storage = """<script>(function(){function storage(){var m=Object.create(null);return {
+        getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null},
+        setItem:function(k,v){m[k]=String(v)},removeItem:function(k){delete m[k]},
+        clear:function(){m=Object.create(null)},key:function(i){return Object.keys(m)[i]||null},
+        get length(){return Object.keys(m).length}}}
+        ["localStorage","sessionStorage"].forEach(function(n){try{Object.defineProperty(window,n,{value:storage(),configurable:true})}catch(e){}})})();</script>"""
+    val head = Regex("<head\\b[^>]*>", RegexOption.IGNORE_CASE).find(html)
+    return if (head == null) storage + html else html.substring(0, head.range.last + 1) + storage + html.substring(head.range.last + 1)
 }
 // توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

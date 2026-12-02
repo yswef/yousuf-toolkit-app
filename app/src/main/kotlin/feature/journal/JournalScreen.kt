@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import android.text.Html
 import androidx.compose.foundation.lazy.LazyRow
@@ -58,7 +59,12 @@ fun JournalScreen(onBack: () -> Unit, onAdd: () -> Unit) {
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
     var syncStatus by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     val entries = store.journal.sortedByDescending { it.at }
+    val visibleEntries = entries.filter {
+        query.isBlank() || it.title.contains(query.trim(), ignoreCase = true) ||
+            it.body.contains(query.trim(), ignoreCase = true) || it.mood.contains(query.trim(), ignoreCase = true)
+    }
 
     fun sync() {
         scope.launch {
@@ -84,15 +90,21 @@ fun JournalScreen(onBack: () -> Unit, onAdd: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(padding)) {
             MoodInsight(entries)
             if (syncStatus.isNotBlank()) Text(syncStatus, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
+            if (entries.isNotEmpty()) {
+                OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.journal_search)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+            }
             if (entries.isEmpty()) {
                 EmptyIllustration(R.drawable.empty_journal, stringResource(R.string.journal_none), Modifier.padding(8.dp))
+            } else if (visibleEntries.isEmpty()) {
+                Text(stringResource(R.string.search_no_results), modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 LazyColumn(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    items(entries, key = { it.id }) { entry ->
+                    items(visibleEntries, key = { it.id }) { entry ->
                         val remove = { store.deleteEntry(entry.id); undo.deleted { store.restoreEntry(entry) } }
                         SwipeActionRow(Modifier.animateItem(), onSwipeEnd = remove) { EntryRow(entry = entry, onDelete = remove) }
                     }

@@ -7,21 +7,45 @@ import domain.model.LearningLessonDraft
 import domain.model.LearningPlanDraft
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 object LearningZipImporter {
     fun parse(context: Context, uri: Uri): LearningPlanDraft {
-        val files = mutableMapOf<String, String>()
         val input = context.contentResolver.openInputStream(uri)
             ?: throw IllegalArgumentException("unable to open learning zip")
+        return parse(input)
+    }
+
+    internal fun parse(input: InputStream): LearningPlanDraft {
+        val files = mutableMapOf<String, String>()
+        val wanted = setOf("plan.json", "site.html", "course.md", "roadmap.xml")
+        val perFileLimit = 8 * 1024 * 1024
+        val totalLimit = 16 * 1024 * 1024
+        var total = 0
+        var count = 0
         ZipInputStream(input).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
-                if (!entry.isDirectory) {
-                    val bytes = zip.readBytes()
-                    if (bytes.size > 8 * 1024 * 1024) throw IllegalArgumentException("learning zip file is too large")
-                    files[entry.name.substringAfterLast('/')] = String(bytes, Charsets.UTF_8)
+                if (++count > 100) throw IllegalArgumentException("too many learning zip entries")
+                val name = entry.name.substringAfterLast('/')
+                val keep = !entry.isDirectory && name in wanted
+                if (keep && name in files) throw IllegalArgumentException("duplicate learning file")
+                val contents = if (keep) ByteArrayOutputStream() else null
+                val buffer = ByteArray(8192)
+                var entryBytes = 0
+                while (true) {
+                    val read = zip.read(buffer)
+                    if (read < 0) break
+                    entryBytes += read
+                    total += read
+                    if (entryBytes > perFileLimit || total > totalLimit) {
+                        throw IllegalArgumentException("learning zip is too large")
+                    }
+                    contents?.write(buffer, 0, read)
                 }
+                if (contents != null) files[name] = contents.toString(Charsets.UTF_8.name())
                 zip.closeEntry()
             }
         }

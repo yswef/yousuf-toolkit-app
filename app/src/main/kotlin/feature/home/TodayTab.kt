@@ -1,6 +1,11 @@
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.home
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -158,7 +163,11 @@ fun TodayTab(
 
         item { V3SectionHeader(title = stringResource(R.string.today_habits)) }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+              val compact = maxWidth < 400.dp || LocalDensity.current.fontScale > 1.15f
+              val scroll = rememberScrollState()
+              Row(Modifier.fillMaxWidth().then(if (compact) Modifier.horizontalScroll(scroll) else Modifier), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val tileModifier = if (compact) Modifier.width(142.dp) else Modifier.weight(1f)
                 V3HabitTile(
                     name = stringResource(R.string.feature_water),
                     value = "$water / $waterGoal",
@@ -166,9 +175,9 @@ fun TodayTab(
                     progress = water.toFloat() / waterGoal,
                     symbol = BookSymbol.DROP,
                     color = scheme.secondary,
-                    onAdd = if (store.config.waterGoal <= 0 || water < store.config.waterGoal) { { store.addWater(1) } } else null,
+                    onAdd = if (water < 100) { { store.addWater(1) } } else null,
                     onOpen = onWater,
-                    modifier = Modifier.weight(1f)
+                    modifier = tileModifier
                 )
                 V3HabitTile(
                     name = stringResource(R.string.feature_faith),
@@ -184,7 +193,7 @@ fun TodayTab(
                         }
                     } else null,
                     onOpen = onFaith,
-                    modifier = Modifier.weight(1f)
+                    modifier = tileModifier
                 )
                 V3HabitTile(
                     name = stringResource(R.string.feature_sleep),
@@ -195,8 +204,9 @@ fun TodayTab(
                     color = scheme.primary,
                     onAdd = null,
                     onOpen = onSleep,
-                    modifier = Modifier.weight(1f)
+                    modifier = tileModifier
                 )
+              }
             }
         }
 
