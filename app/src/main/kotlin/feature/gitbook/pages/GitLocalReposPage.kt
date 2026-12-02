@@ -139,10 +139,9 @@ fun GitLocalReposScreen(
         if (message.isNotBlank()) item { BookNote(message, Tone.INFO) }
         error?.let { err -> item { BookError(errorText(err)) } }
 
-        // Subscribe to the catalogue revision so add/remove refreshes the list
-        // immediately, then re-read the links.
-        val revision = state.reposRevision
-        val repos = remember(revision) { state.book.repos.all() }
+        // Re-read the links on every recomposition; the page mutates its own
+        // state after add/remove, which triggers that recomposition.
+        val repos = state.book.repos.all()
         if (repos.isEmpty()) {
             item { BookEmpty(stringResource(R.string.gitbook_local_empty)) }
         }

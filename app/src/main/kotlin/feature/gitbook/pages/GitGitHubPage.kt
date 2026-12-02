@@ -251,6 +251,7 @@ fun GitGitHubScreen(
     }
 
     transferring?.let { repo ->
+        val token = session?.token
         var owner by remember { mutableStateOf("") }
         var confirmTransfer by remember { mutableStateOf(false) }
         androidx.compose.material3.AlertDialog(
@@ -283,7 +284,10 @@ fun GitGitHubScreen(
                         transferring = null
                         scope.launch {
                             withContext(Dispatchers.IO) {
-                                runCatching { state.github.transferRepo(session.token, repo.owner, repo.name, target) }
+                                runCatching {
+                                    token?.let { state.github.transferRepo(it, repo.owner, repo.name, target) }
+                                        ?: throw IllegalStateException("Sign in to transfer a repository")
+                                }
                             }.onSuccess {
                                 message = context.getString(R.string.gitbook_transferred, it.fullName)
                                 load()

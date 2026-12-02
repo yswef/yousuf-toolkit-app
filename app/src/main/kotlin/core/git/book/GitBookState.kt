@@ -4,6 +4,7 @@ package core.git.book
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import core.git.engine.GitRepoRef
 import java.io.File
 
 /**
