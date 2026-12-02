@@ -9,7 +9,18 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-class GitHubException(message: String, val status: Int = 0) : Exception(message)
+/**
+ * @param status HTTP status, 0 for network failures.
+ * @param rateLimited true when GitHub rejected the call for quota reasons; the
+ *   UI shows a retry hint instead of pretending the token is wrong.
+ * @param unauthorized true when the token is missing, expired or revoked.
+ */
+class GitHubException(
+    message: String,
+    val status: Int = 0,
+    val rateLimited: Boolean = false,
+    val unauthorized: Boolean = false
+) : Exception(message)
 
 data class GhUser(val id: Long, val login: String, val name: String, val avatar: String, val scopes: List<String>)
 data class GhRepo(
@@ -302,7 +313,18 @@ class GitHubClient(private val baseUrl: String = "https://api.github.com") {
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             if (code !in 200..299) {
                 val message = runCatching { JSONObject(text).optString("message") }.getOrNull().orEmpty()
-                throw GitHubException("HTTP $code ${message.ifBlank { "GitHub error" }}", code)
+                // 403 is overloaded: GitHub also uses it for exhausted quotas.
+                val limited = code == 429 ||
+                    (code == 403 && (connection.getHeaderField("X-RateLimit-Remaining") == "0" ||
+                        message.contains("rate limit", ignoreCase = true)))
+                val unauthorized = code == 401 ||
+                    (code == 403 && message.contains("Bad credentials", ignoreCase = true))
+                throw GitHubException(
+                    "HTTP $code ${message.ifBlank { "GitHub error" }}",
+                    code,
+                    rateLimited = limited,
+                    unauthorized = unauthorized
+                )
             }
             return text
         } catch (io: java.io.IOException) {

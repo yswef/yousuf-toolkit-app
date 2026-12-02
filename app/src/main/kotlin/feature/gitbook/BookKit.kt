@@ -367,6 +367,18 @@ enum class BookErrorKind { AUTH, RATE_LIMIT, FORBIDDEN, NOT_FOUND, NETWORK, UNSU
 /** Error classification: network failures, expired tokens and API limits. */
 object BookErrors {
     fun kind(error: Throwable): BookErrorKind {
+        // Prefer the structured flags GitHubException now carries: matching on
+        // message text alone misreads 403 (quota vs permission) and 401s that
+        // GitHub words differently across endpoints.
+        (error as? core.git.book.GitHubException)?.let { gh ->
+            when {
+                gh.rateLimited -> return BookErrorKind.RATE_LIMIT
+                gh.unauthorized -> return BookErrorKind.AUTH
+                gh.status == 404 -> return BookErrorKind.NOT_FOUND
+                gh.status == 403 -> return BookErrorKind.FORBIDDEN
+                gh.status == 0 -> return BookErrorKind.NETWORK
+            }
+        }
         val raw = (error.message ?: "") + " " + (error.cause?.message ?: "")
         return when {
             raw.contains("401") || raw.contains("Bad credentials", true) ||
