@@ -153,5 +153,10 @@ class NotificationCollectorService : NotificationListenerService() {
         }
     }
 
-    override fun onNotificationRemoved(sbn: StatusBarNotification) = Unit
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        if (sbn.packageName == packageName && sbn.id == UsageStatusNotifier.NOTIFICATION_ID) {
+            // The summary is explicitly opted in; restore it if a listener removes it.
+            UsageStatusNotifier.ensure(this)
+        }
+    }
 }

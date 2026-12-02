@@ -63,6 +63,9 @@ class Store(context: Context) {
 
     private val file = File(context.applicationContext.filesDir, "state.json")
     private val accountsFile = File(context.applicationContext.filesDir, "accounts.json")
+    // This notification describes the device, not an account. Keep its opt-in
+    // independently of account switches, logout, and imported account backups.
+    private val devicePreferences = context.applicationContext.getSharedPreferences("device_settings", Context.MODE_PRIVATE)
     private val io = Executors.newSingleThreadExecutor()
     private var seq = 1L
     private var energyDay = LocalDate.now().toString()
@@ -113,7 +116,7 @@ class Store(context: Context) {
         private set
     var notificationCaptureEnabled by mutableStateOf(false)
         private set
-    var usageStatusEnabled by mutableStateOf(false)
+    var usageStatusEnabled by mutableStateOf(devicePreferences.getBoolean("usageStatusEnabled", false))
         private set
     var notificationCapturePackages by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -279,6 +282,10 @@ class Store(context: Context) {
                 writeAccounts(savedAccounts)
             }
         }
+        if (!devicePreferences.contains("usageStatusEnabled")) {
+            // The first read above migrates the active account's legacy setting once.
+            devicePreferences.edit().putBoolean("usageStatusEnabled", usageStatusEnabled).apply()
+        }
         if (deviceUid.isBlank()) {
             deviceUid = "android-" + java.util.UUID.randomUUID().toString()
             save()
@@ -422,7 +429,11 @@ class Store(context: Context) {
     }
 
     fun updateNotificationCaptureEnabled(enabled: Boolean) { notificationCaptureEnabled = enabled; save() }
-    fun updateUsageStatusEnabled(enabled: Boolean) { usageStatusEnabled = enabled; save() }
+    fun updateUsageStatusEnabled(enabled: Boolean) {
+        usageStatusEnabled = enabled
+        devicePreferences.edit().putBoolean("usageStatusEnabled", enabled).apply()
+        save()
+    }
 
     fun toggleNotificationCapturePackage(pkg: String) {
         notificationCapturePackages = if (pkg in notificationCapturePackages) notificationCapturePackages - pkg else notificationCapturePackages + pkg
@@ -2199,7 +2210,9 @@ class Store(context: Context) {
                 )
             }
             notificationCaptureEnabled = root.optBoolean("notificationCaptureEnabled", false)
-            usageStatusEnabled = root.optBoolean("usageStatusEnabled", false)
+            if (!devicePreferences.contains("usageStatusEnabled")) {
+                usageStatusEnabled = root.optBoolean("usageStatusEnabled", false)
+            }
             notificationCapturePackages = root.optJSONArray("notificationCapturePackages").strings().toSet()
             notificationCleanupEnabled = root.optBoolean("notificationCleanupEnabled", false)
             notificationCleanupPackages = root.optJSONArray("notificationCleanupPackages").strings().toSet()

@@ -993,5 +993,22 @@
     <string name="today_ratio">نسبة الإنجاز</string>
     <string name="tools_search">ابحث عن كتاب أو أداة</string>
     <string name="rewards_title">المهام والمكافآت</string>
+
+    <string name="usage_status_title">ملخص استخدام الجهاز</string>
+    <string name="usage_status_setting_title">إظهار ملخص الاستخدام في الإشعارات</string>
+    <string name="usage_status_setting_subtitle">يعرض إجمالي واي فاي وبيانات الجوال منذ منتصف الليل، ويتحدث دورياً حسب النظام. أوقفه من هذا الخيار.</string>
+    <string name="usage_status_permission_needed">يحتاج ملخص الاستخدام إلى إذن الإشعارات وإحصاءات الاستخدام.</string>
+    <string name="usage_status_enable_access">امنح إذن إحصاءات الاستخدام ثم فعّل هذا الخيار مرة أخرى.</string>
+    <string name="usage_status_notifications_blocked">فعّل إشعارات التطبيق وقناة ملخص الاستخدام من إعدادات النظام.</string>
+    <string name="usage_status_network_total">إنترنت اليوم: %1$s</string>
+    <string name="usage_status_network_permission">إنترنت اليوم: فعّل إذن إحصاءات الاستخدام</string>
+    <string name="usage_status_network_unavailable">إنترنت اليوم: الإجمالي غير متاح من النظام</string>
+    <string name="usage_status_network_breakdown">واي فاي: %1$s · بيانات الجوال: %2$s</string>
+    <string name="usage_status_other">وقت الشاشة: %1$s · البطارية: %2$s</string>
+    <string name="usage_status_battery_percent">%1$d%%</string>
+    <string name="usage_status_unavailable">غير متاح</string>
+    <string name="usage_status_minutes">%1$d د</string>
+    <string name="usage_status_hours_minutes">%1$d س %2$d د</string>
+    <string name="usage_status_stats_note">الإجمالي من إحصاءات Android للواي فاي والجوال ويشمل الوارد والصادر؛ قد تتأخر القراءة أو تستثني بعض البيانات حسب صلاحيات النظام.</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

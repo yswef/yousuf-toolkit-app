@@ -11,4 +11,20 @@
     <string name="team_aqua_deer">Aqua Deer</string>
     <string name="team_royal_knights">Royal Knights</string>
     <string name="rewards_title">Missions and rewards</string>
+    <string name="usage_status_title">Device usage summary</string>
+    <string name="usage_status_setting_title">Show the usage summary in notifications</string>
+    <string name="usage_status_setting_subtitle">Shows total Wi-Fi and mobile data since midnight and updates periodically as allowed by Android. Turn it off here.</string>
+    <string name="usage_status_permission_needed">The usage summary needs notification and usage access permissions.</string>
+    <string name="usage_status_enable_access">Grant usage access, then turn this option on again.</string>
+    <string name="usage_status_notifications_blocked">Enable app notifications and the usage summary channel in system settings.</string>
+    <string name="usage_status_network_total">Internet today: %1$s</string>
+    <string name="usage_status_network_permission">Internet today: grant usage access</string>
+    <string name="usage_status_network_unavailable">Internet today: total unavailable from Android</string>
+    <string name="usage_status_network_breakdown">Wi-Fi: %1$s · Mobile data: %2$s</string>
+    <string name="usage_status_other">Screen time: %1$s · Battery: %2$s</string>
+    <string name="usage_status_battery_percent">%1$d%%</string>
+    <string name="usage_status_unavailable">Unavailable</string>
+    <string name="usage_status_minutes">%1$d min</string>
+    <string name="usage_status_hours_minutes">%1$d h %2$d min</string>
+    <string name="usage_status_stats_note">Android reports uploads and downloads on Wi-Fi and mobile; statistics can be delayed or exclude some traffic depending on system permissions.</string>
 </resources>
