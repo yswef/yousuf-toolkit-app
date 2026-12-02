@@ -98,9 +98,14 @@ fun GitGitHubScreen(
             }
             return@BookPage
         }
+        // Bind the signed-in session to plain non-null values: the page body and
+        // its button handlers are separate lambdas, so relying on a smart cast of
+        // the nullable `session` there is fragile.
+        val account = session.account
+        val githubToken = session.token
         item {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MetaLine(stringResource(R.string.gitbook_account_active), "@${session.account.login}" + if (session.account.scopes.isNotEmpty()) " · ${session.account.scopes.joinToString(",")}" else "")
+                MetaLine(stringResource(R.string.gitbook_account_active), "@${account.login}" + if (account.scopes.isNotEmpty()) " · ${account.scopes.joinToString(",")}" else "")
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -170,7 +175,7 @@ fun GitGitHubScreen(
                                 path = null,
                                 remoteUrl = remote,
                                 defaultBranch = repo.defaultBranch,
-                                accountId = session.account.id,
+                                accountId = account.id,
                                 addedAt = System.currentTimeMillis(),
                                 lastOpenedAt = System.currentTimeMillis()
                             )
@@ -214,7 +219,7 @@ fun GitGitHubScreen(
                     if (name.isBlank()) return@TextButton
                     scope.launch {
                         withContext(Dispatchers.IO) {
-                            runCatching { state.github.createRepo(session.token, name, createDesc.trim(), createPrivate, autoInit = false) }
+                            runCatching { state.github.createRepo(githubToken, name, createDesc.trim(), createPrivate, autoInit = false) }
                         }.onSuccess {
                             message = context.getString(R.string.gitbook_repo_created, it.fullName)
                             load()
@@ -238,7 +243,7 @@ fun GitGitHubScreen(
                     if (name.isBlank() || name == repo.name) return@TextButton
                     scope.launch {
                         withContext(Dispatchers.IO) {
-                            runCatching { state.github.renameRepo(session.token, repo.owner, repo.name, name) }
+                            runCatching { state.github.renameRepo(githubToken, repo.owner, repo.name, name) }
                         }.onSuccess {
                             message = context.getString(R.string.gitbook_renamed, it.fullName)
                             load()

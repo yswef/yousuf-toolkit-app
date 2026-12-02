@@ -357,5 +357,6 @@
     <string name="gitbook_account_scopes">Scopes</string>
     <string name="gitbook_repo_description">Repository description (optional)</string>
     <string name="gitbook_transfer_confirm">Press “Transfer” again to move %1$s to %2$s. This cannot be undone from the app.</string>
+    <string name="tools_title">Tools</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

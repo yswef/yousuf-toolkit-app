@@ -159,7 +159,7 @@ class GitHubClient(private val baseUrl: String = "https://api.github.com") {
 
     suspend fun runs(token: String, owner: String, name: String): List<GhRun> =
         json(token, "GET", "/repos/$owner/$name/actions/runs?per_page=20", null)
-            .optJSONObject("workflow_runs")?.objects().orEmpty().map {
+            .optJSONArray("workflow_runs")?.objects().orEmpty().map {
                 GhRun(
                     id = it.optLong("id"),
                     name = it.optString("name"),

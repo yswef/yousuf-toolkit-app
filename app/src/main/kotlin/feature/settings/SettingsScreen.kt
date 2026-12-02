@@ -155,7 +155,7 @@ fun SettingsScreen(
                 )
             }
 
-            V3SectionHeader(title = stringResource(R.string.git_title))
+            V3SectionHeader(title = stringResource(R.string.tools_title))
             V3Group {
                 V3Row(
                     title = stringResource(R.string.devices_title),

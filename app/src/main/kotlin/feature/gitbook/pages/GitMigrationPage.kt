@@ -113,8 +113,15 @@ fun GitMigrationScreen(
         if (uri != null) importFile(uri)
     }
 
+    // Resource reads happen here, in the composable scope: the page body is a
+    // LazyListScope lambda and item onClick handlers are not composable.
+    val exportTitle = stringResource(R.string.gitbook_package_export)
+    val importTitle = stringResource(R.string.gitbook_package_import)
+    val appliedTitle = stringResource(R.string.gitbook_applied_files)
+    val diffEmpty = stringResource(R.string.gitbook_diff_empty)
+
     BookPage(state, stringResource(R.string.gitbook_migration_title), stringResource(R.string.gitbook_migration_sub), onBack) {
-        section(stringResource(R.string.gitbook_package_export))
+        section(exportTitle)
         item {
             Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -175,7 +182,7 @@ fun GitMigrationScreen(
         }
         if (busy) item { BookProgress(progressText.ifBlank { stringResource(R.string.gitbook_working) }, progressBytes) }
 
-        section(stringResource(R.string.gitbook_package_import))
+        section(importTitle)
         item {
             OutlinedButton(
                 onClick = { picker.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
@@ -228,7 +235,7 @@ fun GitMigrationScreen(
                             PackageFormat.previewDiff(s.dir, check.entry, File(state.selected?.path.orEmpty()))
                         }.getOrNull() ?: check.entry.commitMessage
                     }
-                    preview = check to (diff ?: stringResource(R.string.gitbook_diff_empty))
+                    preview = check to (diff ?: diffEmpty)
                 }) {
                     Text(
                         check.entry.targetPath,
@@ -243,7 +250,7 @@ fun GitMigrationScreen(
         }
 
         if (applied.isNotEmpty()) {
-            section(stringResource(R.string.gitbook_applied_files))
+            section(appliedTitle)
             items(applied.size, key = { "applied-$it" }) { index ->
                 val file = applied[index]
                 BookCard {
