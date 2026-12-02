@@ -156,27 +156,33 @@ def main():
         admin_id = database(f"SELECT id FROM panel_admins WHERE token_hash='{token_hash}' AND active=1")
         assert admin_id.isdigit(), f"new administrator not found (iteration {index})"
         assert f'name="admin_id" value="{admin_id}"' in body, "new administrator missing from panel"
-        secondary = client()
-        status, _, body = request(secondary, "/panel/", form={"code": secondary_token})
-        expect(status, 200, body)
-        assert "لوحة التحكم / الرئيسية" in body, f"secondary login failed (iteration {index})"
+        secondary_clients = [client() for _ in range(3)]
+        for secondary in secondary_clients:
+            status, _, body = request(secondary, "/panel/", form={"code": secondary_token})
+            expect(status, 200, body)
+            assert "لوحة التحكم / الرئيسية" in body, f"secondary login failed (iteration {index})"
         status, _, body = request(primary, "/panel/?p=developers", form={"csrf": token_csrf, "dev_action": "admin_drop", "admin_id": admin_id})
         expect(status, 200, body)
         assert "عُطّل حساب المشرف." in body, f"admin disable did not succeed (iteration {index})"
         assert database(f"SELECT active FROM panel_admins WHERE id={int(admin_id)}") == "0", "admin is still active in database"
-        status, _, body = request(secondary, "/panel/?p=users")
-        expect(status, 200, body)
-        assert 'name="code"' in body and "رمز الدخول" in body, f"revoked session remained active (iteration {index}, admin {admin_id})"
+        for secondary, path in zip(secondary_clients, ("/panel/?p=users", "/admin.php", "/admin/")):
+            status, _, body = request(secondary, path)
+            expect(status, 200, body)
+            assert 'name="code"' in body, f"revoked session remained active on {path} (iteration {index}, admin {admin_id})"
 
+    # Separate sessions prove each entry point reloads the rotated config itself.
+    legacy_file, legacy_folder = client(), client()
+    for account, path in ((legacy_file, "/admin.php"), (legacy_folder, "/admin/")):
+        status, _, body = request(account, path, form={"code": ADMIN})
+        expect(status, 200, body)
+        assert 'name="code"' not in body, f"primary login failed on {path}"
     old = CONFIG.read_text()
     assert ADMIN in old
     CONFIG.write_text(old.replace(ADMIN, ADMIN + "-rotated"))
-    status, _, body = request(primary, "/panel/?p=users")
-    expect(status, 200, body)
-    assert 'name="code"' in body
-    status, _, body = request(primary, "/admin.php")
-    expect(status, 200, body)
-    assert 'name="code"' in body
+    for account, path in ((primary, "/panel/?p=users"), (legacy_file, "/admin.php"), (legacy_folder, "/admin/")):
+        status, _, body = request(account, path)
+        expect(status, 200, body)
+        assert 'name="code"' in body, f"rotated token did not invalidate session on {path}"
     print("Panel integration checks passed: MySQL sync, currencies, XSS, CSRF, learning publication and session revocation.")
 
 

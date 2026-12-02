@@ -17,7 +17,8 @@ if (!empty($settings['server_root'])) {
     $serverRoot = rtrim((string) $settings['server_root'], '/\\');
 }
 $configFile = $serverRoot . '/config/config.php';
-$config = is_file($configFile) ? (array) require $configFile : [];
+require_once $serverRoot . '/src/config_loader.php';
+$config = is_file($configFile) ? (array) yd_load_config($configFile) : [];
 $adminToken = (string) ($config['admin_token'] ?? '');
 $licenseSecret = (string) ($config['license_secret'] ?? '');
 require_once $serverRoot . '/src/panel_session.php';

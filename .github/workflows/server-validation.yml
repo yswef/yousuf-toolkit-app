@@ -30,7 +30,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: pdo_mysql, mbstring, zip
+          extensions: pdo_mysql, mbstring, zip, opcache
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -67,7 +67,9 @@ jobs:
             'db' => ['host' => '127.0.0.1', 'name' => 'toolkit_test', 'user' => 'toolkit', 'pass' => 'toolkit-password'],
           ];
           PHP
-          php -d post_max_size=24M -S 127.0.0.1:8090 -t /tmp/panel-integration/public > /tmp/panel-server.log 2>&1 &
+          # Force OPcache to keep stale scripts unless the config loader invalidates them.
+          php -r 'if (!function_exists("opcache_invalidate")) exit(1);'
+          php -d opcache.enable_cli=1 -d opcache.validate_timestamps=0 -d opcache.file_update_protection=0 -d post_max_size=24M -S 127.0.0.1:8090 -t /tmp/panel-integration/public > /tmp/panel-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/panel-server.log' EXIT
           for i in $(seq 1 30); do
