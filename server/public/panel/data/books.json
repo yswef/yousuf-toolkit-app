@@ -3,7 +3,7 @@
   "schema": "y-dimensions.book-catalog/1.0",
   "source": "app/src/main/kotlin/feature/home/Books.kt (استخراج تلقائي)",
   "app_id": "y-dimensions",
-  "count": 31,
+  "count": 32,
   "sections": [
     {
       "title": "الأساسيات",
@@ -190,6 +190,13 @@
           "title": "أدوات الجهاز المتقدمة",
           "from": "#475569",
           "to": "#0F172A"
+        },
+        {
+          "route": "GIT",
+          "key": "git_title",
+          "title": "إدارة مستودعات Git",
+          "from": "#EA6D2C",
+          "to": "#5C1E04"
         },
         {
           "route": "ACCOUNTS",
