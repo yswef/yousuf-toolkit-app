@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,19 +20,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
 import core.design.ScreenScaffold
-import core.git.book.GitAccount
 import core.git.engine.GitBackend
 import core.git.engine.GitRepoRef
-import feature.gitbook.BookCard
-import feature.gitbook.BookError
-import feature.gitbook.BookLoading
 import feature.gitbook.BookNote
-import feature.gitbook.BookRow
 import feature.gitbook.BookSectionTitle
 import core.git.book.GitBookState
-import feature.gitbook.MetaLine
 import feature.gitbook.Tone
-import feature.gitbook.errorText
 import kotlinx.coroutines.launch
 
 /**
@@ -105,58 +97,7 @@ fun <T> LoadPage(
     return value to { scope.launch { reload++ } }
 }
 
-@Composable
-fun LoadingOrError(loading: Boolean, error: Throwable?, retry: (() -> Unit)? = null) {
-    if (loading) BookLoading()
-    if (error != null) BookError(errorText(error), retry)
-}
-
-/** The currently selected repository as a compact card; used at the top of pages. */
-@Composable
-fun RepoSummary(state: GitBookState, onOpen: () -> Unit) {
-    val repo = state.selected
-    if (repo == null) {
-        BookNote(stringResource(R.string.gitbook_no_repo), Tone.WARN)
-        return
-    }
-    BookCard(onClick = onOpen) {
-        androidx.compose.material3.Text(repo.name, style = MaterialTheme.typography.titleMedium)
-        MetaLine(stringResource(R.string.gitbook_repo_remote), repo.remoteUrl.ifBlank { "—" })
-        MetaLine(
-            stringResource(R.string.gitbook_repo_mode),
-            stringResource(
-                if (repo.isLocal) R.string.gitbook_repo_local else R.string.gitbook_repo_no_local
-            )
-        )
-    }
-}
-
-/** Shows which GitHub account will be used for a network action. */
-@Composable
-fun AccountLine(session: GitAccount?) {
-    if (session == null) {
-        BookNote(stringResource(R.string.gitbook_signin_required), Tone.WARN)
-    } else {
-        MetaLine(stringResource(R.string.gitbook_account_active), "@${session.login}")
-    }
-}
-
 /** Backend-backed repository handle, opened lazily on a page. */
 fun GitBookState.backendFor(repo: GitRepoRef?): GitBackend? =
     repo?.let { book.backends.open(it) }
 
-/** A lazy list key that is stable for repositories. */
-fun repoKey(repo: GitRepoRef): String = repo.id
-
-internal fun <T> List<T>.safe(): List<T> = this
-
-/** Reusable list of clickable rows inside one card. */
-fun LazyListScope.rows(title: String?, itemsList: List<Pair<String, String>>, keyPrefix: String, onClick: (Int) -> Unit) {
-    if (title != null) item(key = "$keyPrefix-title") { BookSectionTitle(title) }
-    items(itemsList.size, key = { "$keyPrefix-$it" }) { index ->
-        val (label, sub) = itemsList[index]
-        BookCard(onClick = { onClick(index) }) {
-            BookRow(label, sub)
-        }
-    }
-}
