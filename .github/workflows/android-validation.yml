@@ -48,18 +48,7 @@ jobs:
             if [ "$attempt" -lt 3 ]; then sleep 20; fi
           done
           if [ -d app/build/test-results/testDebugUnitTest ]; then
-            python3 - <<'PY' || true
-import glob, xml.etree.ElementTree as ET
-for path in sorted(glob.glob('app/build/test-results/testDebugUnitTest/*.xml')):
-    root = ET.parse(path).getroot()
-    for case in root.iter('testcase'):
-        for bad in list(case.findall('failure')) + list(case.findall('error')):
-            msg = (bad.get('message') or bad.text or '').strip().splitlines()
-            print('::error file=%s::%s %s' % (
-                path,
-                case.get('classname', '').split('.')[-1] + '.' + case.get('name', ''),
-                msg[0][:500] if msg else 'failed'))
-PY
+            python3 ci/annotate_unit_tests.py app/build/test-results/testDebugUnitTest || true
           fi
           { grep -E -A 4 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD))' build.log || tail -n 40 build.log; } | tail -n 80 | while IFS= read -r line; do echo "::error::$line"; done
           exit "$status"
