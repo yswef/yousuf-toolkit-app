@@ -234,9 +234,12 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.WATCH) { feature.watch.WatchScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.WORKOUTS) { WorkoutsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.AUTH) {
+            val initialToken = androidx.compose.runtime.remember { store.authToken }
+            val initialAccount = androidx.compose.runtime.remember { store.activeAccountKey }
+            val addingAccount = androidx.compose.runtime.remember { initialToken.isNotBlank() && nav.previousBackStackEntry != null }
             AuthGateScreen()
-            LaunchedEffect(store.authToken) {
-                if (store.authToken.isNotBlank()) {
+            LaunchedEffect(store.authToken, store.activeAccountKey) {
+                if (store.authToken.isNotBlank() && (!addingAccount || store.authToken != initialToken || store.activeAccountKey != initialAccount)) {
                     nav.navigate(if (store.onboarded) Routes.HOME else Routes.INTRO) {
                         popUpTo(Routes.AUTH) { inclusive = true }
                     }

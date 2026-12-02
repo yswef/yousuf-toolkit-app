@@ -1,7 +1,10 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package feature.moneypro
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -43,8 +46,12 @@ import data.local.LocalStore
 import domain.model.ExtraRecord
 import domain.model.categoryKeys
 import domain.model.currencyName
+import domain.model.currencyAmount
+import domain.model.positiveMoneyAmount
+import domain.model.convertCurrency
+import domain.model.monthlyCategorySpending
 import java.time.Instant
-import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Locale
 
@@ -82,10 +89,9 @@ fun MoneyProScreen(onBack: () -> Unit) {
 private fun BudgetTab() {
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
-    val now = LocalDate.now()
-    fun spent(category: String): Double = store.ledger.filter {
-        !it.income && it.currency == "YER" && it.category == category && monthOf(it.at) == now.monthValue && yearOf(it.at) == now.year
-    }.sumOf { it.amount }
+    val now = YearMonth.now()
+    fun spent(category: String, currency: String): Double =
+        monthlyCategorySpending(store.ledger, category, currency, now, ZoneId.systemDefault())
     val budgets = store.extras.filter { it.kind == "budget" }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
@@ -96,14 +102,16 @@ private fun BudgetTab() {
         }
         if (budgets.isEmpty()) item { InfoCard(text = stringResource(R.string.moneypro_no_data)) }
         items(budgets, key = { it.id }) { budget ->
-            val used = spent(budget.detail)
+            val used = spent(budget.detail, budget.currency)
             val ratio = if (budget.amount <= 0.0) 0f else (used / budget.amount).toFloat().coerceIn(0f, 1f)
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(categoryName(budget.detail), fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.moneypro_spent, money(used)))
-                    Text(stringResource(R.string.moneypro_limit_value, money(budget.amount)))
-                    Text(stringResource(R.string.moneypro_budget_left, money((budget.amount - used).coerceAtLeast(0.0))))
+                    Text(budget.title, fontWeight = FontWeight.Bold)
+                    Text(categoryName(budget.detail), style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.moneypro_spent, money(used, budget.currency)))
+                    Text(stringResource(R.string.moneypro_limit_value, money(budget.amount, budget.currency)))
+                    Text(stringResource(R.string.moneypro_budget_left, money((budget.amount - used).coerceAtLeast(0.0), budget.currency)))
+                    if (used > budget.amount) Text(stringResource(R.string.moneypro_over_budget, money(used - budget.amount, budget.currency)), color = MaterialTheme.colorScheme.error)
                     LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth())
                     TextButton(onClick = { store.deleteExtra(budget.id) }) { Text(stringResource(R.string.delete)) }
                 }
@@ -130,14 +138,13 @@ private fun WishlistTab() {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(item.title, fontWeight = FontWeight.Bold)
-                    Text(money(item.amount))
+                    Text(money(item.amount, item.currency))
                     if (item.detail.isNotBlank()) Text(item.detail, style = MaterialTheme.typography.bodySmall)
                     Text(stringResource(if (item.status == "bought") R.string.moneypro_wish_bought else R.string.moneypro_wish_open))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (item.status != "bought") {
                             TextButton(onClick = {
-                                store.updateExtra(item.id, "bought")
-                                store.addLedger(item.title, item.amount, false, "shopping")
+                                store.recordExtraPayment(item.id)
                             }) { Text(stringResource(R.string.moneypro_wish_bought)) }
                         }
                         TextButton(onClick = { store.deleteExtra(item.id) }) { Text(stringResource(R.string.delete)) }
@@ -166,17 +173,17 @@ private fun RecurringTab() {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(item.title, fontWeight = FontWeight.Bold)
-                    Text(money(item.amount))
-                    Text(item.detail + " " + daysText(), style = MaterialTheme.typography.bodySmall)
+                    Text(money(item.amount, item.currency))
+                    Text(stringResource(R.string.moneypro_every_days, item.detail.toIntOrNull() ?: 30), style = MaterialTheme.typography.bodySmall)
+                    if (item.dueAt > 0L) Text(stringResource(R.string.moneypro_next_due, Instant.ofEpochMilli(item.dueAt).atZone(ZoneId.systemDefault()).toLocalDate().toString()), style = MaterialTheme.typography.bodySmall)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (item.status != "paid") {
                             TextButton(onClick = {
-                                store.updateExtra(item.id, "paid")
-                                store.addLedger(item.title, item.amount, false, "bills")
+                                store.recordExtraPayment(item.id)
                             }) { Text(stringResource(R.string.moneypro_pay_now)) }
                         } else {
                             Text(stringResource(R.string.moneypro_paid))
-                            TextButton(onClick = { store.updateExtra(item.id, "open") }) { Text(stringResource(R.string.accounts_edit)) }
+                            TextButton(onClick = { store.updateExtra(item.id, "open") }) { Text(stringResource(R.string.moneypro_prepare_next)) }
                         }
                         TextButton(onClick = { store.deleteExtra(item.id) }) { Text(stringResource(R.string.delete)) }
                     }
@@ -207,8 +214,8 @@ private fun SavingsTab() {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(item.title, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.moneypro_saved, money(item.amount)))
-                    Text(stringResource(R.string.moneypro_target) + ": " + money(target))
+                    Text(stringResource(R.string.moneypro_saved, money(item.amount, item.currency)))
+                    Text(stringResource(R.string.moneypro_target) + ": " + money(target, item.currency))
                     LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         TextButton(onClick = { saving = item }) { Text(stringResource(R.string.moneypro_add_amount)) }
@@ -237,7 +244,6 @@ private fun CurrencyTab() {
     var amount by remember { mutableStateOf("100") }
     var from by remember { mutableStateOf("SAR") }
     var to by remember { mutableStateOf("USD") }
-    var result by remember { mutableStateOf("") }
     fun rateOf(value: String): Double =
         if (value == "SAR") 1.0 else rates.firstOrNull { it.title == value }?.amount ?: 0.0
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -245,6 +251,7 @@ private fun CurrencyTab() {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.moneypro_currency), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.moneypro_rate_hint), style = MaterialTheme.typography.bodySmall)
                     OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text(stringResource(R.string.moneypro_amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                     Text(stringResource(R.string.moneypro_from))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -260,8 +267,10 @@ private fun CurrencyTab() {
                     }
                     val source = rateOf(from)
                     val target = rateOf(to)
-                    if (source > 0.0 && target > 0.0) {
-                        Text(stringResource(R.string.moneypro_result, money((amount.toDoubleOrNull() ?: 0.0) * target / source)))
+                    val input = positiveMoneyAmount(amount)
+                    val converted = input?.let { convertCurrency(it, source, target) }
+                    if (converted != null) {
+                        Text(stringResource(R.string.moneypro_result, String.format(Locale.US, "%.2f %s", converted, to)))
                     }
                 }
             }
@@ -275,16 +284,19 @@ private fun CurrencyTab() {
                 OutlinedTextField(value = rate, onValueChange = { rate = it }, label = { Text(stringResource(R.string.moneypro_rate)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true, modifier = Modifier.weight(1f))
             }
             OutlinedButton(onClick = {
-                val value = rate.toDoubleOrNull() ?: 0.0
-                if (code.isNotBlank() && value > 0.0) store.addExtra("currency", code, "", value, 0L)
+                val value = positiveMoneyAmount(rate) ?: return@OutlinedButton
+                val existing = rates.firstOrNull { it.title == code }
+                if (existing == null) store.addExtra("currency", code, "", value, 0L)
+                else store.updateExtra(existing.id, existing.status, value)
                 code = ""; rate = ""
-            }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.save)) }
+            }, enabled = code.matches(Regex("[A-Z]{3}")) && code != "SAR" && positiveMoneyAmount(rate) != null,
+                modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.save)) }
         }
         if (rates.isEmpty()) item { InfoCard(text = stringResource(R.string.moneypro_no_data)) }
         items(rates, key = { it.id }) { item ->
             Card(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(item.title + " = " + money(item.amount) + " SAR", modifier = Modifier.weight(1f))
+                    Text("1 SAR = " + String.format(Locale.US, "%.4f", item.amount) + " " + item.title, modifier = Modifier.weight(1f))
                     TextButton(onClick = { store.deleteExtra(item.id) }) { Text(stringResource(R.string.delete)) }
                 }
             }
@@ -326,12 +338,12 @@ private fun TransferTab() {
                     OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text(stringResource(R.string.moneypro_amount) + (fromWallet?.let { " · ${currencyName(it.currency)}" } ?: "")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                     if (needsConversion) OutlinedTextField(value = receivedAmount, onValueChange = { receivedAmount = it }, label = { Text(stringResource(R.string.moneypro_received_amount) + (toWallet?.let { " · ${currencyName(it.currency)}" } ?: "")) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                     OutlinedButton(onClick = {
-                        val sent = amount.toDoubleOrNull() ?: 0.0
-                        val received = if (needsConversion) receivedAmount.toDoubleOrNull() ?: 0.0 else sent
+                        val sent = positiveMoneyAmount(amount) ?: 0.0
+                        val received = if (needsConversion) positiveMoneyAmount(receivedAmount) ?: 0.0 else sent
                         val ok = store.transferBetweenWallets(fromId, toId, sent, received)
                         status = if (ok) doneText else failText
                         if (ok) { amount = ""; receivedAmount = "" }
-                    }, enabled = (amount.toDoubleOrNull() ?: 0.0) > 0.0 && (!needsConversion || (receivedAmount.toDoubleOrNull() ?: 0.0) > 0.0) && fromId != toId, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.moneypro_convert)) }
+                    }, enabled = positiveMoneyAmount(amount) != null && (!needsConversion || positiveMoneyAmount(receivedAmount) != null) && fromWallet != null && toWallet != null && fromId != toId, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.moneypro_convert)) }
                     if (status.isNotBlank()) Text(status)
                 }
             }
@@ -352,9 +364,10 @@ private fun TransferTab() {
 private fun AddItemDialog(kind: String, onDismiss: () -> Unit) {
     val store = LocalStore.current
     var title by remember { mutableStateOf("") }
-    var detail by remember { mutableStateOf("") }
+    var detail by remember { mutableStateOf(if (kind == "recurring") "30" else "") }
     var amount by remember { mutableStateOf("") }
     var category by remember { mutableStateOf("food") }
+    var currency by remember { mutableStateOf("YER") }
     val titleLabel = when (kind) {
         "wish" -> R.string.moneypro_title
         "recurring" -> R.string.moneypro_title
@@ -365,7 +378,7 @@ private fun AddItemDialog(kind: String, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(titleLabel)) }, singleLine = true)
                 if (kind == "budget") {
                     Text(stringResource(R.string.moneypro_category))
@@ -377,18 +390,25 @@ private fun AddItemDialog(kind: String, onDismiss: () -> Unit) {
                     OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text(stringResource(R.string.moneypro_limit)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
                 } else {
                     OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text(stringResource(if (kind == "saving") R.string.moneypro_target else R.string.moneypro_amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
-                    OutlinedTextField(value = detail, onValueChange = { detail = it }, label = { Text(stringResource(if (kind == "recurring") R.string.moneypro_period else R.string.moneypro_detail)) }, keyboardOptions = KeyboardOptions(keyboardType = if (kind == "recurring") KeyboardType.Number else KeyboardType.Text), singleLine = true)
+                    if (kind != "saving") OutlinedTextField(value = detail, onValueChange = { detail = it }, label = { Text(stringResource(if (kind == "recurring") R.string.moneypro_period else R.string.moneypro_detail)) }, keyboardOptions = KeyboardOptions(keyboardType = if (kind == "recurring") KeyboardType.Number else KeyboardType.Text), singleLine = true)
+                }
+                Text(stringResource(R.string.moneypro_choose_currency))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(listOf("YER", "SAR")) { code ->
+                        FilterChip(selected = currency == code, onClick = { currency = code }, label = { Text(currencyName(code)) })
+                    }
                 }
             }
         },
         confirmButton = {
-            TextButton(enabled = title.isNotBlank(), onClick = {
-                val value = amount.toDoubleOrNull() ?: 0.0
+            TextButton(enabled = title.isNotBlank() && positiveMoneyAmount(amount) != null && (kind != "recurring" || (detail.toIntOrNull() ?: 0) in 1..3650), onClick = {
+                val value = positiveMoneyAmount(amount) ?: return@TextButton
+                val periodDays = detail.toIntOrNull() ?: 30
                 when (kind) {
-                    "budget" -> store.addExtra("budget", title, category, value, 0L)
-                    "wish" -> store.addExtra("wish", title, detail, value, 0L)
-                    "recurring" -> store.addExtra("recurring", title, detail, value, 0L)
-                    "saving" -> store.addExtra("saving", title, amount, 0.0, 0L)
+                    "budget" -> store.addExtra("budget", title, category, value, 0L, currency)
+                    "wish" -> store.addExtra("wish", title, detail, value, 0L, currency)
+                    "recurring" -> store.addExtra("recurring", title, detail, value, System.currentTimeMillis() + periodDays * 86_400_000L, currency)
+                    "saving" -> store.addExtra("saving", title, value.toString(), 0.0, 0L, currency)
                 }
                 onDismiss()
             }) { Text(stringResource(R.string.save)) }
@@ -405,7 +425,7 @@ private fun AmountDialog(title: String, onDismiss: () -> Unit, onSave: (Double) 
         title = { Text(title) },
         text = { OutlinedTextField(value = value, onValueChange = { value = it }, label = { Text(stringResource(R.string.moneypro_amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true) },
         confirmButton = {
-            TextButton(enabled = (value.toDoubleOrNull() ?: 0.0) > 0.0, onClick = { onSave(value.toDoubleOrNull() ?: 0.0) }) {
+            TextButton(enabled = positiveMoneyAmount(value) != null, onClick = { positiveMoneyAmount(value)?.let(onSave) }) {
                 Text(stringResource(R.string.save))
             }
         },
@@ -425,11 +445,6 @@ private fun categoryName(key: String): String = stringResource(
     }
 )
 
-private fun money(value: Double): String = String.format(Locale.US, "%.2f", value)
+private fun money(value: Double, currency: String = "YER"): String = currencyAmount(value, currency)
 
-private fun monthOf(at: Long): Int = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).monthValue
-
-private fun yearOf(at: Long): Int = Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).year
-
-@Composable
-private fun daysText(): String = stringResource(R.string.moneypro_period)
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

@@ -117,7 +117,7 @@ fun CountUpText(
     color: Color = Color.Unspecified,
     suffix: String = ""
 ) {
-    val shown by animateIntAsState(targetValue = value, animationSpec = tween(700), label = "count-up")
+    val shown by animateIntAsState(targetValue = value, animationSpec = tween(LocalMotionLevel.current.ms(700)), label = "count-up")
     Text("$shown$suffix", modifier = modifier, style = style, color = color)
 }
 

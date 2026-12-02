@@ -75,40 +75,44 @@ object Api {
 
     suspend fun register(
         base: String, name: String, email: String, password: String,
-        deviceLabel: String = "", deviceModel: String = ""
+        deviceLabel: String = "", deviceModel: String = "", applicationToken: String = appToken
     ): AuthResult =
         withContext(Dispatchers.IO) {
-            if (gateway) {
+            if (applicationToken.isNotBlank()) {
                 val response = call(
                     base, "/api/v1/auth/register", "POST",
-                    gatewayAuthBody(email, password, deviceLabel, deviceModel).put("display_name", name)
+                    gatewayAuthBody(email, password, deviceLabel, deviceModel).put("display_name", name),
+                    applicationToken = applicationToken
                 )
                 return@withContext gatewayAuthResult(response)
             }
             val response = call(
                 base, "/api/auth.php?action=register", "POST",
                 JSONObject().put("name", name).put("email", email).put("password", password)
-                    .put("device_label", deviceLabel).put("device_model", deviceModel)
+                    .put("device_label", deviceLabel).put("device_model", deviceModel),
+                applicationToken = applicationToken
             )
             AuthResult(response.getString("token"), user(response.getJSONObject("user")))
         }
 
     suspend fun login(
         base: String, email: String, password: String,
-        deviceLabel: String = "", deviceModel: String = ""
+        deviceLabel: String = "", deviceModel: String = "", applicationToken: String = appToken
     ): AuthResult =
         withContext(Dispatchers.IO) {
-            if (gateway) {
+            if (applicationToken.isNotBlank()) {
                 val response = call(
                     base, "/api/v1/auth/login", "POST",
-                    gatewayAuthBody(email, password, deviceLabel, deviceModel)
+                    gatewayAuthBody(email, password, deviceLabel, deviceModel),
+                    applicationToken = applicationToken
                 )
                 return@withContext gatewayAuthResult(response)
             }
             val response = call(
                 base, "/api/auth.php?action=login", "POST",
                 JSONObject().put("email", email).put("password", password)
-                    .put("device_label", deviceLabel).put("device_model", deviceModel)
+                    .put("device_label", deviceLabel).put("device_model", deviceModel),
+                applicationToken = applicationToken
             )
             AuthResult(response.getString("token"), user(response.getJSONObject("user")))
         }
@@ -359,21 +363,21 @@ object Api {
         }
     }
 
-    suspend fun health(base: String): String {
+    suspend fun health(base: String, applicationToken: String = appToken): String {
         if (!validBase(base)) return INVALID_BASE
         return withContext(Dispatchers.IO) {
-            if (gateway) {
+            if (applicationToken.isNotBlank()) {
                 // نتحقق من المفتاح نفسه: status يرفض المفتاح الخاطئ ولا يكتفي بأن البوابة تعمل.
-                val gw = runCatching { call(base, "/api/v1/status", "GET", null) }
+                val gw = runCatching { call(base, "/api/v1/status", "GET", null, applicationToken = applicationToken) }
                 if (gw.getOrNull()?.optBoolean("ok") == true) return@withContext "ok"
                 val failure = gw.exceptionOrNull()
                 return@withContext if (failure is ApiException) {
                     failure.serverCode.ifBlank { failure.message ?: NETWORK_ERROR }
                 } else NETWORK_ERROR
             }
-            val root = runCatching { call(base, "/", "GET", null) }
+            val root = runCatching { call(base, "/", "GET", null, applicationToken = applicationToken) }
             if (root.getOrNull()?.optBoolean("ok") == true) return@withContext "ok"
-            val probe = runCatching { call(base, "/api/auth.php?action=login", "GET", null) }
+            val probe = runCatching { call(base, "/api/auth.php?action=login", "GET", null, applicationToken = applicationToken) }
             val failure = probe.exceptionOrNull()
             if (failure is ApiException) {
                 // العنوان يشير إلى بوابة اللوحة الأم (لا خادم التطبيق المستقل): تحتاج مفتاح ربط، وليس "خادماً سليماً".
@@ -490,7 +494,8 @@ object Api {
         path: String,
         method: String,
         body: JSONObject?,
-        token: String = ""
+        token: String = "",
+        applicationToken: String = appToken
     ): JSONObject {
         if (!validBase(base)) throw ApiException(0, INVALID_BASE)
         val connection = try {
@@ -503,8 +508,8 @@ object Api {
             connection.connectTimeout = 8000
             connection.readTimeout = 15000
             connection.setRequestProperty("Accept", "application/json")
-            if (gateway) {
-                connection.setRequestProperty("X-App-Token", appToken)
+            if (applicationToken.isNotBlank()) {
+                connection.setRequestProperty("X-App-Token", applicationToken)
                 if (token.isNotBlank()) connection.setRequestProperty("X-Session-Token", token)
             } else if (token.isNotBlank()) {
                 connection.setRequestProperty("Authorization", "Bearer $token")

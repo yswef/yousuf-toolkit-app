@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -74,6 +75,7 @@ import domain.model.Debt
 import domain.model.categoryKeys
 import domain.model.currencyAmount
 import domain.model.currencyName
+import domain.model.positiveMoneyAmount
 import core.device.Access
 import core.device.SmsReader
 import core.device.WalletRules
@@ -96,7 +98,6 @@ import java.time.LocalTime
 @Composable
 fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Unit = {}, embedded: Boolean = false, editLedgerId: Long? = null, onEditConsumed: () -> Unit = {}) {
     val store = LocalStore.current
-    val undo = rememberUndoHost()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
@@ -105,6 +106,9 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
     var deletingDebt by remember { mutableStateOf<Debt?>(null) }
     var editingLedger by remember { mutableStateOf<Ledger?>(null) }
     var status by remember { mutableStateOf("") }
+    var summaryCurrency by rememberSaveable { mutableStateOf("YER") }
+    var ledgerCurrency by rememberSaveable { mutableStateOf("all") }
+    var query by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(editLedgerId) {
         val id = editLedgerId ?: return@LaunchedEffect
@@ -155,35 +159,49 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
         status = context.getString(if (granted) R.string.money_notification_permission_granted else R.string.money_notification_permission_denied)
     }
 
-    val entries = store.ledger.sortedByDescending { it.at }
-    val income = store.ledger.filter { it.income && it.currency == "YER" }.sumOf { it.amount }
-    val expense = store.ledger.filter { !it.income && it.currency == "YER" }.sumOf { it.amount }
-    val uncategorized = entries.filter { it.category == "uncategorized" }
+    val allEntries = store.ledger.sortedByDescending { it.at }
+    val entries = allEntries.filter { entry ->
+        (ledgerCurrency == "all" || entry.currency == ledgerCurrency) &&
+            (query.isBlank() || entry.title.contains(query.trim(), ignoreCase = true) ||
+                entry.note.contains(query.trim(), ignoreCase = true) || entry.category.contains(query.trim(), ignoreCase = true))
+    }
+    val income = store.ledger.filter { it.income && it.currency == summaryCurrency }.sumOf { it.amount }
+    val expense = store.ledger.filter { !it.income && it.currency == summaryCurrency }.sumOf { it.amount }
+    val uncategorized = allEntries.filter { it.category == "uncategorized" }
 
     val content: @Composable (PaddingValues) -> Unit = { padding ->
+        val undo = rememberUndoHost()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (embedded) 96.dp else 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.money_summary_currency), style = MaterialTheme.typography.labelLarge)
+                    listOf("YER", "SAR").forEach { code ->
+                        FilterChip(selected = summaryCurrency == code, onClick = { summaryCurrency = code }, label = { Text(currencyName(code)) })
+                    }
+                }
+            }
             if (embedded) {
                 item {
                     V3Hero(onClick = onWallets) {
                         val scheme = MaterialTheme.colorScheme
                         Text(
-                            stringResource(R.string.money_balance),
+                            stringResource(R.string.money_ledger_net),
                             style = MaterialTheme.typography.labelLarge,
                             color = scheme.onPrimaryContainer
                         )
                         Text(
-                            currencyAmount(store.balance, "YER"),
+                            currencyAmount(income - expense, summaryCurrency),
                             style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold,
                             color = scheme.onPrimaryContainer
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MoneyPill(stringResource(R.string.money_income_value, currencyAmount(income, "YER")), Modifier.weight(1f))
-                            MoneyPill(stringResource(R.string.money_expense_value, currencyAmount(expense, "YER")), Modifier.weight(1f))
+                            MoneyPill(stringResource(R.string.money_income_value, currencyAmount(income, summaryCurrency)), Modifier.weight(1f))
+                            MoneyPill(stringResource(R.string.money_expense_value, currencyAmount(expense, summaryCurrency)), Modifier.weight(1f))
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             V3QuickAction(
@@ -266,21 +284,21 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
                     Card(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                stringResource(R.string.money_balance),
+                                stringResource(R.string.money_ledger_net),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                currencyAmount(store.balance, "YER"),
+                                currencyAmount(income - expense, summaryCurrency),
                                 style = MaterialTheme.typography.headlineMedium
                             )
                             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                                 Text(
-                                    stringResource(R.string.money_income_value, currencyAmount(income, "YER")),
+                                    stringResource(R.string.money_income_value, currencyAmount(income, summaryCurrency)),
                                     color = MaterialTheme.colorScheme.primary
                                 )
                                 Text(
-                                    stringResource(R.string.money_expense_value, currencyAmount(expense, "YER")),
+                                    stringResource(R.string.money_expense_value, currencyAmount(expense, summaryCurrency)),
                                     color = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -319,7 +337,27 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
                     }
                 }
             }
-            if (entries.isEmpty()) {
+            if (allEntries.isNotEmpty()) {
+                item {
+                    OutlinedTextField(
+                        value = query, onValueChange = { query = it },
+                        label = { Text(stringResource(R.string.money_search)) },
+                        singleLine = true, modifier = Modifier.fillMaxWidth()
+                    )
+                }
+                item {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(listOf("all", "YER", "SAR")) { code ->
+                            FilterChip(
+                                selected = ledgerCurrency == code, onClick = { ledgerCurrency = code },
+                                label = { Text(if (code == "all") stringResource(R.string.accounts_all) else currencyName(code)) }
+                            )
+                        }
+                    }
+                }
+            }
+            if (entries.isEmpty() && allEntries.isNotEmpty()) item { InfoCard(text = stringResource(R.string.money_no_matches)) }
+            if (allEntries.isEmpty()) {
                 item {
                     Image(
                         painter = painterResource(R.drawable.empty_money),
@@ -428,7 +466,7 @@ private fun DebtDialog(onDismiss: () -> Unit, onAdd: (String, Double, Boolean, S
     var amount by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
     var owedByMe by remember { mutableStateOf(true) }
-    val value = amount.toDoubleOrNull()
+    val value = positiveMoneyAmount(amount)
     FormDialog(
         title = stringResource(R.string.debt_add),
         confirm = stringResource(R.string.add),
@@ -458,7 +496,7 @@ private fun MoneyPill(text: String, modifier: Modifier = Modifier) {
             .padding(horizontal = 12.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(text, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -496,9 +534,7 @@ private fun LedgerRow(entry: Ledger, onEdit: () -> Unit, onDelete: () -> Unit) {
                 color = if (entry.income) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.titleMedium
             )
-            if (entry.category == "uncategorized") {
-                IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.money_review_action)) }
-            }
+            IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.money_review_action)) }
             IconButton(onClick = onDelete) {
                 Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
             }
@@ -543,7 +579,7 @@ private fun LedgerDialog(
     var currency by remember { mutableStateOf("YER") }
     val context = LocalContext.current
     var date by remember { mutableStateOf(LocalDate.now()) }
-    val parsed = amount.toDoubleOrNull()
+    val parsed = positiveMoneyAmount(amount)
 
     FormDialog(
         title = stringResource(R.string.money_new),

@@ -28,7 +28,7 @@
    ولا `config-sample.php`، ولا ترفع `config.php` إلى Git.
 5. **قاعدة واحدة و`users` موحّد** كما في `docs/dev/RULES.md` و`MOTHER_PANEL_HANDOFF.md`.
    ملف `001_init.sql` ينشئ `users`؛ لا تستورده كما هو على قاعدة لوحة الأم. نفّذ عقد التسليم
-   (توحيد الجداول) ثم استورد الترحيلات غير المكررة `002_admin.sql`…`007_reward_tasks.sql`.
+   (توحيد الجداول) ثم استورد الترحيلات غير المكررة `002_admin.sql`…`008_money_currencies.sql`.
    إلى أن يتم ذلك تعمل اللوحة في **وضع القراءة فقط**.
 6. لوحة الأم تُرجع `app_public_url`، `panel_url`، `api_base`، وتسجّل
    `mother_panel.apps.open_panel` → `panel_url` في **تبويب/صفحة جديدة**. اللوحة ترسل
@@ -52,7 +52,7 @@ JSON لا HTML، و`panel_url?p=learning` يفتح التبويبات، وبطا
 2. ارفع محتويات `server/public/` كاملة إلى `public_html/`، و`server/src/` و`server/config/`
    و`server/migrations/` خارجه في `domains/<site>/`.
 3. انسخ `config/config.example.php` إلى `config.php` واملأ القيم، ثم استورد
-   `001_init.sql`…`007_reward_tasks.sql` بالترتيب، وفعّل SSL. فعّل إعداد إرسال البريد في PHP (`mail()`) قبل استخدام توثيق البريد ورمز المكافأة.
+   `001_init.sql`…`008_money_currencies.sql` بالترتيب، وفعّل SSL. فعّل إعداد إرسال البريد في PHP (`mail()`) قبل استخدام توثيق البريد ورمز المكافأة.
 4. افتح `https://<domain>/` لفحص الصحة، و`https://<domain>/panel/` للوحة، و`.../admin/`
    للوحة التفصيلية، ثم أضف `items` و`raid_seasons` من phpMyAdmin.
 5. لتوليد كود ترخيص: `php tools/code.php <user_id>` بعد ضبط `license_secret`.

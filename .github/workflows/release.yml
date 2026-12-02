@@ -54,12 +54,21 @@ jobs:
             exit 1
           fi
 
-      - name: check android project
+      - name: Check version, source and panel package
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
-          if [ ! -f gradlew ]; then
-            echo "::error::gradlew not found: the Android project has not been created yet"
-            exit 1
-          fi
+          set -euo pipefail
+          test -f gradlew
+          VERSION="$(sed -nE 's/.*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          BASE_TAG="${TAG%%-*}"
+          test "$BASE_TAG" = "v$VERSION" || { echo "::error::Tag and app version differ"; exit 1; }
+          SOURCE="$(git rev-parse HEAD)"
+          EXISTING="$(git rev-parse -q --verify "refs/tags/${TAG}^{commit}" || true)"
+          test -z "$EXISTING" || test "$EXISTING" = "$SOURCE" || { echo "::error::Tag already points to another commit"; exit 1; }
+          python3 server/tools/build_panel_data.py
+          python3 server/tools/build_mother_panel_zip.py
+          git diff --exit-code -- server/public/panel/data server/public/panel/assets docs/mother-panel/y-dimensions-mother-panel.zip
 
       - uses: actions/setup-java@v4
         with:
@@ -102,10 +111,19 @@ jobs:
           TASK: ${{ steps.kind.outputs.task }}
         run: |
           set -o pipefail
-          ./gradlew --no-daemon --stacktrace "$TASK" 2>&1 | tee build.log
-          status=${PIPESTATUS[0]}
+          set +e
+          status=1
+          for attempt in 1 2 3; do
+            extra=()
+            if [ "$attempt" -gt 1 ]; then extra+=(--refresh-dependencies); fi
+            ./gradlew --no-daemon --stacktrace "${extra[@]}" "$TASK" 2>&1 | tee build.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then break; fi
+            if ! grep -Eiq 'Plugin .* was not found|Could not (find|resolve|GET|HEAD)|UnknownHostException|Connection timed out|Temporary failure in name resolution' build.log; then break; fi
+            if [ "$attempt" -lt 3 ]; then sleep 20; fi
+          done
           if [ "$status" -ne 0 ]; then
-            tail -60 build.log | while IFS= read -r line; do
+            { grep -E -A 6 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|Plugin .* was not found|.*Could not (find|resolve|GET|HEAD))' build.log || tail -60 build.log; } | tail -n 80 | while IFS= read -r line; do
               echo "::error::$line"
             done
           fi
@@ -148,16 +166,49 @@ jobs:
           test -s "$ZIP" || { echo "::error::missing $ZIP"; exit 1; }
           unzip -t "$ZIP" | tail -1
 
+      - name: Verify APK update compatibility
+        id: signing
+        if: steps.kind.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: bash ci/verify-release-signing.sh "out/Y-Dimension-${TAG}.apk" "$TAG"
+
       - name: publish release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.ref_name }}
           PRE: ${{ steps.kind.outputs.pre }}
+          TEST_KEY: ${{ steps.signing.outputs.test_key }}
+          BASELINE: ${{ steps.signing.outputs.baseline }}
         run: |
-          flag=""
-          if [ "$PRE" = "true" ]; then flag="--prerelease"; fi
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "$TAG" --generate-notes $flag
+          set -euo pipefail
+          SOURCE="$(git rev-parse HEAD)"
+          flags=()
+          if [ "$PRE" = "true" ]; then flags+=(--prerelease); fi
+          if gh release view "$TAG" --json isDraft --jq .isDraft > /tmp/release-draft; then
+            if [ "$(cat /tmp/release-draft)" != "true" ]; then
+              echo "::error::Refusing to overwrite an already published release."
+              exit 1
+            fi
+          else
+            cat > /tmp/release-notes.md <<'NOTES'
+          ## أبرز التحسينات
+          - مهام متكررة ومؤقت تركيز أوضح، وتحسين احتساب المال والميزانيات بالريال اليمني والسعودي.
+          - بحث في المذكرات والكتب، وتحسينات للماء والنوم والتخطيطات الصغيرة وإمكانية التراجع.
+          - فصل بيانات الحسابات حسب المستخدم والخادم، وحماية استعادة النسخ الاحتياطية.
+          - لوحة تحكم متجاوبة مع بحث، وتدقيق الجلسات، وعرض تفاعلي معزول لمواقع التعلّم.
+
+          ## التثبيت واللوحة
+          - يدعم APK أجهزة Android 14 (API 34) وما بعدها. احتفظ بنسخة احتياطية قبل التحديث.
+          - أرفقنا حزمة اللوحة في الإصدار نفسه؛ استخرجها في المجلد المخصص لها واتبع INSTALL.md داخلها، ثم راجع إعداد قاعدة البيانات والترحيل 008 قبل المزامنة.
+          - أعد نشر مواقع التعلم القديمة لتطبيق العزل الجديد. يتطلب النشر عنوان base_url صحيحاً.
+          NOTES
+            if [ "$TEST_KEY" = "true" ]; then
+              printf '\n%s\n' "⚠️ هذا APK موقّع بمفتاح اختبار عام مضمّن في المستودع، وليس مفتاح إنتاج سرياً. طابق توقيعه آخر APK رسمي متاح ($BASELINE)، لكن لا يمكن ضمان التحديث من نسخ موقّعة بمفاتيح أخرى. احتفظ بنسخة احتياطية قبل أي إعادة تثبيت." >> /tmp/release-notes.md
+            fi
+            gh release create "$TAG" --target "$SOURCE" --draft --title "Y-Dimension $TAG" --notes-file /tmp/release-notes.md --generate-notes "${flags[@]}"
           fi
           gh release upload "$TAG" out/*.apk docs/mother-panel/y-dimensions-mother-panel.zip --clobber
+          gh release edit "$TAG" --draft=false
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

@@ -16,6 +16,7 @@ if (!is_file($configFile)) {
 }
 $config = require $configFile;
 require_once dirname(__DIR__) . '/src/license.php';
+require_once dirname(__DIR__) . '/src/panel_session.php';
 date_default_timezone_set('UTC');
 
 $t0 = microtime(true);
@@ -42,6 +43,10 @@ function ago(int $ts): string {
 function dt(int $ts): string { return $ts > 0 ? date('Y-m-d H:i', $ts) : '—'; }
 
 $adminToken = (string) ($config['admin_token'] ?? '');
+if (strlen($adminToken) < 12 || (!empty($_SESSION['ok']) && !panel_session_valid($config, $_SESSION))) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
 $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
 
 // ---------- login ----------
@@ -66,6 +71,7 @@ if (empty($_SESSION['ok'])) {
             @unlink($lockFile);
             session_regenerate_id(true);
             $_SESSION['ok'] = true;
+            $_SESSION['auth_config_hash'] = hash('sha256', $adminToken);
             $_SESSION['csrf'] = bin2hex(random_bytes(16));
             $_SESSION['at'] = time();
             header('Location: admin.php');

@@ -101,7 +101,7 @@ fun DevmodeScreen(onBack: () -> Unit, onFeature: (String) -> Unit = {}) {
             "add_ledger" -> { store.addLedger("اختبار مال", 1.0, true, "اختبار"); "أُضيفت عملية مالية" }
             "add_workout" -> { store.addWorkout("مشى", 10); "أُضيف تمرين" }
             "add_journal" -> { store.addEntry("اختبار يومية", "محتوى تجريبي"); "أُضيفت يومية" }
-            "add_water" -> { store.addWater(250); "أُضيف 250ml ماء" }
+            "add_water" -> { store.addWater(1); "أُضيف كوب ماء" }
             "add_sleep" -> { store.addSleep(1.0); "أُضيفت ساعة نوم" }
             "add_learn" -> { store.addLearn("اختبار تعلّم", 10); "أُضيف درس" }
             "add_book" -> { store.addBook("كتاب اختبار", 10); "أُضيف كتاب" }

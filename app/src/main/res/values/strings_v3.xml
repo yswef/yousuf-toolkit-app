@@ -55,5 +55,32 @@
     <string name="auth_local_removed">حُذف الحساب المحلي.</string>
     <string name="auth_server_config">ملفات API موجودة لكن config.php أو قاعدة البيانات غير مضبوطة: %1$s</string>
     <string name="auth_email_invalid">أدخل اسماً وبريداً صحيحاً وكلمة مرور من 8 أحرف على الأقل.</string>
+    <string name="energy_current">%1$d / %2$d · اضغط للاستراحة واستعادة الطاقة</string>
+    <string name="task_no_matches">لا توجد مهام تطابق البحث أو الفلتر الحالي.</string>
+    <string name="moneypro_choose_currency">عملة المبلغ</string>
+    <string name="moneypro_over_budget">تجاوزت الحد بمقدار %1$s</string>
+    <string name="moneypro_rate_hint">أدخل عدد وحدات العملة لكل ريال سعودي واحد. الأسعار يدوية وليست مباشرة.</string>
+    <string name="moneypro_every_days">يتكرر كل %1$d يوم</string>
+    <string name="moneypro_next_due">الموعد التالي: %1$s</string>
+    <string name="moneypro_prepare_next">تهيئة الدفعة التالية</string>
+    <string name="money_summary_currency">عملة الملخص</string>
+    <string name="money_ledger_net">صافي الحركات المسجلة</string>
+    <string name="money_search">بحث في الحركات والملاحظات</string>
+    <string name="money_no_matches">لا توجد حركات تطابق البحث والعملة المختارة.</string>
+    <string name="taskspro_less_five">إنقاص 5 دقائق</string>
+    <string name="taskspro_more_five">زيادة 5 دقائق</string>
+    <string name="taskspro_less_one">إنقاص دقيقة</string>
+    <string name="taskspro_more_one">زيادة دقيقة</string>
+    <string name="taskspro_timer_hint">أوقف المؤقت مؤقتاً لتعديل المدد. يُحتسب الوقت المنقضي عند العودة إلى الشاشة.</string>
+    <string name="water_goal_reached">أحسنت، وصلت إلى هدف اليوم. يمكنك تسجيل المزيد.</string>
+    <string name="sleep_average_week">متوسط الأيام المسجلة في آخر 7 أيام: %1$s ساعة</string>
+    <string name="journal_search">ابحث في المذكرات والمزاج</string>
+    <string name="library_search">ابحث عن كتاب</string>
+    <string name="search_no_results">لا توجد نتائج مطابقة للبحث.</string>
+    <string name="accounts_signed_out">يتطلب تسجيل الدخول</string>
+    <string name="accounts_sign_in_again">أدخل كلمة المرور لتسجيل الدخول مجدداً إلى هذا الحساب.</string>
+    <string name="accounts_save_failed">تعذّر حفظ الحساب أو استعادة بياناته. تحقق من الحسابات المحفوظة والحد الأقصى.</string>
+    <string name="accounts_server_change_blocked">تعذّر تغيير العنوان. أدخل عنواناً صحيحاً، وسجّل الخروج قبل الانتقال إلى خادم آخر.</string>
+    <string name="learn_sandbox_notice">تُفتح الروابط التي تختارها في المتصفح. التقدم داخل الصفحة مؤقت؛ سجّل إتمام الدروس في التطبيق لحفظه.</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

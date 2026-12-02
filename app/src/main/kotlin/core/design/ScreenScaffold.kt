@@ -1,3 +1,4 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package core.design
 
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
 
@@ -50,7 +52,7 @@ fun ScreenScaffold(
         snackbarHost = { SnackbarHost(host) },
         topBar = {
             TopAppBar(
-                title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1) },
+                title = { Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
@@ -83,3 +85,4 @@ fun EmptyState(text: String, modifier: Modifier = Modifier) {
         )
     }
 }
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

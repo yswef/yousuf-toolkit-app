@@ -1,8 +1,12 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package feature.taskspro
 
 import android.app.DatePickerDialog
+import android.os.SystemClock
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +60,10 @@ import java.time.ZoneId
 fun TasksProScreen(onBack: () -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
     var adding by remember { mutableStateOf(false) }
+    var denied by remember { mutableStateOf(false) }
+    val store = LocalStore.current
+    val saveableStates = rememberSaveableStateHolder()
+    val toggle: (Task) -> Unit = { if (!store.toggleTask(it.id)) denied = true }
     val tabs = listOf(
         R.string.taskspro_calendar,
         R.string.taskspro_matrix,
@@ -74,19 +83,26 @@ fun TasksProScreen(onBack: () -> Unit) {
                 }
             }
             when (tab) {
-                0 -> CalendarTab()
-                1 -> MatrixTab()
-                2 -> PomodoroTab()
+                0 -> CalendarTab(toggle)
+                1 -> MatrixTab(toggle)
+                2 -> saveableStates.SaveableStateProvider("pomodoro") { PomodoroTab() }
                 3 -> HabitsTab()
-                else -> ListsTab()
+                else -> ListsTab(toggle)
             }
         }
     }
     if (adding) TaskDialog(onDismiss = { adding = false })
+    if (denied) AlertDialog(
+        onDismissRequest = { denied = false },
+        title = { Text(stringResource(R.string.energy_title)) },
+        text = { Text(stringResource(R.string.not_enough_energy)) },
+        confirmButton = { TextButton(onClick = { store.rest(); denied = false }) { Text(stringResource(R.string.home_rest, store.config.restGain)) } },
+        dismissButton = { TextButton(onClick = { denied = false }) { Text(stringResource(R.string.cancel)) } }
+    )
 }
 
 @Composable
-private fun CalendarTab() {
+private fun CalendarTab(onToggle: (Task) -> Unit) {
     val store = LocalStore.current
     val today = LocalDate.now()
     val days = (0..6).map { today.plusDays(it.toLong()) }
@@ -102,7 +118,7 @@ private fun CalendarTab() {
                     }
                     (due + undated).forEach { task ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = task.done, onCheckedChange = { store.toggleTask(task.id) })
+                            Checkbox(checked = task.done, onCheckedChange = { onToggle(task) })
                             Column(Modifier.weight(1f)) {
                                 Text(task.title)
                                 if (task.repeat.isNotBlank()) Text(repeatText(task.repeat), style = MaterialTheme.typography.labelSmall)
@@ -116,7 +132,7 @@ private fun CalendarTab() {
 }
 
 @Composable
-private fun MatrixTab() {
+private fun MatrixTab(onToggle: (Task) -> Unit) {
     val store = LocalStore.current
     val open = store.tasks.filterNot { it.done }
     val quadrants = listOf(
@@ -133,7 +149,7 @@ private fun MatrixTab() {
                     if (item.second.isEmpty()) Text(stringResource(R.string.taskspro_empty), style = MaterialTheme.typography.bodySmall)
                     item.second.forEach { task ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = false, onCheckedChange = { store.toggleTask(task.id) })
+                            Checkbox(checked = false, onCheckedChange = { onToggle(task) })
                             Text(task.title, modifier = Modifier.weight(1f))
                         }
                     }
@@ -145,35 +161,46 @@ private fun MatrixTab() {
 
 @Composable
 private fun PomodoroTab() {
-    var workMinutes by remember { mutableStateOf(25) }
-    var breakMinutes by remember { mutableStateOf(5) }
-    var seconds by remember { mutableStateOf(25 * 60) }
-    var running by remember { mutableStateOf(false) }
-    var working by remember { mutableStateOf(true) }
-    var rounds by remember { mutableStateOf(0) }
-    LaunchedEffect(running, working) {
+    var workMinutes by rememberSaveable { mutableStateOf(25) }
+    var breakMinutes by rememberSaveable { mutableStateOf(5) }
+    var seconds by rememberSaveable { mutableStateOf(25 * 60) }
+    var running by rememberSaveable { mutableStateOf(false) }
+    var working by rememberSaveable { mutableStateOf(true) }
+    var rounds by rememberSaveable { mutableStateOf(0) }
+    var deadline by rememberSaveable { mutableStateOf(0L) }
+    LaunchedEffect(running) {
         while (running) {
-            delay(1000)
-            if (seconds > 1) {
-                seconds -= 1
-            } else {
+            val now = SystemClock.elapsedRealtime()
+            val phaseSeconds = (if (working) workMinutes else breakMinutes) * 60
+            if (deadline <= 0L || deadline - now > phaseSeconds * 1000L) deadline = now + seconds * 1000L
+            while (deadline <= now) {
                 if (working) rounds++
                 working = !working
-                seconds = (if (working) workMinutes else breakMinutes) * 60
+                deadline += (if (working) workMinutes else breakMinutes) * 60_000L
             }
+            seconds = ((deadline - now + 999L) / 1000L).toInt().coerceAtLeast(0)
+            delay(250)
         }
     }
-    Column(Modifier.fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         CircularProgressIndicator(
-            progress = { seconds.toFloat() / ((if (working) workMinutes else breakMinutes) * 60).coerceAtLeast(1) },
+            progress = { (seconds.toFloat() / ((if (working) workMinutes else breakMinutes) * 60).coerceAtLeast(1)).coerceIn(0f, 1f) },
             modifier = Modifier.padding(24.dp)
         )
         Text(formatTime(seconds), style = MaterialTheme.typography.displayMedium)
         Text(if (working) stringResource(R.string.taskspro_work_time, workMinutes) else stringResource(R.string.taskspro_break_time, breakMinutes))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = {
-                if (running) running = false else {
+                if (running) {
+                    seconds = ((deadline - SystemClock.elapsedRealtime() + 999L) / 1000L).toInt().coerceAtLeast(0)
+                    running = false
+                } else {
                     if (seconds <= 0) seconds = (if (working) workMinutes else breakMinutes) * 60
+                    deadline = SystemClock.elapsedRealtime() + seconds * 1000L
                     running = true
                 }
             }) { Text(stringResource(if (running) R.string.taskspro_pause else R.string.taskspro_start)) }
@@ -181,13 +208,33 @@ private fun PomodoroTab() {
                 running = false
                 working = true
                 seconds = workMinutes * 60
+                deadline = 0L
             }) { Text(stringResource(R.string.taskspro_reset)) }
         }
         Text(stringResource(R.string.taskspro_rounds, rounds))
+        Text(stringResource(R.string.taskspro_work_time, workMinutes), style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = { workMinutes = (workMinutes - 5).coerceAtLeast(5); seconds = workMinutes * 60 }) { Text("-5") }
-            OutlinedButton(onClick = { workMinutes = (workMinutes + 5).coerceAtMost(90); seconds = workMinutes * 60 }) { Text("+5") }
+            OutlinedButton(enabled = !running && workMinutes > 5, onClick = {
+                workMinutes = (workMinutes - 5).coerceAtLeast(5)
+                if (working) seconds = workMinutes * 60
+            }) { Text(stringResource(R.string.taskspro_less_five)) }
+            OutlinedButton(enabled = !running && workMinutes < 90, onClick = {
+                workMinutes = (workMinutes + 5).coerceAtMost(90)
+                if (working) seconds = workMinutes * 60
+            }) { Text(stringResource(R.string.taskspro_more_five)) }
         }
+        Text(stringResource(R.string.taskspro_break_time, breakMinutes), style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(enabled = !running && breakMinutes > 1, onClick = {
+                breakMinutes--
+                if (!working) seconds = breakMinutes * 60
+            }) { Text(stringResource(R.string.taskspro_less_one)) }
+            OutlinedButton(enabled = !running && breakMinutes < 30, onClick = {
+                breakMinutes++
+                if (!working) seconds = breakMinutes * 60
+            }) { Text(stringResource(R.string.taskspro_more_one)) }
+        }
+        Text(stringResource(R.string.taskspro_timer_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -233,7 +280,8 @@ private fun HabitCard(habit: Habit, onCheck: () -> Unit, onDelete: () -> Unit) {
             Text(stringResource(R.string.taskspro_habit_streak, habit.streak))
             Text(stringResource(R.string.taskspro_habit_best, habit.best), style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TextButton(onClick = onCheck) { Text(stringResource(R.string.taskspro_habit_check)) }
+                val checkedToday = habit.lastDay == LocalDate.now().toString()
+                TextButton(onClick = onCheck, enabled = !checkedToday) { Text(stringResource(if (checkedToday) R.string.taskspro_habit_checked else R.string.taskspro_habit_check)) }
                 TextButton(onClick = onDelete) { Text(stringResource(R.string.delete)) }
             }
         }
@@ -241,7 +289,7 @@ private fun HabitCard(habit: Habit, onCheck: () -> Unit, onDelete: () -> Unit) {
 }
 
 @Composable
-private fun ListsTab() {
+private fun ListsTab(onToggle: (Task) -> Unit) {
     val store = LocalStore.current
     val noList = stringResource(R.string.taskspro_no_due)
     val groups = store.tasks.filterNot { it.done }.groupBy { it.list.ifBlank { noList } }
@@ -253,7 +301,7 @@ private fun ListsTab() {
                     Text(key, fontWeight = FontWeight.Bold)
                     groups[key].orEmpty().forEach { task ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = false, onCheckedChange = { store.toggleTask(task.id) })
+                            Checkbox(checked = false, onCheckedChange = { onToggle(task) })
                             Column(Modifier.weight(1f)) {
                                 Text(task.title)
                                 if (task.dueAt > 0L) Text(dayText(dayOf(task.dueAt)), style = MaterialTheme.typography.labelSmall)
@@ -286,7 +334,7 @@ private fun TaskDialog(onDismiss: () -> Unit) {
                 item {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(Priority.values().toList()) { value ->
-                            FilterChip(selected = priority == value, onClick = { priority = value }, label = { Text(value.name) })
+                            FilterChip(selected = priority == value, onClick = { priority = value }, label = { Text(priorityText(value)) })
                         }
                     }
                 }
@@ -328,6 +376,13 @@ private fun TaskDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
+private fun priorityText(value: Priority): String = stringResource(when (value) {
+    Priority.LOW -> R.string.priority_low
+    Priority.NORMAL -> R.string.priority_normal
+    Priority.HIGH -> R.string.priority_high
+})
+
+@Composable
 private fun repeatText(value: String): String = stringResource(
     when (value) {
         "daily" -> R.string.taskspro_repeat_daily
@@ -360,3 +415,5 @@ private fun formatTime(seconds: Int): String {
     val safe = seconds.coerceAtLeast(0)
     return "%02d:%02d".format(safe / 60, safe % 60)
 }
+
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

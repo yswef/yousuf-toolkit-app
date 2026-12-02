@@ -52,7 +52,7 @@ fun AuthGateScreen() {
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     val label = remember { "${Build.MANUFACTURER} ${Build.MODEL}".trim() }
-    val fullText = stringResource(R.string.accounts_full)
+    val fullText = stringResource(R.string.accounts_save_failed)
     val switchedText = stringResource(R.string.accounts_switched)
     val savedText = stringResource(R.string.accounts_saved_ok)
 
@@ -84,10 +84,9 @@ fun AuthGateScreen() {
         OutlinedButton(
             onClick = {
                 busy = true
-                store.saveAppToken(appToken)
                 scope.launch {
-                    status = healthStatus(context, Api.health(Api.normalizeBase(server)))
-                    busy = false
+                    try { status = healthStatus(context, Api.health(Api.normalizeBase(server), appToken.trim())) }
+                    finally { busy = false }
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -114,16 +113,14 @@ fun AuthGateScreen() {
             onClick = {
                 busy = true
                 status = ""
-                store.saveAppToken(appToken)
                 scope.launch {
                     val base = Api.normalizeBase(server)
                     runCatching {
-                        if (mode) Api.register(base, name.trim(), email.trim(), password, label, label)
-                        else Api.login(base, email.trim(), password, label, label)
+                        if (mode) Api.register(base, name.trim(), email.trim(), password, label, label, appToken.trim())
+                        else Api.login(base, email.trim(), password, label, label, appToken.trim())
                     }.onSuccess { result ->
-                        store.saveServerUrl(server)
                         val ok = store.attachAccount(
-                            result.token, result.user.id, result.user.name, result.user.email
+                            result.token, result.user.id, result.user.name, result.user.email, base, appToken
                         )
                         status = if (ok) savedText else fullText
                         password = ""
@@ -147,6 +144,14 @@ fun AuthGateScreen() {
         AccountSwitcher(
             onSwitch = { status = switchedText },
             onLogout = { status = "" },
+            onReauthenticate = { account ->
+                email = account.email
+                server = account.serverBase.ifBlank { store.serverUrl }
+                appToken = account.applicationToken
+                password = ""
+                mode = false
+                status = context.getString(R.string.accounts_sign_in_again)
+            },
             onAdd = {
                 email = ""
                 password = ""

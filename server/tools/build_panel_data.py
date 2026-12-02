@@ -6,6 +6,7 @@ import collections
 import json
 import re
 import shutil
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,14 +19,11 @@ SIGN_END = "توقيع المطوّر: يوسف الحمزي — Y- Dimensions (
 
 def arabic_strings():
     out = {}
-    for name in ("strings.xml", "strings_v3.xml"):
-        path = ROOT / "app/src/main/res/values" / name
-        if not path.is_file():
-            continue
-        for key, value in re.findall(
-            r'<string\s+name="([^"]+)">(.*?)</string>', path.read_text(encoding="utf-8"), re.S
-        ):
-            out[key] = re.sub(r"<[^>]+>", "", value).replace('\\"', '"').strip()
+    for path in sorted((ROOT / "app/src/main/res/values").glob("strings*.xml")):
+        for item in ET.parse(path).getroot().findall("string"):
+            key = item.get("name")
+            if key:
+                out[key] = "".join(item.itertext()).replace("\\'", "'").replace('\\"', '"').strip()
     return out
 
 

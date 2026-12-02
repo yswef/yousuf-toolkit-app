@@ -74,25 +74,25 @@ try {
 
     $ledgerCount = sync_rows(
         $db,
-        'INSERT INTO ledger (user_id, client_id, title, amount, income, category, occurred_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)
+        'INSERT INTO ledger (user_id, client_id, title, amount, income, category, occurred_at, currency, note, source)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE title = VALUES(title), amount = VALUES(amount), income = VALUES(income),
-         category = VALUES(category), occurred_at = VALUES(occurred_at)',
+         category = VALUES(category), occurred_at = VALUES(occurred_at), currency = VALUES(currency),
+         note = VALUES(note), source = VALUES(source)',
         $user['id'],
         is_array($in['ledger'] ?? null) ? $in['ledger'] : [],
         static function (array $row): array {
-            $title = substr((string) ($row['title'] ?? ''), 0, 120);
-            $note = substr((string) ($row['note'] ?? ''), 0, 200);
-            if ($note !== '') {
-                $title = substr($title . ' — ' . $note, 0, 160);
-            }
+            $currency = strtoupper(trim((string) ($row['currency'] ?? 'YER'))) === 'SAR' ? 'SAR' : 'YER';
             return [
                 (int) ($row['id'] ?? 0),
-                $title,
+                mb_substr((string) ($row['title'] ?? ''), 0, 160),
                 (float) ($row['amount'] ?? 0),
                 !empty($row['income']) ? 1 : 0,
-                substr((string) ($row['category'] ?? 'other'), 0, 40),
+                mb_substr((string) ($row['category'] ?? 'other'), 0, 40),
                 (int) ($row['at'] ?? 0),
+                $currency,
+                mb_substr((string) ($row['note'] ?? ''), 0, 200),
+                mb_substr((string) ($row['source'] ?? 'manual'), 0, 40),
             ];
         }
     );
@@ -116,16 +116,17 @@ try {
 
     $walletCount = sync_rows(
         $db,
-        'INSERT INTO wallets (user_id, client_id, name, balance)
-         VALUES (?, ?, ?, ?)
-         ON DUPLICATE KEY UPDATE name = VALUES(name), balance = VALUES(balance)',
+        'INSERT INTO wallets (user_id, client_id, name, balance, currency)
+         VALUES (?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE name = VALUES(name), balance = VALUES(balance), currency = VALUES(currency)',
         $user['id'],
         is_array($in['wallets'] ?? null) ? $in['wallets'] : [],
         static function (array $row): array {
             return [
                 (int) ($row['id'] ?? 0),
-                substr((string) ($row['name'] ?? ''), 0, 80),
+                mb_substr((string) ($row['name'] ?? ''), 0, 80),
                 (float) ($row['balance'] ?? 0),
+                strtoupper(trim((string) ($row['currency'] ?? 'YER'))) === 'SAR' ? 'SAR' : 'YER',
             ];
         }
     );
@@ -145,6 +146,6 @@ try {
     if ($db->inTransaction()) {
         $db->rollBack();
     }
-    fail('sync failed', 500);
+    fail('sync failed; verify the server migrations including 008_money_currencies.sql', 500);
 }
 /* Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension */

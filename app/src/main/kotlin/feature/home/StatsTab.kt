@@ -1,3 +1,4 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.home
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -36,6 +37,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
+import core.design.LocalMotionLevel
+import core.design.ms
 import core.design.BookSymbol
 import domain.model.currencyAmount
 import core.design.drawBookSymbol
@@ -50,14 +53,14 @@ import kotlin.math.roundToInt
 @Composable
 fun StatsTab(store: Store, modifier: Modifier = Modifier) {
     val progress = dailyProgress(store)
-    val animated by animateFloatAsState(progress, tween(900), label = "today")
+    val animated by animateFloatAsState(progress, tween(LocalMotionLevel.current.ms(900)), label = "today")
     val week = weekActivity(store)
     val maxWeek = week.maxOfOrNull { it.second }?.coerceAtLeast(1f) ?: 1f
     val income = store.ledger.filter { it.income && it.currency == "YER" }.sumOf { it.amount }
     val expense = store.ledger.filter { !it.income && it.currency == "YER" }.sumOf { it.amount }
     val streak = streak(store)
-    val doneTasks = store.tasks.count { it.done }
-    val waterTotal = store.water.values.sum()
+    val doneTasks = store.tasks.count { it.done && it.completedAt > 0L && dayOf(it.completedAt) == store.today }
+    val waterTotal = store.waterToday()
     val labels = stringArrayResource(R.array.week_days_short)
     val track = MaterialTheme.colorScheme.surfaceVariant
 
@@ -344,9 +347,11 @@ private fun dailyProgress(store: Store): Float {
     val water = if (store.config.waterGoal > 0) (store.waterToday().toFloat() / store.config.waterGoal).coerceAtMost(1f) else 0f
     val prayers = store.prayersToday().size / prayerKeys.size.toFloat()
     val sleep = if (store.config.sleepGoal > 0) (store.sleepToday() / store.config.sleepGoal).toFloat().coerceAtMost(1f) else 0f
-    val tasks = store.tasks.let { list ->
-        if (list.isEmpty()) 0f else list.count { it.done } / list.size.toFloat()
-    }
+    val today = store.today
+    val tasks = store.tasks.filter {
+        (!it.done && it.dueAt > 0L && dayOf(it.dueAt) == today) ||
+            (it.done && it.completedAt > 0L && dayOf(it.completedAt) == today)
+    }.let { list -> if (list.isEmpty()) 0f else list.count { it.done } / list.size.toFloat() }
     return (water + prayers + sleep + tasks) / 4f
 }
 
@@ -359,7 +364,7 @@ private fun weekActivity(store: Store): List<Pair<LocalDate, Float>> {
         val prayers = (store.prayers[key]?.size ?: 0) * 0.9f
         val workouts = store.workouts.count { dayOf(it.at) == key } * 1.4f
         val journal = store.journal.count { dayOf(it.at) == key } * 0.8f
-        val tasks = store.tasks.count { it.done && dayOf(it.createdAt) == key } * 0.7f
+        val tasks = store.tasks.count { it.done && it.completedAt > 0L && dayOf(it.completedAt) == key } * 0.7f
         val sleep = if (store.sleep.any { dayOf(it.at) == key }) 0.5f else 0f
         day to (water + prayers + workouts + journal + tasks + sleep)
     }
@@ -386,3 +391,4 @@ private fun money(value: Double): String = currencyAmount(value, "YER")
 
 private fun dayOf(at: Long): String =
     Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

@@ -1,3 +1,4 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.sleep
 
 import core.design.rememberUndoHost
@@ -39,6 +40,7 @@ import core.design.ScreenScaffold
 import data.local.LocalStore
 import domain.model.SleepLog
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
 
@@ -46,13 +48,17 @@ import java.util.Locale
 @Composable
 fun SleepScreen(onBack: () -> Unit) {
     val store = LocalStore.current
-    val undo = rememberUndoHost()
     var adding by remember { mutableStateOf(false) }
 
     val today = store.sleepToday()
     val goal = store.config.sleepGoal.toFloat()
     val ratio = if (goal > 0f) (today.toFloat() / goal).coerceIn(0f, 1f) else 0f
-    val average = store.sleep.take(7).map { it.hours }.average().takeIf { !it.isNaN() } ?: 0.0
+    val recentStart = LocalDate.now().minusDays(6)
+    val dailyTotals = store.sleep.filter {
+        val date = Instant.ofEpochMilli(it.at).atZone(ZoneId.systemDefault()).toLocalDate()
+        !date.isBefore(recentStart) && !date.isAfter(LocalDate.now())
+    }.groupBy { dateText(it.at) }.values.map { day -> day.sumOf { it.hours } }
+    val average = dailyTotals.average().takeIf { !it.isNaN() }
     val logs = store.sleep.sortedByDescending { it.at }
 
     ScreenScaffold(
@@ -64,6 +70,7 @@ fun SleepScreen(onBack: () -> Unit) {
             }
         }
     ) { padding ->
+        val undo = rememberUndoHost()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
@@ -88,7 +95,7 @@ fun SleepScreen(onBack: () -> Unit) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                stringResource(R.string.sleep_average, hoursText(average)),
+                                stringResource(R.string.sleep_average_week, average?.let(::hoursText) ?: "—"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -175,3 +182,5 @@ private fun hoursText(hours: Double): String = String.format(Locale.US, "%.1f", 
 
 private fun dateText(at: Long): String =
     Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate().toString()
+
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

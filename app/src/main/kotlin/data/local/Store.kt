@@ -258,7 +258,27 @@ class Store(context: Context) {
 
     init {
         readAccounts()
-        read()
+        val active = savedAccounts.firstOrNull { it.key == activeAccountKey }
+        if (active == null) {
+            activeAccountKey = ""
+            read()
+        } else {
+            val saved = runCatching { JSONObject(active.state) }.getOrNull()
+            val disk = runCatching { if (file.isFile) JSONObject(file.readText()) else null }.getOrNull()
+            val diskMatches = disk != null && stateMatchesAccount(disk, active)
+            val savedMatches = saved != null && stateMatchesAccount(saved, active)
+            val selected = when {
+                diskMatches && (!savedMatches || file.lastModified() > accountsFile.lastModified()) -> disk
+                savedMatches -> saved
+                else -> null
+            }
+            if (selected == null || (!selected.has("points") && !selected.has("tasks")) || !read(selected)) {
+                preserveCorrupt()
+                activeAccountKey = ""
+                read(blankAccountState())
+                writeAccounts(savedAccounts)
+            }
+        }
         if (deviceUid.isBlank()) {
             deviceUid = "android-" + java.util.UUID.randomUUID().toString()
             save()
@@ -341,7 +361,7 @@ class Store(context: Context) {
     }
 
     fun addWallet(name: String, initial: Double = 0.0, currency: String = "YER") {
-        if (name.isBlank() || initial < 0.0) return
+        if (name.isBlank() || !initial.isFinite() || initial < 0.0) return
         wallets = wallets + Wallet(nextId(), name.trim(), initial, normalizeCurrency(currency))
         save()
     }
@@ -387,13 +407,13 @@ class Store(context: Context) {
     }
 
     fun deposit(id: Long, amount: Double) {
-        if (amount <= 0.0) return
+        if (!amount.isFinite() || amount <= 0.0 || wallets.any { it.id == id && !(it.balance + amount).isFinite() }) return
         wallets = wallets.map { if (it.id == id) it.copy(balance = it.balance + amount) else it }
         save()
     }
 
     fun withdraw(id: Long, amount: Double): Boolean {
-        if (amount <= 0.0) return false
+        if (!amount.isFinite() || amount <= 0.0) return false
         val wallet = wallets.firstOrNull { it.id == id } ?: return false
         if (wallet.balance < amount) return false
         wallets = wallets.map { if (it.id == id) it.copy(balance = it.balance - amount) else it }
@@ -610,9 +630,13 @@ class Store(context: Context) {
         save()
     }
 
-    fun saveServerUrl(value: String) {
-        serverUrl = Api.normalizeBase(value)
+    fun saveServerUrl(value: String): Boolean {
+        val normalized = Api.normalizeBase(value)
+        if (!Api.validBase(normalized)) return false
+        if (authToken.isNotBlank() && normalized != Api.normalizeBase(serverUrl)) return false
+        serverUrl = normalized
         save()
+        return true
     }
 
     fun saveAppToken(value: String) {
@@ -621,28 +645,36 @@ class Store(context: Context) {
         save()
     }
 
-    fun saveAccount(token: String, id: Long, name: String, email: String) {
-        authToken = token
-        accountId = id
-        accountName = name
-        accountEmail = email
-        save()
-    }
+    fun saveAccount(token: String, id: Long, name: String, email: String): Boolean =
+        attachAccount(token, id, name, email)
+
+    private fun blankAccountState(): JSONObject = JSONObject()
+        .put("points", 0)
+        .put("serverUrl", serverUrl)
+        .put("appToken", appToken)
+        .put("deviceUid", deviceUid)
+        .put("rightsAccepted", rightsAccepted)
+        .put("energyDay", today)
 
     fun logout() {
-        val key = activeAccountKey
         val now = System.currentTimeMillis()
-        authToken = ""
-        accountId = 0L
-        accountName = ""
-        accountEmail = ""
-        val list = savedAccounts.map { account ->
-            if (account.key == key) account.copy(state = snapshot(), token = "", updatedAt = now)
+        val state = JSONObject(snapshot()).put("authToken", "").toString()
+        val legacyKey = if (accountId > 0 && accountEmail.isNotBlank()) accountKey(accountId, accountEmail) else ""
+        val key = activeAccountKey.ifBlank { legacyKey }
+        var list = savedAccounts.map { account ->
+            if (account.key == key) account.copy(state = state, token = "", updatedAt = now)
             else account
         }
+        if (key.isNotBlank() && list.none { it.key == key } && list.size < maxAccounts) {
+            list = list + SavedAccount(key, accountEmail, accountName, accountId, "", state, now)
+        }
+        val blank = blankAccountState()
         activeAccountKey = ""
         savedAccounts = list
+        read(blank)
+        Api.appToken = appToken
         writeAccounts(list)
+        ensureDefaultWallet()
         save()
     }
 
@@ -670,11 +702,20 @@ class Store(context: Context) {
 
     fun devSnapshot(): String = snapshot()
 
-    fun devRestore(json: String): Boolean = runCatching {
-        read(JSONObject(json))
+    fun devRestore(json: String): Boolean {
+        val incoming = runCatching { JSONObject(json) }.getOrNull() ?: return false
+        if (!incoming.has("points") && !incoming.has("tasks")) return false
+        val previous = JSONObject(snapshot())
+        preserveAccountIdentity(incoming, previous)
+        if (!read(incoming)) {
+            read(previous)
+            return false
+        }
+        Api.appToken = appToken
+        ensureDefaultWallet()
         save()
-        true
-    }.getOrDefault(false)
+        return true
+    }
 
     fun devGrantProgress(value: Int) {
         addPoints(value)
@@ -688,65 +729,99 @@ class Store(context: Context) {
 
     val maxAccounts: Int get() = 3
 
-    fun attachAccount(token: String, id: Long, name: String, email: String): Boolean {
-        val key = accountKey(id, email)
-        val existing = savedAccounts
-        if (existing.size >= maxAccounts && existing.none { it.key == key }) return false
+    fun attachAccount(
+        token: String, id: Long, name: String, email: String,
+        serverBase: String = serverUrl, applicationToken: String = appToken
+    ): Boolean {
+        if (token.isBlank() || id <= 0L || email.isBlank()) return false
+        val enteredServer = Api.normalizeBase(serverBase)
+        if (!Api.validBase(enteredServer)) return false
+        val key = accountKey(id, email, enteredServer)
+        val existing = savedAccounts.firstOrNull { it.key == key }
+        if (existing == null && savedAccounts.size >= maxAccounts) return false
+        val previousState = snapshot()
+        val previousKey = activeAccountKey
+        val previousAccounts = savedAccounts
+        val enteredAppToken = applicationToken.trim()
+        val incoming = when {
+            existing != null -> runCatching { JSONObject(existing.state) }.getOrNull() ?: return false
+            previousAccounts.isEmpty() && (accountId == 0L || accountKey(accountId, accountEmail) == key) -> JSONObject(previousState)
+            else -> blankAccountState()
+        }
+        if (!incoming.has("points") && !incoming.has("tasks")) return false
+        if (existing != null && !stateMatchesAccount(incoming, existing, allowLegacySignedOut = true)) return false
+        val now = System.currentTimeMillis()
+        val updated = previousAccounts.map { account ->
+            if (account.key == previousKey) account.copy(
+                state = previousState, token = authToken, name = accountName,
+                email = accountEmail, updatedAt = now
+            ) else account
+        }
+        if (!read(incoming)) {
+            read(JSONObject(previousState))
+            Api.appToken = appToken
+            return false
+        }
+        serverUrl = enteredServer
+        appToken = enteredAppToken
+        Api.appToken = appToken
         authToken = token
         accountId = id
         accountName = name
         accountEmail = email
-        val state = snapshot()
-        val entry = SavedAccount(key, email, name, id, token, state, System.currentTimeMillis())
-        val list = existing.toMutableList()
-        val index = list.indexOfFirst { it.key == key }
-        var ok = true
-        if (index >= 0) list[index] = entry
-        else if (list.size >= maxAccounts) ok = false
-        else list.add(entry)
-        if (ok) {
-            activeAccountKey = key
-            savedAccounts = list
-            writeAccounts(list)
-            save()
-        }
-        return ok
+        activeAccountKey = key
+        val entry = SavedAccount(key, email, name, id, token, snapshot(), now)
+        savedAccounts = if (existing == null) updated + entry else updated.map { if (it.key == key) entry else it }
+        ensureDefaultWallet()
+        save()
+        return true
     }
 
     fun switchAccount(key: String): Boolean {
         if (key == activeAccountKey) return true
-        if (savedAccounts.none { it.key == key }) return false
+        val fresh = savedAccounts.firstOrNull { it.key == key } ?: return false
+        if (fresh.token.isBlank()) return false
+        val incoming = runCatching { JSONObject(fresh.state) }.getOrNull() ?: return false
+        if ((!incoming.has("points") && !incoming.has("tasks")) || !stateMatchesAccount(incoming, fresh)) return false
+        val previousState = snapshot()
+        val previousKey = activeAccountKey
+        val previousAccounts = savedAccounts
         val now = System.currentTimeMillis()
-        val list = savedAccounts.map { account ->
-            if (account.key == activeAccountKey) {
-                account.copy(
-                    state = snapshot(), token = authToken, name = accountName,
-                    email = accountEmail, updatedAt = now
-                )
-            } else account
-        }.toMutableList()
-        val fresh = list.first { it.key == key }
+        savedAccounts = previousAccounts.map { account ->
+            if (account.key == previousKey) account.copy(
+                state = previousState, token = authToken, name = accountName,
+                email = accountEmail, updatedAt = now
+            ) else account
+        }
         activeAccountKey = key
-        if (!devRestore(fresh.state)) {
-            activeAccountKey = ""
+        if (!read(incoming)) {
+            read(JSONObject(previousState))
+            activeAccountKey = previousKey
+            savedAccounts = previousAccounts
+            Api.appToken = appToken
             return false
         }
-        savedAccounts = list
-        writeAccounts(list)
+        authToken = fresh.token
+        accountId = fresh.userId
+        accountName = fresh.name
+        accountEmail = fresh.email
+        Api.appToken = appToken
+        ensureDefaultWallet()
+        save()
         return true
     }
 
     fun removeSavedAccount(key: String) {
         val list = savedAccounts.filterNot { it.key == key }
         if (key == activeAccountKey) {
-            authToken = ""
-            accountId = 0L
-            accountName = ""
-            accountEmail = ""
+            val blank = blankAccountState()
             activeAccountKey = ""
+            read(blank)
+            Api.appToken = appToken
         }
         savedAccounts = list
         writeAccounts(list)
+        ensureDefaultWallet()
         save()
     }
 
@@ -870,10 +945,12 @@ class Store(context: Context) {
         }
         if (!root.has("points") && !root.has("tasks")) return false
         val previous = JSONObject(snapshot())
+        preserveAccountIdentity(root, previous)
         if (!read(root)) {
             read(previous)
             return false
         }
+        Api.appToken = appToken
         ensureDefaultWallet()
         save()
         return true
@@ -1012,29 +1089,28 @@ class Store(context: Context) {
             if (energy < config.energyCost) return false
             energy -= config.energyCost
             addPoints(config.pointsTask)
-            tasks = tasks.map { if (it.id == id) it.copy(done = true) else it }
-            if (task.repeat.isNotBlank()) {
+            val completedAt = System.currentTimeMillis()
+            tasks = tasks.map { if (it.id == id) it.copy(done = true, completedAt = completedAt) else it }
+            if (task.repeat.isNotBlank() && tasks.none { it.repeatParentId == id }) {
+                val today = LocalDate.now()
+                val scheduled = if (task.dueAt > 0L) Instant.ofEpochMilli(task.dueAt).atZone(ZoneId.systemDefault()).toLocalDate() else today
+                val base = if (scheduled.isAfter(today)) scheduled else today
                 val next = when (task.repeat) {
-                    "daily" -> LocalDate.now().plusDays(1)
-                    "weekly" -> LocalDate.now().plusWeeks(1)
-                    "monthly" -> LocalDate.now().plusMonths(1)
+                    "daily" -> base.plusDays(1)
+                    "weekly" -> base.plusWeeks(1)
+                    "monthly" -> base.plusMonths(1)
                     else -> null
                 }
                 if (next != null) {
                     val due = next.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-                    tasks = tasks + Task(nextId(), task.title, task.note, task.priority, false, System.currentTimeMillis(), due, task.repeat, task.list)
+                    tasks = tasks + Task(nextId(), task.title, task.note, task.priority, false, completedAt, due, task.repeat, task.list, repeatParentId = id)
                 }
             }
         } else {
             energy = (energy + config.energyCost).coerceAtMost(config.energyMax)
             takePoints(config.pointsTask)
-            tasks = tasks.map { if (it.id == id) it.copy(done = false) else it }
-            if (task.repeat.isNotBlank()) {
-                val spawned = tasks.firstOrNull {
-                    it.id > task.id && !it.done && it.title == task.title && it.repeat == task.repeat && it.list == task.list
-                }
-                if (spawned != null) tasks = tasks.filterNot { it.id == spawned.id }
-            }
+            tasks = tasks.map { if (it.id == id) it.copy(done = false, completedAt = 0L) else it }
+            tasks = tasks.filterNot { it.repeatParentId == id && !it.done }
         }
         save()
         return true
@@ -1077,7 +1153,7 @@ class Store(context: Context) {
     }
 
     fun payDebt(id: Long, amount: Double): Boolean {
-        if (amount <= 0.0) return false
+        if (!amount.isFinite() || amount <= 0.0) return false
         val debt = debts.firstOrNull { it.id == id } ?: return false
         val paid = amount.coerceAtMost(debt.amount)
         val left = debt.amount - paid
@@ -1374,15 +1450,13 @@ class Store(context: Context) {
         if (delta == 0) return
         val day = today
         val current = water[day] ?: 0
-        val cap = if (config.waterGoal > 0) config.waterGoal else Int.MAX_VALUE
-        val next = (current + delta).coerceIn(0, cap)
+        val next = (current.toLong() + delta.toLong()).coerceIn(0L, 100L).toInt()
         if (next == current) return
         water = water + (day to next)
-        if (delta > 0) {
-            if (config.waterGoal <= 0 || current < config.waterGoal) addPoints(config.pointsWater)
-        } else {
-            takePoints(config.pointsWater)
-        }
+        val rewardCap = if (config.waterGoal > 0) config.waterGoal.coerceAtMost(100) else 100
+        val rewardedChange = next.coerceAtMost(rewardCap) - current.coerceAtMost(rewardCap)
+        if (rewardedChange > 0) addPoints(config.pointsWater * rewardedChange)
+        if (rewardedChange < 0) takePoints(config.pointsWater * -rewardedChange)
         save()
     }
 
@@ -1407,7 +1481,7 @@ class Store(context: Context) {
     }
 
     fun addSleep(hours: Double) {
-        if (hours <= 0.0) return
+        if (!hours.isFinite() || hours <= 0.0) return
         ensureDay()
         sleep = (listOf(SleepLog(nextId(), hours.coerceAtMost(24.0), System.currentTimeMillis())) + sleep).take(400)
         val day = today
@@ -1566,9 +1640,9 @@ class Store(context: Context) {
         save()
     }
 
-    fun addExtra(kind: String, title: String, detail: String, amount: Double, dueAt: Long): Boolean {
-        if (kind.isBlank() || title.isBlank()) return false
-        extras = listOf(ExtraRecord(nextId(), kind, title.trim(), detail.trim(), amount, "open", dueAt, System.currentTimeMillis())) + extras
+    fun addExtra(kind: String, title: String, detail: String, amount: Double, dueAt: Long, currency: String = "YER"): Boolean {
+        if (kind.isBlank() || title.isBlank() || !amount.isFinite()) return false
+        extras = listOf(ExtraRecord(nextId(), kind, title.trim(), detail.trim(), amount, "open", dueAt, System.currentTimeMillis(), normalizeCurrency(currency))) + extras
         save()
         return true
     }
@@ -1581,6 +1655,7 @@ class Store(context: Context) {
     }
 
     fun updateExtra(id: Long, status: String, amount: Double? = null) {
+        if (amount != null && !amount.isFinite()) return
         extras = extras.map {
             if (it.id == id) it.copy(status = status, amount = amount ?: it.amount) else it
         }
@@ -1588,10 +1663,26 @@ class Store(context: Context) {
     }
 
     fun addExtraAmount(id: Long, delta: Double) {
+        if (!delta.isFinite() || extras.any { it.id == id && !(it.amount + delta).isFinite() }) return
         extras = extras.map {
             if (it.id == id) it.copy(amount = (it.amount + delta).coerceAtLeast(0.0)) else it
         }
         save()
+    }
+
+    fun recordExtraPayment(id: Long): Boolean {
+        val item = extras.firstOrNull { it.id == id } ?: return false
+        if (item.kind !in setOf("wish", "recurring") || item.status != "open" || !item.amount.isFinite() || item.amount <= 0.0) return false
+        val status = if (item.kind == "wish") "bought" else "paid"
+        val category = if (item.kind == "wish") "shopping" else "bills"
+        val now = System.currentTimeMillis()
+        val periodDays = item.detail.toIntOrNull()?.coerceIn(1, 3650) ?: 30
+        val nextDue = if (item.kind == "recurring") now + periodDays * 86_400_000L else item.dueAt
+        ledger = ledger + Ledger(nextId(), item.title, item.amount, false, category, now, currency = item.currency)
+        adjustWalletForCurrency(item.currency, -item.amount)
+        extras = extras.map { if (it.id == id) it.copy(status = status, dueAt = nextDue) else it }
+        save()
+        return true
     }
 
     fun deleteExtra(id: Long) {
@@ -1603,7 +1694,7 @@ class Store(context: Context) {
         if (amount <= 0.0 || receivedAmount <= 0.0 || !amount.isFinite() || !receivedAmount.isFinite() || fromId == toId) return false
         val from = wallets.firstOrNull { it.id == fromId } ?: return false
         val to = wallets.firstOrNull { it.id == toId } ?: return false
-        if (from.balance < amount) return false
+        if (from.balance < amount || !(to.balance + receivedAmount).isFinite()) return false
         wallets = wallets.map {
             when (it.id) {
                 fromId -> it.copy(balance = it.balance - amount)
@@ -1801,6 +1892,8 @@ class Store(context: Context) {
                     put("dueAt", t.dueAt)
                     put("repeat", t.repeat)
                     put("list", t.list)
+                    put("repeatParentId", t.repeatParentId)
+                    put("completedAt", t.completedAt)
                 })
             }
         })
@@ -1893,26 +1986,33 @@ class Store(context: Context) {
 
     private fun save() {
         val text = snapshot()
+        val key = activeAccountKey
+        if (key.isNotBlank()) {
+            val now = System.currentTimeMillis()
+            savedAccounts = savedAccounts.map { account ->
+                if (account.key == key) account.copy(
+                    state = text, token = authToken, name = accountName,
+                    email = accountEmail, updatedAt = now
+                ) else account
+            }
+        }
+        if (key.isNotBlank()) writeAccounts(savedAccounts)
         io.execute {
-            try {
-                val temp = File(file.parentFile, "state.tmp")
-                FileOutputStream(temp).use { out ->
-                    out.write(text.toByteArray(Charsets.UTF_8))
-                    out.fd.sync()
-                }
-                try {
-                    Files.move(temp.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-                } catch (e: AtomicMoveNotSupportedException) {
-                    Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-                }
-            } catch (t: Throwable) {
-                Log.e("Store", "Failed to save state", t)
-            }
-            try {
-                persistAccounts(text)
-            } catch (t: Throwable) {
-                Log.e("Store", "Failed to persist accounts", t)
-            }
+            runCatching { writeAtomic(file, text) }
+                .onFailure { Log.e("Store", "Failed to save state", it) }
+        }
+    }
+
+    private fun writeAtomic(target: File, text: String) {
+        val temp = File(target.parentFile, target.name + ".tmp")
+        FileOutputStream(temp).use { out ->
+            out.write(text.toByteArray(Charsets.UTF_8))
+            out.fd.sync()
+        }
+        try {
+            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } catch (e: AtomicMoveNotSupportedException) {
+            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
     }
 
@@ -1922,7 +2022,25 @@ class Store(context: Context) {
         }
     }
 
-    private fun accountKey(id: Long, email: String): String = "$id:" + email.trim().lowercase()
+    private fun legacyAccountKey(id: Long, email: String): String = "$id:" + email.trim().lowercase()
+
+    private fun accountKey(id: Long, email: String, base: String = serverUrl): String =
+        Api.normalizeBase(base) + "|" + legacyAccountKey(id, email)
+
+    private fun preserveAccountIdentity(target: JSONObject, current: JSONObject) {
+        listOf("authToken", "accountId", "accountName", "accountEmail", "serverUrl", "appToken", "deviceUid").forEach { key ->
+            if (current.has(key)) target.put(key, current.get(key))
+        }
+    }
+
+    private fun stateMatchesAccount(state: JSONObject, account: SavedAccount, allowLegacySignedOut: Boolean = false): Boolean {
+        val id = state.optLong("accountId", 0L)
+        val email = state.optString("accountEmail", "")
+        val base = state.optString("serverUrl", config.apiBase)
+        return accountKey(id, email, base) == account.key ||
+            (allowLegacySignedOut && account.token.isBlank() && id == 0L && email.isBlank() &&
+                accountKey(account.userId, account.email, base) == account.key)
+    }
 
     private fun readAccounts() {
         if (!accountsFile.isFile) return
@@ -1947,7 +2065,18 @@ class Store(context: Context) {
                     )
                 }
             }
-            savedAccounts = list.filter { it.key.isNotBlank() }
+            val previousActive = activeAccountKey
+            val migrated = list.filter { it.key.isNotBlank() }.map { account ->
+                if (account.key != legacyAccountKey(account.userId, account.email)) account
+                else {
+                    val base = runCatching { JSONObject(account.state).optString("serverUrl", config.apiBase) }
+                        .getOrDefault(config.apiBase)
+                    val newKey = accountKey(account.userId, account.email, base)
+                    if (account.key == previousActive) activeAccountKey = newKey
+                    account.copy(key = newKey)
+                }
+            }
+            savedAccounts = migrated
         }.onFailure { Log.e("Store", "Failed to read accounts", it) }
     }
 
@@ -1968,22 +2097,11 @@ class Store(context: Context) {
                     )
                 }
             })
-        runCatching { accountsFile.writeText(root.toString()) }
-            .onFailure { Log.e("Store", "Failed to write accounts", it) }
-    }
-
-    private fun persistAccounts(stateText: String) {
-        val key = activeAccountKey
-        if (key.isBlank()) return
-        val list = savedAccounts.map { account ->
-            if (account.key == key) {
-                account.copy(
-                    state = stateText, token = authToken, name = accountName,
-                    email = accountEmail, updatedAt = System.currentTimeMillis()
-                )
-            } else account
+        val text = root.toString()
+        io.execute {
+            runCatching { writeAtomic(accountsFile, text) }
+                .onFailure { Log.e("Store", "Failed to write accounts", it) }
         }
-        writeAccounts(list)
     }
 
     companion object {
@@ -2015,7 +2133,7 @@ class Store(context: Context) {
             joinedAt = root.optLong("joinedAt", 0L)
             serverUrl = Api.normalizeBase(root.optString("serverUrl", config.apiBase))
             authToken = root.optString("authToken", "")
-            appToken = root.optString("appToken", config.appToken).ifBlank { config.appToken }
+            appToken = root.optString("appToken", config.appToken)
             if (deviceUid.isBlank()) deviceUid = root.optString("deviceUid", "")
             accountId = root.optLong("accountId", 0L)
             accountName = root.optString("accountName", "")
@@ -2120,7 +2238,9 @@ class Store(context: Context) {
                     createdAt = it.optLong("createdAt"),
                     dueAt = it.optLong("dueAt"),
                     repeat = it.optString("repeat"),
-                    list = it.optString("list")
+                    list = it.optString("list"),
+                    repeatParentId = it.optLong("repeatParentId", 0L),
+                    completedAt = it.optLong("completedAt", 0L)
                 )
             }
             debts = root.optJSONArray("debts").mapObjects {
@@ -2442,11 +2562,13 @@ private fun ExtraRecord.toJson(): JSONObject = JSONObject().apply {
     put("status", status)
     put("dueAt", dueAt)
     put("createdAt", createdAt)
+    put("currency", currency)
 }
 
 private fun JSONObject.toExtra(): ExtraRecord = ExtraRecord(
     optLong("id"), optString("kind"), optString("title"), optString("detail"),
-    optDouble("amount", 0.0), optString("status", "open"), optLong("dueAt"), optLong("createdAt")
+    optDouble("amount", 0.0), optString("status", "open"), optLong("dueAt"), optLong("createdAt"),
+    if (optString("currency", "YER").uppercase() == "SAR") "SAR" else "YER"
 )
 
 data class SavedAccount(
@@ -2457,7 +2579,10 @@ data class SavedAccount(
     val token: String,
     val state: String,
     val updatedAt: Long
-)
+) {
+    val serverBase: String get() = runCatching { JSONObject(state).optString("serverUrl", "") }.getOrDefault("")
+    val applicationToken: String get() = runCatching { JSONObject(state).optString("appToken", "") }.getOrDefault("")
+}
 
 const val DEFAULT_WALLET = "الحساب الافتراضي"
 

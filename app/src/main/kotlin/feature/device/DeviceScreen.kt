@@ -724,8 +724,8 @@ private fun SyncTab(store: Store) {
         )
         TextButton(
             onClick = {
-                store.saveServerUrl(server)
-                status = context.getString(R.string.sync_saved)
+                val saved = store.saveServerUrl(server)
+                status = context.getString(if (saved) R.string.sync_saved else R.string.accounts_server_change_blocked)
             },
             modifier = Modifier.padding(horizontal = 8.dp)
         ) { Text(stringResource(R.string.common_save)) }
@@ -758,10 +758,9 @@ private fun SyncTab(store: Store) {
                             runCatching {
                                 Api.login(Api.normalizeBase(server), email.trim(), password)
                             }.onSuccess { result ->
-                                store.saveServerUrl(server)
-                                store.saveAccount(result.token, result.user.id, result.user.name, result.user.email)
+                                val ok = store.attachAccount(result.token, result.user.id, result.user.name, result.user.email, server)
                                 password = ""
-                                status = context.getString(R.string.sync_ok)
+                                status = context.getString(if (ok) R.string.sync_ok else R.string.accounts_save_failed)
                             }.onFailure {
                                 status = authError(context, it)
                             }
@@ -789,7 +788,7 @@ private fun SyncTab(store: Store) {
                                 status = ""
                                 scope.launch {
                                     runCatching {
-                                        Api.sync(Api.normalizeBase(server), store.authToken, payload(store))
+                                        Api.sync(Api.normalizeBase(store.serverUrl), store.authToken, payload(store))
                                     }.onSuccess {
                                         status = context.getString(R.string.sync_ok)
                                     }.onFailure {
@@ -798,7 +797,7 @@ private fun SyncTab(store: Store) {
                                     runCatching {
                                         store.vault.forEach { note ->
                                             Api.vaultUpsert(
-                                                Api.normalizeBase(server),
+                                                Api.normalizeBase(store.serverUrl),
                                                 store.authToken,
                                                 note.id,
                                                 note.payload,
@@ -816,7 +815,7 @@ private fun SyncTab(store: Store) {
                                 scope.launch {
                                     val token = store.authToken
                                     store.logout()
-                                    runCatching { Api.logout(Api.normalizeBase(server), token) }
+                                    runCatching { Api.logout(Api.normalizeBase(store.serverUrl), token) }
                                 }
                             }
                         ) { Text(stringResource(R.string.sync_logout)) }
@@ -858,11 +857,10 @@ private fun SyncTab(store: Store) {
                         runCatching {
                             Api.register(Api.normalizeBase(server), regName.trim(), regEmail.trim(), regPassword)
                         }.onSuccess { result ->
-                            store.saveServerUrl(server)
-                            store.saveAccount(result.token, result.user.id, result.user.name, result.user.email)
+                            val ok = store.attachAccount(result.token, result.user.id, result.user.name, result.user.email, server)
                             regPassword = ""
                             showRegister = false
-                            status = context.getString(R.string.account_created)
+                            status = context.getString(if (ok) R.string.account_created else R.string.accounts_save_failed)
                         }.onFailure {
                             status = authError(context, it)
                         }
@@ -948,6 +946,7 @@ private fun payload(store: Store): JSONObject {
                 put("id", wallet.id)
                 put("name", wallet.name)
                 put("balance", wallet.balance)
+                put("currency", wallet.currency)
             })
         }
     })
