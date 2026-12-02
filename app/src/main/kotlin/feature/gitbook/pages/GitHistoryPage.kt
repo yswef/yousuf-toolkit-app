@@ -34,7 +34,7 @@ import feature.gitbook.BookError
 import feature.gitbook.BookNote
 import feature.gitbook.BookSectionTitle
 import feature.gitbook.ConfirmDialog
-import feature.gitbook.GitBookState
+import core.git.book.GitBookState
 import feature.gitbook.MonoBlock
 import feature.gitbook.Tone
 import feature.gitbook.errorText

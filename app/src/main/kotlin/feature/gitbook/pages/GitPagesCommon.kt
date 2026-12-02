@@ -30,7 +30,7 @@ import feature.gitbook.BookLoading
 import feature.gitbook.BookNote
 import feature.gitbook.BookRow
 import feature.gitbook.BookSectionTitle
-import feature.gitbook.GitBookState
+import core.git.book.GitBookState
 import feature.gitbook.MetaLine
 import feature.gitbook.Tone
 import feature.gitbook.errorText

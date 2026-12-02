@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
+import core.git.book.GitBookState
 import core.design.ScreenScaffold
 import feature.gitbook.pages.GitRepoDetailScreen
 

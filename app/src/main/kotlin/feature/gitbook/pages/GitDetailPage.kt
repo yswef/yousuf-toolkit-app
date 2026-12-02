@@ -25,7 +25,7 @@ import core.git.engine.FileDiff
 import feature.gitbook.BookCard
 import feature.gitbook.BookChips
 import feature.gitbook.BookNote
-import feature.gitbook.GitBookState
+import core.git.book.GitBookState
 import feature.gitbook.MonoBlock
 import feature.gitbook.Tone
 import feature.gitbook.formatBytes

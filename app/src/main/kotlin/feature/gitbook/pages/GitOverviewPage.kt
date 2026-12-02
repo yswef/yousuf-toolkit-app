@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
 import feature.gitbook.BookCard
 import feature.gitbook.BookChips
-import feature.gitbook.GitBookState
+import core.git.book.GitBookState
 import feature.gitbook.MetaLine
 import core.git.engine.GitBackend
 

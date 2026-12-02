@@ -37,7 +37,7 @@ import feature.gitbook.BookNote
 import feature.gitbook.BookProgress
 import feature.gitbook.ConfirmDialog
 import feature.gitbook.GitBookRoutes
-import feature.gitbook.GitBookState
+import core.git.book.GitBookState
 import feature.gitbook.MetaLine
 import feature.gitbook.Tone
 import feature.gitbook.errorText
