@@ -61,7 +61,7 @@ fun GitGitHubScreen(
     // The dialogs below run outside the page body, where `session` is still
     // nullable; capture the pieces they need while it is smart-cast here.
     val sessionToken = session?.token.orEmpty()
-    val sessionAccountId = session?.account?.id.orEmpty()
+    val sessionAccountId: Long? = session?.account?.id
     var repos by remember { mutableStateOf<List<GhRepo>>(emptyList()) }
     var query by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(0) }
