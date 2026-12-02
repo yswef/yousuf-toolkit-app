@@ -202,9 +202,18 @@ jobs:
           TAG="v$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" > /tmp/known-releases.json
-          draft="$(jq -c --arg tag "$TAG" '[.[][] | select(.tag_name == $tag)] | first // empty' /tmp/known-releases.json)"
-          if [ -z "$draft" ] || [ "$(jq -r .draft <<< "$draft")" != true ] || [ "$(jq -r .target_commitish <<< "$draft")" != "$GITHUB_SHA" ]; then
+          # `gh release view` can find untagged drafts that the REST list omits.
+          if draft="$(gh release view "$TAG" --json isDraft,targetCommitish 2>/tmp/draft-error)"; then
+            :
+          elif grep -qi 'release not found' /tmp/draft-error; then
+            echo 'No draft for this version; leaving releases untouched.'
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          else
+            cat /tmp/draft-error >&2
+            exit 1
+          fi
+          if [ "$(jq -r .isDraft <<< "$draft")" != true ] || [ "$(jq -r .targetCommitish <<< "$draft")" != "$GITHUB_SHA" ]; then
             echo 'No draft explicitly targets this commit; leaving releases untouched.'
             echo 'ready=false' >> "$GITHUB_OUTPUT"
             exit 0
