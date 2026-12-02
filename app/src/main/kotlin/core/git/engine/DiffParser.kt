@@ -123,12 +123,16 @@ object ArchivePaths {
     }
 
     fun isSensitive(relativePath: String): Boolean {
-        val name = relativePath.substringAfterLast('/').lowercase()
+        val lower = relativePath.replace('\\', '/').lowercase()
+        // A `.git` directory (or any path inside it) is never packaged: it holds
+        // hooks, credentials and the raw object store.
+        if (lower == ".git" || lower.startsWith(".git/") || lower.contains("/.git/") || lower.endsWith("/.git")) {
+            return true
+        }
+        val name = lower.substringAfterLast('/')
         if (name in SENSITIVE_NAMES) return true
         if (name.startsWith(".env.")) return true
-        if (SENSITIVE_SUFFIXES.any { name.endsWith(it) }) return true
-        val lower = relativePath.lowercase()
-        return lower.contains("/.git/") || lower.endsWith("/.git") || lower == ".git"
+        return SENSITIVE_SUFFIXES.any { name.endsWith(it) }
     }
 
     private val DRIVE = Regex("^[A-Za-z]:")

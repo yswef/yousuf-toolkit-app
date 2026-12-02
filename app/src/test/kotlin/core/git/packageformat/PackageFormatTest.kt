@@ -72,7 +72,7 @@ class PackageFormatTest {
         )
         val parsed = PackageFormat.parseManifest(PackageFormat.manifestJson(manifest))
         assertEquals(manifest.entries.size, parsed.entries.size)
-        assertEquals("fix: update b.png", parsed.entries[1].commitMessage)
+        assertEquals("chore: placeholder for b.png", parsed.entries[1].commitMessage)
         val sums = PackageFormat.checksumsText(parsed.entries.map { it.copy(sha256 = "a".repeat(64)) })
         assertTrue(sums.contains("a".repeat(64) + "  a.kt"))
         assertEquals(1, PackageFormat.parseChecksums(sums).keys.count { it != "b.png" })
@@ -158,7 +158,9 @@ class PackageFormatTest {
             }
             val report = PackageReader.inspect(zip, null)
             assertTrue(report.manifest != null)
-            assertTrue(report.valid)
+            // The archive itself is readable, but it carries no checksums file and
+            // no entries, so it must not be accepted as valid.
+            assertFalse(report.valid)
             assertNull(ArchivePaths.safeRelativePath("../../../evil.txt"))
             val staged = PackageReader.stage(zip, null)
             try {
