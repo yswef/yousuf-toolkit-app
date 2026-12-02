@@ -64,7 +64,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          tail -n 120 build.log > /tmp/build-failure.txt
+          { grep -E -A 5 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD)|.*timed out|.*UnknownHostException)' build.log || tail -n 120 build.log; } | head -n 200 > /tmp/build-failure.txt
           { echo '### Android validation failure'; echo '```text'; cat /tmp/build-failure.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           gh pr comment "$PR_NUMBER" --body-file /tmp/build-failure.txt || true
       - name: Upload build diagnostics
