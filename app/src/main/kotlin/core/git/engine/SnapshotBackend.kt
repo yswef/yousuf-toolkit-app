@@ -50,11 +50,11 @@ class SnapshotBackend(private val ref: GitRepoRef) : GitBackend {
         return FileDiffBuilder.diff(path, null, text, side)
     }
 
-    override fun stage(path: String) = unsupported("Stage")
-    override fun unstage(path: String) = unsupported("Unstage")
-    override fun discard(path: String) = unsupported("Discard")
+    override fun stage(path: String) = unsupportedOnSnapshot("Stage")
+    override fun unstage(path: String) = unsupportedOnSnapshot("Unstage")
+    override fun discard(path: String) = unsupportedOnSnapshot("Discard")
 
-    override fun commit(message: String, amend: Boolean, stageAll: Boolean): String = unsupported("Commit")
+    override fun commit(message: String, amend: Boolean, stageAll: Boolean): String = unsupportedOnSnapshot("Commit")
 
     override fun branches(): List<RepoBranch> {
         val dir = File(rootOrThrow(), ".git/refs/heads")
@@ -65,10 +65,10 @@ class SnapshotBackend(private val ref: GitRepoRef) : GitBackend {
         }.toList()
     }
 
-    override fun createBranch(name: String, checkout: Boolean) = unsupported("Create branch")
-    override fun deleteBranch(name: String) = unsupported("Delete branch")
-    override fun renameBranch(old: String, new: String) = unsupported("Rename branch")
-    override fun checkout(name: String) = unsupported("Switch branch")
+    override fun createBranch(name: String, checkout: Boolean) = unsupportedOnSnapshot("Create branch")
+    override fun deleteBranch(name: String) = unsupportedOnSnapshot("Delete branch")
+    override fun renameBranch(old: String, new: String) = unsupportedOnSnapshot("Rename branch")
+    override fun checkout(name: String) = unsupportedOnSnapshot("Switch branch")
     override fun compareBranches(base: String, head: String): SyncStatus =
         SyncStatus(SyncState.UNKNOWN, 0, 0, null, "Branch comparison needs the Git engine")
 
@@ -123,21 +123,21 @@ class SnapshotBackend(private val ref: GitRepoRef) : GitBackend {
         return file.readText()
     }
 
-    override fun restoreFile(sha: String, path: String) = unsupported("Restore from commit")
+    override fun restoreFile(sha: String, path: String) = unsupportedOnSnapshot("Restore from commit")
 
     override fun stash(message: String?): String? = null
     override fun stashes(): List<StashEntry> = emptyList()
-    override fun applyStash(index: Int) = unsupported("Apply stash")
-    override fun dropStash(index: Int) = unsupported("Drop stash")
-    override fun fetch(credentials: GitCredentials?): SyncStatus = unsupported("Fetch")
-    override fun pull(credentials: GitCredentials?): String = unsupported("Pull")
-    override fun push(credentials: GitCredentials?, force: Boolean): SyncStatus = unsupported("Push")
-    override fun cherryPick(sha: String): String = unsupported("Cherry-pick")
-    override fun mergeRef(ref: String): String = unsupported("Merge")
-    override fun rebaseOnto(ref: String): String = unsupported("Rebase")
-    override fun abortOperation() = unsupported("Abort")
+    override fun applyStash(index: Int) = unsupportedOnSnapshot("Apply stash")
+    override fun dropStash(index: Int) = unsupportedOnSnapshot("Drop stash")
+    override fun fetch(credentials: GitCredentials?): SyncStatus = unsupportedOnSnapshot("Fetch")
+    override fun pull(credentials: GitCredentials?): String = unsupportedOnSnapshot("Pull")
+    override fun push(credentials: GitCredentials?, force: Boolean): SyncStatus = unsupportedOnSnapshot("Push")
+    override fun cherryPick(sha: String): String = unsupportedOnSnapshot("Cherry-pick")
+    override fun mergeRef(ref: String): String = unsupportedOnSnapshot("Merge")
+    override fun rebaseOnto(ref: String): String = unsupportedOnSnapshot("Rebase")
+    override fun abortOperation() = unsupportedOnSnapshot("Abort")
     override fun conflictedFiles(): List<ChangedFile> = emptyList()
-    override fun resolveConflict(path: String, useOurs: Boolean) = unsupported("Resolve conflict")
+    override fun resolveConflict(path: String, useOurs: Boolean) = unsupportedOnSnapshot("Resolve conflict")
     override fun tags(): List<String> = runCatching {
         val dir = File(rootOrThrow(), ".git/refs/tags")
         if (!dir.isDirectory) emptyList() else dir.walkTopDown().filter { it.isFile }.map {
@@ -145,12 +145,12 @@ class SnapshotBackend(private val ref: GitRepoRef) : GitBackend {
         }.toList()
     }.getOrDefault(emptyList())
 
-    override fun createTag(name: String, annotated: Boolean, message: String) = unsupported("Create tag")
-    override fun deleteTag(name: String) = unsupported("Delete tag")
+    override fun createTag(name: String, annotated: Boolean, message: String) = unsupportedOnSnapshot("Create tag")
+    override fun deleteTag(name: String) = unsupportedOnSnapshot("Delete tag")
     override fun remotes(): Map<String, String> = mapOf("origin" to ref.remoteUrl).filterValues { it.isNotBlank() }
-    override fun addRemote(name: String, url: String) = unsupported("Change remote")
-    override fun setRemoteUrl(name: String, url: String) = unsupported("Change remote")
-    override fun setIdentity(name: String, email: String) = unsupported("Change identity")
+    override fun addRemote(name: String, url: String) = unsupportedOnSnapshot("Change remote")
+    override fun setRemoteUrl(name: String, url: String) = unsupportedOnSnapshot("Change remote")
+    override fun setIdentity(name: String, email: String) = unsupportedOnSnapshot("Change identity")
 
     override fun diskBytes(limit: Long): Long {
         val base = root ?: return 0
@@ -167,7 +167,7 @@ class SnapshotBackend(private val ref: GitRepoRef) : GitBackend {
 
     override fun close() = Unit
 
-    private fun unsupported(operation: String): Nothing =
+    private fun unsupportedOnSnapshot(operation: String): Nothing =
         throw GitOpException("$operation is not supported on a read-only snapshot. Use GitHub repositories for remote actions.")
 
     private companion object {

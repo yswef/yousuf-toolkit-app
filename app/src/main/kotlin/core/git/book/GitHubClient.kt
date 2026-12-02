@@ -119,7 +119,7 @@ class GitHubClient(private val baseUrl: String = "https://api.github.com") {
         json(token, "GET", "/repos/$owner/$name/compare/${enc(base)}...${enc(head)}", null)
 
     suspend fun compareFiles(token: String, owner: String, name: String, base: String, head: String): List<GhContent> =
-        compare(token, owner, name, base, head).optJSONArray("files")?.toList().orEmpty().map {
+        compare(token, owner, name, base, head).optJSONArray("files")?.objects().orEmpty().map {
             GhContent(
                 name = it.optString("filename").substringAfterLast('/'),
                 path = it.optString("filename"),
@@ -159,7 +159,7 @@ class GitHubClient(private val baseUrl: String = "https://api.github.com") {
 
     suspend fun runs(token: String, owner: String, name: String): List<GhRun> =
         json(token, "GET", "/repos/$owner/$name/actions/runs?per_page=20", null)
-            .optJSONObject("workflow_runs")?.toList().orEmpty().map {
+            .optJSONObject("workflow_runs")?.objects().orEmpty().map {
                 GhRun(
                     id = it.optLong("id"),
                     name = it.optString("name"),
@@ -180,8 +180,10 @@ class GitHubClient(private val baseUrl: String = "https://api.github.com") {
             GhCollaborator(it.optString("login"), it.optString("role_name", "read"), it.optString("avatar_url"))
         }
 
-    suspend fun topics(token: String, owner: String, name: String): List<String> =
-        json(token, "GET", "/repos/$owner/$name/topics", null).optJSONArray("names")?.toList().orEmpty()
+    suspend fun topics(token: String, owner: String, name: String): List<String> {
+        val names = json(token, "GET", "/repos/$owner/$name/topics", null).optJSONArray("names") ?: return emptyList()
+        return (0 until names.length()).map { names.optString(it) }.filter { it.isNotBlank() }
+    }
 
     suspend fun tags(token: String, owner: String, name: String): List<String> =
         array(token, "/repos/$owner/$name/tags?per_page=100").map { it.optString("name") }
@@ -255,7 +257,7 @@ class GitHubClient(private val baseUrl: String = "https://api.github.com") {
 
     private suspend fun array(token: String, path: String): List<JSONObject> = withContext(Dispatchers.IO) {
         val text = request(token, "GET", path, null)
-        runCatching { JSONArray(text) }.getOrElse { throw GitHubException("Unexpected GitHub response", 0) }.toList()
+        runCatching { JSONArray(text) }.getOrElse { throw GitHubException("Unexpected GitHub response", 0) }.objects()
     }
 
     private fun request(token: String, method: String, path: String, body: String?): String {
@@ -336,7 +338,7 @@ class GitHubClient(private val baseUrl: String = "https://api.github.com") {
         htmlUrl = optString("html_url")
     )
 
-    private fun JSONArray.toList(): List<JSONObject> = (0 until length()).mapNotNull { optJSONObject(it) }
+    private fun JSONArray.objects(): List<JSONObject> = (0 until length()).mapNotNull { optJSONObject(it) }
 
     private fun enc(value: String): String = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 }

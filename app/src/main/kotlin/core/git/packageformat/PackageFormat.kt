@@ -363,24 +363,41 @@ object PackageFormat {
         val checks = ArrayList<EntryCheck>()
         manifest.entries.forEach { entry ->
             val safe = ArchivePaths.safeRelativePath(entry.path)
-                ?: return@forEach checks.add(EntryCheck(entry, EntryCheck.State.UNSAFE_PATH, "unsafe path"))
-            if (isSensitive(safe)) return@forEach checks.add(EntryCheck(entry, EntryCheck.State.SENSITIVE, "sensitive file in package"))
-            if (entry.action == PackageEntry.Action.DELETE) {
-                return@forEach checks.add(EntryCheck(entry, EntryCheck.State.DELETED_SKIPPED, "deletions are never applied automatically"))
+            when {
+                safe == null -> {
+                    checks.add(EntryCheck(entry, EntryCheck.State.UNSAFE_PATH, "unsafe path"))
+                    return@forEach
+                }
+                isSensitive(safe) -> {
+                    checks.add(EntryCheck(entry, EntryCheck.State.SENSITIVE, "sensitive file in package"))
+                    return@forEach
+                }
+                entry.action == PackageEntry.Action.DELETE -> {
+                    checks.add(EntryCheck(entry, EntryCheck.State.DELETED_SKIPPED, "deletions are never applied automatically"))
+                    return@forEach
+                }
             }
             // Callers pass the staged root; payload entries always live under
             // `files/` inside it (same convention as [apply]).
             val file = File(File(filesDir, PAYLOAD), safe)
-            if (!file.isFile) return@forEach checks.add(EntryCheck(entry, EntryCheck.State.MISSING, "missing from archive"))
+            if (!file.isFile) {
+                checks.add(EntryCheck(entry, EntryCheck.State.MISSING, "missing from archive"))
+                return@forEach
+            }
             val actual = sha256(file)
             val expected = entry.sha256.ifBlank { checksums[safe].orEmpty() }
-            if (expected.isBlank()) return@forEach checks.add(EntryCheck(entry, EntryCheck.State.HASH_MISMATCH, "no checksum"))
+            if (expected.isBlank()) {
+                checks.add(EntryCheck(entry, EntryCheck.State.HASH_MISMATCH, "no checksum"))
+                return@forEach
+            }
             if (!actual.equals(expected, ignoreCase = true)) {
-                return@forEach checks.add(EntryCheck(entry, EntryCheck.State.HASH_MISMATCH, "sha256 mismatch"))
+                checks.add(EntryCheck(entry, EntryCheck.State.HASH_MISMATCH, "sha256 mismatch"))
+                return@forEach
             }
             val placeholder = isPlaceholder(safe) || entry.kind == PackageEntry.Kind.BINARY && isPlaceholder(safe)
             if (placeholder) {
-                return@forEach checks.add(EntryCheck(entry, EntryCheck.State.PLACEHOLDER, "placeholder kept, image untouched"))
+                checks.add(EntryCheck(entry, EntryCheck.State.PLACEHOLDER, "placeholder kept, image untouched"))
+                return@forEach
             }
             val state = if (entry.action == PackageEntry.Action.MODIFY) {
                 val target = localRoot?.let { File(it, entry.targetPath) }

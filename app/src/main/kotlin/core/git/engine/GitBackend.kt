@@ -16,9 +16,9 @@ interface GitBackend {
     val displayName: String
     val capabilities: Set<Capability>
     val localStorageKey: String?
-    fun unsupported(operation: String): Unsupported? =
+    fun unsupported(operation: Capability): Unsupported? =
         if (operation in capabilities) null
-        else Unsupported(operation, "Not supported by the ${displayName} backend")
+        else Unsupported(operation.name, "Not supported by the ${displayName} backend")
 
     // Opened lazily: the default local engine has nothing to load and must not
     // block rendering; a JGit backend would open the repository here.
