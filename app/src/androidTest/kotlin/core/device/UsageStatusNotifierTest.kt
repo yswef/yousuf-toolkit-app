@@ -77,19 +77,26 @@ class UsageStatusNotifierTest {
 
             val restored = CountDownLatch(1)
             dismissed.send(context, 0, null, { _, _, _, _, _ -> restored.countDown() }, Handler(Looper.getMainLooper()))
-            assertTrue("Dismiss receiver did not finish", restored.await(20, TimeUnit.SECONDS))
-            assertNotNull(manager.activeNotifications.firstOrNull { it.id == UsageStatusNotifier.NOTIFICATION_ID })
+            assertTrue("Dismiss broadcast was not delivered", restored.await(20, TimeUnit.SECONDS))
+            val deadline = android.os.SystemClock.elapsedRealtime() + 20_000L
+            while (manager.activeNotifications.none { it.id == UsageStatusNotifier.NOTIFICATION_ID } && android.os.SystemClock.elapsedRealtime() < deadline) {
+                Thread.sleep(100)
+            }
+            assertNotNull("Dismissed summary was not restored", manager.activeNotifications.firstOrNull { it.id == UsageStatusNotifier.NOTIFICATION_ID })
 
             store.updateUsageStatusEnabled(false)
             UsageStatusNotifier.disable(context)
             val stopped = CountDownLatch(1)
             dismissed.send(context, 0, null, { _, _, _, _, _ -> stopped.countDown() }, Handler(Looper.getMainLooper()))
-            assertTrue("Dismiss receiver did not finish", stopped.await(20, TimeUnit.SECONDS))
+            assertTrue("Dismiss broadcast was not delivered", stopped.await(20, TimeUnit.SECONDS))
+            // The send callback may precede completion of a receiver using goAsync().
+            Thread.sleep(1_000)
             assertNull(manager.activeNotifications.firstOrNull { it.id == UsageStatusNotifier.NOTIFICATION_ID })
         } finally {
             store.updateUsageStatusEnabled(wasEnabled)
             if (wasEnabled) UsageStatusNotifier.enable(context) else UsageStatusNotifier.disable(context)
-            if (!previousPermission) instrumentation.uiAutomation.revokeRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
+            // Revoking a runtime permission kills the instrumented app process on Android.
+            // The permission grant is confined to the disposable emulator/test install.
         }
     }
 

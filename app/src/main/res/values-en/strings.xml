@@ -1,3 +1,4 @@
+<!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->
 <resources>
     <string name="app_name">Y-Dimension</string>
     <string name="team_black_bull">Black Bull</string>
@@ -28,3 +29,4 @@
     <string name="usage_status_hours_minutes">%1$d h %2$d min</string>
     <string name="usage_status_stats_note">Android reports uploads and downloads on Wi-Fi and mobile; statistics can be delayed or exclude some traffic depending on system permissions.</string>
 </resources>
+<!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->
