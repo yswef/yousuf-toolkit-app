@@ -112,6 +112,19 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Run Android regression tests on API 34
+        id: emulator_first
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash ci/run-android-instrumentation.sh
+      - name: Retry Android emulator if setup or tests failed
+        if: steps.emulator_first.outcome == 'failure'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -124,7 +137,9 @@ jobs:
       - name: Surface instrumentation failures
         if: failure()
         run: |
-          if [ -f /tmp/android-instrumentation.log ]; then
+          if [ ! -f /tmp/android-instrumentation.log ]; then
+            echo '::error::The emulator failed before the Android test script started.'
+          else
             { grep -E -A 4 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD))' /tmp/android-instrumentation.log || tail -n 50 /tmp/android-instrumentation.log; } | tail -n 80 | while IFS= read -r line; do echo "::error::$line"; done
           fi
           python3 - <<'PY'
