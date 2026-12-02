@@ -188,7 +188,13 @@ jobs:
           if [ "$PRE" = "true" ]; then flags+=(--prerelease); fi
           if gh release view "$TAG" --json isDraft --jq .isDraft > /tmp/release-draft; then
             if [ "$(cat /tmp/release-draft)" != "true" ]; then
-              echo "::error::Refusing to overwrite an already published release."
+              # A separately verified draft may have just been published, creating this tag.
+              # Never overwrite a published release; only accept a complete one as a no-op.
+              if gh release view "$TAG" --json assets | jq -e --arg apk "Y-Dimension-${TAG}.apk" '[.assets[].name] | (index($apk) != null and index("y-dimensions-mother-panel.zip") != null)' >/dev/null; then
+                echo '::notice::The release is already published with both assets; leaving it unchanged.'
+                exit 0
+              fi
+              echo '::error::Refusing to overwrite an incomplete published release.'
               exit 1
             fi
           else

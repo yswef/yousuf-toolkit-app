@@ -196,6 +196,8 @@ object UsageStatusNotifier {
                     if (reschedule) runCatching { schedule(app) }.onFailure { Log.w("UsageStatus", "Could not reschedule usage updates", it) }
                     safeUpdate(app)
                 }
+            } catch (error: Exception) {
+                Log.w("UsageStatus", "Could not restore usage notification", error)
             } finally {
                 pending.finish()
             }
