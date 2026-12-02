@@ -84,10 +84,9 @@ fun AuthGateScreen() {
         OutlinedButton(
             onClick = {
                 busy = true
-                Api.appToken = appToken.trim()
                 scope.launch {
-                    try { status = healthStatus(context, Api.health(Api.normalizeBase(server))) }
-                    finally { Api.appToken = store.appToken; busy = false }
+                    try { status = healthStatus(context, Api.health(Api.normalizeBase(server), appToken.trim())) }
+                    finally { busy = false }
                 }
             },
             modifier = Modifier.fillMaxWidth()
@@ -114,21 +113,18 @@ fun AuthGateScreen() {
             onClick = {
                 busy = true
                 status = ""
-                Api.appToken = appToken.trim()
                 scope.launch {
                     val base = Api.normalizeBase(server)
                     runCatching {
-                        if (mode) Api.register(base, name.trim(), email.trim(), password, label, label)
-                        else Api.login(base, email.trim(), password, label, label)
+                        if (mode) Api.register(base, name.trim(), email.trim(), password, label, label, appToken.trim())
+                        else Api.login(base, email.trim(), password, label, label, appToken.trim())
                     }.onSuccess { result ->
                         val ok = store.attachAccount(
                             result.token, result.user.id, result.user.name, result.user.email, base, appToken
                         )
-                        if (!ok) Api.appToken = store.appToken
                         status = if (ok) savedText else fullText
                         password = ""
                     }.onFailure { e ->
-                        Api.appToken = store.appToken
                         status = if (e is ApiException) authError(context, e)
                         else context.getString(R.string.auth_gate_error)
                     }

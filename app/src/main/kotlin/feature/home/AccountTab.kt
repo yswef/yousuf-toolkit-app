@@ -203,10 +203,9 @@ fun AccountTab(
                         onClick = {
                             busy = true
                             authStatus = ""
-                            Api.appToken = appTokenInput.trim()
                             scope.launch {
-                                try { authStatus = healthStatus(context, Api.health(Api.normalizeBase(serverInput))) }
-                                finally { Api.appToken = store.appToken; busy = false }
+                                try { authStatus = healthStatus(context, Api.health(Api.normalizeBase(serverInput), appTokenInput.trim())) }
+                                finally { busy = false }
                             }
                         }
                     ) { Text(stringResource(R.string.auth_server_check)) }

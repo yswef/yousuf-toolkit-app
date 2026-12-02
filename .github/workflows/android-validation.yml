@@ -2,6 +2,8 @@
 name: Android validation
 
 on:
+  push:
+    branches: ['arena/**', 'dev']
   pull_request:
     branches:
       - dev
@@ -40,6 +42,7 @@ jobs:
             if ! grep -Eiq 'Could not (find|GET|HEAD)|UnknownHostException|Connection timed out|Temporary failure in name resolution' build.log; then break; fi
             if [ "$attempt" -lt 3 ]; then sleep 20; fi
           done
+          { grep -E -A 4 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD))' build.log || tail -n 40 build.log; } | tail -n 80 | while IFS= read -r line; do echo "::error::$line"; done
           exit "$status"
       - name: Collect versioned APK artifact
         id: apk
@@ -110,6 +113,22 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: ./gradlew --no-daemon --stacktrace connectedDebugAndroidTest
+      - name: Surface instrumentation failures
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          for file in glob.glob('app/build/outputs/androidTest-results/**/*.xml', recursive=True):
+              try:
+                  root = ET.parse(file).getroot()
+                  for case in root.iter('testcase'):
+                      for result in list(case):
+                          if result.tag in ('failure', 'error'):
+                              message = (result.get('message', '') + ' ' + (result.text or '')).replace('\n', ' ')[:1500]
+                              print(f"::error::{case.get('classname')}.{case.get('name')}: {message}")
+              except ET.ParseError:
+                  pass
+          PY
       - name: Upload Android test results
         if: always()
         uses: actions/upload-artifact@v4

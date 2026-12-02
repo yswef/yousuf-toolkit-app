@@ -74,7 +74,15 @@ jobs:
             if curl -fsS "$PANEL_TEST_BASE/" >/dev/null; then break; fi
             sleep 1
           done
-          python3 server/tests/panel_integration_test.py
+          set +e
+          python3 -u server/tests/panel_integration_test.py 2>&1 | tee /tmp/panel-integration.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            tail -n 35 /tmp/panel-integration.log | while IFS= read -r line; do echo "::error::$line"; done
+            tail -n 35 /tmp/panel-server.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$status"
+          fi
       - name: Test packaged panel preview in Chromium
         run: |
           set -euo pipefail
@@ -95,5 +103,12 @@ jobs:
             if curl -fsS 'http://127.0.0.1:8091/panel/' >/dev/null; then break; fi
             sleep 1
           done
-          NODE_PATH=/tmp/panel-browser/node_modules CHROME_BIN=$(command -v google-chrome) PANEL_URL='http://127.0.0.1:8091/panel/' node server/tests/panel_browser_test.cjs
+          set +e
+          NODE_PATH=/tmp/panel-browser/node_modules CHROME_BIN=$(command -v google-chrome) PANEL_URL='http://127.0.0.1:8091/panel/' node server/tests/panel_browser_test.cjs 2>&1 | tee /tmp/panel-browser.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            tail -n 35 /tmp/panel-browser.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$status"
+          fi
 # Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
