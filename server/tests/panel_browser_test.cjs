@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
+const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { chromium } = require('playwright-core');
 
@@ -20,7 +21,12 @@ async function main() {
   assert.equal(await desktop.locator('.nav-group a:visible').count(), 1);
   await desktop.locator('#nav-search').fill('');
   await desktop.locator('a[href="?p=books"]').click();
-  assert.equal(await desktop.locator('.book').count(), 31);
+  // Derive the expected count from the shipped catalog so adding a book only
+  // requires regenerating the panel data, never editing this assertion.
+  const catalog = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', '..', 'server', 'public', 'panel', 'data', 'books.json'), 'utf8')
+  );
+  assert.equal(await desktop.locator('.book').count(), catalog.count);
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   mobile.on('pageerror', e => errors.push(e.message));
