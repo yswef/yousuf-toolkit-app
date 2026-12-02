@@ -1,3 +1,4 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package core.design
 
 import androidx.compose.runtime.remember
@@ -83,3 +84,4 @@ fun EmptyState(text: String, modifier: Modifier = Modifier) {
         )
     }
 }
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

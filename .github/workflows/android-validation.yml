@@ -1,3 +1,4 @@
+# توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
 name: Android validation
 
 on:
@@ -31,20 +32,30 @@ jobs:
       - name: Run unit tests and release compilation
         run: |
           set -o pipefail
-          ./gradlew --no-daemon testDebugUnitTest assembleRelease 2>&1 | tee build.log
+          status=1
+          for attempt in 1 2 3; do
+            ./gradlew --no-daemon --stacktrace testDebugUnitTest assembleRelease 2>&1 | tee build.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then exit 0; fi
+            if ! grep -Eiq 'Could not (find|GET|HEAD)|UnknownHostException|Connection timed out|Temporary failure in name resolution' build.log; then break; fi
+            if [ "$attempt" -lt 3 ]; then sleep 20; fi
+          done
+          exit "$status"
       - name: Collect versioned APK artifact
+        id: apk
         if: success()
         run: |
           VERSION="$(grep 'versionName =' app/build.gradle.kts | head -n 1 | sed -E 's/.*versionName = "([^"]+)".*/\1/')"
           APK="$(find app/build/outputs/apk/release -name '*.apk' -type f | head -n 1)"
           test -n "$VERSION" && test -n "$APK"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           mkdir -p candidate
           cp "$APK" "candidate/Y-Dimension-v${VERSION}.apk"
       - name: Upload versioned APK for testing (not a release)
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: Y-Dimension-v0.25.3-testing
+          name: Y-Dimension-v${{ steps.apk.outputs.version }}-testing
           path: candidate/Y-Dimension-v*.apk
           retention-days: 14
       - name: Report build failure to PR
@@ -62,6 +73,9 @@ jobs:
         with:
           name: android-validation-logs
           path: |
+            build.log
             app/build/reports/
             app/build/outputs/logs/
           if-no-files-found: ignore
+
+# توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

@@ -49,7 +49,6 @@ import java.time.ZoneId
 @Composable
 fun WorkoutsScreen(onBack: () -> Unit) {
     val store = LocalStore.current
-    val undo = rememberUndoHost()
     var adding by remember { mutableStateOf(false) }
     var openPlan by remember { mutableStateOf<WorkoutPlan?>(null) }
     var library by remember { mutableStateOf(false) }
@@ -72,6 +71,7 @@ fun WorkoutsScreen(onBack: () -> Unit) {
             }
         }
     ) { padding ->
+        val undo = rememberUndoHost()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),

@@ -1,3 +1,4 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package domain.model
 
 data class ExtraRecord(
@@ -8,5 +9,8 @@ data class ExtraRecord(
     val amount: Double,
     val status: String,
     val dueAt: Long,
-    val createdAt: Long
+    val createdAt: Long,
+    val currency: String = "YER"
 )
+
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

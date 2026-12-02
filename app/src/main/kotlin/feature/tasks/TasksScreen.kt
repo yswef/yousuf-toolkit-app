@@ -145,14 +145,14 @@ fun TasksScreen(onBack: () -> Unit = {}, onMore: () -> Unit = {}, embedded: Bool
                                 )
                             }
                             Text(
-                                "${if (store.tasks.isEmpty()) 0 else (done.size * 100 / store.tasks.size)}%",
+                                "${if (store.tasks.isEmpty()) 0 else (done.size * 100 / (open.size + done.size).coerceAtLeast(1))}%",
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.primary
                             )
                         }
                         LinearProgressIndicator(
-                            progress = { if (store.tasks.isEmpty()) 0f else done.size.toFloat() / store.tasks.size },
+                            progress = { if (store.tasks.isEmpty()) 0f else done.size.toFloat() / (open.size + done.size).coerceAtLeast(1) },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -244,6 +244,9 @@ fun TasksScreen(onBack: () -> Unit = {}, onMore: () -> Unit = {}, embedded: Bool
                     R.string.task_upcoming to visible.filter { dayOf(it.dueAt)?.isAfter(today.plusDays(1)) == true },
                     R.string.taskspro_no_due to visible.filter { it.dueAt <= 0L }
                 )
+                if (visible.isEmpty() && store.tasks.isNotEmpty()) {
+                    item { InfoCard(text = stringResource(R.string.task_no_matches)) }
+                }
                 buckets.forEach { bucket ->
                     if (bucket.second.isNotEmpty()) {
                         item(key = "head-${bucket.first}-${filter.name}") {
@@ -303,8 +306,9 @@ fun TasksScreen(onBack: () -> Unit = {}, onMore: () -> Unit = {}, embedded: Bool
             title = { Text(stringResource(R.string.energy_title)) },
             text = { Text(stringResource(R.string.not_enough_energy)) },
             confirmButton = {
-                TextButton(onClick = { denied = false }) { Text(stringResource(R.string.ok)) }
-            }
+                TextButton(onClick = { store.rest(); denied = false }) { Text(stringResource(R.string.home_rest, store.config.restGain)) }
+            },
+            dismissButton = { TextButton(onClick = { denied = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 }

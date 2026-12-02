@@ -50,7 +50,6 @@ import domain.model.Book
 @Composable
 fun LibraryScreen(onBack: () -> Unit, onPdf: () -> Unit = {}) {
     val store = LocalStore.current
-    val undo = rememberUndoHost()
     var adding by remember { mutableStateOf(false) }
     val books = store.books
 
@@ -64,6 +63,7 @@ fun LibraryScreen(onBack: () -> Unit, onPdf: () -> Unit = {}) {
             }
         }
     ) { padding ->
+        val undo = rememberUndoHost()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),

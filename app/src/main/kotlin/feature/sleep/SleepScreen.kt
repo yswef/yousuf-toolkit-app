@@ -46,7 +46,6 @@ import java.util.Locale
 @Composable
 fun SleepScreen(onBack: () -> Unit) {
     val store = LocalStore.current
-    val undo = rememberUndoHost()
     var adding by remember { mutableStateOf(false) }
 
     val today = store.sleepToday()
@@ -64,6 +63,7 @@ fun SleepScreen(onBack: () -> Unit) {
             }
         }
     ) { padding ->
+        val undo = rememberUndoHost()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),

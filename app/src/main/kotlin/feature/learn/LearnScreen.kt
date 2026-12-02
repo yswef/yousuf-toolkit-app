@@ -44,7 +44,6 @@ import domain.model.LearnItem
 @Composable
 fun LearnScreen(onBack: () -> Unit) {
     val store = LocalStore.current
-    val undo = rememberUndoHost()
     var adding by remember { mutableStateOf(false) }
     var openPath by remember { mutableStateOf<LearnPath?>(null) }
     val items = store.learn
@@ -58,6 +57,7 @@ fun LearnScreen(onBack: () -> Unit) {
             }
         }
     ) { padding ->
+        val undo = rememberUndoHost()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),

@@ -56,7 +56,6 @@ fun JournalScreen(onBack: () -> Unit, onAdd: () -> Unit) {
     val store = LocalStore.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val undo = rememberUndoHost()
     var adding by remember { mutableStateOf(false) }
     var syncStatus by remember { mutableStateOf("") }
     val entries = store.journal.sortedByDescending { it.at }
@@ -81,6 +80,7 @@ fun JournalScreen(onBack: () -> Unit, onAdd: () -> Unit) {
             }
         }
     ) { padding ->
+        val undo = rememberUndoHost()
         Column(Modifier.fillMaxSize().padding(padding)) {
             MoodInsight(entries)
             if (syncStatus.isNotBlank()) Text(syncStatus, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))

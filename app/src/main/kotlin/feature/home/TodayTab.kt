@@ -119,6 +119,16 @@ fun TodayTab(
         }
 
         item {
+            V3Group {
+                V3Row(
+                    title = stringResource(R.string.energy_title),
+                    subtitle = stringResource(R.string.energy_current, store.energy, store.config.energyMax),
+                    icon = Icons.Filled.List,
+                    onClick = { if (store.energy < store.config.energyMax) store.rest() }
+                )
+            }
+        }
+        item {
             V3SectionHeader(
                 title = stringResource(R.string.today_tasks),
                 action = stringResource(R.string.today_view_all),
@@ -156,7 +166,7 @@ fun TodayTab(
                     progress = water.toFloat() / waterGoal,
                     symbol = BookSymbol.DROP,
                     color = scheme.secondary,
-                    onAdd = { store.addWater(1) },
+                    onAdd = if (store.config.waterGoal <= 0 || water < store.config.waterGoal) { { store.addWater(1) } } else null,
                     onOpen = onWater,
                     modifier = Modifier.weight(1f)
                 )
@@ -219,7 +229,8 @@ fun TodayTab(
             onDismissRequest = { denied = false },
             title = { Text(stringResource(R.string.energy_title)) },
             text = { Text(stringResource(R.string.not_enough_energy)) },
-            confirmButton = { TextButton(onClick = { denied = false }) { Text(stringResource(R.string.ok)) } }
+            confirmButton = { TextButton(onClick = { store.rest(); denied = false }) { Text(stringResource(R.string.home_rest, store.config.restGain)) } },
+            dismissButton = { TextButton(onClick = { denied = false }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 }
