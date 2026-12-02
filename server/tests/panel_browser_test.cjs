@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const http = require('node:http');
-const path = require('node:path');
+const nodePath = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { chromium } = require('playwright-core');
 
@@ -24,7 +24,7 @@ async function main() {
   // Derive the expected count from the shipped catalog so adding a book only
   // requires regenerating the panel data, never editing this assertion.
   const catalog = JSON.parse(
-    fs.readFileSync(path.join(__dirname, '..', '..', 'server', 'public', 'panel', 'data', 'books.json'), 'utf8')
+    fs.readFileSync(nodePath.join(__dirname, '..', '..', 'server', 'public', 'panel', 'data', 'books.json'), 'utf8')
   );
   assert.equal(await desktop.locator('.book').count(), catalog.count);
 
