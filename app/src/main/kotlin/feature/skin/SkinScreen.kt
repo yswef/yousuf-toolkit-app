@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
@@ -31,6 +32,7 @@ import core.design.InfoCard
 import data.local.LocalStore
 import core.design.ScreenScaffold
 import core.design.drawBookSymbol
+import core.design.gradient
 
 @Composable
 fun SkinScreen(onBack: () -> Unit) {
@@ -53,13 +55,14 @@ fun SkinScreen(onBack: () -> Unit) {
                 Modifier.padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(14.dp)
             ) {
+                val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
                 Accent.entries.forEach { accent ->
                     val selected = store.accent == accent.key
                     Box(
                         Modifier
                             .size(52.dp)
                             .clip(CircleShape)
-                            .background(accent.light)
+                            .background(accent.gradient(isDark))
                             .border(
                                 width = if (selected) 3.dp else 1.dp,
                                 color = if (selected) MaterialTheme.colorScheme.onSurface else Color.White.copy(alpha = 0.35f),

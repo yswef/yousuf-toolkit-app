@@ -412,12 +412,20 @@ private fun CampaignRow(store: Store, campaign: Campaign, onFeature: (String) ->
 @Composable
 internal fun GlassCard(content: @Composable ColumnScope.() -> Unit) {
     val shape = RoundedCornerShape(24.dp)
+    // تدرّج خفيف من سطح شبه شفاف إلى لون التمييز الحالي، بدل تراكب لون واحد مسطّح،
+    // فيبقى المظهر "زجاجياً" ومرتبطاً بالثيم المختار بدل أن يبدو ثابتاً دائماً.
+    val glass = Brush.verticalGradient(
+        listOf(
+            MaterialTheme.colorScheme.surface.copy(alpha = 0.78f),
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.10f)
+        )
+    )
     Column(
         Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.72f))
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), shape)
+            .background(glass)
+            .border(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f), shape)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content

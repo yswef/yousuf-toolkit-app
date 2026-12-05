@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
 import core.design.Accent
+import core.design.gradient
 import feature.auth.AccountSwitcher
 import core.design.BookSymbol
 import core.design.V3Group
@@ -306,7 +307,7 @@ fun AccountTab(
                             Modifier
                                 .size(42.dp)
                                 .clip(CircleShape)
-                                .background(accent.dark)
+                                .background(accent.gradient(ui.dark))
                                 .border(if (selected) 3.dp else 1.dp, if (selected) Color.White else Color.Transparent, CircleShape)
                                 .clickable { store.saveSkin(accent.key) }
                         )

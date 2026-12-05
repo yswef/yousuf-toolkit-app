@@ -15,28 +15,35 @@ if (is_file($testsFile)) {
 }
 $enabled = array_values(array_filter($tests, function ($t) { return !empty($t['enabled']); }));
 
+// الدور يُحسب أولاً لأن كلا الإجراءين (status وtests) يحتاجان صلاحية مطوّر قبل كشف
+// أي معلومة داخلية — سابقاً كان tests يُرجع القائمة لأي مستخدم مسجّل دخول بلا تحقق.
+$role = '';
+try {
+    $find = db()->prepare(
+        'SELECT role FROM developer_accounts WHERE app_id = ? AND user_id = ? AND active = 1 LIMIT 1'
+    );
+    $find->execute(['y-dimensions', (int) $user['id']]);
+    $row = $find->fetch();
+    if ($row) $role = (string) $row['role'];
+} catch (Throwable $e) {
+    // جدول developer_accounts غير مستورد بعد.
+}
+$isDeveloper = $role !== '';
+
 if ($action === 'tests') {
+    if (!$isDeveloper) {
+        fail('forbidden', 403);
+    }
     respond(['app_id' => 'y-dimensions', 'tests' => $enabled]);
 }
 
 if ($action === 'status') {
-    $role = '';
-    try {
-        $find = db()->prepare(
-            'SELECT role FROM developer_accounts WHERE app_id = ? AND user_id = ? AND active = 1 LIMIT 1'
-        );
-        $find->execute(['y-dimensions', (int) $user['id']]);
-        $row = $find->fetch();
-        if ($row) $role = (string) $row['role'];
-    } catch (Throwable $e) {
-        // جدول developer_accounts غير مستورد بعد.
-    }
     respond([
         'app_id' => 'y-dimensions',
-        'developer' => $role !== '',
+        'developer' => $isDeveloper,
         'role' => $role,
         'max_accounts' => 3,
-        'tests' => $enabled,
+        'tests' => $isDeveloper ? $enabled : [],
         'user' => ['id' => (int) $user['id'], 'email' => $user['email']],
     ]);
 }

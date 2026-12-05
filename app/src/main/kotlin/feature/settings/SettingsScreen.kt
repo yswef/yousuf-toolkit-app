@@ -39,6 +39,7 @@ import core.design.UiMode
 import core.design.UiState
 import core.design.V3Chip
 import core.design.V3ColorSwatch
+import core.design.gradient
 import core.design.V3Group
 import core.design.V3Row
 import core.design.V3SectionHeader
@@ -102,7 +103,7 @@ fun SettingsScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Accent.entries.forEach { accent ->
                     V3ColorSwatch(
-                        color = accent.light,
+                        brush = accent.gradient(ui.dark),
                         selected = store.accent == accent.key,
                         onClick = { store.saveSkin(accent.key) }
                     )

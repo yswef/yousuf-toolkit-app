@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -435,11 +436,17 @@ fun V3Avatar(name: String, fallback: String, onClick: () -> Unit, modifier: Modi
 
 @Composable
 fun V3ColorSwatch(color: Color, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    V3ColorSwatch(brush = Brush.linearGradient(listOf(color, color)), selected = selected, onClick = onClick, modifier = modifier)
+}
+
+/** نسخة متدرّجة (ثيم) من V3ColorSwatch بدل اللون الواحد المسطّح — لعرض ثيمات حقيقية بدل مجرّد ألوان تمييز. */
+@Composable
+fun V3ColorSwatch(brush: Brush, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
         modifier
             .size(48.dp)
             .clip(CircleShape)
-            .background(color)
+            .background(brush)
             .clickable(role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center
     ) {

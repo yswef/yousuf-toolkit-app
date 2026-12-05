@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import com.yousuf.toolkit.BuildConfig
 import domain.model.LearningPlan
 import java.net.HttpURLConnection
 import java.net.URL
@@ -46,8 +47,15 @@ object Api {
 
     fun validBase(raw: String): Boolean {
         val value = raw.trim()
-        return value.startsWith("https://") || value.startsWith("http://")
+        if (value.startsWith("https://")) return true
+        // http:// غير مشفّر يُقبل فقط في بنية التطوير (Debug) لتسهيل الاتصال بخادم محلي
+        // أثناء التطوير؛ في الإصدار الموزَّع فعلياً يُرفض لمنع إرسال كلمة المرور/التوكن
+        // عبر اتصال غير مشفّر إذا أُدخل عنوان خادم بروتوكول http بالخطأ أو عمداً.
+        return BuildConfig.DEBUG && value.startsWith("http://")
     }
+
+    /** يُستخدم في واجهة إعداد الخادم لعرض تحذير بصري دون منع الإدخال في وضع التطوير. */
+    fun isInsecureBase(raw: String): Boolean = raw.trim().startsWith("http://")
 
     /**
      * مفتاح ربط التطبيق الصادر من اللوحة الأم. إن وُجد يتكلم التطبيق مع بوابة اللوحة الأم `/api/v1/...`

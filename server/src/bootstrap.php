@@ -23,6 +23,7 @@ if (!is_array($config)) {
 
 require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/sync_rows.php';
 require_once __DIR__ . '/license.php';

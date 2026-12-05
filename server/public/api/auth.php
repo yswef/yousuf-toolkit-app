@@ -31,6 +31,12 @@ switch ($action) {
         }
         auth_forgot(input());
         break;
+    case 'reset':
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            fail('use POST', 405);
+        }
+        auth_reset(input());
+        break;
     default:
         fail('unknown action', 404);
 }
