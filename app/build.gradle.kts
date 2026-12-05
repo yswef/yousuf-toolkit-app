@@ -12,8 +12,8 @@ android {
         applicationId = "com.yousuf.toolkit"
         minSdk = 34
         targetSdk = 36
-        versionCode = 31
-        versionName = "0.25.5"
+        versionCode = 32
+        versionName = "0.25.6"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
