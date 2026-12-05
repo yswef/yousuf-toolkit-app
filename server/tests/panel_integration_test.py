@@ -14,6 +14,14 @@ from pathlib import Path
 BASE = os.environ["PANEL_TEST_BASE"].rstrip("/")
 ADMIN = os.environ["PANEL_TEST_ADMIN"]
 CONFIG = Path(os.environ["PANEL_TEST_CONFIG"])
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def app_version():
+    text = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+    match = re.search(r'versionName\s*=\s*"([^"]+)"', text)
+    assert match, "versionName not found in app/build.gradle.kts"
+    return match.group(1)
 
 
 def client():
@@ -60,7 +68,7 @@ def main():
     api = client()
     status, _, body = request(api, "/")
     expect(status, 200, body)
-    assert json.loads(body)["version"] == "0.25.4"
+    assert json.loads(body)["version"] == app_version()
 
     status, _, body = request(api, "/api/auth.php?action=register", payload={
         "name": "<form><script>alert(1)</script></form>", "email": "integration@example.test", "password": "test-password-123"
