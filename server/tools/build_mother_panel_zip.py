@@ -187,7 +187,13 @@ def manifest():
 
 def add_bytes(z, arcname, data, mode=0o644):
     info = zipfile.ZipInfo(str(PurePosixPath(arcname)), date_time=(2026, 11, 25, 0, 0, 0))
-    info.compress_type = zipfile.ZIP_DEFLATED
+    # ZIP_STORED (بلا ضغط) + تثبيت كل حقول الـ metadata: مخرجات حرفيّة متطابقة
+    # بايتاً ببايت في كل بيئة. ضغط zlib/DEFLATED يختلف بين إصدارات zlib وPython
+    # (win32/Unix)، وكان يكسر git diff --exit-code في CI عند كل إعادة توليد.
+    info.compress_type = zipfile.ZIP_STORED
+    info.create_system = 3
+    info.create_version = 20
+    info.extract_version = 20
     info.external_attr = (mode & 0xFFFF) << 16
     z.writestr(info, data)
 
