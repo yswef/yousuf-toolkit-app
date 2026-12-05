@@ -33,7 +33,7 @@
 
 ## 5. التوثيق
 
-- الوثائق الفعّالة فقط: `README.md`, `handover_state.md`, `docs/dev/RULES.md`, `BUILD_LOCAL.md`, `ASSETS.md`, `THIRD_PARTY.md`, `docs/plan/`, `docs/site/`, `docs/diagnostics/`, `docs/mother-panel/`.
+- الوثائق الفعّالة فقط: `README.md`, `handover_state.md`, `docs/dev/RULES.md`, `BUILD_LOCAL.md`, `ASSETS.md`, `THIRD_PARTY.md`, `project-plan-hub/`, `docs/site/`, `docs/diagnostics/`, `docs/mother-panel/`.
 - لا سجلات تعديل قديمة ولا ملفات وحدات قديمة ولا معاينات تصميم قديمة.
 - `docs/word/` للمراجعة فقط ولا يدخل Git.
 
