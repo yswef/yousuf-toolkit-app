@@ -36,7 +36,7 @@ a { color: var(--acc2); text-decoration: none; }
 /* ===== الشريط السفلي ===== */
 .nav {
   position: fixed; bottom: 0; right: 0; left: 0; z-index: 90;
-  display: flex; overflow-x: auto; scrollbar-width: none;
+  display: flex; flex-wrap: wrap; justify-content: center; overflow-x: visible;
   background: rgba(13, 17, 26, .96);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
@@ -44,7 +44,7 @@ a { color: var(--acc2); text-decoration: none; }
 }
 .nav::-webkit-scrollbar { display: none; }
 .nav button {
-  flex: 1 0 56px; min-width: 56px;
+  flex: 0 1 76px; min-width: 68px;
   display: flex; flex-direction: column; align-items: center; gap: 3px;
   padding: 6px 2px; border-radius: 12px; color: var(--txt3);
   font-size: 9.5px; font-weight: 700; transition: .18s;
@@ -198,7 +198,10 @@ ul.dots li strong { color: var(--txt); }
   display: flex; gap: 9px; align-items: baseline; flex-wrap: wrap;
   background: var(--card); border: 1px solid var(--line);
   border-radius: 11px; padding: 10px 12px; margin-bottom: 7px;
+  width: 100%; text-align: right; cursor: pointer; font: inherit; color: inherit;
+  transition: .16s;
 }
+.el-row:hover, .el-row:active { border-color: var(--acc); background: rgba(139, 92, 246, .12); }
 .el-row .en { font-size: 11px; font-weight: 800; color: var(--info); direction: ltr; }
 .el-row .et { font-size: 9.5px; color: var(--txt3); background: var(--bg2); padding: 2px 8px; border-radius: 6px; direction: ltr; }
 .el-row .enote { flex-basis: 100%; font-size: 11.5px; color: var(--txt2); line-height: 1.8; }
@@ -373,7 +376,7 @@ textarea.note:focus { border-color: var(--acc); }
 .hint-wrap.open .hint-pop { display: block; }
 
 /* ===== المعاينة الحية والنقاط الساخنة ===== */
-.preview-wrap { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; }
+.preview-wrap { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
 .phone-frame {
   position: relative; width: 250px; height: 510px; border-radius: 26px; overflow: hidden;
   border: 2px solid rgba(139, 92, 246, .4); background: #10131a; flex: none;
@@ -394,6 +397,39 @@ textarea.note:focus { border-color: var(--acc); }
 .ec-name { font-weight: 800; margin-bottom: 6px; }
 .ec-note { font-size: 13px; line-height: 1.9; color: var(--muted); }
 .ec-goto { margin-top: 8px; font-size: 12.5px; color: var(--acc2); }
+.el-card.flash { animation: cardflash .5s ease; }
+@keyframes cardflash { 0% { box-shadow: 0 0 0 0 rgba(139, 92, 246, .55); } 100% { box-shadow: 0 0 0 14px rgba(139, 92, 246, 0); } }
+.hotspot.pulse { animation: hotpulse .6s ease; }
+@keyframes hotpulse { 0% { transform: translate(-50%, -50%) scale(1); } 45% { transform: translate(-50%, -50%) scale(1.55); } 100% { transform: translate(-50%, -50%) scale(1); } }
+
+/* أزرار السابق/التالي في رأس النافذة */
+.sheet-nav {
+  border: 1px solid var(--line); background: var(--card2); color: var(--txt2);
+  width: 36px; height: 36px; border-radius: 11px; font-size: 19px; line-height: 1;
+  display: grid; place-items: center; flex: none;
+}
+.sheet-nav:active { transform: scale(.92); border-color: var(--acc); }
+
+/* زر العودة للأعلى */
+.to-top {
+  position: fixed; bottom: 84px; left: 14px; z-index: 95;
+  width: 42px; height: 42px; border-radius: 14px; border: 1px solid var(--line);
+  background: rgba(20, 25, 36, .92); color: var(--acc2); font-size: 17px;
+  display: grid; place-items: center; opacity: 0; pointer-events: none; transition: .25s;
+}
+.to-top.show { opacity: 1; pointer-events: auto; }
+
+/* أشرطة التقدم تتحرك عند الظهور */
+.bar i { transition: width .7s cubic-bezier(.2, .7, .2, 1); }
+
+/* مكتبة الصوتيات */
+.audio-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--card2); border: 1px solid var(--line);
+  border-radius: 11px; padding: 10px 12px; margin-bottom: 6px;
+}
+.audio-item.done { border-color: rgba(34, 197, 94, .35); background: rgba(34, 197, 94, .07); }
+.audio-item .ai-ic { flex: none; font-size: 15px; line-height: 1.6; }
 
 /* ===== بطاقات الثيمات (المتجر) ===== */
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 10px 0 22px; }

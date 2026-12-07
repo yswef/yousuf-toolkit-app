@@ -146,6 +146,10 @@ function renderScreenFilters() {
 }
 function setScreenFilter(id) { screenFilter = id; renderScreenFilters(); renderScreens(); }
 
+// حالة تنقّل التفاصيل (السابق/التالي داخل النافذة)
+let detailList = [];
+let detailIdx = 0;
+
 function renderScreens() {
   const q = (document.getElementById("screen-search").value || "").trim().toLowerCase();
   const all = [...D.screens, ...D.popups.map(p => ({ ...p, kind: "popup", elements: [] }))];
@@ -155,6 +159,7 @@ function renderScreens() {
     const hay = [s.name, s.role, ...(s.elements || []).map(e => e.name + " " + e.note + " " + (e.goto || ""))].join(" ").toLowerCase();
     return hay.includes(q);
   });
+  detailList = filtered.map(s => s.name);
   document.getElementById("screens-count").textContent = `عدد البطاقات: ${filtered.length} — مرتبة تنازلياً حسب الأولوية (1 = الأهم)`;
   const list = document.getElementById("screens-list");
   list.innerHTML = filtered.map(s => {
@@ -177,30 +182,31 @@ function renderScreens() {
 function openDetail(name) {
   const s = [...D.screens, ...D.popups].find(x => x.name === name);
   if (!s) return;
+  // قائمة التنقّل: كل البطاقات الظاهرة حالياً (السابق/التالي)
+  if (!detailList.includes(name)) detailList = [name];
+  detailIdx = detailList.indexOf(name);
+  updateDetailNav();
   document.getElementById("detail-title").innerHTML =
     `#${s.n} ${esc(s.name)} <span class="tag">${({ screen: "واجهة", tab: "تبويب", popup: "نافذة منبثقة", panel: "لوحة تحكم" }[s.kind])}</span>`;
-  const els = (s.elements || []).map(e => `
-    <div class="el-row">
-      <span class="en">${esc(e.name)}</span>
+  const els = (s.elements || []).map((e, idx) => `
+    <button class="el-row" onclick="showElementCard('${esc(name)}', ${idx})">
+      <span class="en">${idx + 1}. ${esc(e.name)}</span>
       <span class="et">${esc(e.type)}</span>
       ${e.goto ? `<span class="goto">→ ${esc(e.goto)}</span>` : ""}
       <div class="enote">${esc(e.note)}</div>
-    </div>`).join("") || `<div class="small">— عناصر تفصيلية متوفرة في ui-map لهذه الوحدة (انظر ملف المصادر).</div>`;
+    </button>`).join("") || `<div class="small">— عناصر تفصيلية متوفرة في ui-map لهذه الوحدة (انظر ملف المصادر).</div>`;
   const steps = (s.testGuide || []).map(t => `<li>${esc(t)}</li>`).join("");
-  // معاينة حية من ui-map مع نقاط ساخنة قابلة للنقر (زي موقع المتجر)
+  // معاينة حية من ui-map مع نقاط ساخنة قابلة للنقر — تُثبَّت ديناميكياً فوق العناصر الحقيقية
   const preview = s.html ? `
-    <h3 style="margin-top:0">🖼️ معاينة الواجهة (حية)</h3>
+    <h3 style="margin-top:0">🖼️ معاينة الواجهة (حية)
+      <button class="chip-btn" style="margin-right:8px" onclick="openPreviewTab('${esc(name)}')">⛶ فتح كامل</button>
+    </h3>
     <div class="preview-wrap">
       <div class="phone-frame">
-        <iframe class="preview-frame" sandbox="allow-scripts" srcdoc="${esc(s.html)}"></iframe>
-        <div class="hotspot-layer">
-          ${(s.elements || []).filter(e => e.x != null && e.y != null).map((e, idx) => `
-            <button class="hotspot" style="left:${Number(e.x) || 50}%; top:${Number(e.y) || 50}%"
-              onclick="showElementCard('${esc(name)}', ${idx})" title="${esc(e.name)}">${idx + 1}</button>
-          `).join("")}
-        </div>
+        <iframe class="preview-frame" id="preview-frame" sandbox="allow-scripts allow-same-origin" srcdoc="${esc(s.html)}"></iframe>
+        <div class="hotspot-layer" id="hotspot-layer"></div>
       </div>
-      <div class="el-card" id="el-card"><div class="small muted">اضغط أي نقطة على المعاينة لعرض وظيفة العنصر.</div></div>
+      <div class="el-card" id="el-card"><div class="small muted">اضغط أي زر مرقّم فوق العناصر لعرض وظيفته.</div></div>
     </div>` : "";
   document.getElementById("detail-body").innerHTML = `
     ${preview}
@@ -221,7 +227,64 @@ function openDetail(name) {
     f.classList.add("show"); setTimeout(() => f.classList.remove("show"), 1200);
     renderScreens();
   }, 350));
+  const frame = document.getElementById("preview-frame");
+  if (frame) {
+    frame.addEventListener("load", () => layoutHotspots(name));
+    // أمان: إن لم ينطلق الحدث
+    setTimeout(() => layoutHotspots(name), 600);
+  }
   document.getElementById("detail-modal").classList.add("open");
+}
+
+// محددات احتياطية: مطابقة نوع العنصر إلى فئة CSS في المعاينة
+const TYPE_SEL = {
+  Avatar: ".avatar", IconButton: ".iconbtn", BackButton: ".backbtn", TopAppBar: ".topbar",
+  FloatingActionButton: ".fab", NavigationBarItem: ".bottomnav button", V3HabitTile: ".tile",
+  SectionHeader: ".sec", V3Row: ".row", Card: ".card", Button: ".btn", Chip: ".chip",
+  Book: ".book", Pill: ".pill", Stat: ".stat", Field: ".field", Tab: ".pill", ListItem: ".row",
+};
+
+/**
+ * يثبّت الأزرار المرقمة فوق عناصرها بالضبط:
+ * 1) مطابقة مباشرة عبر data-goto داخل المعاينة (شامل زر الرجوع "back").
+ * 2) مطابقة عبر نوع العنصر (الحدوث رقم k).
+ * 3) احتياطي: الإحداثيات من البيانات (معكوسة في المصدر للاتجاه RTL).
+ */
+function layoutHotspots(name) {
+  const s = [...D.screens, ...D.popups].find(x => x.name === name);
+  const frame = document.getElementById("preview-frame");
+  const layer = document.getElementById("hotspot-layer");
+  if (!s || !frame || !layer) return;
+  const doc = frame.contentDocument;
+  const els = s.elements || [];
+  const typeCount = {};
+  layer.innerHTML = els.map((e, idx) => {
+    if (e.x == null && e.y == null) return "";
+    let left = Number(e.x) || 50;   // البيانات معكوسة في المصدر (صحيحة للاتجاه RTL)
+    let top = Number(e.y) || 50;
+    if (doc) {
+      let node = null;
+      const g = e.goto || (e.type === "BackButton" ? "back" : "");
+      if (g) {
+        try { node = doc.querySelector('[data-goto="' + g.replace(/"/g, '\\"') + '"]'); } catch (err) { node = null; }
+      }
+      if (!node && TYPE_SEL[e.type]) {
+        const k = (typeCount[e.type] = (typeCount[e.type] || 0) + 1) - 1;
+        const found = doc.querySelectorAll(TYPE_SEL[e.type]);
+        node = found[k] || null;
+      }
+      if (node && node.getBoundingClientRect) {
+        const fr = frame.getBoundingClientRect();
+        const r = node.getBoundingClientRect();
+        if (r.width > 0 || r.height > 0) {
+          left = ((r.left + r.width / 2 - fr.left) / fr.width) * 100;
+          top = ((r.top + r.height / 2 - fr.top) / fr.height) * 100;
+        }
+      }
+    }
+    return `<button class="hotspot" style="left:${left.toFixed(1)}%; top:${top.toFixed(1)}%"
+      onclick="showElementCard('${esc(name)}', ${idx})" title="${esc(e.name)}">${idx + 1}</button>`;
+  }).join("");
 }
 function showElementCard(screenName, idx) {
   const s = [...D.screens, ...D.popups].find(x => x.name === screenName);
@@ -232,10 +295,80 @@ function showElementCard(screenName, idx) {
     <div class="ec-name">${idx + 1}. ${esc(e.name)} <span class="tag">${esc(e.type)}</span></div>
     <div class="ec-note">${esc(e.note)}</div>
     ${e.goto ? `<div class="ec-goto">→ ينتقل إلى: <b>${esc(e.goto)}</b></div>` : ""}`;
+  card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+  // نبض النقطة المطابقة
+  const hot = document.querySelector(`#hotspot-layer .hotspot[title="${(e.name || "").replace(/"/g, '\\"')}"]`);
+  if (hot) { hot.classList.remove("pulse"); void hot.offsetWidth; hot.classList.add("pulse"); }
+}
+function openPreviewTab(name) {
+  const s = [...D.screens, ...D.popups].find(x => x.name === name);
+  if (!s || !s.html) return;
+  const blob = new Blob([s.html], { type: "text/html" });
+  window.open(URL.createObjectURL(blob), "_blank");
 }
 function closeDetail() { document.getElementById("detail-modal").classList.remove("open"); }
 
+function updateDetailNav() {
+  const prev = document.getElementById("detail-prev");
+  const next = document.getElementById("detail-next");
+  if (!prev || !next) return;
+  prev.style.visibility = detailList.length > 1 ? "visible" : "hidden";
+  next.style.visibility = detailList.length > 1 ? "visible" : "hidden";
+}
+function stepDetail(dir) {
+  if (detailList.length < 2) return;
+  detailIdx = (detailIdx + dir + detailList.length) % detailList.length;
+  openDetail(detailList[detailIdx]);
+}
+// أسهم لوحة المفاتيح: يمين = السابق، يسار = التالي (اتجاه RTL)
+document.addEventListener("keydown", (e) => {
+  const modal = document.getElementById("detail-modal");
+  if (!modal || !modal.classList.contains("open")) return;
+  if (e.key === "Escape") closeDetail();
+  if (e.key === "ArrowLeft") stepDetail(1);
+  if (e.key === "ArrowRight") stepDetail(-1);
+});
+// زر العودة للأعلى
+window.addEventListener("scroll", () => {
+  const b = document.getElementById("to-top");
+  if (b) b.classList.toggle("show", window.scrollY > 420);
+}, { passive: true });
+
 /* ================== 3) المتطلبات ================== */
+// 🎧 مكتبة الصوتيات — الأذان منفصل عن الأذكار + خطة القرّاء
+function renderAudioLibrary() {
+  const box = document.getElementById("audio-library");
+  if (!box || !D.audioLibrary) return;
+  const A = D.audioLibrary;
+  const adhkar = A.adhkar.map(a => `
+    <div class="audio-item ${a.done ? "done" : ""}">
+      <span class="ai-ic">${a.done ? "✅" : "⬜"}</span>
+      <div><b>${esc(a.name)}</b>
+        <div class="small muted">${a.reciter ? esc(a.reciter) + " — " : ""}<code style="direction:ltr">${esc(a.path)}</code></div>
+      </div>
+    </div>`).join("");
+  const reciters = A.reciters.map(r => `
+    <div class="audio-item ${r.done ? "done" : ""}">
+      <span class="ai-ic">${r.done ? "✅" : "⬜"}</span>
+      <div><b>${esc(r.name)}</b> <span class="tag ${r.priority ? "gold" : ""}">${esc(r.priority || r.kind)}</span>
+        ${r.priority ? `<div class="small muted">${esc(r.kind)}</div>` : ""}
+      </div>
+    </div>`).join("");
+  box.innerHTML = `
+  <div class="card">
+    <h2 style="margin-top:0">🎧 مكتبة الصوتيات — الأذان منفصل عن الأذكار</h2>
+    <div class="muted">الملفات مرتّبة في <code style="direction:ltr">assts/</code>: مجلد للأذان ومجلد للأذكار (انظر <code style="direction:ltr">assts/README.md</code>). الغامق = متوفر.</div>
+    <h3>🕌 الأذان (المؤذّنون)</h3>
+    ${A.adhan.map(a => `<div class="audio-item done"><span class="ai-ic">✅</span><div><b>${esc(a.name)}</b> — ${esc(a.note)}<div class="small muted"><code style="direction:ltr">${esc(a.path)}</code></div></div></div>`).join("")}
+    <div class="muted small">⬜ مخطط إضافتهم: ${A.adhanPlanned.map(esc).join("، ")}</div>
+    <h3>📿 الأذكار (الأقسام)</h3>
+    ${adhkar}
+    <h3>🎙️ القرّاء والمؤذّنون</h3>
+    ${reciters}
+    <div class="muted small" style="margin-top:8px">⭐ طلبك الخاص: <b>فارس عباد</b> أولاً — ثم بقية القائمة. كل تفصيلة في المتطلبات R23–R26.</div>
+  </div>`;
+}
+
 let reqFilter = "all";
 function renderReqFilters() {
   const cats = ["all", ...new Set(D.requirements.map(r => r.cat))];
@@ -719,6 +852,7 @@ function renderAll() {
   renderThemes();
   renderApps();
   renderReqFilters(); renderReqs();
+  renderAudioLibrary();
   renderAskNotes();
   renderAsk();
   renderIdeaFilters(); renderIdeas();
