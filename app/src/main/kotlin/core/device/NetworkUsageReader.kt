@@ -40,29 +40,30 @@ internal object NetworkUsageReader {
 
     private fun detailsWalk(manager: NetworkStatsManager?, networkType: Int, start: Long, end: Long): NetworkBytes? {
         if (manager == null) return null
+        // queryDetails يعيد صفوف per-UID قابلة للمسح — القراءة الدقيقة التي تعتمدها
+        // تطبيقات المراقبة (بدون واجهة UsageCallback غير المتوفرة في SDK الحديث).
+        val stats = runCatching { manager.queryDetails(networkType, null, start, end) }.getOrNull() ?: return null
         var received = 0L
         var sent = 0L
         var buckets = 0
-        val callback = object : NetworkStats.UsageCallback() {
-            override fun onUsageChanged(bucket: NetworkStats.Bucket) {
+        val bucket = NetworkStats.Bucket()
+        runCatching {
+            while (stats.hasNextBucket()) {
+                stats.getNextBucket(bucket)
                 // تخطَّ صفوف التجميع (UID_ALL/UID_REMOVED/UID_TETHERING) لتفادي ازدواج العدّ؛
                 // صفوف التطبيقات الحقيقية فقط هي التي تُجمع.
                 when (bucket.uid) {
                     NetworkStats.Bucket.UID_ALL,
                     NetworkStats.Bucket.UID_REMOVED,
-                    NetworkStats.Bucket.UID_TETHERING -> return
+                    NetworkStats.Bucket.UID_TETHERING -> continue
                 }
                 if (bucket.rxBytes > 0) received += bucket.rxBytes
                 if (bucket.txBytes > 0) sent += bucket.txBytes
                 buckets++
             }
-
-            override fun onQueryComplete() {}
-        }
-        val ok = runCatching { manager.queryDetailsForDevice(networkType, null, start, end, callback) }
-            .onFailure { Log.w(TAG, "details walk failed for type $networkType", it) }
-            .isSuccess
-        if (!ok || buckets == 0) return null
+        }.onFailure { Log.w(TAG, "details walk failed for type $networkType", it) }
+        runCatching { stats.close() }
+        if (buckets == 0) return null
         return NetworkBytes(received, sent)
     }
 
