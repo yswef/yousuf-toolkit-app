@@ -2,7 +2,7 @@
   "__developer_signature__": "توقيع المطوّر: يوسف الحمزي — Y- Dimensions (بداية الملف)",
   "schema": "y-dimensions.wallet-notifications/1.0",
   "app_id": "y-dimensions",
-  "sources": ["جيب", "Jaib", "jaib"],
+  "sources": ["جيب", "جب", "Jaib", "jaib", "Jeeb", "jeeb"],
   "income_words": ["أضيف", "اضيف", "أُضيف", "إيداع", "ايداع", "دخل", "استلمت", "وارد"],
   "expense_words": ["خصم", "سحب", "دفع", "شراء"],
   "transfer_words": ["تحويل مشترك", "حوالة", "تحويل بين حساباتي", "تحويل بين الحسابات"],

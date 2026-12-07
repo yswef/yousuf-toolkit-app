@@ -148,5 +148,37 @@ class WalletTxParserTest {
         assertEquals(300.0, items.first().amount, 0.001)
         assertEquals(900.0, items.first().balance!!, 0.001)
     }
+
+    @Test
+    fun jebbShortNameWithRealFormatIsParsed() {
+        // الصيغة الفعلية لإشعارات جيب/جب كما تصل الجهاز: خصم100 ريل ... رصيد1128.45 ريال
+        val items = WalletTxParser.parseAll(
+            rules,
+            "notification",
+            "com.jaib.wallet",
+            "جب - الشحن والسداد",
+            "خصم100 ريل للشحن والسداد رصيد1128.45 ريال مقابل1128.45",
+            at
+        )
+        assertEquals(1, items.size)
+        val item = items.first()
+        assertEquals(100.0, item.amount, 0.001)
+        assertFalse(item.income)
+        assertEquals(1128.45, item.balance!!, 0.001)
+    }
+
+    @Test
+    fun shortSourceNameNeedsWordBoundaries() {
+        // «جب» لا تُطابق «وجب» أو «الجبال»، لكنها تُطابق بداية الإشعار كمصدر مستقل
+        val unrelated = WalletTxParser.parseAll(
+            rules,
+            "notification",
+            "com.example.news",
+            "أخبار وجبة الغداء",
+            "خصم 50 ر.صدي وجبة الغداء رص:200",
+            at
+        )
+        assertTrue(unrelated.isEmpty())
+    }
 }
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

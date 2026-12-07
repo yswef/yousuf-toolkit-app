@@ -1010,5 +1010,78 @@
     <string name="usage_status_minutes">%1$d د</string>
     <string name="usage_status_hours_minutes">%1$d س %2$d د</string>
     <string name="usage_status_stats_note">الإجمالي من إحصاءات Android للواي فاي والجوال ويشمل الوارد والصادر؛ قد تتأخر القراءة أو تستثني بعض البيانات حسب صلاحيات النظام.</string>
+
+    <!-- ===== نظام الثيمات (15 ثيم: 5 مجانية + 10 مميزة تُفعَّل بالترخيص) ===== -->
+    <string name="themes_free_title">الثيمات المجانية</string>
+    <string name="themes_premium_title">الثيمات المميزة — تُفعَّل بالترخيص</string>
+    <string name="theme_badge_free">مجاني</string>
+    <string name="theme_badge_premium">مميز</string>
+    <string name="theme_badge_locked">مقفل</string>
+    <string name="theme_locked_title">ثيم مميز</string>
+    <string name="theme_locked_desc">هذا الثيم يُفعَّل عند تفعيل النسخة المتقدمة من قائمة الإعدادات.</string>
+    <string name="theme_locked_ok">حسناً</string>
+    <string name="theme_violet">بنفسجي</string>
+    <string name="theme_desc_violet">توهّج بنفسجي ناعم</string>
+    <string name="theme_gold">ذهبي</string>
+    <string name="theme_desc_gold">جمر ذهبي دافئ</string>
+    <string name="theme_teal">فيروزي</string>
+    <string name="theme_desc_teal">أمواج محيطية</string>
+    <string name="theme_rose">وردي</string>
+    <string name="theme_desc_rose">بتلات ساكورا</string>
+    <string name="theme_midnight">أزرق الليل</string>
+    <string name="theme_desc_midnight">سماء كونية هادئة</string>
+    <string name="theme_titan">غارة العمالقة</string>
+    <string name="theme_desc_titan">فولاذ ونار ملحمية</string>
+    <string name="theme_ninja">طريق النينجا</string>
+    <string name="theme_desc_ninja">نار برتقالية وورق أخضر</string>
+    <string name="theme_pirate">قرصان الشبح</string>
+    <string name="theme_desc_pirate">بحر أزرق وشراع أحمر</string>
+    <string name="theme_soul">شفرة الشينيغامي</string>
+    <string name="theme_desc_soul">جليد أسود ونصل سماوي</string>
+    <string name="theme_hunter">مسار الصياد</string>
+    <string name="theme_desc_hunter">زمرّد غابات</string>
+    <string name="theme_dragon">كرة التنين</string>
+    <string name="theme_desc_dragon">شمس برتقالية ذهبية</string>
+    <string name="theme_demon">غضب الشياطين</string>
+    <string name="theme_desc_demon">قرمزي وليل بنفسجي</string>
+    <string name="theme_alchemy">فولاذ الخيميائي</string>
+    <string name="theme_desc_alchemy">صدأ وذهب قديم</string>
+    <string name="theme_tokyo">طوكيو الليلية</string>
+    <string name="theme_desc_tokyo">نيون سايبربانك</string>
+    <string name="theme_cosmos">نجم الفضاء</string>
+    <string name="theme_desc_cosmos">ضباب كوني وتوهّج أزرق</string>
+
+    <!-- ===== استشعار جودة النوم ===== -->
+    <string name="sleep_sense_channel">استشعار النوم</string>
+    <string name="sleep_sense_title">وضع النوم نشط</string>
+    <string name="sleep_sense_live">منذ %1$d س %2$d د · حركات: %3$d</string>
+    <string name="sleep_sense_stop">إنهاء</string>
+    <string name="sleep_sense_card_title">استشعار جودة النوم</string>
+    <string name="sleep_sense_card_desc">فعّل وضع النوم وضع الهاتف بجانبك. نقيس حركتك وإضاءات الشاشة وضجيج الغرفة، ونمنحك تقرير جودة عند الاستيقاظ.</string>
+    <string name="sleep_sense_start">بدء وضع النوم</string>
+    <string name="sleep_sense_end">إنهاء الجلسة</string>
+    <string name="sleep_sense_active">الجلسة نشطة — الحركات: %1$d · المقاطعات: %2$d</string>
+    <string name="sleep_sense_report_title">آخر تقرير جودة النوم</string>
+    <string name="sleep_sense_score">الجودة: %1$d/100</string>
+    <string name="sleep_sense_detail">المدة: %1$s · الحركات: %2$d · المقاطعات: %3$d · الضجيج: %4$d%%</string>
+    <string name="sleep_sense_quality_excellent">ممتاز</string>
+    <string name="sleep_sense_quality_good">جيد</string>
+    <string name="sleep_sense_quality_fair">متوسط</string>
+    <string name="sleep_sense_quality_poor">ضعيف</string>
+    <string name="sleep_sense_history">سجل جلسات الاستشعار</string>
+
+    <!-- ===== شرح الحقول (زر !) ===== -->
+    <string name="field_hint_title">ملاحظة عن الحقل</string>
+    <string name="field_hint_label">شرح الحقل</string>
+
+    <!-- ===== شريط أدوات المذكرات ===== -->
+    <string name="journal_tool_format">تنسيق</string>
+    <string name="journal_tool_draw">رسم</string>
+    <string name="journal_tool_image">صورة</string>
+    <string name="journal_tool_mic">تسجيل</string>
+    <string name="journal_tool_stickers">ملصقات</string>
+    <string name="journal_tool_background">خلفية</string>
+    <string name="journal_tool_fonts">خطوط</string>
+    <string name="journal_tool_colors">ألوان</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

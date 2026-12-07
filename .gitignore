@@ -10,3 +10,5 @@ server/config/config.php
 .arena/
 __pycache__/
 # Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
+node_modules/
+package-lock.json

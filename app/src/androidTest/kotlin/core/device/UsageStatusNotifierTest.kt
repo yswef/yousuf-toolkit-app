@@ -11,7 +11,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.Process
-import android.text.format.Formatter
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yousuf.toolkit.R
@@ -44,12 +43,12 @@ class UsageStatusNotifierTest {
         assertNotNull(notification.deleteIntent)
         assertNotNull(notification.contentIntent)
         assertEquals(
-            context.getString(R.string.usage_status_network_total, Formatter.formatFileSize(context, 10_000_000)),
+            context.getString(R.string.usage_status_network_total, UsageStatusNotifier.formatSize(10_000_000)),
             notification.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
         )
         val details = notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
-        assertTrue(details.contains(Formatter.formatFileSize(context, wifi.total)))
-        assertTrue(details.contains(Formatter.formatFileSize(context, mobile.total)))
+        assertTrue(details.contains(UsageStatusNotifier.formatSize(wifi.total)))
+        assertTrue(details.contains(UsageStatusNotifier.formatSize(mobile.total)))
         assertTrue(details.contains(context.getString(R.string.usage_status_hours_minutes, 1, 5)))
         assertTrue(details.contains(context.getString(R.string.usage_status_battery_percent, 82)))
 

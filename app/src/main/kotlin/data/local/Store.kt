@@ -33,6 +33,7 @@ import domain.model.NotificationRule
 import domain.model.Priority
 import domain.model.ScreenshotItem
 import domain.model.SleepLog
+import domain.model.SleepSenseRecord
 import domain.model.SmsMoney
 import domain.model.Task
 import domain.model.VaultNote
@@ -93,6 +94,13 @@ class Store(context: Context) {
     var prayers by mutableStateOf<Map<String, Set<String>>>(emptyMap())
         private set
     var sleep by mutableStateOf<List<SleepLog>>(emptyList())
+        private set
+    var sleepSenseActive by mutableStateOf(false)
+    var sleepSenseStartedAt by mutableStateOf(0L)
+    var sleepSenseMovements by mutableStateOf(0)
+    var sleepSenseInterruptions by mutableStateOf(0)
+    var sleepSenseNoisePercent by mutableStateOf(0)
+    var sleepSenseHistory by mutableStateOf<List<SleepSenseRecord>>(emptyList())
         private set
     var learn by mutableStateOf<List<LearnItem>>(emptyList())
         private set
@@ -1546,6 +1554,56 @@ class Store(context: Context) {
         save()
     }
 
+    // ===== استشعار جودة النوم (وضع النوم التلقائي) =====
+
+    fun startSleepSense(startedAt: Long) {
+        sleepSenseActive = true
+        sleepSenseStartedAt = startedAt
+        sleepSenseMovements = 0
+        sleepSenseInterruptions = 0
+        sleepSenseNoisePercent = 0
+        save()
+    }
+
+    fun updateSleepSenseLive(movements: Int, interruptions: Int, noisePercent: Int) {
+        sleepSenseMovements = movements
+        sleepSenseInterruptions = interruptions
+        sleepSenseNoisePercent = noisePercent
+    }
+
+    fun finishSleepSense(endedAt: Long, movements: Int, interruptions: Int, noisePercent: Int): SleepSenseRecord? {
+        val started = sleepSenseStartedAt
+        sleepSenseActive = false
+        sleepSenseStartedAt = 0
+        if (started <= 0L || endedAt <= started) {
+            save()
+            return null
+        }
+        val hours = (endedAt - started) / 3_600_000.0
+        val record = SleepSenseRecord(
+            id = nextId(),
+            startedAt = started,
+            endedAt = endedAt,
+            score = sleepScore(hours, movements, interruptions, noisePercent),
+            movements = movements,
+            interruptions = interruptions,
+            noisePercent = noisePercent
+        )
+        sleepSenseHistory = (listOf(record) + sleepSenseHistory).take(60)
+        if (hours >= 0.5) addSleep(hours)
+        save()
+        return record
+    }
+
+    /** جودة النوم 0-100: عقوبة الحركة/ساعة + المقاطعات + نسبة الضجيج. */
+    private fun sleepScore(hours: Double, movements: Int, interruptions: Int, noisePercent: Int): Int {
+        val safeHours = hours.coerceAtLeast(0.5)
+        val movementPenalty = ((movements / safeHours) * 1.1).toInt().coerceAtMost(35)
+        val interruptionPenalty = (interruptions * 5).coerceAtMost(30)
+        val noisePenalty = (noisePercent * 0.25).toInt().coerceAtMost(20)
+        return (100 - movementPenalty - interruptionPenalty - noisePenalty).coerceIn(5, 100)
+    }
+
     fun addLearn(title: String, target: Int) {
         if (title.isBlank() || target <= 0) return
         learn = learn + LearnItem(nextId(), title.trim(), 0, target, false)
@@ -2001,6 +2059,26 @@ class Store(context: Context) {
                 })
             }
         })
+        root.put("sleepSense", JSONObject().apply {
+            put("active", sleepSenseActive)
+            put("startedAt", sleepSenseStartedAt)
+            put("movements", sleepSenseMovements)
+            put("interruptions", sleepSenseInterruptions)
+            put("noisePercent", sleepSenseNoisePercent)
+        })
+        root.put("sleepSenseHistory", JSONArray().apply {
+            sleepSenseHistory.forEach { t ->
+                put(JSONObject().apply {
+                    put("id", t.id)
+                    put("startedAt", t.startedAt)
+                    put("endedAt", t.endedAt)
+                    put("score", t.score)
+                    put("movements", t.movements)
+                    put("interruptions", t.interruptions)
+                    put("noisePercent", t.noisePercent)
+                })
+            }
+        })
         root.put("learningPlans", JSONArray().apply {
             learningPlans.forEach { put(it.toJson()) }
         })
@@ -2335,6 +2413,23 @@ class Store(context: Context) {
                     id = it.optLong("id"),
                     hours = it.optDouble("hours", 0.0),
                     at = it.optLong("at")
+                )
+            }
+            val sense = root.optJSONObject("sleepSense")
+            sleepSenseActive = sense?.optBoolean("active", false) ?: false
+            sleepSenseStartedAt = sense?.optLong("startedAt", 0L) ?: 0L
+            sleepSenseMovements = sense?.optInt("movements", 0) ?: 0
+            sleepSenseInterruptions = sense?.optInt("interruptions", 0) ?: 0
+            sleepSenseNoisePercent = sense?.optInt("noisePercent", 0) ?: 0
+            sleepSenseHistory = root.optJSONArray("sleepSenseHistory").mapObjects {
+                SleepSenseRecord(
+                    id = it.optLong("id"),
+                    startedAt = it.optLong("startedAt"),
+                    endedAt = it.optLong("endedAt"),
+                    score = it.optInt("score"),
+                    movements = it.optInt("movements"),
+                    interruptions = it.optInt("interruptions"),
+                    noisePercent = it.optInt("noisePercent")
                 )
             }
             learningPlans = root.optJSONArray("learningPlans").mapObjects { it.toLearningPlan() }

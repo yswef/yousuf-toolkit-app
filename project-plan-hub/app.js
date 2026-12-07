@@ -12,7 +12,7 @@ function loadState() {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) { /* تجاهل ملفات تالفة */ }
-  return { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, stateOpen: false, adminNotes: "" };
+  return { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, stateOpen: false, adminNotes: "" };
 }
 function save() { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
 function saveField(k, v) { S[k] = v; save(); }
@@ -45,7 +45,7 @@ function importData(ev) {
   r.readAsText(f);
 }
 function resetData() {
-  S = { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, stateOpen: false, adminNotes: "" };
+  S = { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, stateOpen: false, adminNotes: "" };
   save(); renderAll();
   toast("تمت إعادة التعيين ♻");
 }
@@ -68,6 +68,11 @@ function copyText(text) {
 }
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+/* زر (!) لشرح الحقل: بدل الشرح الطويل المعروض دائماً، ملاحظة تظهر عند الضغط */
+function hintHtml(text, label) {
+  if (!text) return "";
+  return `<span class="hint-wrap"><button class="hint-btn" onclick="this.parentElement.classList.toggle('open')" title="شرح الحقل">!</button><b class="hint-label">${esc(label || "شرح الحقل")}</b><span class="hint-pop">${esc(text)}</span></span>`;
 }
 function debounce(fn, ms) {
   let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); };
@@ -182,8 +187,24 @@ function openDetail(name) {
       <div class="enote">${esc(e.note)}</div>
     </div>`).join("") || `<div class="small">— عناصر تفصيلية متوفرة في ui-map لهذه الوحدة (انظر ملف المصادر).</div>`;
   const steps = (s.testGuide || []).map(t => `<li>${esc(t)}</li>`).join("");
+  // معاينة حية من ui-map مع نقاط ساخنة قابلة للنقر (زي موقع المتجر)
+  const preview = s.html ? `
+    <h3 style="margin-top:0">🖼️ معاينة الواجهة (حية)</h3>
+    <div class="preview-wrap">
+      <div class="phone-frame">
+        <iframe class="preview-frame" sandbox="allow-scripts" srcdoc="${esc(s.html)}"></iframe>
+        <div class="hotspot-layer">
+          ${(s.elements || []).filter(e => e.x != null && e.y != null).map((e, idx) => `
+            <button class="hotspot" style="left:${Number(e.x) || 50}%; top:${Number(e.y) || 50}%"
+              onclick="showElementCard('${esc(name)}', ${idx})" title="${esc(e.name)}">${idx + 1}</button>
+          `).join("")}
+        </div>
+      </div>
+      <div class="el-card" id="el-card"><div class="small muted">اضغط أي نقطة على المعاينة لعرض وظيفة العنصر.</div></div>
+    </div>` : "";
   document.getElementById("detail-body").innerHTML = `
-    <h3 style="margin-top:0">🎯 وظيفة الوجهة</h3>
+    ${preview}
+    <h3 ${s.html ? "" : 'style="margin-top:0"'}>🎯 وظيفة الوجهة</h3>
     <div class="muted">${esc(s.role)}</div>
     ${s.file ? `<div class="small" style="margin-top:6px">الملف: <code style="direction:ltr">${esc(s.file)}</code> — المُستضيف: ${esc(s.host)}</div>` : ""}
     <h3>🔘 العناصر والأزرار ووظائفها</h3>
@@ -201,6 +222,16 @@ function openDetail(name) {
     renderScreens();
   }, 350));
   document.getElementById("detail-modal").classList.add("open");
+}
+function showElementCard(screenName, idx) {
+  const s = [...D.screens, ...D.popups].find(x => x.name === screenName);
+  const e = (s?.elements || [])[idx];
+  const card = document.getElementById("el-card");
+  if (!e || !card) return;
+  card.innerHTML = `
+    <div class="ec-name">${idx + 1}. ${esc(e.name)} <span class="tag">${esc(e.type)}</span></div>
+    <div class="ec-note">${esc(e.note)}</div>
+    ${e.goto ? `<div class="ec-goto">→ ينتقل إلى: <b>${esc(e.goto)}</b></div>` : ""}`;
 }
 function closeDetail() { document.getElementById("detail-modal").classList.remove("open"); }
 
@@ -235,7 +266,7 @@ function renderReqs() {
         </button>
       </div>
       <div class="req-body">
-        <div class="muted">${esc(r.why)}</div>
+        ${hintHtml(r.why, "لماذا هذا مهم؟")}
         <h3>خطوات التنفيذ خطوة بخطوة</h3>
         <ol class="step-list">${steps}</ol>
       </div>
@@ -261,7 +292,7 @@ function renderAsk() {
       return `
       <div class="q-item">
         <div class="qt">${esc(q.text)}</div>
-        ${q.hint ? `<div class="qh">💡 ${esc(q.hint)}</div>` : ""}
+        ${hintHtml(q.hint, "ملاحظة")}
         <textarea class="note" data-q="${q.id}" placeholder="إجابتك…">${esc(v)}</textarea>
       </div>`;
     }).join("")}`).join("");
@@ -280,41 +311,91 @@ function renderAsk() {
 
 /* ================== 5) الأفكار ================== */
 let ideaFilter = "all";
+let showHiddenIdeas = false;
+const IDEA_STATES = [
+  { id: "all", label: "الكل" },
+  { id: "picked", label: "المختارة" },
+  { id: "deferred", label: "المؤجلة" },
+  { id: "hidden", label: "المخفية" },
+];
 function renderIdeaFilters() {
-  const cats = ["all", ...D.ideaCategories];
-  document.getElementById("idea-filters").innerHTML = cats.map(c =>
-    `<button class="f-chip ${c === ideaFilter ? "on" : ""}" onclick="setIdeaFilter('${c}')">${c === "all" ? "الكل" : esc(c)}</button>`
-  ).join("");
+  const chips = [
+    ...IDEA_STATES.map(s => `<button class="f-chip ${s.id === ideaFilter ? "on" : ""}" onclick="setIdeaFilter('${s.id}')">${s.label}</button>`),
+    ...D.ideaCategories.map(c => `<button class="f-chip ${c === ideaFilter ? "on" : ""}" onclick="setIdeaFilter('${esc(c)}')">${esc(c)}</button>`),
+  ];
+  document.getElementById("idea-filters").innerHTML = chips.join("");
 }
 function setIdeaFilter(c) { ideaFilter = c; renderIdeaFilters(); renderIdeas(); }
+function toggleShowHidden() {
+  showHiddenIdeas = !showHiddenIdeas;
+  document.getElementById("toggle-hidden-btn").textContent = showHiddenIdeas ? "🙈 إخفاء المخفي" : "👁 إظهار المخفي";
+  renderIdeas();
+}
 
 function renderIdeas() {
   const q = (document.getElementById("idea-search").value || "").trim().toLowerCase();
+  const states = Object.values(S.ideas);
   const picked = D.ideas.filter(i => S.ideas[i.id]?.done).length;
+  const hidden = D.ideas.filter(i => S.ideas[i.id]?.hidden).length;
+  const deferred = D.ideas.filter(i => S.ideas[i.id]?.deferred).length;
   document.getElementById("ideas-picked").textContent = picked;
+  document.getElementById("ideas-hidden").textContent = hidden;
+  document.getElementById("ideas-deferred").textContent = deferred;
   const items = D.ideas.filter(i => {
-    if (ideaFilter !== "all" && i.cat !== ideaFilter) return false;
+    const st = S.ideas[i.id] || {};
+    if (ideaFilter === "picked" && !st.done) return false;
+    if (ideaFilter === "deferred" && !st.deferred) return false;
+    if (ideaFilter === "hidden" && !st.hidden) return false;
+    if (ideaFilter !== "all" && ideaFilter !== "picked" && ideaFilter !== "deferred" && ideaFilter !== "hidden" && i.cat !== ideaFilter) return false;
+    if (st.hidden && !showHiddenIdeas && ideaFilter !== "hidden") return false;
     if (!q) return true;
-    return (i.text + " " + (S.ideas[i.id]?.note || "")).toLowerCase().includes(q);
+    return (i.text + " " + (i.desc || "") + " " + (S.ideas[i.id]?.note || "")).toLowerCase().includes(q);
   });
   document.getElementById("ideas-shown").textContent = items.length;
   document.getElementById("ideas-list").innerHTML = items.map(i => {
     const st = S.ideas[i.id] || {};
     return `
-    <div class="idea ${st.done ? "checked" : ""} ${st.open ? "note-open" : ""}" id="idea-${i.id}">
+    <div class="idea ${st.done ? "checked" : ""} ${st.deferred ? "deferred" : ""} ${st.hidden ? "is-hidden" : ""} ${st.open ? "note-open" : ""}" id="idea-${i.id}">
       <button class="ic-check" onclick="toggleIdea('${i.id}')">${st.done ? "✓" : ""}</button>
       <div class="ibody">
         <div class="itext">${esc(i.text)}</div>
-        <div class="icat"><span class="tag">${esc(i.cat)}</span><span class="small">${i.id}</span></div>
-        <button class="i-note-btn" onclick="toggleIdeaNote('${i.id}')">✏️ تعديل / ملاحظة</button>
+        <div class="idesc">${esc(i.desc || "")}</div>
+        <div class="icat"><span class="tag">${esc(i.cat)}</span><span class="small">${i.id}</span>${st.deferred ? '<span class="tag gold">مؤجل</span>' : ""}${st.hidden ? '<span class="tag info">مخفي</span>' : ""}</div>
+        <div class="idea-actions">
+          <button class="i-note-btn" onclick="toggleIdeaNote('${i.id}')">✏️ تعديل / ملاحظة</button>
+          <button class="i-note-btn" onclick="deferIdea('${i.id}')">${st.deferred ? "↩️ إرجاع من المؤجل" : "⏸️ تأجيل"}</button>
+          <button class="i-note-btn" onclick="hideIdeaNow('${i.id}')">🙈 إخفاء</button>
+        </div>
         <textarea class="note i-note" placeholder="عدّل الاقتراح أو اكتب كيفية تطبيقه…" oninput="saveIdeaNote('${i.id}', this.value)">${esc(st.note || "")}</textarea>
       </div>
     </div>`;
   }).join("") || `<div class="card muted">لا نتائج.</div>`;
 }
 function toggleIdea(id) {
-  S.ideas[id] = { ...(S.ideas[id] || {}), done: !(S.ideas[id]?.done) };
+  const nowDone = !(S.ideas[id]?.done);
+  S.ideas[id] = { ...(S.ideas[id] || {}), done: nowDone };
   save(); renderIdeas();
+  if (nowDone) {
+    // الفكرة المختارة تختفي تلقائياً بعد 5 ثوانٍ (قابلة للإظهار من «إظهار المخفي»)
+    clearTimeout(window._ideaHideTimers?.[id]);
+    window._ideaHideTimers = window._ideaHideTimers || {};
+    window._ideaHideTimers[id] = setTimeout(() => {
+      if (S.ideas[id]?.done) {
+        S.ideas[id].hidden = true;
+        save(); renderIdeas();
+        toast("اختفت الفكرة بعد 5 ثوانٍ — أظهرها من «إظهار المخفي» عند الحاجة");
+      }
+    }, 5000);
+  }
+}
+function deferIdea(id) {
+  S.ideas[id] = { ...(S.ideas[id] || {}), deferred: !(S.ideas[id]?.deferred) };
+  save(); renderIdeas();
+}
+function hideIdeaNow(id) {
+  S.ideas[id] = { ...(S.ideas[id] || {}), hidden: true };
+  save(); renderIdeas();
+  toast("أُخفيت الفكرة — من زر «إظهار المخفي» يمكنك استعادتها");
 }
 function toggleIdeaNote(id) {
   const st = S.ideas[id] = { ...(S.ideas[id] || {}), open: !(S.ideas[id]?.open) };
@@ -356,6 +437,22 @@ function generateMaster() {
     });
   } else {
     L.push("- (لم تُختر اقتراحات بعد — راجع صفحة بنك الأفكار)");
+  }
+  const deferredIdeas = D.ideas.filter(i => S.ideas[i.id]?.deferred);
+  if (deferredIdeas.length) {
+    L.push("");
+    L.push("### اقتراحات مؤجلة (أعد النظر فيها لاحقاً):");
+    deferredIdeas.forEach(i => L.push(`- [${i.cat}] ${i.text}`));
+  }
+  const appNotes = Object.entries(S.apps || {}).filter(([, v]) => (v?.experience || v?.comparison || "").trim());
+  if (appNotes.length) {
+    L.push("");
+    L.push("### ملاحظاتي على التطبيقات المرجعية:");
+    appNotes.forEach(([id, v]) => {
+      const a = D.apps.find(x => x.id === id);
+      if (v.experience?.trim()) L.push(`- ${a ? a.name : id} — تجربتي: ${v.experience.trim()}`);
+      if (v.comparison?.trim()) L.push(`- ${a ? a.name : id} — مقارنتي بنا: ${v.comparison.trim()}`);
+    });
   }
   L.push("");
   L.push("## ثانياً: ملاحظاتي على الواجهات (مُلزمة للتنفيذ)");
@@ -491,10 +588,86 @@ function generateAdmin() {
   toast("تم توليد برومتي التحديث 🛠️");
 }
 
+/* ================== 8) المتجر: الثيمات الـ15 ================== */
+function renderThemes() {
+  const card = (t) => `
+    <div class="theme-card ${t.premium ? "premium" : ""}" onclick="openThemeDetail('${t.id}')">
+      <div class="theme-swatch" style="background:linear-gradient(135deg, ${t.colors[0]}, ${t.colors[1]} 55%, ${t.colors[2]})">
+        <span class="theme-badge ${t.premium ? "gold" : ""}">${t.premium ? "مميز · عند التفعيل" : "مجاني"}</span>
+      </div>
+      <div class="theme-meta">
+        <b>${esc(t.name)}</b>
+        <div class="small">${esc(t.desc)}</div>
+        <div class="small muted">أسلوب العرض: ${esc(t.style)}</div>
+      </div>
+    </div>`;
+  document.getElementById("themes-list").innerHTML = `
+    <div class="q-group-title">المجانية (عادية) — 5</div>
+    <div class="theme-grid">${D.themes.filter(t => !t.premium).map(card).join("")}</div>
+    <div class="q-group-title">المميزة — 10 ثيمات بأساليب أنمي شهيرة (عند التفعيل)</div>
+    <div class="theme-grid">${D.themes.filter(t => t.premium).map(card).join("")}</div>`;
+}
+function openThemeDetail(id) {
+  const t = D.themes.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById("detail-title").innerHTML = `🎨 ${esc(t.name)} <span class="tag ${t.premium ? "gold" : ""}">${t.premium ? "مميز" : "مجاني"}</span>`;
+  document.getElementById("detail-body").innerHTML = `
+    <div class="theme-swatch big" style="background:linear-gradient(135deg, ${t.colors[0]}, ${t.colors[1]} 55%, ${t.colors[2]})"></div>
+    <h3>${esc(t.desc)}</h3>
+    <div class="muted">كل ثيم يغيّر كامل واجهة التطبيق (ألوان Material مُشتقة من الثيم) + تدرّج بأسلوب مختلف (${esc(t.style)}). الألوان: <code style="direction:ltr">${t.colors.join(" / ")}</code></div>
+    ${t.premium ? '<div class="muted" style="margin-top:8px">يُفعَّل هذا الثيم عند تفعيل النسخة المتقدمة (ترخيص) من قائمة الإعدادات.</div>' : '<div class="muted" style="margin-top:8px">متاح مباشرة لجميع المستخدمين.</div>'}
+    <h3>📱 في التطبيق</h3>
+    <div class="muted">صفحة الثيمات داخل التطبيق: الإعدادات → المظهر (15 بطاقة بنفس هذا العرض: تدرّج + اسم + وصف + شارة). كما يظهر في واجهة المتجر (ui-store).</div>`;
+  document.getElementById("detail-modal").classList.add("open");
+}
+function openStore() {
+  window.open("store.html", "_blank");
+}
+
+/* ================== 9) التطبيقات المرجعية ================== */
+function renderApps() {
+  document.getElementById("apps-list").innerHTML = D.apps.map(a => {
+    const st = S.apps[a.id] || {};
+    return `
+    <div class="req open" id="app-${a.id}">
+      <div class="req-head">
+        <div class="req-title" style="cursor:default">
+          <span class="tag info">${esc(a.kind)}</span> <b>${esc(a.name)}</b>
+        </div>
+      </div>
+      <div class="req-body">
+        <div class="muted"><b>الأفكار المأخوذة منه:</b> ${esc(a.ideas)}</div>
+        <div style="margin-top:8px">${hintHtml(a.why, "لماذا هو مرجعنا؟")}</div>
+        <div class="idea-actions" style="margin-top:10px">
+          <button class="i-note-btn" onclick="toggleAppNote('${a.id}')">📝 إضافة ملاحظة</button>
+        </div>
+        ${st.open ? `
+          <div class="q-item" style="margin-top:8px">
+            <div class="qt">تجربتي للبرنامج</div>
+            <textarea class="note" placeholder="ما تجربتك الفعلية مع هذا التطبيق؟…" oninput="saveAppField('${a.id}','experience',this.value)">${esc(st.experience || "")}</textarea>
+          </div>
+          <div class="q-item">
+            <div class="qt">مقارنتي بالتطبيق الخاص بنا</div>
+            <textarea class="note" placeholder="أين نتفوق؟ وما الذي نأخذه منه؟ وما الفجوة؟…" oninput="saveAppField('${a.id}','comparison',this.value)">${esc(st.comparison || "")}</textarea>
+          </div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+function toggleAppNote(id) {
+  S.apps[id] = { ...(S.apps[id] || {}), open: !(S.apps[id]?.open) };
+  save(); renderApps();
+}
+const saveAppField = debounce((id, field, v) => {
+  S.apps[id] = { ...(S.apps[id] || {}), [field]: v }; save();
+}, 350);
+
 /* ================== التشغيل ================== */
 function renderAll() {
   renderEval();
   renderScreenFilters(); renderScreens();
+  renderThemes();
+  renderApps();
   renderReqFilters(); renderReqs();
   renderAsk();
   renderIdeaFilters(); renderIdeas();

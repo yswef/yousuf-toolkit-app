@@ -16,6 +16,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -31,12 +32,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
 import core.design.FormDialog
 import core.design.ScreenScaffold
+import core.sleep.SleepSenseService
 import data.local.LocalStore
 import domain.model.SleepLog
 import java.time.Instant
@@ -76,6 +79,9 @@ fun SleepScreen(onBack: () -> Unit) {
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            item {
+                SleepSenseCard()
+            }
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -125,6 +131,106 @@ fun SleepScreen(onBack: () -> Unit) {
             onAdd = { hours -> store.addSleep(hours) }
         )
     }
+}
+
+/** بطاقة وضع النوم: بدء/إنهاء الاستشعار، عرض التقرير الأخير وسجل الجلسات. */
+@Composable
+private fun SleepSenseCard() {
+    val store = LocalStore.current
+    val context = LocalContext.current
+    val active = store.sleepSenseActive
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(stringResource(R.string.sleep_sense_card_title), style = MaterialTheme.typography.titleMedium)
+            if (active) {
+                Text(
+                    stringResource(
+                        R.string.sleep_sense_active,
+                        store.sleepSenseMovements,
+                        store.sleepSenseInterruptions
+                    ),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            } else {
+                Text(
+                    stringResource(R.string.sleep_sense_card_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Button(
+                onClick = {
+                    if (active) SleepSenseService.stop(context) else SleepSenseService.start(context)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(if (active) R.string.sleep_sense_end else R.string.sleep_sense_start))
+            }
+        }
+    }
+
+    val last = store.sleepSenseHistory.firstOrNull()
+    if (last != null) {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.sleep_sense_report_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.sleep_sense_score, last.score) + " — " + stringResource(qualityLabel(last.score)),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    stringResource(
+                        R.string.sleep_sense_detail,
+                        hoursText(last.hours),
+                        last.movements,
+                        last.interruptions,
+                        last.noisePercent
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+
+    val history = store.sleepSenseHistory.drop(1).take(6)
+    if (history.isNotEmpty()) {
+        Text(
+            stringResource(R.string.sleep_sense_history),
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+        history.forEach { record ->
+            Card(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.sleep_sense_score, record.score) + " — " + stringResource(qualityLabel(record.score)),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Text(
+                            dateText(record.startedAt),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(hoursText(record.hours), style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun qualityLabel(score: Int): Int = when {
+    score >= 80 -> R.string.sleep_sense_quality_excellent
+    score >= 60 -> R.string.sleep_sense_quality_good
+    score >= 40 -> R.string.sleep_sense_quality_fair
+    else -> R.string.sleep_sense_quality_poor
 }
 
 @Composable
