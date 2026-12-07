@@ -12,7 +12,7 @@ function loadState() {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) { /* تجاهل ملفات تالفة */ }
-  return { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, stateOpen: false, adminNotes: "" };
+  return { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, askNotes: [], stateOpen: false, adminNotes: "" };
 }
 function save() { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
 function saveField(k, v) { S[k] = v; save(); }
@@ -45,7 +45,7 @@ function importData(ev) {
   r.readAsText(f);
 }
 function resetData() {
-  S = { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, stateOpen: false, adminNotes: "" };
+  S = { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, askNotes: [], stateOpen: false, adminNotes: "" };
   save(); renderAll();
   toast("تمت إعادة التعيين ♻");
 }
@@ -280,6 +280,40 @@ function toggleReq(id, ev) {
 }
 
 /* ================== 4) الاستكشاف ================== */
+/* ملاحظاتي قبل الأسئلة — قسم مستقل فوق الأسئلة، تُدمج في البرومت قبل الإجابات */
+function renderAskNotes() {
+  const box = document.getElementById("ask-notes");
+  if (!box) return;
+  if (!Array.isArray(S.askNotes)) S.askNotes = [];
+  if (S.askNotes.length === 0) S.askNotes = [""];
+  box.innerHTML = S.askNotes.map((n, i) => `
+    <div class="q-item" style="margin-bottom:8px">
+      <div class="qt" style="display:flex; justify-content:space-between; align-items:center">
+        <span>ملاحظة ${i + 1}</span>
+        <button class="i-note-btn" onclick="removeAskNote(${i})">🗑 حذف</button>
+      </div>
+      <textarea class="note" placeholder="اكتب ملاحظتك هنا… تُحفظ تلقائياً" oninput="saveAskNote(${i}, this.value)">${esc(n || "")}</textarea>
+    </div>`).join("");
+}
+function addAskNote() {
+  if (!Array.isArray(S.askNotes)) S.askNotes = [];
+  S.askNotes.push("");
+  save(); renderAskNotes();
+}
+function removeAskNote(i) {
+  if (!Array.isArray(S.askNotes)) return;
+  S.askNotes.splice(i, 1);
+  save(); renderAskNotes();
+}
+// حفظ بمؤقّت مستقل لكل ملاحظة (debounce مشترك كان يُسقط التحرير السريع من ملاحظتين)
+const askNoteTimers = {};
+function saveAskNote(i, v) {
+  if (!Array.isArray(S.askNotes)) S.askNotes = [];
+  S.askNotes[i] = v;
+  clearTimeout(askNoteTimers[i]);
+  askNoteTimers[i] = setTimeout(save, 350);
+}
+
 function renderAsk() {
   const groups = {};
   D.questions.forEach(q => { (groups[q.group] = groups[q.group] || []).push(q); });
@@ -401,9 +435,13 @@ function toggleIdeaNote(id) {
   const st = S.ideas[id] = { ...(S.ideas[id] || {}), open: !(S.ideas[id]?.open) };
   save(); renderIdeas();
 }
-const saveIdeaNote = debounce((id, v) => {
-  S.ideas[id] = { ...(S.ideas[id] || {}), note: v }; save();
-}, 350);
+// حفظ بمؤقّت مستقل لكل فكرة (يمنع فقد التحرير السريع بين بطاقتين)
+const ideaNoteTimers = {};
+function saveIdeaNote(id, v) {
+  S.ideas[id] = { ...(S.ideas[id] || {}), note: v };
+  clearTimeout(ideaNoteTimers[id]);
+  ideaNoteTimers[id] = setTimeout(save, 350);
+}
 
 /* ================== 6) الإعدادات والبرومت الشامل ================== */
 function toggleState() {
@@ -463,6 +501,14 @@ function generateMaster() {
   }
   L.push("");
   L.push("## ثالثاً: سياقي الشخصي (من صفحة الاستكشاف)");
+  const preNotes = (S.askNotes || []).filter(v => v && v.trim());
+  if (preNotes.length) {
+    L.push("");
+    L.push("### ملاحظاتي قبل الأسئلة (صيغتها أصلية وسابقة للإجابات — التزم بها):");
+    preNotes.forEach((n, i) => L.push(`${i + 1}. ${n.trim()}`));
+  }
+  L.push("");
+  L.push("### الإجابات:");
   answers.forEach(([id, v]) => {
     const q = D.questions.find(x => x.id === id);
     L.push(`- ${q ? q.text : id}\n  → ${v.trim()}`);
@@ -621,7 +667,7 @@ function openThemeDetail(id) {
   document.getElementById("detail-modal").classList.add("open");
 }
 function openStore() {
-  window.open("store.html", "_blank");
+  window.open("../ui-store/index.html", "_blank");
 }
 
 /* ================== 9) التطبيقات المرجعية ================== */
@@ -658,9 +704,13 @@ function toggleAppNote(id) {
   S.apps[id] = { ...(S.apps[id] || {}), open: !(S.apps[id]?.open) };
   save(); renderApps();
 }
-const saveAppField = debounce((id, field, v) => {
-  S.apps[id] = { ...(S.apps[id] || {}), [field]: v }; save();
-}, 350);
+// حفظ بمؤقّت مستقل لكل حقل (تجربتي/مقارنتي)
+const appFieldTimers = {};
+function saveAppField(id, field, v) {
+  S.apps[id] = { ...(S.apps[id] || {}), [field]: v };
+  clearTimeout(appFieldTimers[id + "|" + field]);
+  appFieldTimers[id + "|" + field] = setTimeout(save, 350);
+}
 
 /* ================== التشغيل ================== */
 function renderAll() {
@@ -669,6 +719,7 @@ function renderAll() {
   renderThemes();
   renderApps();
   renderReqFilters(); renderReqs();
+  renderAskNotes();
   renderAsk();
   renderIdeaFilters(); renderIdeas();
   renderToggle();
