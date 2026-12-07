@@ -1,5 +1,6 @@
 {
-  "local": { "apiBaseUrl": "" },
-  "staging": { "apiBaseUrl": "" },
-  "production": { "apiBaseUrl": "" }
+  "_note": "appToken: مفتاح ربط التطبيق من اللوحة الأم (لوحة تحكم التطبيق > الإعدادات > توليد توكن API). اتركه فارغاً لخادم التطبيق المستقل.",
+  "local": { "apiBaseUrl": "", "appToken": "" },
+  "staging": { "apiBaseUrl": "", "appToken": "" },
+  "production": { "apiBaseUrl": "", "appToken": "" }
 }

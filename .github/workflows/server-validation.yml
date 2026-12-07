@@ -1,0 +1,116 @@
+# Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
+name: Server and panel validation
+on:
+  push:
+    branches: ['arena/**', 'dev']
+  pull_request:
+    branches: [dev, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: toolkit_test
+          MYSQL_USER: toolkit
+          MYSQL_PASSWORD: toolkit-password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, zip, opcache
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lint PHP and check security helpers
+        run: |
+          set -euo pipefail
+          find server -name '*.php' -print0 | xargs -0 -n1 php -l
+          php server/tests/panel_security_test.php
+          python3 -m py_compile server/tests/panel_integration_test.py
+      - name: Apply migrations and verify idempotent currency migration
+        env:
+          MYSQL_PWD: toolkit-password
+        run: |
+          set -euo pipefail
+          for migration in server/migrations/*.sql; do
+            mysql -h 127.0.0.1 -u toolkit toolkit_test < "$migration"
+          done
+          mysql -h 127.0.0.1 -u toolkit toolkit_test < server/migrations/008_money_currencies.sql
+      - name: Start isolated PHP server and run MySQL integration checks
+        env:
+          PANEL_TEST_ADMIN: 'integration-admin-token-with-32-characters'
+          PANEL_TEST_BASE: 'http://127.0.0.1:8090'
+          PANEL_TEST_CONFIG: '/tmp/panel-integration/config/config.php'
+          MYSQL_PWD: toolkit-password
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/panel-integration
+          cp -a server /tmp/panel-integration
+          cat > "$PANEL_TEST_CONFIG" <<'PHP'
+          <?php
+          return [
+            'base_url' => 'http://127.0.0.1:8090',
+            'admin_token' => 'integration-admin-token-with-32-characters',
+            'db' => ['host' => '127.0.0.1', 'name' => 'toolkit_test', 'user' => 'toolkit', 'pass' => 'toolkit-password'],
+          ];
+          PHP
+          # Force OPcache to keep stale scripts unless the config loader invalidates them.
+          php -r 'if (!function_exists("opcache_invalidate")) exit(1);'
+          php -d opcache.enable_cli=1 -d opcache.validate_timestamps=0 -d opcache.file_update_protection=0 -d post_max_size=24M -S 127.0.0.1:8090 -t /tmp/panel-integration/public > /tmp/panel-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/panel-server.log' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS "$PANEL_TEST_BASE/" >/dev/null; then break; fi
+            sleep 1
+          done
+          set +e
+          python3 -u server/tests/panel_integration_test.py 2>&1 | tee /tmp/panel-integration.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            tail -n 35 /tmp/panel-integration.log | while IFS= read -r line; do echo "::error::$line"; done
+            tail -n 35 /tmp/panel-server.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$status"
+          fi
+      - name: Test packaged panel preview in Chromium
+        run: |
+          set -euo pipefail
+          python3 server/tools/build_panel_data.py
+          python3 server/tools/build_mother_panel_zip.py
+          git diff --exit-code -- server/public/panel/data server/public/panel/assets docs/mother-panel/y-dimensions-mother-panel.zip
+          rm -rf /tmp/panel-package /tmp/panel-browser
+          mkdir -p /tmp/panel-package /tmp/panel-browser
+          unzip -q docs/mother-panel/y-dimensions-mother-panel.zip -d /tmp/panel-package
+          test -f /tmp/panel-package/public/.htaccess
+          test -f /tmp/panel-package/public/panel/index.php
+          test -f /tmp/panel-package/migrations/008_money_currencies.sql
+          (cd /tmp/panel-browser && npm install --no-save playwright-core@1.57.0)
+          YD_PANEL_PREVIEW=1 php -S 127.0.0.1:8091 -t /tmp/panel-package/public > /tmp/panel-preview.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/panel-preview.log' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS 'http://127.0.0.1:8091/panel/' >/dev/null; then break; fi
+            sleep 1
+          done
+          set +e
+          NODE_PATH=/tmp/panel-browser/node_modules CHROME_BIN=$(command -v google-chrome) PANEL_URL='http://127.0.0.1:8091/panel/' node server/tests/panel_browser_test.cjs 2>&1 | tee /tmp/panel-browser.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            tail -n 35 /tmp/panel-browser.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit "$status"
+          fi
+# Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

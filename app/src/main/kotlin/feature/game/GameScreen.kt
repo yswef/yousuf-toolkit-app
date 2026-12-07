@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,6 +36,7 @@ import core.design.FormDialog
 import core.design.InfoCard
 import data.local.LocalStore
 import core.design.ScreenScaffold
+import core.design.rememberMentorVoice
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -42,9 +44,12 @@ import java.time.ZoneId
 @Composable
 fun GameScreen(onBack: () -> Unit) {
     val store = LocalStore.current
+    val playRank = rememberMentorVoice(R.raw.nour_rank)
     var adding by remember { mutableStateOf(false) }
     var title by remember { mutableStateOf("") }
     var target by remember { mutableStateOf("21") }
+    val weeklyTitle = stringResource(R.string.game_weekly)
+    val monthlyTitle = stringResource(R.string.game_monthly)
 
     ScreenScaffold(
         title = stringResource(R.string.feature_game),
@@ -95,6 +100,67 @@ fun GameScreen(onBack: () -> Unit) {
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            stringResource(R.string.rank_congrats_title),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                        Text(
+                            stringResource(R.string.rank_congrats_body, rankLabel(store.rankKey)),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                    IconButton(onClick = playRank) {
+                        Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.mentor_voice_play))
+                    }
+                }
+            }
+
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.55f)
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(stringResource(R.string.game_magic), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.game_shields, store.shields), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.game_shield_hint), style = MaterialTheme.typography.bodySmall)
+                    OutlinedButton(onClick = { store.buyShield() }) {
+                        Text(stringResource(R.string.game_shield_buy, store.config.shieldCost))
+                    }
+                    if (store.frozenDay == store.today) {
+                        Text(stringResource(R.string.game_freeze_done))
+                    } else {
+                        OutlinedButton(onClick = { store.freezeToday() }) {
+                            Text(stringResource(R.string.game_freeze) + " · " + stringResource(R.string.game_freeze_cost, store.config.freezeCost))
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { store.addCampaign(weeklyTitle, store.config.weeklyRaidTarget) }) {
+                            Text(stringResource(R.string.game_weekly))
+                        }
+                        OutlinedButton(onClick = { store.addCampaign(monthlyTitle, store.config.monthlyChallengeTarget) }) {
+                            Text(stringResource(R.string.game_monthly))
+                        }
+                    }
+                    Text(stringResource(R.string.game_medals), style = MaterialTheme.typography.titleSmall)
+                    Text(stringResource(R.string.game_medal_rank, rankLabel(store.rankKey)))
+                    Text(stringResource(R.string.game_medal_campaign) + ": " + if (store.campaigns.any { it.done }) stringResource(R.string.game_unlocked) else stringResource(R.string.game_no_medal))
+                    Text(stringResource(R.string.game_medal_streak) + ": " + if (store.level >= 5) stringResource(R.string.game_unlocked) else stringResource(R.string.game_no_medal))
                 }
             }
 
@@ -201,6 +267,7 @@ private fun checkedToday(at: Long): Boolean =
 private fun rankLabel(key: String): String = when (key) {
     "apprentice" -> stringResource(R.string.rank_apprentice)
     "knight" -> stringResource(R.string.rank_knight)
+    "lieutenant" -> stringResource(R.string.rank_lieutenant)
     "captain" -> stringResource(R.string.rank_captain)
     "mage" -> stringResource(R.string.rank_mage)
     "sage" -> stringResource(R.string.rank_sage)

@@ -24,6 +24,10 @@
     "latestReleaseUrl": "https://api.github.com/repos/yswef/yousuf-toolkit-app/releases/latest"
   },
   "game": {
+    "shieldCost": 50,
+    "freezeCost": 30,
+    "weeklyRaidTarget": 7,
+    "monthlyChallengeTarget": 30,
     "ranks": [
       {
         "key": "novice",
@@ -36,6 +40,10 @@
       {
         "key": "knight",
         "level": 5
+      },
+      {
+        "key": "lieutenant",
+        "level": 7
       },
       {
         "key": "captain",
@@ -54,5 +62,10 @@
         "level": 20
       }
     ]
-  }
+  },
+  "developer": {
+    "name": "يوسف الحمزي",
+    "email": "yswefalhmzy@gmail.com"
+  },
+  "sister_apps": []
 }

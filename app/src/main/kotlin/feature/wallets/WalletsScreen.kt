@@ -1,5 +1,6 @@
 package feature.wallets
 
+import core.design.EmptyIllustration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -36,7 +38,8 @@ import core.design.InfoCard
 import data.local.LocalStore
 import core.design.ScreenScaffold
 import domain.model.Wallet
-import java.util.Locale
+import domain.model.currencyAmount
+import domain.model.currencyName
 
 @Composable
 fun WalletsScreen(onBack: () -> Unit) {
@@ -45,6 +48,7 @@ fun WalletsScreen(onBack: () -> Unit) {
     var showNew by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var initial by remember { mutableStateOf("") }
+    var currency by remember { mutableStateOf("YER") }
     var target by remember { mutableStateOf<Wallet?>(null) }
     var withdraw by remember { mutableStateOf(false) }
     var amount by remember { mutableStateOf("") }
@@ -66,11 +70,7 @@ fun WalletsScreen(onBack: () -> Unit) {
         ) {
             InfoCard(text = stringResource(R.string.wallets_desc))
             if (store.wallets.isEmpty()) {
-                Text(
-                    stringResource(R.string.wallet_empty),
-                    modifier = Modifier.padding(16.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                EmptyIllustration(R.drawable.empty_wallets, stringResource(R.string.wallet_empty))
             }
             store.wallets.forEach { wallet ->
                 Surface(
@@ -87,15 +87,17 @@ fun WalletsScreen(onBack: () -> Unit) {
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.weight(1f)
                             )
-                            IconButton(onClick = { store.deleteWallet(wallet.id) }) {
-                                Icon(
-                                    Icons.Filled.Delete,
-                                    contentDescription = stringResource(R.string.common_delete)
-                                )
+                            if (!store.isDefaultWallet(wallet)) {
+                                IconButton(onClick = { store.deleteWallet(wallet.id) }) {
+                                    Icon(
+                                        Icons.Filled.Delete,
+                                        contentDescription = stringResource(R.string.common_delete)
+                                    )
+                                }
                             }
                         }
                         Text(
-                            String.format(Locale.getDefault(), "%.2f", wallet.balance),
+                            currencyAmount(wallet.balance, wallet.currency),
                             style = MaterialTheme.typography.headlineSmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -129,9 +131,10 @@ fun WalletsScreen(onBack: () -> Unit) {
             confirm = stringResource(R.string.common_save),
             onDismiss = { showNew = false },
             onConfirm = {
-                store.addWallet(name, initial.toDoubleOrNull() ?: 0.0)
+                store.addWallet(name, initial.toDoubleOrNull() ?: 0.0, currency)
                 name = ""
                 initial = ""
+                currency = "YER"
                 showNew = false
             },
             valid = name.isNotBlank() && (initial.isBlank() || initial.toDoubleOrNull() != null)
@@ -148,6 +151,12 @@ fun WalletsScreen(onBack: () -> Unit) {
                 label = { Text(stringResource(R.string.wallet_initial)) },
                 singleLine = true
             )
+            Text(stringResource(R.string.money_currency))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("YER", "SAR").forEach { code ->
+                    FilterChip(selected = currency == code, onClick = { currency = code }, label = { Text(currencyName(code)) })
+                }
+            }
         }
     }
 

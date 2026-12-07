@@ -1,3 +1,4 @@
+// توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
@@ -11,8 +12,8 @@ android {
         applicationId = "com.yousuf.toolkit"
         minSdk = 34
         targetSdk = 36
-        versionCode = 9
-        versionName = "0.9.0"
+        versionCode = 34
+        versionName = "0.25.8"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -27,18 +28,29 @@ android {
             }
         }
         create("test") {
-            storeFile = rootProject.file("ci/test-signing.p12")
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-            storeType = "PKCS12"
+            val path = System.getenv("KEYSTORE_PATH")
+            if (!path.isNullOrBlank()) {
+                storeFile = file(path)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            } else {
+                storeFile = rootProject.file("ci/test-signing.p12")
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+                storeType = "PKCS12"
+            }
         }
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
     }
 
     buildTypes {
         release {
-            val hasKey = !System.getenv("KEYSTORE_PATH").isNullOrBlank()
-            signingConfig = if (hasKey) signingConfigs.getByName("release") else signingConfigs.getByName("test")
+            signingConfig = signingConfigs.getByName("test")
             isMinifyEnabled = false
         }
         create("qa") {
@@ -60,6 +72,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
@@ -85,7 +98,11 @@ dependencies {
     implementation(libs.navigation.compose)
 
     testImplementation(libs.junit)
+    // JVM unit tests run against the android.jar stubs, where org.json throws
+    // "not mocked"; the real parser keeps package/JSON tests meaningful.
+    testImplementation(libs.org.json)
     androidTestImplementation(libs.androidx.junit)
+    androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
     debugImplementation(libs.compose.ui.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
@@ -94,3 +111,4 @@ dependencies {
 tasks.register("assembleTester") {
     dependsOn("assembleQa")
 }
+// توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

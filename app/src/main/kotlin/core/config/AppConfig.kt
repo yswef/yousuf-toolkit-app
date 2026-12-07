@@ -1,8 +1,12 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package core.config
 
 import android.content.Context
 import android.util.Log
+import java.io.File
 import org.json.JSONObject
+
+data class SisterApp(val name: String, val url: String, val icon: String = "")
 
 data class AppConfig(
     val energyMax: Int,
@@ -20,11 +24,25 @@ data class AppConfig(
     val sleepGoal: Int,
     val apiBase: String,
     val latestReleaseUrl: String,
-    val ranks: List<Pair<String, Int>> = emptyList()
+    val shieldCost: Int = 50,
+    val freezeCost: Int = 30,
+    val weeklyRaidTarget: Int = 7,
+    val monthlyChallengeTarget: Int = 30,
+    val ranks: List<Pair<String, Int>> = emptyList(),
+    val developerName: String = "",
+    val developerEmail: String = "",
+    val sisterApps: List<SisterApp> = emptyList(),
+    val appToken: String = ""
 ) {
     companion object {
+        private fun assetText(context: Context, name: String): String {
+            val updated = File(context.filesDir, "content/$name")
+            if (updated.isFile && updated.length() > 0) return updated.bufferedReader().use { it.readText() }
+            return context.assets.open(name).bufferedReader().use { it.readText() }
+        }
+
         fun load(context: Context): AppConfig = try {
-            val text = context.assets.open("app.json").bufferedReader().use { it.readText() }
+            val text = assetText(context, "app.json")
             val root = JSONObject(text)
             val energy = root.getJSONObject("energy")
             val points = root.getJSONObject("points")
@@ -41,8 +59,18 @@ data class AppConfig(
                     if (key.isNotBlank()) ranks.add(key to item.optInt("level", 1))
                 }
             }
+            val developer = root.optJSONObject("developer")
+            val sisterArray = root.optJSONArray("sister_apps")
+            val sisters = ArrayList<SisterApp>()
+            if (sisterArray != null) {
+                for (i in 0 until sisterArray.length()) {
+                    val item = sisterArray.optJSONObject(i) ?: continue
+                    val name = item.optString("name")
+                    if (name.isNotBlank()) sisters.add(SisterApp(name, item.optString("url"), item.optString("icon", "")))
+                }
+            }
             val env = runCatching {
-                JSONObject(context.assets.open("environments.json").bufferedReader().use { it.readText() })
+                JSONObject(assetText(context, "environments.json"))
             }.getOrNull() ?: JSONObject()
             AppConfig(
                 energyMax = energy.getInt("max"),
@@ -60,7 +88,15 @@ data class AppConfig(
                 sleepGoal = daily.optInt("sleepGoalHours", 0),
                 apiBase = env.optString("apiBaseUrl", ""),
                 latestReleaseUrl = updater.optString("latestReleaseUrl", ""),
-                ranks = ranks.sortedBy { it.second }
+                shieldCost = game.optInt("shieldCost", 50),
+                freezeCost = game.optInt("freezeCost", 30),
+                weeklyRaidTarget = game.optInt("weeklyRaidTarget", 7),
+                monthlyChallengeTarget = game.optInt("monthlyChallengeTarget", 30),
+                ranks = ranks.sortedBy { it.second },
+                developerName = developer?.optString("name", "") ?: "",
+                developerEmail = developer?.optString("email", "") ?: "",
+                sisterApps = sisters,
+                appToken = env.optString("appToken", "").trim()
             )
         } catch (t: Throwable) {
             Log.e("AppConfig", "Failed to load app.json", t)
@@ -68,3 +104,5 @@ data class AppConfig(
         }
     }
 }
+
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

@@ -1,30 +1,56 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package data.local
 
 import android.content.Context
+import android.util.Base64
 import android.util.Log
+import android.util.Patterns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import core.config.AppConfig
+import core.net.Api
 import core.security.VaultCrypto
+import domain.model.AccountDevice
+import domain.model.AccountDraft
+import domain.model.AccountItem
+import domain.model.AccountRelation
 import domain.model.Book
 import domain.model.Campaign
+import domain.model.Debt
+import domain.model.ExtraRecord
+import domain.model.Habit
 import domain.model.JournalEntry
+import domain.model.LinkedNote
 import domain.model.LearnItem
+import domain.model.LearningLesson
+import domain.model.LearningPlan
+import domain.model.LearningPlanDraft
 import domain.model.Ledger
 import domain.model.NotifEntry
+import domain.model.NotificationRule
 import domain.model.Priority
+import domain.model.ScreenshotItem
 import domain.model.SleepLog
+import domain.model.SleepSenseRecord
 import domain.model.SmsMoney
 import domain.model.Task
 import domain.model.VaultNote
 import domain.model.Wallet
 import domain.model.Workout
+import domain.model.UsageLimitRule
 import domain.model.prayerKeys
 import org.json.JSONArray
 import org.json.JSONObject
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 import java.io.File
+import java.io.FileOutputStream
+import java.security.SecureRandom
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -37,6 +63,10 @@ class Store(context: Context) {
     val config = AppConfig.load(context)
 
     private val file = File(context.applicationContext.filesDir, "state.json")
+    private val accountsFile = File(context.applicationContext.filesDir, "accounts.json")
+    // This notification describes the device, not an account. Keep its opt-in
+    // independently of account switches, logout, and imported account backups.
+    private val devicePreferences = context.applicationContext.getSharedPreferences("device_settings", Context.MODE_PRIVATE)
     private val io = Executors.newSingleThreadExecutor()
     private var seq = 1L
     private var energyDay = LocalDate.now().toString()
@@ -53,6 +83,8 @@ class Store(context: Context) {
         private set
     var ledger by mutableStateOf<List<Ledger>>(emptyList())
         private set
+    var debts by mutableStateOf<List<Debt>>(emptyList())
+        private set
     var workouts by mutableStateOf<List<Workout>>(emptyList())
         private set
     var journal by mutableStateOf<List<JournalEntry>>(emptyList())
@@ -63,7 +95,16 @@ class Store(context: Context) {
         private set
     var sleep by mutableStateOf<List<SleepLog>>(emptyList())
         private set
+    var sleepSenseActive by mutableStateOf(false)
+    var sleepSenseStartedAt by mutableStateOf(0L)
+    var sleepSenseMovements by mutableStateOf(0)
+    var sleepSenseInterruptions by mutableStateOf(0)
+    var sleepSenseNoisePercent by mutableStateOf(0)
+    var sleepSenseHistory by mutableStateOf<List<SleepSenseRecord>>(emptyList())
+        private set
     var learn by mutableStateOf<List<LearnItem>>(emptyList())
+        private set
+    var learningPlans by mutableStateOf<List<LearningPlan>>(emptyList())
         private set
     var books by mutableStateOf<List<Book>>(emptyList())
         private set
@@ -81,9 +122,29 @@ class Store(context: Context) {
         private set
     var notifications by mutableStateOf<List<NotifEntry>>(emptyList())
         private set
+    var notificationCaptureEnabled by mutableStateOf(false)
+        private set
+    var usageStatusEnabled by mutableStateOf(devicePreferences.getBoolean("usageStatusEnabled", false))
+        private set
+    var notificationCapturePackages by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var notificationCleanupEnabled by mutableStateOf(false)
+        private set
+    var notificationCleanupPackages by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var notificationCleanupKeepPackages by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var favoriteNotificationIds by mutableStateOf<Set<Long>>(emptySet())
+        private set
+    var notificationRules by mutableStateOf<List<NotificationRule>>(emptyList())
+        private set
     var vault by mutableStateOf<List<VaultNote>>(emptyList())
         private set
     var blockedApps by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var blockedInternalFeatures by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var usageLimits by mutableStateOf<List<UsageLimitRule>>(emptyList())
         private set
     var blockerOn by mutableStateOf(false)
         private set
@@ -97,11 +158,51 @@ class Store(context: Context) {
         private set
     var authToken by mutableStateOf("")
         private set
+    /** مفتاح ربط التطبيق من اللوحة الأم (X-App-Token). فارغ = خادم التطبيق المستقل. */
+    var appToken by mutableStateOf(config.appToken)
+        private set
+    private var deviceUid by mutableStateOf("")
     var accountId by mutableStateOf(0L)
         private set
     var accountName by mutableStateOf("")
         private set
     var accountEmail by mutableStateOf("")
+        private set
+    var localAccountName by mutableStateOf("")
+        private set
+    var localAccountEmail by mutableStateOf("")
+        private set
+    var localAccountHash by mutableStateOf("")
+        private set
+    var localAccountSalt by mutableStateOf("")
+        private set
+    val hasLocalAccount: Boolean get() = localAccountEmail.isNotBlank()
+    var hiddenApps by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var hiddenRoutes by mutableStateOf<Set<String>>(emptySet())
+        private set
+    var routeOrder by mutableStateOf<List<String>>(emptyList())
+        private set
+    var mood by mutableStateOf("all")
+        private set
+    /**
+     * Legacy GitHub token left in old snapshots. It is never read by the Git
+     * book (which uses the Keystore-backed store) and is erased by
+     * [clearLegacyGitToken] after migration. Kept only so old saves can be read.
+     */
+    var gitToken by mutableStateOf("")
+        private set
+    var gitOwner by mutableStateOf("yswef")
+        private set
+    var gitRepo by mutableStateOf("yousuf-toolkit-app")
+        private set
+    var gitProjects by mutableStateOf<List<String>>(emptyList())
+        private set
+    var savedAccounts by mutableStateOf<List<SavedAccount>>(emptyList())
+        private set
+    var activeAccountKey by mutableStateOf("")
+        private set
+    var developerRole by mutableStateOf("")
         private set
     var accent by mutableStateOf("violet")
         private set
@@ -111,7 +212,60 @@ class Store(context: Context) {
         private set
     var licenseCode by mutableStateOf("")
         private set
+    var ownedBackgrounds by mutableStateOf(setOf("cream", "sky"))
+        private set
+    var ownedStickerPacks by mutableStateOf(setOf("free-1", "free-2"))
+        private set
+    var ownedEmojiPacks by mutableStateOf(setOf("free-1", "free-2"))
+        private set
+    var journalAutoSync by mutableStateOf(false)
+        private set
+    var journalLastSync by mutableStateOf(0L)
+        private set
+    var lockEnabled by mutableStateOf(false)
+        private set
+    var lockType by mutableStateOf("pin")
+        private set
+    var hidePattern by mutableStateOf(false)
+        private set
+
+    fun saveHidePattern(value: Boolean) {
+        hidePattern = value
+        save()
+    }
+    var lockSecretHash by mutableStateOf("")
+        private set
+    var lockSalt by mutableStateOf("")
+        private set
+    var biometricEnabled by mutableStateOf(false)
+        private set
+    var lockSetupPending by mutableStateOf(false)
+        private set
+    var lockEpoch by mutableStateOf(0)
+        private set
+    var rightsAccepted by mutableStateOf(false)
+        private set
     var campaigns by mutableStateOf<List<Campaign>>(emptyList())
+        private set
+    var accounts by mutableStateOf<List<AccountItem>>(emptyList())
+        private set
+    var accountDevices by mutableStateOf<List<AccountDevice>>(emptyList())
+        private set
+    var accountRelations by mutableStateOf<List<AccountRelation>>(emptyList())
+        private set
+    var screenshots by mutableStateOf<List<ScreenshotItem>>(emptyList())
+        private set
+    var linkedNotes by mutableStateOf<List<LinkedNote>>(emptyList())
+        private set
+    var extras by mutableStateOf<List<ExtraRecord>>(emptyList())
+        private set
+    var habits by mutableStateOf<List<Habit>>(emptyList())
+        private set
+    var shields by mutableStateOf(0)
+        private set
+    var frozenDay by mutableStateOf("")
+        private set
+    var starterSeeded by mutableStateOf(false)
         private set
     var smsSeen by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -119,7 +273,39 @@ class Store(context: Context) {
     private var sleepDays by mutableStateOf<Set<String>>(emptySet())
 
     init {
-        read()
+        readAccounts()
+        val active = savedAccounts.firstOrNull { it.key == activeAccountKey }
+        if (active == null) {
+            activeAccountKey = ""
+            read()
+        } else {
+            val saved = runCatching { JSONObject(active.state) }.getOrNull()
+            val disk = runCatching { if (file.isFile) JSONObject(file.readText()) else null }.getOrNull()
+            val diskMatches = disk != null && stateMatchesAccount(disk, active)
+            val savedMatches = saved != null && stateMatchesAccount(saved, active)
+            val selected = when {
+                diskMatches && (!savedMatches || file.lastModified() > accountsFile.lastModified()) -> disk
+                savedMatches -> saved
+                else -> null
+            }
+            if (selected == null || (!selected.has("points") && !selected.has("tasks")) || !read(selected)) {
+                preserveCorrupt()
+                activeAccountKey = ""
+                read(blankAccountState())
+                writeAccounts(savedAccounts)
+            }
+        }
+        if (!devicePreferences.contains("usageStatusEnabled")) {
+            // The first read above migrates the active account's legacy setting once.
+            devicePreferences.edit().putBoolean("usageStatusEnabled", usageStatusEnabled).apply()
+        }
+        if (deviceUid.isBlank()) {
+            deviceUid = "android-" + java.util.UUID.randomUUID().toString()
+            save()
+        }
+        Api.appToken = appToken
+        Api.deviceUid = deviceUid
+        ensureDefaultWallet()
         ensureDay(false)
     }
 
@@ -128,6 +314,8 @@ class Store(context: Context) {
 
     val level: Int
         get() = if (config.xpPerLevel <= 0) 1 else xp / config.xpPerLevel + 1
+
+    val faithDaysCount: Int get() = faithDays.size
 
     val levelProgress: Float
         get() = if (config.xpPerLevel <= 0) 0f else (xp % config.xpPerLevel) / config.xpPerLevel.toFloat()
@@ -151,7 +339,7 @@ class Store(context: Context) {
         }
 
     val balance: Double
-        get() = ledger.sumOf { if (it.income) it.amount else -it.amount }
+        get() = ledger.filter { it.currency == "YER" }.sumOf { if (it.income) it.amount else -it.amount }
 
     val hasProfile: Boolean
         get() = profileName.isNotBlank()
@@ -192,25 +380,60 @@ class Store(context: Context) {
         save()
     }
 
-    fun addWallet(name: String, initial: Double = 0.0) {
-        if (name.isBlank() || initial < 0.0) return
-        wallets = wallets + Wallet(nextId(), name.trim(), initial)
+    fun addWallet(name: String, initial: Double = 0.0, currency: String = "YER") {
+        if (name.isBlank() || !initial.isFinite() || initial < 0.0) return
+        wallets = wallets + Wallet(nextId(), name.trim(), initial, normalizeCurrency(currency))
         save()
     }
 
+    private fun ensureDefaultWallet() {
+        if (wallets.any { it.name == DEFAULT_WALLET }) return
+        wallets = listOf(Wallet(nextId(), DEFAULT_WALLET, balance, "YER")) + wallets
+        save()
+    }
+
+    private fun adjustWalletForCurrency(currency: String, delta: Double) {
+        val code = normalizeCurrency(currency)
+        var target = wallets.firstOrNull { it.currency == code }
+        if (target == null && code == "YER") {
+            ensureDefaultWallet()
+            target = wallets.firstOrNull { it.name == DEFAULT_WALLET }
+        }
+        if (target == null) {
+            val name = if (code == "SAR") "محفظة الريال السعودي" else "محفظة الريال اليمني"
+            target = Wallet(nextId(), name, 0.0, code)
+            wallets = wallets + target
+        }
+        val targetId = target.id
+        wallets = wallets.map { if (it.id == targetId) it.copy(balance = it.balance + delta) else it }
+    }
+
+    private fun normalizeCurrency(currency: String): String = when (currency.trim().uppercase()) {
+        "SAR", "ر.س", "ريال سعودي", "السعودي" -> "SAR"
+        else -> "YER"
+    }
+
+    private fun currencyFromWalletName(name: String): String {
+        val value = name.lowercase()
+        return if (value.contains("سعود") || value.contains("saudi") || value.contains("sar") || value.contains("ر.س")) "SAR" else "YER"
+    }
+
+    fun isDefaultWallet(wallet: Wallet) = wallet.name == DEFAULT_WALLET
+
     fun deleteWallet(id: Long) {
+        if (wallets.any { it.id == id && it.name == DEFAULT_WALLET }) return
         wallets = wallets.filterNot { it.id == id }
         save()
     }
 
     fun deposit(id: Long, amount: Double) {
-        if (amount <= 0.0) return
+        if (!amount.isFinite() || amount <= 0.0 || wallets.any { it.id == id && !(it.balance + amount).isFinite() }) return
         wallets = wallets.map { if (it.id == id) it.copy(balance = it.balance + amount) else it }
         save()
     }
 
     fun withdraw(id: Long, amount: Double): Boolean {
-        if (amount <= 0.0) return false
+        if (!amount.isFinite() || amount <= 0.0) return false
         val wallet = wallets.firstOrNull { it.id == id } ?: return false
         if (wallet.balance < amount) return false
         wallets = wallets.map { if (it.id == id) it.copy(balance = it.balance - amount) else it }
@@ -218,24 +441,83 @@ class Store(context: Context) {
         return true
     }
 
-    fun addNotification(pkg: String, title: String, text: String) {
-        if (title.isBlank() && text.isBlank()) return
-        notifications = (
-            listOf(
-                NotifEntry(
-                    nextId(),
-                    pkg,
-                    title.take(160),
-                    text.take(400),
-                    System.currentTimeMillis()
-                )
-            ) + notifications
-            ).take(200)
+    fun updateNotificationCaptureEnabled(enabled: Boolean) { notificationCaptureEnabled = enabled; save() }
+    fun updateUsageStatusEnabled(enabled: Boolean) {
+        usageStatusEnabled = enabled
+        devicePreferences.edit().putBoolean("usageStatusEnabled", enabled).apply()
         save()
     }
 
-    fun clearNotifications() {
-        notifications = emptyList()
+    fun toggleNotificationCapturePackage(pkg: String) {
+        notificationCapturePackages = if (pkg in notificationCapturePackages) notificationCapturePackages - pkg else notificationCapturePackages + pkg
+        save()
+    }
+
+    fun updateNotificationCleanupEnabled(enabled: Boolean) { notificationCleanupEnabled = enabled; save() }
+
+    fun toggleNotificationCleanupPackage(pkg: String) {
+        notificationCleanupPackages = if (pkg in notificationCleanupPackages) notificationCleanupPackages - pkg else notificationCleanupPackages + pkg
+        save()
+    }
+
+    fun toggleNotificationCleanupKeepPackage(pkg: String) {
+        notificationCleanupKeepPackages = if (pkg in notificationCleanupKeepPackages) notificationCleanupKeepPackages - pkg else notificationCleanupKeepPackages + pkg
+        save()
+    }
+
+    fun addNotification(pkg: String, title: String, text: String, at: Long = System.currentTimeMillis(), favorite: Boolean = false): NotifEntry? {
+        if (title.isBlank() && text.isBlank()) return null
+        val row = NotifEntry(nextId(), pkg, title.take(160), text.take(400), at)
+        notifications = (listOf(row) + notifications).take(500)
+        favoriteNotificationIds = (if (favorite) favoriteNotificationIds + row.id else favoriteNotificationIds).intersect(notifications.map { it.id }.toSet())
+        save()
+        return row
+    }
+
+    fun addNotificationRule(packageName: String, keyword: String, action: String, soundUri: String = "", bypassDnd: Boolean = false) {
+        val safeAction = action.takeIf { it in setOf("favorite", "learn", "discard", "keep") } ?: return
+        if (keyword.isBlank()) return
+        val existing = notificationRules.firstOrNull { it.packageName == packageName && it.keyword.equals(keyword.trim(), true) }
+        val rule = NotificationRule(existing?.id ?: nextId(), packageName, keyword.trim().take(100), safeAction, soundUri.take(500), bypassDnd)
+        notificationRules = listOf(rule) + notificationRules.filterNot { it.id == rule.id }
+        save()
+    }
+
+    fun deleteNotificationRule(id: Long) {
+        notificationRules = notificationRules.filterNot { it.id == id }
+        save()
+    }
+
+    fun matchingNotificationRule(pkg: String, title: String, text: String): NotificationRule? {
+        val content = "$title $text"
+        return notificationRules.firstOrNull { rule ->
+            (rule.packageName.isBlank() || rule.packageName == pkg) && content.contains(rule.keyword, ignoreCase = true)
+        }
+    }
+
+    fun toggleFavoriteNotification(id: Long) {
+        favoriteNotificationIds = if (id in favoriteNotificationIds) favoriteNotificationIds - id else favoriteNotificationIds + id
+        save()
+    }
+
+    fun deleteNotification(id: Long) {
+        notifications = notifications.filterNot { it.id == id }
+        favoriteNotificationIds = favoriteNotificationIds - id
+        save()
+    }
+
+    fun clearOldNotifications(days: Int = 30): Int {
+        val cutoff = System.currentTimeMillis() - days.coerceAtLeast(1) * 86_400_000L
+        val before = notifications.size
+        notifications = notifications.filter { it.at >= cutoff || it.id in favoriteNotificationIds }
+        favoriteNotificationIds = favoriteNotificationIds.intersect(notifications.map { it.id }.toSet())
+        save()
+        return before - notifications.size
+    }
+
+    fun clearNotifications(keepFavorites: Boolean = false) {
+        notifications = if (keepFavorites) notifications.filter { it.id in favoriteNotificationIds } else emptyList()
+        favoriteNotificationIds = favoriteNotificationIds.intersect(notifications.map { it.id }.toSet())
         save()
     }
 
@@ -277,14 +559,85 @@ class Store(context: Context) {
     }
 
     fun isBlockingNow(): Boolean {
-        if (!blockerOn || blockedApps.isEmpty()) return false
-        val minute = LocalTime.now().let { it.hour * 60 + it.minute }
-        return when {
-            blockStart == blockEnd -> true
-            blockStart < blockEnd -> minute in blockStart until blockEnd
-            else -> minute >= blockStart || minute < blockEnd
+        if (!blockerOn) return false
+        val globalWindow = (blockedApps.isNotEmpty() || blockedDomains.isNotEmpty()) && inMinuteWindow(blockStart, blockEnd)
+        val ruleWindow = usageLimits.any { rule ->
+            rule.active && when (rule.mode) {
+                "always" -> true
+                "daily" -> false
+                else -> inMinuteWindow(rule.startMinutes, rule.endMinutes)
+            }
+        }
+        return globalWindow || ruleWindow
+    }
+
+    fun addUsageLimit(rule: UsageLimitRule) {
+        val packages = rule.packages.filter { it.isNotBlank() }.toSet()
+        val domains = rule.domains.map(::normalizeDomain).filter { it.isNotBlank() }.toSet()
+        if (packages.isEmpty() && domains.isEmpty()) return
+        usageLimits = listOf(rule.copy(id = nextId(), name = rule.name.trim().ifBlank { "حد استخدام" }, packages = packages, domains = domains)) + usageLimits
+        save()
+    }
+
+    fun toggleUsageLimit(id: Long, active: Boolean) {
+        usageLimits = usageLimits.map { if (it.id == id) it.copy(active = active) else it }
+        save()
+    }
+
+    fun deleteUsageLimit(id: Long) {
+        usageLimits = usageLimits.filterNot { it.id == id }
+        save()
+    }
+
+    fun shouldBlockPackage(pkg: String, dailyMinutes: Int = 0): Boolean {
+        if (!blockerOn) return false
+        if (pkg in blockedApps && inMinuteWindow(blockStart, blockEnd)) return true
+        return usageLimits.any { rule ->
+            rule.active && pkg in rule.packages && when (rule.mode) {
+                "always" -> true
+                "daily" -> dailyMinutes >= rule.dailyMinutes
+                else -> inMinuteWindow(rule.startMinutes, rule.endMinutes)
+            }
         }
     }
+
+    fun shouldBlockDomain(domain: String): Boolean {
+        if (!blockerOn) return false
+        val candidate = normalizeDomain(domain)
+        if (candidate.isBlank()) return false
+        if (blockedDomains.any { blocked -> normalizeDomain(blocked).let { candidate == it || candidate.endsWith(".$it") } } && inMinuteWindow(blockStart, blockEnd)) return true
+        return usageLimits.any { rule ->
+            rule.active && rule.domains.any { candidate == it || candidate.endsWith(".$it") } && when (rule.mode) {
+                "always" -> true
+                "daily" -> false
+                else -> inMinuteWindow(rule.startMinutes, rule.endMinutes)
+            }
+        }
+    }
+
+    fun addBlockedInternalFeature(key: String) {
+        if (key.isBlank() || key in blockedInternalFeatures) return
+        blockedInternalFeatures = blockedInternalFeatures + key
+        save()
+    }
+
+    fun removeBlockedInternalFeature(key: String) {
+        if (key !in blockedInternalFeatures) return
+        blockedInternalFeatures = blockedInternalFeatures - key
+        save()
+    }
+
+    private fun inMinuteWindow(start: Int, end: Int): Boolean {
+        val minute = LocalTime.now().let { it.hour * 60 + it.minute }
+        return when {
+            start == end -> true
+            start < end -> minute in start until end
+            else -> minute >= start || minute < end
+        }
+    }
+
+    private fun normalizeDomain(value: String): String = value.trim().lowercase()
+        .removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore(':').removePrefix("www.")
 
     fun addDomain(value: String) {
         val domain = value.trim().lowercase()
@@ -301,25 +654,295 @@ class Store(context: Context) {
         save()
     }
 
-    fun saveServerUrl(value: String) {
-        serverUrl = value.trim().trimEnd('/')
+    fun saveServerUrl(value: String): Boolean {
+        val normalized = Api.normalizeBase(value)
+        if (!Api.validBase(normalized)) return false
+        if (authToken.isNotBlank() && normalized != Api.normalizeBase(serverUrl)) return false
+        serverUrl = normalized
+        save()
+        return true
+    }
+
+    fun saveAppToken(value: String) {
+        appToken = value.trim()
+        Api.appToken = appToken
         save()
     }
 
-    fun saveAccount(token: String, id: Long, name: String, email: String) {
+    fun saveAccount(token: String, id: Long, name: String, email: String): Boolean =
+        attachAccount(token, id, name, email)
+
+    private fun blankAccountState(): JSONObject = JSONObject()
+        .put("points", 0)
+        .put("serverUrl", serverUrl)
+        .put("appToken", appToken)
+        .put("deviceUid", deviceUid)
+        .put("rightsAccepted", rightsAccepted)
+        .put("energyDay", today)
+
+    fun logout() {
+        val now = System.currentTimeMillis()
+        val state = JSONObject(snapshot()).put("authToken", "").toString()
+        val legacyKey = if (accountId > 0 && accountEmail.isNotBlank()) accountKey(accountId, accountEmail) else ""
+        val key = activeAccountKey.ifBlank { legacyKey }
+        var list = savedAccounts.map { account ->
+            if (account.key == key) account.copy(state = state, token = "", updatedAt = now)
+            else account
+        }
+        if (key.isNotBlank() && list.none { it.key == key } && list.size < maxAccounts) {
+            list = list + SavedAccount(key, accountEmail, accountName, accountId, "", state, now)
+        }
+        val blank = blankAccountState()
+        activeAccountKey = ""
+        savedAccounts = list
+        read(blank)
+        Api.appToken = appToken
+        writeAccounts(list)
+        ensureDefaultWallet()
+        save()
+    }
+
+    fun createLocalAccount(name: String, email: String, password: String): Boolean {
+        val cleanName = name.trim()
+        val cleanEmail = email.trim().lowercase()
+        if (cleanName.isBlank() || password.length < 8) return false
+        if (!Patterns.EMAIL_ADDRESS.matcher(cleanEmail).matches()) return false
+        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        localAccountName = cleanName.take(80)
+        localAccountEmail = cleanEmail
+        localAccountSalt = Base64.encodeToString(salt, Base64.NO_WRAP)
+        localAccountHash = hashPassword(password, salt)
+        if (profileName.isBlank()) profileName = localAccountName
+        save()
+        return true
+    }
+
+    fun verifyLocalAccount(email: String, password: String): Boolean {
+        if (!hasLocalAccount || localAccountHash.isBlank() || localAccountSalt.isBlank()) return false
+        if (!localAccountEmail.equals(email.trim(), ignoreCase = true)) return false
+        val salt = runCatching { Base64.decode(localAccountSalt, Base64.NO_WRAP) }.getOrNull() ?: return false
+        return hashPassword(password, salt) == localAccountHash
+    }
+
+    fun devSnapshot(): String = snapshot()
+
+    fun devRestore(json: String): Boolean {
+        val incoming = runCatching { JSONObject(json) }.getOrNull() ?: return false
+        if (!incoming.has("points") && !incoming.has("tasks")) return false
+        val previous = JSONObject(snapshot())
+        preserveAccountIdentity(incoming, previous)
+        if (!read(incoming)) {
+            read(previous)
+            return false
+        }
+        Api.appToken = appToken
+        ensureDefaultWallet()
+        save()
+        return true
+    }
+
+    fun devGrantProgress(value: Int) {
+        addPoints(value)
+        save()
+    }
+
+    fun setDeveloper(role: String) {
+        developerRole = role
+        save()
+    }
+
+    val maxAccounts: Int get() = 3
+
+    fun attachAccount(
+        token: String, id: Long, name: String, email: String,
+        serverBase: String = serverUrl, applicationToken: String = appToken
+    ): Boolean {
+        if (token.isBlank() || id <= 0L || email.isBlank()) return false
+        val enteredServer = Api.normalizeBase(serverBase)
+        if (!Api.validBase(enteredServer)) return false
+        val key = accountKey(id, email, enteredServer)
+        val existing = savedAccounts.firstOrNull { it.key == key }
+        if (existing == null && savedAccounts.size >= maxAccounts) return false
+        val previousState = snapshot()
+        val previousKey = activeAccountKey
+        val previousAccounts = savedAccounts
+        val enteredAppToken = applicationToken.trim()
+        val incoming = when {
+            existing != null -> runCatching { JSONObject(existing.state) }.getOrNull() ?: return false
+            previousAccounts.isEmpty() && (accountId == 0L || accountKey(accountId, accountEmail) == key) -> JSONObject(previousState)
+            else -> blankAccountState()
+        }
+        if (!incoming.has("points") && !incoming.has("tasks")) return false
+        if (existing != null && !stateMatchesAccount(incoming, existing, allowLegacySignedOut = true)) return false
+        val now = System.currentTimeMillis()
+        val updated = previousAccounts.map { account ->
+            if (account.key == previousKey) account.copy(
+                state = previousState, token = authToken, name = accountName,
+                email = accountEmail, updatedAt = now
+            ) else account
+        }
+        if (!read(incoming)) {
+            read(JSONObject(previousState))
+            Api.appToken = appToken
+            return false
+        }
+        serverUrl = enteredServer
+        appToken = enteredAppToken
+        Api.appToken = appToken
         authToken = token
         accountId = id
         accountName = name
         accountEmail = email
+        activeAccountKey = key
+        val entry = SavedAccount(key, email, name, id, token, snapshot(), now)
+        savedAccounts = if (existing == null) updated + entry else updated.map { if (it.key == key) entry else it }
+        ensureDefaultWallet()
+        save()
+        return true
+    }
+
+    fun switchAccount(key: String): Boolean {
+        if (key == activeAccountKey) return true
+        val fresh = savedAccounts.firstOrNull { it.key == key } ?: return false
+        if (fresh.token.isBlank()) return false
+        val incoming = runCatching { JSONObject(fresh.state) }.getOrNull() ?: return false
+        if ((!incoming.has("points") && !incoming.has("tasks")) || !stateMatchesAccount(incoming, fresh)) return false
+        val previousState = snapshot()
+        val previousKey = activeAccountKey
+        val previousAccounts = savedAccounts
+        val now = System.currentTimeMillis()
+        savedAccounts = previousAccounts.map { account ->
+            if (account.key == previousKey) account.copy(
+                state = previousState, token = authToken, name = accountName,
+                email = accountEmail, updatedAt = now
+            ) else account
+        }
+        activeAccountKey = key
+        if (!read(incoming)) {
+            read(JSONObject(previousState))
+            activeAccountKey = previousKey
+            savedAccounts = previousAccounts
+            Api.appToken = appToken
+            return false
+        }
+        authToken = fresh.token
+        accountId = fresh.userId
+        accountName = fresh.name
+        accountEmail = fresh.email
+        Api.appToken = appToken
+        ensureDefaultWallet()
+        save()
+        return true
+    }
+
+    fun removeSavedAccount(key: String) {
+        val list = savedAccounts.filterNot { it.key == key }
+        if (key == activeAccountKey) {
+            val blank = blankAccountState()
+            activeAccountKey = ""
+            read(blank)
+            Api.appToken = appToken
+        }
+        savedAccounts = list
+        writeAccounts(list)
+        ensureDefaultWallet()
         save()
     }
 
-    fun logout() {
-        authToken = ""
-        accountId = 0L
-        accountName = ""
-        accountEmail = ""
+    fun deleteLocalAccount() {
+        localAccountName = ""
+        localAccountEmail = ""
+        localAccountHash = ""
+        localAccountSalt = ""
         save()
+    }
+
+    fun toggleHiddenApp(pkg: String) {
+        hiddenApps = if (pkg in hiddenApps) hiddenApps - pkg else hiddenApps + pkg
+        save()
+    }
+
+    fun toggleHiddenRoute(route: String) {
+        hiddenRoutes = if (route in hiddenRoutes) hiddenRoutes - route else hiddenRoutes + route
+        save()
+    }
+
+    fun updateMood(value: String) {
+        mood = value
+        save()
+    }
+
+    fun applyRouteOrder(value: List<String>) {
+        routeOrder = value.distinct()
+        save()
+    }
+
+    fun moveRoute(route: String, up: Boolean) {
+        val all = routeOrder.toMutableList()
+        val i = all.indexOf(route)
+        if (i < 0) return
+        val j = i + if (up) -1 else 1
+        if (j < 0 || j >= all.size) return
+        java.util.Collections.swap(all, i, j)
+        routeOrder = all
+        save()
+    }
+
+    /**
+     * Reads and erases the legacy plaintext GitHub token once.
+     *
+     * Old `state.json` snapshots stored `gitToken`. The migration reads it from
+     * the file, moves it to the Keystore store and immediately rewrites the file
+     * without the token, so no plaintext copy remains on disk.
+     */
+    fun takeLegacyToken(): String {
+        if (gitToken.isNotBlank()) {
+            val value = gitToken
+            gitToken = ""
+            save()
+            return value
+        }
+        val legacy = runCatching {
+            if (file.isFile) JSONObject(file.readText()).optString("gitToken", "") else ""
+        }.getOrDefault("")
+        if (legacy.isBlank()) return ""
+        runCatching {
+            val root = JSONObject(file.readText())
+            root.remove("gitToken")
+            writeAtomic(file, root.toString())
+        }
+        return legacy
+    }
+
+    /** Removes the legacy plaintext token from the snapshot and rewrites it. */
+    fun clearLegacyGitToken() {
+        if (gitToken.isBlank()) return
+        gitToken = ""
+        save()
+    }
+
+    fun saveGit(token: String, owner: String, repo: String) {
+        gitToken = token.trim()
+        gitOwner = owner.trim()
+        gitRepo = repo.trim()
+        save()
+    }
+
+    fun saveGitProjects(value: List<String>) {
+        gitProjects = value.distinct().take(50)
+        save()
+    }
+
+    private fun hashPassword(password: String, salt: ByteArray): String {
+        val spec = PBEKeySpec(password.toCharArray(), salt, 20000, 256)
+        return try {
+            Base64.encodeToString(
+                SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded,
+                Base64.NO_WRAP
+            )
+        } finally {
+            spec.clearPassword()
+        }
     }
 
     fun addCampaign(title: String, target: Int): Boolean {
@@ -365,34 +988,35 @@ class Store(context: Context) {
     fun saveLicense(code: String) {
         licenseCode = code.trim()
         premium = licenseCode.isNotBlank()
+        if (!premium) journalAutoSync = false
         save()
     }
 
-    fun backupText(): String = runCatching {
-        save()
-        file.readText()
-    }.getOrDefault("{}")
+    fun backupText(): String = snapshot()
 
     fun restoreBackup(text: String): Boolean {
-        return try {
-            val root = JSONObject(text)
-            if (!root.has("points") && !root.has("tasks")) {
-                false
-            } else {
-                file.writeText(text)
-                read()
-                save()
-                true
-            }
+        val root = try {
+            JSONObject(text)
         } catch (t: Throwable) {
-            false
+            return false
         }
+        if (!root.has("points") && !root.has("tasks")) return false
+        val previous = JSONObject(snapshot())
+        preserveAccountIdentity(root, previous)
+        if (!read(root)) {
+            read(previous)
+            return false
+        }
+        Api.appToken = appToken
+        ensureDefaultWallet()
+        save()
+        return true
     }
 
     fun importMoneyCsv(text: String): Int {
         var added = 0
         text.lineSequence().forEach { line ->
-            val cols = line.split(',').map { it.trim().trim('"') }
+            val cols = csvCols(line)
             if (cols.size < 3) return@forEach
             val amount = cols[2].replace(",", "").toDoubleOrNull() ?: return@forEach
             if (amount <= 0.0) return@forEach
@@ -407,7 +1031,7 @@ class Store(context: Context) {
     fun importTaskCsv(text: String): Int {
         var added = 0
         text.lineSequence().forEach { line ->
-            val cols = line.split(',').map { it.trim().trim('"') }
+            val cols = csvCols(line)
             val title = cols.firstOrNull().orEmpty()
             if (title.isBlank()) return@forEach
             if (title.contains("title", true) || title.contains("اسم", false)) return@forEach
@@ -423,30 +1047,95 @@ class Store(context: Context) {
         return added
     }
 
-    fun importSms(items: List<SmsMoney>): Int {
-        var added = 0
+    fun importSms(items: List<SmsMoney>): Int = importSmsDetailed(items).size
+
+    fun importSmsDetailed(items: List<SmsMoney>): List<Ledger> {
+        val imported = ArrayList<Ledger>()
         items.forEach { item ->
-            if (item.key in smsSeen) return@forEach
+            if (item.key in smsSeen || item.amount <= 0.0 || !item.amount.isFinite()) return@forEach
             smsSeen = smsSeen + item.key
-            ledger = listOf(
-                Ledger(
-                    id = nextId(),
-                    title = item.sender.ifBlank { item.body.take(60) },
-                    amount = item.amount,
-                    income = item.income,
-                    category = "other",
-                    at = if (item.at > 0L) item.at else System.currentTimeMillis()
-                )
-            ) + ledger
-            added++
+            val currency = normalizeCurrency(item.currency)
+            val row = Ledger(
+                id = nextId(),
+                title = item.title.ifBlank { item.sender.ifBlank { item.body.take(60) } }.take(160),
+                amount = item.amount,
+                income = item.income,
+                category = "uncategorized",
+                at = if (item.at > 0L) item.at else System.currentTimeMillis(),
+                note = item.note.ifBlank { item.body.take(200) }.take(240),
+                currency = currency,
+                source = if (item.transferBetweenAccounts) "${item.source}_transfer" else item.source
+            )
+            ledger = listOf(row) + ledger
+            val receivedAmount = item.transferReceivedAmount
+            val targetCurrency = item.transferTargetCurrency
+            if (item.transferBetweenAccounts && receivedAmount != null && targetCurrency != null && receivedAmount > 0.0 && receivedAmount.isFinite()) {
+                adjustWalletForCurrency(currency, -item.amount)
+                adjustWalletForCurrency(normalizeCurrency(targetCurrency), receivedAmount)
+            } else {
+                adjustWalletForCurrency(currency, if (item.income) item.amount else -item.amount)
+            }
+            imported.add(row)
         }
-        if (added > 0) save()
-        return added
+        if (imported.isNotEmpty()) save()
+        return imported
     }
 
-    fun addTask(title: String, note: String, priority: Priority) {
+    fun addTask(title: String, note: String, priority: Priority, dueAt: Long = 0L, repeat: String = "", list: String = "") {
         if (title.isBlank()) return
-        tasks = tasks + Task(nextId(), title.trim(), note.trim(), priority, false, System.currentTimeMillis())
+        tasks = tasks + Task(nextId(), title.trim(), note.trim(), priority, false, System.currentTimeMillis(), dueAt, repeat, list.trim())
+        save()
+    }
+
+    fun buyShield(): Boolean {
+        if (points < config.shieldCost) return false
+        takePoints(config.shieldCost)
+        shields += 1
+        save()
+        return true
+    }
+
+    fun freezeToday(): Boolean {
+        if (frozenDay == today || points < config.freezeCost) return false
+        takePoints(config.freezeCost)
+        frozenDay = today
+        save()
+        return true
+    }
+
+    fun seedStarterTasks(titles: List<String>) {
+        if (starterSeeded) return
+        if (tasks.isEmpty()) {
+            val now = System.currentTimeMillis()
+            tasks = titles.filter { it.isNotBlank() }.mapIndexed { index, title ->
+                Task(nextId(), title, "", if (index < 2) Priority.HIGH else Priority.NORMAL, false, now + index, 0L, "", "")
+            }
+        }
+        starterSeeded = true
+        save()
+    }
+
+    fun addHabit(title: String) {
+        if (title.isBlank()) return
+        habits = habits + Habit(nextId(), title.trim(), 0, 0, "")
+        save()
+    }
+
+    fun checkHabit(id: Long) {
+        ensureDay()
+        val day = today
+        val habit = habits.firstOrNull { it.id == id } ?: return
+        if (habit.lastDay == day) return
+        val streak = if (habit.lastDay == LocalDate.now().minusDays(1).toString()) habit.streak + 1 else 1
+        habits = habits.map {
+            if (it.id == id) it.copy(streak = streak, best = maxOf(it.best, streak), lastDay = day) else it
+        }
+        addPoints(config.pointsTask / 2)
+        save()
+    }
+
+    fun deleteHabit(id: Long) {
+        habits = habits.filterNot { it.id == id }
         save()
     }
 
@@ -457,14 +1146,37 @@ class Store(context: Context) {
             if (energy < config.energyCost) return false
             energy -= config.energyCost
             addPoints(config.pointsTask)
-            tasks = tasks.map { if (it.id == id) it.copy(done = true) else it }
+            val completedAt = System.currentTimeMillis()
+            tasks = tasks.map { if (it.id == id) it.copy(done = true, completedAt = completedAt) else it }
+            if (task.repeat.isNotBlank() && tasks.none { it.repeatParentId == id }) {
+                val today = LocalDate.now()
+                val scheduled = if (task.dueAt > 0L) Instant.ofEpochMilli(task.dueAt).atZone(ZoneId.systemDefault()).toLocalDate() else today
+                val base = if (scheduled.isAfter(today)) scheduled else today
+                val next = when (task.repeat) {
+                    "daily" -> base.plusDays(1)
+                    "weekly" -> base.plusWeeks(1)
+                    "monthly" -> base.plusMonths(1)
+                    else -> null
+                }
+                if (next != null) {
+                    val due = next.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+                    tasks = tasks + Task(nextId(), task.title, task.note, task.priority, false, completedAt, due, task.repeat, task.list, repeatParentId = id)
+                }
+            }
         } else {
             energy = (energy + config.energyCost).coerceAtMost(config.energyMax)
             takePoints(config.pointsTask)
-            tasks = tasks.map { if (it.id == id) it.copy(done = false) else it }
+            tasks = tasks.map { if (it.id == id) it.copy(done = false, completedAt = 0L) else it }
+            tasks = tasks.filterNot { it.repeatParentId == id && !it.done }
         }
         save()
         return true
+    }
+
+    fun restoreTask(task: Task) {
+        if (tasks.any { it.id == task.id }) return
+        tasks = tasks + task
+        save()
     }
 
     fun deleteTask(id: Long) {
@@ -472,13 +1184,123 @@ class Store(context: Context) {
         save()
     }
 
-    fun addLedger(title: String, amount: Double, income: Boolean, category: String) {
-        if (title.isBlank() || amount <= 0.0) return
-        ledger = ledger + Ledger(nextId(), title.trim(), amount, income, category, System.currentTimeMillis())
+    fun addLedger(title: String, amount: Double, income: Boolean, category: String, at: Long = System.currentTimeMillis(), note: String = "", currency: String = "YER") {
+        if (title.isBlank() || !amount.isFinite() || amount <= 0.0) return
+        val code = normalizeCurrency(currency)
+        ledger = ledger + Ledger(nextId(), title.trim(), amount, income, category, at, note.trim(), code)
+        adjustWalletForCurrency(code, if (income) amount else -amount)
+        save()
+    }
+
+    fun updateLedgerCategory(id: Long, category: String) {
+        if (category !in domain.model.categoryKeys) return
+        ledger = ledger.map { if (it.id == id) it.copy(category = category) else it }
+        save()
+    }
+
+    fun addDebt(person: String, amount: Double, owedByMe: Boolean, note: String) {
+        if (person.isBlank() || !amount.isFinite() || amount <= 0.0) return
+        debts = debts + Debt(nextId(), person.trim(), amount, owedByMe, note.trim(), false, System.currentTimeMillis())
+        save()
+    }
+
+    fun setDebtSettled(id: Long, settled: Boolean) {
+        debts = debts.map { if (it.id == id) it.copy(settled = settled) else it }
+        save()
+    }
+
+    fun payDebt(id: Long, amount: Double): Boolean {
+        if (!amount.isFinite() || amount <= 0.0) return false
+        val debt = debts.firstOrNull { it.id == id } ?: return false
+        val paid = amount.coerceAtMost(debt.amount)
+        val left = debt.amount - paid
+        debts = debts.map { if (it.id == id) it.copy(amount = left, settled = left <= 0.0001) else it }
+        addLedger(debt.person, paid, !debt.owedByMe, "other")
+        save()
+        return true
+    }
+
+    fun deleteDebt(id: Long) {
+        debts = debts.filterNot { it.id == id }
+        save()
+    }
+
+    fun missionClaimed(key: String): Boolean = extras.any { it.kind == "mission" && it.title == key }
+
+    fun claimMission(key: String, reward: Int): Boolean {
+        if (missionClaimed(key)) return false
+        extras = listOf(ExtraRecord(nextId(), "mission", key, "", reward.toDouble(), "done", 0L, System.currentTimeMillis())) + extras
+        addPoints(reward)
+        save()
+        return true
+    }
+
+    fun applyRewardTask(taskId: String, earnedXp: Int, earnedCoins: Int, totalXp: Int, balance: Int) {
+        if (extras.any { it.kind == "reward_task" && it.title == taskId }) return
+        extras = listOf(ExtraRecord(nextId(), "reward_task", taskId, earnedCoins.toString(), earnedXp.toDouble(), "done", 0L, System.currentTimeMillis())) + extras
+        xp = totalXp.coerceAtLeast(0)
+        points = balance.coerceAtLeast(0)
+        save()
+    }
+
+    fun lessonDone(key: String): Boolean = extras.any { it.kind == "lesson" && it.title == key }
+
+    fun toggleLesson(key: String): Boolean {
+        val existing = extras.firstOrNull { it.kind == "lesson" && it.title == key }
+        if (existing != null) {
+            extras = extras.filterNot { it.id == existing.id }
+            takePoints(LESSON_POINTS)
+            save()
+            return false
+        }
+        extras = listOf(ExtraRecord(nextId(), "lesson", key, "", 0.0, "done", 0L, System.currentTimeMillis())) + extras
+        addPoints(LESSON_POINTS)
+        save()
+        return true
+    }
+
+    fun restoreLedger(item: Ledger) {
+        if (ledger.any { it.id == item.id }) return
+        ledger = ledger + item
+        adjustWalletForCurrency(item.currency, if (item.income) item.amount else -item.amount)
+        save()
+    }
+
+    fun restoreWorkout(item: Workout) {
+        if (workouts.any { it.id == item.id }) return
+        workouts = workouts + item
+        addPoints(config.pointsWorkout)
+        save()
+    }
+
+    fun restoreEntry(item: JournalEntry) {
+        if (journal.any { it.id == item.id }) return
+        journal = journal + item
+        save()
+    }
+
+    fun restoreSleep(item: SleepLog) {
+        if (sleep.any { it.id == item.id }) return
+        sleep = sleep + item
+        save()
+    }
+
+    fun restoreLearn(item: LearnItem) {
+        if (learn.any { it.id == item.id }) return
+        learn = learn + item
+        save()
+    }
+
+    fun restoreBook(item: Book) {
+        if (books.any { it.id == item.id }) return
+        books = books + item
         save()
     }
 
     fun deleteLedger(id: Long) {
+        ledger.firstOrNull { it.id == id }?.let { entry ->
+            adjustWalletForCurrency(entry.currency, if (entry.income) -entry.amount else entry.amount)
+        }
         ledger = ledger.filterNot { it.id == id }
         save()
     }
@@ -503,8 +1325,180 @@ class Store(context: Context) {
         save()
     }
 
+    fun addRichEntry(entry: JournalEntry): JournalEntry {
+        val item = entry.copy(id = nextId(), syncedAt = 0L)
+        journal = journal + item
+        save()
+        return item
+    }
+
+    fun updateJournalEntry(entry: JournalEntry) {
+        journal = journal.map { if (it.id == entry.id) entry else it }
+        save()
+    }
+
+    fun acceptRights() {
+        rightsAccepted = true
+        save()
+    }
+
+    fun setAppLock(type: String, secret: String): Boolean {
+        if (type !in listOf("pattern", "pin", "password")) return false
+        val min = if (type == "password") 6 else 4
+        if (secret.length < min) return false
+        val salt = ByteArray(16).also { SecureRandom().nextBytes(it) }
+        lockSalt = Base64.encodeToString(salt, Base64.NO_WRAP)
+        lockSecretHash = hashPassword(secret, salt)
+        lockType = type
+        lockEnabled = true
+        biometricEnabled = false
+        lockSetupPending = true
+        lockEpoch += 1
+        save()
+        return true
+    }
+
+    fun verifyAppLock(secret: String): Boolean {
+        if (!lockEnabled || lockSecretHash.isBlank() || lockSalt.isBlank()) return false
+        val salt = runCatching { Base64.decode(lockSalt, Base64.NO_WRAP) }.getOrNull() ?: return false
+        return hashPassword(secret, salt) == lockSecretHash
+    }
+
+    fun disableAppLock() {
+        lockEnabled = false
+        lockSecretHash = ""
+        lockSalt = ""
+        biometricEnabled = false
+        lockSetupPending = false
+        lockEpoch += 1
+        save()
+    }
+
+    fun enableBiometric() {
+        biometricEnabled = true
+        lockSetupPending = false
+        save()
+    }
+
+    fun skipBiometric() {
+        lockSetupPending = false
+        save()
+    }
+
+    fun setJournalAutoSyncEnabled(enabled: Boolean) {
+        journalAutoSync = enabled && premium
+        save()
+    }
+
+    fun journalSyncPayload(): JSONObject {
+        val entries = JSONArray().apply { journal.forEach { put(it.toJournalJson()) } }
+        return JSONObject()
+            .put("points", points)
+            .put("xp", xp)
+            .put("level", (xp / 1000 + 1).coerceAtLeast(1))
+            .put("profile", JSONObject()
+                .put("name", profileName)
+                .put("age", profileAge)
+                .put("goal", profileGoal)
+                .put("team", profileTeam))
+            .put("journal", entries)
+            .put("ledger", JSONArray())
+            .put("books", JSONArray())
+            .put("wallets", JSONArray())
+    }
+
+    fun markJournalSynced() {
+        val now = System.currentTimeMillis()
+        journal = journal.map { it.copy(syncedAt = now) }
+        journalLastSync = now
+        save()
+    }
+
+    fun buyJournalAsset(kind: String, id: String, cost: Int): Boolean {
+        if (cost > 0 && points < cost) return false
+        if (cost > 0) takePoints(cost)
+        when (kind) {
+            "background" -> ownedBackgrounds = ownedBackgrounds + id
+            "sticker" -> ownedStickerPacks = ownedStickerPacks + id
+            "emoji" -> ownedEmojiPacks = ownedEmojiPacks + id
+            else -> return false
+        }
+        save()
+        return true
+    }
+
     fun deleteEntry(id: Long) {
         journal = journal.filterNot { it.id == id }
+        save()
+    }
+
+    fun importLearningPlan(draft: LearningPlanDraft): LearningPlan {
+        val now = System.currentTimeMillis()
+        val lessons = draft.lessons.map {
+            LearningLesson(nextId(), it.title.trim(), it.minutes.coerceAtLeast(1), it.test, it.motivation)
+        }
+        val plan = LearningPlan(
+            id = nextId(),
+            title = draft.title.trim(),
+            subject = draft.subject.trim(),
+            category = draft.category.trim(),
+            level = draft.level.trim(),
+            goals = draft.goals.map { it.trim() }.filter { it.isNotBlank() },
+            mode = draft.mode,
+            minutes = draft.minutes.coerceAtLeast(1),
+            lessons = lessons,
+            motivations = draft.motivations,
+            tasks = draft.tasks,
+            habits = draft.habits,
+            tests = draft.tests,
+            courseMd = draft.courseMd,
+            roadmapXml = draft.roadmapXml,
+            siteHtml = draft.siteHtml,
+            planJson = draft.planJson,
+            status = "local",
+            serverId = 0L,
+            siteUrl = "",
+            createdAt = now
+        )
+        val due = if (draft.mode == "time") {
+            now + draft.minutes.coerceAtLeast(1) * 60_000L
+        } else {
+            LocalDate.now().plusDays(1).atTime(20, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        }
+        learningPlans = listOf(plan) + learningPlans
+        lessons.forEach { learn = learn + LearnItem(nextId(), it.title, 0, it.minutes, false) }
+        draft.tasks.forEach {
+            tasks = tasks + Task(nextId(), it.trim(), plan.motivations.firstOrNull().orEmpty(), Priority.NORMAL, false, now, due, "daily", "learning")
+        }
+        draft.habits.forEach { habits = habits + Habit(nextId(), it.trim(), 0, 0, "") }
+        save()
+        return plan
+    }
+
+    fun toggleLearningLesson(planId: Long, lessonId: Long) {
+        learningPlans = learningPlans.map { plan ->
+            if (plan.id != planId) plan
+            else plan.copy(lessons = plan.lessons.map { lesson ->
+                if (lesson.id == lessonId) lesson.copy(done = !lesson.done) else lesson
+            })
+        }
+        save()
+    }
+
+    fun markLearningPlanUploaded(id: Long, serverId: Long) {
+        learningPlans = learningPlans.map { if (it.id == id) it.copy(status = "pending", serverId = serverId) else it }
+        save()
+    }
+
+    fun upsertReadyPlan(plan: LearningPlan) {
+        val index = learningPlans.indexOfFirst { it.serverId > 0L && it.serverId == plan.serverId }
+        if (index >= 0) {
+            val next = learningPlans.toMutableList()
+            next[index] = plan.copy(id = next[index].id, status = "ready")
+            learningPlans = next
+        } else {
+            learningPlans = listOf(plan.copy(id = nextId(), status = "ready")) + learningPlans
+        }
         save()
     }
 
@@ -513,15 +1507,13 @@ class Store(context: Context) {
         if (delta == 0) return
         val day = today
         val current = water[day] ?: 0
-        val cap = if (config.waterGoal > 0) config.waterGoal else Int.MAX_VALUE
-        val next = (current + delta).coerceIn(0, cap)
+        val next = (current.toLong() + delta.toLong()).coerceIn(0L, 100L).toInt()
         if (next == current) return
         water = water + (day to next)
-        if (delta > 0) {
-            if (config.waterGoal <= 0 || current < config.waterGoal) addPoints(config.pointsWater)
-        } else {
-            takePoints(config.pointsWater)
-        }
+        val rewardCap = if (config.waterGoal > 0) config.waterGoal.coerceAtMost(100) else 100
+        val rewardedChange = next.coerceAtMost(rewardCap) - current.coerceAtMost(rewardCap)
+        if (rewardedChange > 0) addPoints(config.pointsWater * rewardedChange)
+        if (rewardedChange < 0) takePoints(config.pointsWater * -rewardedChange)
         save()
     }
 
@@ -546,7 +1538,7 @@ class Store(context: Context) {
     }
 
     fun addSleep(hours: Double) {
-        if (hours <= 0.0) return
+        if (!hours.isFinite() || hours <= 0.0) return
         ensureDay()
         sleep = (listOf(SleepLog(nextId(), hours.coerceAtMost(24.0), System.currentTimeMillis())) + sleep).take(400)
         val day = today
@@ -560,6 +1552,56 @@ class Store(context: Context) {
     fun deleteSleep(id: Long) {
         sleep = sleep.filterNot { it.id == id }
         save()
+    }
+
+    // ===== استشعار جودة النوم (وضع النوم التلقائي) =====
+
+    fun startSleepSense(startedAt: Long) {
+        sleepSenseActive = true
+        sleepSenseStartedAt = startedAt
+        sleepSenseMovements = 0
+        sleepSenseInterruptions = 0
+        sleepSenseNoisePercent = 0
+        save()
+    }
+
+    fun updateSleepSenseLive(movements: Int, interruptions: Int, noisePercent: Int) {
+        sleepSenseMovements = movements
+        sleepSenseInterruptions = interruptions
+        sleepSenseNoisePercent = noisePercent
+    }
+
+    fun finishSleepSense(endedAt: Long, movements: Int, interruptions: Int, noisePercent: Int): SleepSenseRecord? {
+        val started = sleepSenseStartedAt
+        sleepSenseActive = false
+        sleepSenseStartedAt = 0
+        if (started <= 0L || endedAt <= started) {
+            save()
+            return null
+        }
+        val hours = (endedAt - started) / 3_600_000.0
+        val record = SleepSenseRecord(
+            id = nextId(),
+            startedAt = started,
+            endedAt = endedAt,
+            score = sleepScore(hours, movements, interruptions, noisePercent),
+            movements = movements,
+            interruptions = interruptions,
+            noisePercent = noisePercent
+        )
+        sleepSenseHistory = (listOf(record) + sleepSenseHistory).take(60)
+        if (hours >= 0.5) addSleep(hours)
+        save()
+        return record
+    }
+
+    /** جودة النوم 0-100: عقوبة الحركة/ساعة + المقاطعات + نسبة الضجيج. */
+    private fun sleepScore(hours: Double, movements: Int, interruptions: Int, noisePercent: Int): Int {
+        val safeHours = hours.coerceAtLeast(0.5)
+        val movementPenalty = ((movements / safeHours) * 1.1).toInt().coerceAtMost(35)
+        val interruptionPenalty = (interruptions * 5).coerceAtMost(30)
+        val noisePenalty = (noisePercent * 0.25).toInt().coerceAtMost(20)
+        return (100 - movementPenalty - interruptionPenalty - noisePenalty).coerceIn(5, 100)
     }
 
     fun addLearn(title: String, target: Int) {
@@ -607,6 +1649,178 @@ class Store(context: Context) {
         save()
     }
 
+    fun saveAccount(id: Long, draft: AccountDraft): Boolean {
+        if (draft.title.isBlank() && draft.email.isBlank() && draft.username.isBlank()) return false
+        val item = AccountItem(
+            id = if (id > 0L) id else nextId(),
+            title = draft.title.trim(),
+            username = draft.username.trim(),
+            email = draft.email.trim(),
+            password = enc(draft.password),
+            totp = enc(draft.totp),
+            layer = draft.layer,
+            category = draft.category,
+            recoveryEmail = draft.recoveryEmail.trim(),
+            recoveryPhone = draft.recoveryPhone.trim(),
+            codes = enc(draft.codes),
+            notes = enc(draft.notes),
+            updatedAt = System.currentTimeMillis()
+        )
+        accounts = if (id > 0L) accounts.map { if (it.id == id) item else it } else listOf(item) + accounts
+        save()
+        return true
+    }
+
+    fun touchAccount(id: Long) {
+        accounts = accounts.map { if (it.id == id) it.copy(updatedAt = System.currentTimeMillis()) else it }
+        save()
+    }
+
+    fun deleteAccount(id: Long) {
+        accounts = accounts.filterNot { it.id == id }
+        accountRelations = accountRelations.filterNot { it.fromId == id || it.toId == id }
+        save()
+    }
+
+    fun accountPassword(item: AccountItem): String = dec(item.password)
+    fun accountTotp(item: AccountItem): String = dec(item.totp).replace(" ", "")
+    fun accountCodes(item: AccountItem): String = dec(item.codes)
+    fun accountNotes(item: AccountItem): String = dec(item.notes)
+
+    fun addAccountDevice(name: String, platform: String) {
+        if (name.isBlank()) return
+        accountDevices = listOf(AccountDevice(nextId(), name.trim(), platform.ifBlank { "android" }, System.currentTimeMillis(), false)) + accountDevices
+        save()
+    }
+
+    fun ensureCurrentDevice(name: String) {
+        if (accountDevices.any { it.current }) return
+        accountDevices = listOf(AccountDevice(nextId(), name, "android", System.currentTimeMillis(), true)) + accountDevices
+        save()
+    }
+
+    fun removeAccountDevice(id: Long) {
+        accountDevices = accountDevices.filterNot { it.id == id }
+        save()
+    }
+
+    fun addAccountRelation(fromId: Long, toId: Long, kind: String) {
+        if (fromId == toId || fromId <= 0L || toId <= 0L) return
+        if (accountRelations.any { it.fromId == fromId && it.toId == toId && it.kind == kind }) return
+        accountRelations = accountRelations + AccountRelation(nextId(), fromId, toId, kind)
+        save()
+    }
+
+    fun deleteAccountRelation(id: Long) {
+        accountRelations = accountRelations.filterNot { it.id == id }
+        save()
+    }
+
+    fun addScreenshot(label: String, mime: String, bytes: ByteArray): Boolean {
+        if (bytes.isEmpty()) return false
+        val plain = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+        val payload = VaultCrypto.encrypt(plain) ?: return false
+        screenshots = listOf(ScreenshotItem(nextId(), label.ifBlank { "screenshot" }, mime, payload, System.currentTimeMillis())) + screenshots
+        save()
+        return true
+    }
+
+    fun screenshotBytes(item: ScreenshotItem): ByteArray? {
+        val plain = VaultCrypto.decrypt(item.payload) ?: return null
+        return runCatching { android.util.Base64.decode(plain, android.util.Base64.NO_WRAP) }.getOrNull()
+    }
+
+    fun deleteScreenshot(id: Long) {
+        screenshots = screenshots.filterNot { it.id == id }
+        save()
+    }
+
+    fun addLinkedNote(title: String, body: String, tags: String): Boolean {
+        if (title.isBlank() && body.isBlank()) return false
+        linkedNotes = listOf(LinkedNote(nextId(), title.trim(), body, tags.trim(), System.currentTimeMillis())) + linkedNotes
+        save()
+        return true
+    }
+
+    fun deleteLinkedNote(id: Long) {
+        linkedNotes = linkedNotes.filterNot { it.id == id }
+        save()
+    }
+
+    fun addExtra(kind: String, title: String, detail: String, amount: Double, dueAt: Long, currency: String = "YER"): Boolean {
+        if (kind.isBlank() || title.isBlank() || !amount.isFinite()) return false
+        extras = listOf(ExtraRecord(nextId(), kind, title.trim(), detail.trim(), amount, "open", dueAt, System.currentTimeMillis(), normalizeCurrency(currency))) + extras
+        save()
+        return true
+    }
+
+    fun addAlarm(title: String, text: String, at: Long): Long {
+        val id = nextId()
+        extras = listOf(ExtraRecord(id, "alarm", title.trim(), text.trim(), 0.0, "open", at, System.currentTimeMillis())) + extras
+        save()
+        return id
+    }
+
+    fun updateExtra(id: Long, status: String, amount: Double? = null) {
+        if (amount != null && !amount.isFinite()) return
+        extras = extras.map {
+            if (it.id == id) it.copy(status = status, amount = amount ?: it.amount) else it
+        }
+        save()
+    }
+
+    fun addExtraAmount(id: Long, delta: Double) {
+        if (!delta.isFinite() || extras.any { it.id == id && !(it.amount + delta).isFinite() }) return
+        extras = extras.map {
+            if (it.id == id) it.copy(amount = (it.amount + delta).coerceAtLeast(0.0)) else it
+        }
+        save()
+    }
+
+    fun recordExtraPayment(id: Long): Boolean {
+        val item = extras.firstOrNull { it.id == id } ?: return false
+        if (item.kind !in setOf("wish", "recurring") || item.status != "open" || !item.amount.isFinite() || item.amount <= 0.0) return false
+        val status = if (item.kind == "wish") "bought" else "paid"
+        val category = if (item.kind == "wish") "shopping" else "bills"
+        val now = System.currentTimeMillis()
+        val periodDays = item.detail.toIntOrNull()?.coerceIn(1, 3650) ?: 30
+        val nextDue = if (item.kind == "recurring") now + periodDays * 86_400_000L else item.dueAt
+        ledger = ledger + Ledger(nextId(), item.title, item.amount, false, category, now, currency = item.currency)
+        adjustWalletForCurrency(item.currency, -item.amount)
+        extras = extras.map { if (it.id == id) it.copy(status = status, dueAt = nextDue) else it }
+        save()
+        return true
+    }
+
+    fun deleteExtra(id: Long) {
+        extras = extras.filterNot { it.id == id }
+        save()
+    }
+
+    fun transferBetweenWallets(fromId: Long, toId: Long, amount: Double, receivedAmount: Double = amount): Boolean {
+        if (amount <= 0.0 || receivedAmount <= 0.0 || !amount.isFinite() || !receivedAmount.isFinite() || fromId == toId) return false
+        val from = wallets.firstOrNull { it.id == fromId } ?: return false
+        val to = wallets.firstOrNull { it.id == toId } ?: return false
+        if (from.balance < amount || !(to.balance + receivedAmount).isFinite()) return false
+        wallets = wallets.map {
+            when (it.id) {
+                fromId -> it.copy(balance = it.balance - amount)
+                toId -> it.copy(balance = it.balance + receivedAmount)
+                else -> it
+            }
+        }
+        val note = "خصم ${domain.model.currencyAmount(amount, from.currency)} · إضافة ${domain.model.currencyAmount(receivedAmount, to.currency)}"
+        extras = listOf(ExtraRecord(nextId(), "transfer", from.name + " > " + to.name, note, amount, "done", 0L, System.currentTimeMillis())) + extras
+        save()
+        return true
+    }
+
+    private fun enc(value: String): String? =
+        value.takeIf { it.isNotBlank() }?.let { VaultCrypto.encrypt(it) }
+
+    private fun dec(value: String?): String =
+        value?.takeIf { it.isNotBlank() }?.let { VaultCrypto.decrypt(it) }.orEmpty()
+
     private fun addPoints(value: Int) {
         if (value <= 0) return
         points += value
@@ -628,12 +1842,13 @@ class Store(context: Context) {
         }
     }
 
+    @Synchronized
     private fun nextId(): Long = seq++
 
     private fun dayOf(at: Long): String =
         Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault()).toLocalDate().toString()
 
-    private fun save() {
+    private fun snapshot(): String {
         val root = JSONObject()
         root.put("onboarded", onboarded)
         root.put("points", points)
@@ -648,13 +1863,39 @@ class Store(context: Context) {
         root.put("joinedAt", joinedAt)
         root.put("serverUrl", serverUrl)
         root.put("authToken", authToken)
+        root.put("appToken", appToken)
+        root.put("deviceUid", deviceUid)
         root.put("accountId", accountId)
         root.put("accountName", accountName)
         root.put("accountEmail", accountEmail)
+        root.put("localAccountName", localAccountName)
+        root.put("localAccountEmail", localAccountEmail)
+        root.put("localAccountHash", localAccountHash)
+        root.put("localAccountSalt", localAccountSalt)
+        root.put("hiddenApps", JSONArray(hiddenApps))
+        root.put("hiddenRoutes", JSONArray(hiddenRoutes))
+        root.put("routeOrder", JSONArray(routeOrder))
+        root.put("mood", mood)
+        root.put("gitOwner", gitOwner)
+        root.put("gitRepo", gitRepo)
+        root.put("gitProjects", JSONArray(gitProjects))
+        root.put("developerRole", developerRole)
         root.put("accent", accent)
         root.put("avatar", avatar)
         root.put("premium", premium)
         root.put("licenseCode", licenseCode)
+        root.put("ownedBackgrounds", JSONArray(ownedBackgrounds))
+        root.put("ownedStickerPacks", JSONArray(ownedStickerPacks))
+        root.put("ownedEmojiPacks", JSONArray(ownedEmojiPacks))
+        root.put("journalAutoSync", journalAutoSync)
+        root.put("journalLastSync", journalLastSync)
+        root.put("lockEnabled", lockEnabled)
+        root.put("lockType", lockType)
+        root.put("hidePattern", hidePattern)
+        root.put("lockSecretHash", lockSecretHash)
+        root.put("lockSalt", lockSalt)
+        root.put("biometricEnabled", biometricEnabled)
+        root.put("rightsAccepted", rightsAccepted)
         root.put("campaigns", JSONArray().apply {
             campaigns.forEach { c ->
                 put(JSONObject().apply {
@@ -664,6 +1905,26 @@ class Store(context: Context) {
                     put("checkins", c.checkins)
                     put("startedAt", c.startedAt)
                     put("lastCheckin", c.lastCheckin)
+                })
+            }
+        })
+        root.put("accounts", JSONArray().apply { accounts.forEach { put(it.toJson()) } })
+        root.put("accountDevices", JSONArray().apply { accountDevices.forEach { put(it.toJson()) } })
+        root.put("accountRelations", JSONArray().apply { accountRelations.forEach { put(it.toJson()) } })
+        root.put("screenshots", JSONArray().apply { screenshots.forEach { put(it.toJson()) } })
+        root.put("linkedNotes", JSONArray().apply { linkedNotes.forEach { put(it.toJson()) } })
+        root.put("extras", JSONArray().apply { extras.forEach { put(it.toJson()) } })
+        root.put("shields", shields)
+        root.put("frozenDay", frozenDay)
+        root.put("starterSeeded", starterSeeded)
+        root.put("habits", JSONArray().apply {
+            habits.forEach { h ->
+                put(JSONObject().apply {
+                    put("id", h.id)
+                    put("title", h.title)
+                    put("streak", h.streak)
+                    put("best", h.best)
+                    put("lastDay", h.lastDay)
                 })
             }
         })
@@ -677,6 +1938,7 @@ class Store(context: Context) {
                     put("id", w.id)
                     put("name", w.name)
                     put("balance", w.balance)
+                    put("currency", w.currency)
                 })
             }
         })
@@ -691,6 +1953,16 @@ class Store(context: Context) {
                 })
             }
         })
+        root.put("notificationCaptureEnabled", notificationCaptureEnabled)
+        root.put("usageStatusEnabled", usageStatusEnabled)
+        root.put("notificationCapturePackages", JSONArray(notificationCapturePackages.toList()))
+        root.put("notificationCleanupEnabled", notificationCleanupEnabled)
+        root.put("notificationCleanupPackages", JSONArray(notificationCleanupPackages.toList()))
+        root.put("notificationCleanupKeepPackages", JSONArray(notificationCleanupKeepPackages.toList()))
+        root.put("favoriteNotificationIds", JSONArray().apply { favoriteNotificationIds.forEach { put(it) } })
+        root.put("notificationRules", JSONArray().apply { notificationRules.forEach { rule -> put(JSONObject().apply {
+            put("id", rule.id); put("packageName", rule.packageName); put("keyword", rule.keyword); put("action", rule.action); put("soundUri", rule.soundUri); put("bypassDnd", rule.bypassDnd)
+        }) } })
         root.put("vault", JSONArray().apply {
             vault.forEach { v ->
                 put(JSONObject().apply {
@@ -702,6 +1974,17 @@ class Store(context: Context) {
         })
         root.put("blockedApps", JSONArray().apply { blockedApps.forEach { put(it) } })
         root.put("blockedDomains", JSONArray().apply { blockedDomains.forEach { put(it) } })
+        root.put("blockedInternalFeatures", JSONArray().apply { blockedInternalFeatures.forEach { put(it) } })
+        root.put("usageLimits", JSONArray().apply {
+            usageLimits.forEach { rule ->
+                put(JSONObject().apply {
+                    put("id", rule.id); put("name", rule.name)
+                    put("packages", JSONArray(rule.packages)); put("domains", JSONArray(rule.domains))
+                    put("mode", rule.mode); put("dailyMinutes", rule.dailyMinutes)
+                    put("startMinutes", rule.startMinutes); put("endMinutes", rule.endMinutes); put("active", rule.active)
+                })
+            }
+        })
 
         root.put("tasks", JSONArray().apply {
             tasks.forEach { t ->
@@ -712,6 +1995,24 @@ class Store(context: Context) {
                     put("priority", t.priority.name)
                     put("done", t.done)
                     put("createdAt", t.createdAt)
+                    put("dueAt", t.dueAt)
+                    put("repeat", t.repeat)
+                    put("list", t.list)
+                    put("repeatParentId", t.repeatParentId)
+                    put("completedAt", t.completedAt)
+                })
+            }
+        })
+        root.put("debts", JSONArray().apply {
+            debts.forEach { debt ->
+                put(JSONObject().apply {
+                    put("id", debt.id)
+                    put("person", debt.person)
+                    put("amount", debt.amount)
+                    put("owedByMe", debt.owedByMe)
+                    put("note", debt.note)
+                    put("settled", debt.settled)
+                    put("at", debt.at)
                 })
             }
         })
@@ -724,6 +2025,9 @@ class Store(context: Context) {
                     put("income", t.income)
                     put("category", t.category)
                     put("at", t.at)
+                    put("note", t.note)
+                    put("currency", t.currency)
+                    put("source", t.source)
                 })
             }
         })
@@ -737,16 +2041,7 @@ class Store(context: Context) {
                 })
             }
         })
-        root.put("journal", JSONArray().apply {
-            journal.forEach { t ->
-                put(JSONObject().apply {
-                    put("id", t.id)
-                    put("title", t.title)
-                    put("body", t.body)
-                    put("at", t.at)
-                })
-            }
-        })
+        root.put("journal", JSONArray().apply { journal.forEach { put(it.toJournalJson()) } })
         root.put("water", JSONObject().apply {
             water.forEach { (day, cups) -> put(day, cups) }
         })
@@ -763,6 +2058,29 @@ class Store(context: Context) {
                     put("at", t.at)
                 })
             }
+        })
+        root.put("sleepSense", JSONObject().apply {
+            put("active", sleepSenseActive)
+            put("startedAt", sleepSenseStartedAt)
+            put("movements", sleepSenseMovements)
+            put("interruptions", sleepSenseInterruptions)
+            put("noisePercent", sleepSenseNoisePercent)
+        })
+        root.put("sleepSenseHistory", JSONArray().apply {
+            sleepSenseHistory.forEach { t ->
+                put(JSONObject().apply {
+                    put("id", t.id)
+                    put("startedAt", t.startedAt)
+                    put("endedAt", t.endedAt)
+                    put("score", t.score)
+                    put("movements", t.movements)
+                    put("interruptions", t.interruptions)
+                    put("noisePercent", t.noisePercent)
+                })
+            }
+        })
+        root.put("learningPlans", JSONArray().apply {
+            learningPlans.forEach { put(it.toJson()) }
         })
         root.put("learn", JSONArray().apply {
             learn.forEach { t ->
@@ -789,18 +2107,126 @@ class Store(context: Context) {
         root.put("faithDays", JSONArray().apply { faithDays.forEach { put(it) } })
         root.put("sleepDays", JSONArray().apply { sleepDays.forEach { put(it) } })
 
+        return root.toString()
+    }
+
+    private fun save() {
+        val text = snapshot()
+        val key = activeAccountKey
+        if (key.isNotBlank()) {
+            val now = System.currentTimeMillis()
+            savedAccounts = savedAccounts.map { account ->
+                if (account.key == key) account.copy(
+                    state = text, token = authToken, name = accountName,
+                    email = accountEmail, updatedAt = now
+                ) else account
+            }
+        }
+        if (key.isNotBlank()) writeAccounts(savedAccounts)
+        io.execute {
+            runCatching { writeAtomic(file, text) }
+                .onFailure { Log.e("Store", "Failed to save state", it) }
+        }
+    }
+
+    private fun writeAtomic(target: File, text: String) {
+        val temp = File(target.parentFile, target.name + ".tmp")
+        FileOutputStream(temp).use { out ->
+            out.write(text.toByteArray(Charsets.UTF_8))
+            out.fd.sync()
+        }
+        try {
+            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } catch (e: AtomicMoveNotSupportedException) {
+            Files.move(temp.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+
+    private fun preserveCorrupt() {
+        runCatching {
+            file.copyTo(File(file.parentFile, "state.corrupt.json"), overwrite = true)
+        }
+    }
+
+    private fun legacyAccountKey(id: Long, email: String): String = "$id:" + email.trim().lowercase()
+
+    private fun accountKey(id: Long, email: String, base: String = serverUrl): String =
+        Api.normalizeBase(base) + "|" + legacyAccountKey(id, email)
+
+    private fun preserveAccountIdentity(target: JSONObject, current: JSONObject) {
+        listOf("authToken", "accountId", "accountName", "accountEmail", "serverUrl", "appToken", "deviceUid").forEach { key ->
+            if (current.has(key)) target.put(key, current.get(key))
+        }
+    }
+
+    private fun stateMatchesAccount(state: JSONObject, account: SavedAccount, allowLegacySignedOut: Boolean = false): Boolean {
+        val id = state.optLong("accountId", 0L)
+        val email = state.optString("accountEmail", "")
+        val base = state.optString("serverUrl", config.apiBase)
+        return accountKey(id, email, base) == account.key ||
+            (allowLegacySignedOut && account.token.isBlank() && id == 0L && email.isBlank() &&
+                accountKey(account.userId, account.email, base) == account.key)
+    }
+
+    private fun readAccounts() {
+        if (!accountsFile.isFile) return
+        runCatching {
+            val root = JSONObject(accountsFile.readText())
+            activeAccountKey = root.optString("active", "")
+            val arr = root.optJSONArray("accounts")
+            val list = ArrayList<SavedAccount>()
+            if (arr != null) {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    list.add(
+                        SavedAccount(
+                            key = o.optString("key"),
+                            email = o.optString("email"),
+                            name = o.optString("name"),
+                            userId = o.optLong("userId"),
+                            token = o.optString("token"),
+                            state = o.optString("state"),
+                            updatedAt = o.optLong("updatedAt")
+                        )
+                    )
+                }
+            }
+            val previousActive = activeAccountKey
+            val migrated = list.filter { it.key.isNotBlank() }.map { account ->
+                if (account.key != legacyAccountKey(account.userId, account.email)) account
+                else {
+                    val base = runCatching { JSONObject(account.state).optString("serverUrl", config.apiBase) }
+                        .getOrDefault(config.apiBase)
+                    val newKey = accountKey(account.userId, account.email, base)
+                    if (account.key == previousActive) activeAccountKey = newKey
+                    account.copy(key = newKey)
+                }
+            }
+            savedAccounts = migrated
+        }.onFailure { Log.e("Store", "Failed to read accounts", it) }
+    }
+
+    private fun writeAccounts(list: List<SavedAccount>) {
+        val root = JSONObject()
+            .put("active", activeAccountKey)
+            .put("accounts", JSONArray().apply {
+                list.forEach { a ->
+                    put(
+                        JSONObject()
+                            .put("key", a.key)
+                            .put("email", a.email)
+                            .put("name", a.name)
+                            .put("userId", a.userId)
+                            .put("token", a.token)
+                            .put("state", a.state)
+                            .put("updatedAt", a.updatedAt)
+                    )
+                }
+            })
         val text = root.toString()
         io.execute {
-            try {
-                val temp = File(file.parentFile, "state.tmp")
-                temp.writeText(text)
-                if (!temp.renameTo(file)) {
-                    file.delete()
-                    temp.renameTo(file)
-                }
-            } catch (t: Throwable) {
-                Log.e("Store", "Failed to save state", t)
-            }
+            runCatching { writeAtomic(accountsFile, text) }
+                .onFailure { Log.e("Store", "Failed to write accounts", it) }
         }
     }
 
@@ -816,10 +2242,10 @@ class Store(context: Context) {
         }
     }
 
-    private fun read() {
-        if (!file.exists()) return
-        try {
-            val root = JSONObject(file.readText())
+    private fun read(restored: JSONObject? = null): Boolean {
+        if (restored == null && !file.exists()) return true
+        return try {
+            val root = restored ?: JSONObject(file.readText())
             onboarded = root.optBoolean("onboarded", false)
             points = root.optInt("points", 0)
             xp = root.optInt("xp", 0)
@@ -831,15 +2257,44 @@ class Store(context: Context) {
             profileGoal = root.optString("profileGoal", "")
             profileTeam = root.optString("profileTeam", "")
             joinedAt = root.optLong("joinedAt", 0L)
-            serverUrl = root.optString("serverUrl", config.apiBase)
+            serverUrl = Api.normalizeBase(root.optString("serverUrl", config.apiBase))
             authToken = root.optString("authToken", "")
+            appToken = root.optString("appToken", config.appToken)
+            if (deviceUid.isBlank()) deviceUid = root.optString("deviceUid", "")
             accountId = root.optLong("accountId", 0L)
             accountName = root.optString("accountName", "")
             accountEmail = root.optString("accountEmail", "")
+            localAccountName = root.optString("localAccountName", "")
+            localAccountEmail = root.optString("localAccountEmail", "")
+            localAccountHash = root.optString("localAccountHash", "")
+            localAccountSalt = root.optString("localAccountSalt", "")
+            hiddenApps = root.optJSONArray("hiddenApps").strings().toSet()
+            hiddenRoutes = root.optJSONArray("hiddenRoutes").strings().toSet()
+            routeOrder = root.optJSONArray("routeOrder").strings()
+            mood = root.optString("mood", "all")
+            // Never restored into state: the migration reads it once from disk and
+            // moves it to the Keystore store; it is not written back.
+            gitToken = ""
+            gitOwner = root.optString("gitOwner", "yswef")
+            gitRepo = root.optString("gitRepo", "yousuf-toolkit-app")
+            gitProjects = root.optJSONArray("gitProjects").strings()
+            developerRole = root.optString("developerRole", "")
             accent = root.optString("accent", "violet")
             avatar = root.optInt("avatar", 0).coerceIn(0, 7)
             premium = root.optBoolean("premium", false)
             licenseCode = root.optString("licenseCode", "")
+            ownedBackgrounds = root.stringSet("ownedBackgrounds").ifEmpty { setOf("cream", "sky") }
+            ownedStickerPacks = root.stringSet("ownedStickerPacks").ifEmpty { setOf("free-1", "free-2") }
+            ownedEmojiPacks = root.stringSet("ownedEmojiPacks").ifEmpty { setOf("free-1", "free-2") }
+            journalAutoSync = root.optBoolean("journalAutoSync", false) && premium
+            journalLastSync = root.optLong("journalLastSync", 0L)
+            lockEnabled = root.optBoolean("lockEnabled", false)
+            lockType = root.optString("lockType", "pin")
+            hidePattern = root.optBoolean("hidePattern", false)
+            lockSecretHash = root.optString("lockSecretHash", "")
+            lockSalt = root.optString("lockSalt", "")
+            biometricEnabled = root.optBoolean("biometricEnabled", false)
+            rightsAccepted = root.optBoolean("rightsAccepted", false)
             campaigns = root.optJSONArray("campaigns").mapObjects {
                 Campaign(
                     id = it.optLong("id"),
@@ -858,7 +2313,8 @@ class Store(context: Context) {
                 Wallet(
                     id = it.optLong("id"),
                     name = it.optString("name"),
-                    balance = it.optDouble("balance", 0.0)
+                    balance = it.optDouble("balance", 0.0),
+                    currency = normalizeCurrency(it.optString("currency").ifBlank { currencyFromWalletName(it.optString("name")) })
                 )
             }
             notifications = root.optJSONArray("notifications").mapObjects {
@@ -870,6 +2326,18 @@ class Store(context: Context) {
                     at = it.optLong("at")
                 )
             }
+            notificationCaptureEnabled = root.optBoolean("notificationCaptureEnabled", false)
+            if (!devicePreferences.contains("usageStatusEnabled")) {
+                usageStatusEnabled = root.optBoolean("usageStatusEnabled", false)
+            }
+            notificationCapturePackages = root.optJSONArray("notificationCapturePackages").strings().toSet()
+            notificationCleanupEnabled = root.optBoolean("notificationCleanupEnabled", false)
+            notificationCleanupPackages = root.optJSONArray("notificationCleanupPackages").strings().toSet()
+            notificationCleanupKeepPackages = root.optJSONArray("notificationCleanupKeepPackages").strings().toSet()
+            favoriteNotificationIds = root.optJSONArray("favoriteNotificationIds").let { array -> (0 until (array?.length() ?: 0)).map { index -> array?.optLong(index) ?: 0L }.filter { it > 0L }.toSet() }
+            notificationRules = root.optJSONArray("notificationRules").mapObjects {
+                NotificationRule(it.optLong("id"), it.optString("packageName"), it.optString("keyword"), it.optString("action"), it.optString("soundUri"), it.optBoolean("bypassDnd", false))
+            }
             vault = root.optJSONArray("vault").mapObjects {
                 VaultNote(
                     id = it.optLong("id"),
@@ -879,6 +2347,16 @@ class Store(context: Context) {
             }
             blockedApps = root.stringSet("blockedApps")
             blockedDomains = root.optJSONArray("blockedDomains").strings()
+            blockedInternalFeatures = root.optJSONArray("blockedInternalFeatures").strings().toSet()
+            usageLimits = root.optJSONArray("usageLimits").mapObjects {
+                UsageLimitRule(
+                    id = it.optLong("id"), name = it.optString("name", "حد استخدام"),
+                    packages = it.optJSONArray("packages").strings().toSet(), domains = it.optJSONArray("domains").strings().toSet(),
+                    mode = it.optString("mode", "schedule"), dailyMinutes = it.optInt("dailyMinutes", 60).coerceAtLeast(1),
+                    startMinutes = it.optInt("startMinutes", 22 * 60).coerceIn(0, 1439), endMinutes = it.optInt("endMinutes", 6 * 60).coerceIn(0, 1439),
+                    active = it.optBoolean("active", true)
+                )
+            }
 
             tasks = root.optJSONArray("tasks").mapObjects {
                 Task(
@@ -887,7 +2365,23 @@ class Store(context: Context) {
                     note = it.optString("note"),
                     priority = priorityOf(it.optString("priority")),
                     done = it.optBoolean("done"),
-                    createdAt = it.optLong("createdAt")
+                    createdAt = it.optLong("createdAt"),
+                    dueAt = it.optLong("dueAt"),
+                    repeat = it.optString("repeat"),
+                    list = it.optString("list"),
+                    repeatParentId = it.optLong("repeatParentId", 0L),
+                    completedAt = it.optLong("completedAt", 0L)
+                )
+            }
+            debts = root.optJSONArray("debts").mapObjects {
+                Debt(
+                    id = it.optLong("id"),
+                    person = it.optString("person"),
+                    amount = it.optDouble("amount", 0.0),
+                    owedByMe = it.optBoolean("owedByMe"),
+                    note = it.optString("note"),
+                    settled = it.optBoolean("settled"),
+                    at = it.optLong("at")
                 )
             }
             ledger = root.optJSONArray("ledger").mapObjects {
@@ -897,7 +2391,10 @@ class Store(context: Context) {
                     amount = it.optDouble("amount", 0.0),
                     income = it.optBoolean("income"),
                     category = it.optString("category", "other"),
-                    at = it.optLong("at")
+                    at = it.optLong("at"),
+                    note = it.optString("note"),
+                    currency = normalizeCurrency(it.optString("currency", "YER")),
+                    source = it.optString("source", "manual")
                 )
             }
             workouts = root.optJSONArray("workouts").mapObjects {
@@ -908,14 +2405,7 @@ class Store(context: Context) {
                     at = it.optLong("at")
                 )
             }
-            journal = root.optJSONArray("journal").mapObjects {
-                JournalEntry(
-                    id = it.optLong("id"),
-                    title = it.optString("title"),
-                    body = it.optString("body"),
-                    at = it.optLong("at")
-                )
-            }
+            journal = root.optJSONArray("journal").mapObjects { it.toJournalEntry() }
             water = root.optJSONObject("water").toIntMap()
             prayers = root.optJSONObject("prayers").toSetMap()
             sleep = root.optJSONArray("sleep").mapObjects {
@@ -925,6 +2415,24 @@ class Store(context: Context) {
                     at = it.optLong("at")
                 )
             }
+            val sense = root.optJSONObject("sleepSense")
+            sleepSenseActive = sense?.optBoolean("active", false) ?: false
+            sleepSenseStartedAt = sense?.optLong("startedAt", 0L) ?: 0L
+            sleepSenseMovements = sense?.optInt("movements", 0) ?: 0
+            sleepSenseInterruptions = sense?.optInt("interruptions", 0) ?: 0
+            sleepSenseNoisePercent = sense?.optInt("noisePercent", 0) ?: 0
+            sleepSenseHistory = root.optJSONArray("sleepSenseHistory").mapObjects {
+                SleepSenseRecord(
+                    id = it.optLong("id"),
+                    startedAt = it.optLong("startedAt"),
+                    endedAt = it.optLong("endedAt"),
+                    score = it.optInt("score"),
+                    movements = it.optInt("movements"),
+                    interruptions = it.optInt("interruptions"),
+                    noisePercent = it.optInt("noisePercent")
+                )
+            }
+            learningPlans = root.optJSONArray("learningPlans").mapObjects { it.toLearningPlan() }
             learn = root.optJSONArray("learn").mapObjects {
                 LearnItem(
                     id = it.optLong("id"),
@@ -943,13 +2451,134 @@ class Store(context: Context) {
                     rewarded = it.optBoolean("rewarded")
                 )
             }
+            accounts = root.optJSONArray("accounts").mapObjects { it.toAccount() }
+            accountDevices = root.optJSONArray("accountDevices").mapObjects { it.toAccountDevice() }
+            accountRelations = root.optJSONArray("accountRelations").mapObjects { it.toAccountRelation() }
+            screenshots = root.optJSONArray("screenshots").mapObjects { it.toScreenshot() }
+            linkedNotes = root.optJSONArray("linkedNotes").mapObjects { it.toLinkedNote() }
+            extras = root.optJSONArray("extras").mapObjects { it.toExtra() }
+            shields = root.optInt("shields", 0)
+            frozenDay = root.optString("frozenDay", "")
+            starterSeeded = root.optBoolean("starterSeeded", false)
+            habits = root.optJSONArray("habits").mapObjects {
+                Habit(it.optLong("id"), it.optString("title"), it.optInt("streak"), it.optInt("best"), it.optString("lastDay"))
+            }
             faithDays = root.stringSet("faithDays")
             sleepDays = root.stringSet("sleepDays")
+            true
         } catch (t: Throwable) {
             Log.e("Store", "Failed to read state", t)
+            if (restored == null) preserveCorrupt()
+            false
         }
     }
 }
+
+private fun JournalEntry.toJournalJson(): JSONObject = JSONObject().apply {
+    put("id", id)
+    put("title", title)
+    put("body", body)
+    put("at", at)
+    put("mood", mood)
+    put("background", background)
+    put("richBody", richBody)
+    put("font", font)
+    put("colors", colors)
+    put("drawings", drawings)
+    put("stickers", stickers)
+    put("images", images)
+    put("emojiPack", emojiPack)
+    put("stickerPack", stickerPack)
+    put("voicePath", voicePath)
+    put("hasTime", hasTime)
+    put("syncedAt", syncedAt)
+}
+
+private fun JSONObject.toJournalEntry(): JournalEntry = JournalEntry(
+    id = optLong("id"),
+    title = optString("title"),
+    body = optString("body"),
+    at = optLong("at"),
+    mood = optString("mood", ""),
+    background = optString("background", "cream"),
+    richBody = optString("richBody", ""),
+    font = optString("font", "Cairo"),
+    colors = optString("colors", ""),
+    drawings = optString("drawings", ""),
+    stickers = optString("stickers", ""),
+    images = optString("images", ""),
+    emojiPack = optString("emojiPack", "free-1"),
+    stickerPack = optString("stickerPack", "free-1"),
+    voicePath = optString("voicePath", ""),
+    hasTime = optBoolean("hasTime", false),
+    syncedAt = optLong("syncedAt", 0L)
+)
+
+private fun LearningLesson.toJson(): JSONObject = JSONObject().apply {
+    put("id", id)
+    put("title", title)
+    put("minutes", minutes)
+    put("test", test)
+    put("motivation", motivation)
+    put("done", done)
+}
+
+private fun JSONObject.toLearningLesson(): LearningLesson = LearningLesson(
+    id = optLong("id"),
+    title = optString("title"),
+    minutes = optInt("minutes", 0),
+    test = optString("test", ""),
+    motivation = optString("motivation", ""),
+    done = optBoolean("done", false)
+)
+
+private fun LearningPlan.toJson(): JSONObject = JSONObject().apply {
+    put("id", id)
+    put("title", title)
+    put("subject", subject)
+    put("category", category)
+    put("level", level)
+    put("goals", JSONArray().apply { goals.forEach { put(it) } })
+    put("mode", mode)
+    put("minutes", minutes)
+    put("lessons", JSONArray().apply { lessons.forEach { put(it.toJson()) } })
+    put("motivations", JSONArray().apply { motivations.forEach { put(it) } })
+    put("tasks", JSONArray().apply { tasks.forEach { put(it) } })
+    put("habits", JSONArray().apply { habits.forEach { put(it) } })
+    put("tests", JSONArray().apply { tests.forEach { put(it) } })
+    put("courseMd", courseMd)
+    put("roadmapXml", roadmapXml)
+    put("siteHtml", siteHtml)
+    put("planJson", planJson)
+    put("status", status)
+    put("serverId", serverId)
+    put("siteUrl", siteUrl)
+    put("createdAt", createdAt)
+}
+
+private fun JSONObject.toLearningPlan(): LearningPlan = LearningPlan(
+    id = optLong("id"),
+    title = optString("title"),
+    subject = optString("subject"),
+    category = optString("category"),
+    level = optString("level"),
+    goals = optJSONArray("goals").strings(),
+    mode = optString("mode", "daily"),
+    minutes = optInt("minutes", 0),
+    lessons = optJSONArray("lessons").mapObjects { it.toLearningLesson() },
+    motivations = optJSONArray("motivations").strings(),
+    tasks = optJSONArray("tasks").strings(),
+    habits = optJSONArray("habits").strings(),
+    tests = optJSONArray("tests").strings(),
+    courseMd = optString("courseMd", ""),
+    roadmapXml = optString("roadmapXml", ""),
+    siteHtml = optString("siteHtml", ""),
+    planJson = optString("planJson", ""),
+    status = optString("status", "local"),
+    serverId = optLong("serverId", 0L),
+    siteUrl = optString("siteUrl", ""),
+    createdAt = optLong("createdAt", 0L)
+)
 
 private fun priorityOf(value: String): Priority =
     runCatching { Priority.valueOf(value) }.getOrDefault(Priority.NORMAL)
@@ -999,3 +2628,136 @@ private fun JSONObject.stringSet(key: String): Set<String> {
     for (i in 0 until arr.length()) out.add(arr.optString(i))
     return out
 }
+
+
+private fun AccountItem.toJson(): JSONObject = JSONObject().apply {
+    put("id", id)
+    put("title", title)
+    put("username", username)
+    put("email", email)
+    put("password", password ?: "")
+    put("totp", totp ?: "")
+    put("layer", layer)
+    put("category", category)
+    put("recoveryEmail", recoveryEmail)
+    put("recoveryPhone", recoveryPhone)
+    put("codes", codes ?: "")
+    put("notes", notes ?: "")
+    put("updatedAt", updatedAt)
+}
+
+private fun JSONObject.toAccount(): AccountItem = AccountItem(
+    optLong("id"), optString("title"), optString("username"), optString("email"),
+    optString("password").ifBlank { null }, optString("totp").ifBlank { null },
+    optString("layer", "normal"), optString("category", "other"),
+    optString("recoveryEmail"), optString("recoveryPhone"),
+    optString("codes").ifBlank { null }, optString("notes").ifBlank { null },
+    optLong("updatedAt")
+)
+
+private fun AccountDevice.toJson(): JSONObject = JSONObject().apply {
+    put("id", id)
+    put("name", name)
+    put("platform", platform)
+    put("lastSeen", lastSeen)
+    put("current", current)
+}
+
+private fun JSONObject.toAccountDevice(): AccountDevice = AccountDevice(
+    optLong("id"), optString("name"), optString("platform", "android"),
+    optLong("lastSeen"), optBoolean("current")
+)
+
+private fun AccountRelation.toJson(): JSONObject = JSONObject().apply {
+    put("id", id)
+    put("fromId", fromId)
+    put("toId", toId)
+    put("kind", kind)
+}
+
+private fun JSONObject.toAccountRelation(): AccountRelation =
+    AccountRelation(optLong("id"), optLong("fromId"), optLong("toId"), optString("kind"))
+
+private fun ScreenshotItem.toJson(): JSONObject = JSONObject().apply {
+    put("id", id)
+    put("label", label)
+    put("mime", mime)
+    put("payload", payload)
+    put("at", at)
+}
+
+private fun JSONObject.toScreenshot(): ScreenshotItem =
+    ScreenshotItem(optLong("id"), optString("label"), optString("mime", "image/jpeg"), optString("payload"), optLong("at"))
+
+private fun LinkedNote.toJson(): JSONObject = JSONObject().apply {
+    put("id", id)
+    put("title", title)
+    put("body", body)
+    put("tags", tags)
+    put("at", at)
+}
+
+private fun JSONObject.toLinkedNote(): LinkedNote =
+    LinkedNote(optLong("id"), optString("title"), optString("body"), optString("tags"), optLong("at"))
+
+private fun ExtraRecord.toJson(): JSONObject = JSONObject().apply {
+    put("id", id)
+    put("kind", kind)
+    put("title", title)
+    put("detail", detail)
+    put("amount", amount)
+    put("status", status)
+    put("dueAt", dueAt)
+    put("createdAt", createdAt)
+    put("currency", currency)
+}
+
+private fun JSONObject.toExtra(): ExtraRecord = ExtraRecord(
+    optLong("id"), optString("kind"), optString("title"), optString("detail"),
+    optDouble("amount", 0.0), optString("status", "open"), optLong("dueAt"), optLong("createdAt"),
+    if (optString("currency", "YER").uppercase() == "SAR") "SAR" else "YER"
+)
+
+data class SavedAccount(
+    val key: String,
+    val email: String,
+    val name: String,
+    val userId: Long,
+    val token: String,
+    val state: String,
+    val updatedAt: Long
+) {
+    val serverBase: String get() = runCatching { JSONObject(state).optString("serverUrl", "") }.getOrDefault("")
+    val applicationToken: String get() = runCatching { JSONObject(state).optString("appToken", "") }.getOrDefault("")
+}
+
+const val DEFAULT_WALLET = "الحساب الافتراضي"
+
+private const val LESSON_POINTS = 5
+
+private fun csvCols(line: String): List<String> {
+    val out = ArrayList<String>()
+    val cur = StringBuilder()
+    var quoted = false
+    var i = 0
+    while (i < line.length) {
+        val c = line[i]
+        when {
+            c == '"' && quoted && i + 1 < line.length && line[i + 1] == '"' -> {
+                cur.append('"')
+                i++
+            }
+            c == '"' -> quoted = !quoted
+            c == ',' && !quoted -> {
+                out.add(cur.toString().trim())
+                cur.setLength(0)
+            }
+            else -> cur.append(c)
+        }
+        i++
+    }
+    out.add(cur.toString().trim())
+    return out
+}
+
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

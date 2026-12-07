@@ -1,3 +1,4 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.water
 
 import androidx.compose.foundation.background
@@ -78,11 +79,12 @@ fun WaterScreen(onBack: () -> Unit) {
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Center
                         )
+                        if (goal > 0 && cups >= goal) Text(stringResource(R.string.water_goal_reached), color = MaterialTheme.colorScheme.primary)
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            OutlinedButton(onClick = { store.addWater(-1) }) {
+                            OutlinedButton(onClick = { store.addWater(-1) }, enabled = cups > 0) {
                                 Text(stringResource(R.string.water_remove))
                             }
-                            Button(onClick = { store.addWater(1) }) {
+                            Button(onClick = { store.addWater(1) }, enabled = cups < 100) {
                                 Text(stringResource(R.string.water_add))
                             }
                         }
@@ -140,3 +142,5 @@ fun WaterScreen(onBack: () -> Unit) {
         }
     }
 }
+
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

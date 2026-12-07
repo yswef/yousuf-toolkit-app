@@ -1,7 +1,13 @@
+<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
+
 # docs/dev
 
-- `RULES.md`: قواعد الفريق. اقرأها قبل أي عمل.
-- `CHANGELOG.md`: مؤشر ملفات التعديل.
-- `changes/`: ملف تعديل لكل عمل، باسم `YYYY-MM-DD_model_feature.md`.
-- `SYMBOLS.md`: فهرس الدوال والكلاسات والمتغيرات المهمة.
-- `modules/`: ملف توثيق لكل وحدة أو شاشة، من القالب `modules/_template.md`.
+الملفات الباقية هنا فعّالة فقط:
+
+- `RULES.md`: قواعد العمل.
+- `BUILD_LOCAL.md`: البناء المحلي والتثبيت عبر adb.
+- `ASSETS.md`: قائمة الأصول المطلوبة.
+- `THIRD_PARTY.md` و`OFL-Cairo.txt`: التراخيص.
+
+السجلات القديمة، توثيق الوحدات القديم، وفهرس الرموز القديم حُذفت؛ الحالة الحالية في `handover_state.md` و`project-plan-hub/index.html`.
+<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

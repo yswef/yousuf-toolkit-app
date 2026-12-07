@@ -1,28 +1,14 @@
+# Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 .gradle/
 build/
-**/build/
-.kotlin/
-.cxx/
-.idea/
-*.iml
-captures/
 local.properties
-*.apk
-*.aab
 *.jks
 *.keystore
-keystore.properties
-.env
-.env.*
 server/config/config.php
-server/vendor/
+.idea/
+
+.arena/
+__pycache__/
+# Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 node_modules/
-config/*.local.json
-docs/word/*
-!docs/word/.gitkeep
-docs/**/*.doc
-docs/**/*.docx
-docs/**/~$*
-*.tmp
-Thumbs.db
-.DS_Store
+package-lock.json

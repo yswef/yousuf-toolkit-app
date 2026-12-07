@@ -12,7 +12,8 @@ if (!is_file($configFile)) {
     exit;
 }
 
-$config = require $configFile;
+require_once __DIR__ . '/config_loader.php';
+$config = yd_load_config($configFile);
 if (!is_array($config)) {
     http_response_code(500);
     header('Content-Type: application/json; charset=utf-8');
@@ -22,6 +23,7 @@ if (!is_array($config)) {
 
 require_once __DIR__ . '/http.php';
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/sync_rows.php';
 require_once __DIR__ . '/license.php';

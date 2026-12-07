@@ -1,18 +1,17 @@
-window.PROJECT_STATUS={
-  updated:'2026-11-19',
-  updatedBy:'arena-agent',
-  stages:[
-    {id:'repo',title:'المستودع والهيكل',tag:'',status:'wait',note:'بانتظار تحققك من صفحة الاختبارات'},
-    {id:'ui',title:'تطبيق الواجهات بلا منطق',tag:'v0.1.0-test.1',status:'wait',note:'التاج منشور والبناء نجح (app-qa.apk)، بانتظار التحقق اليدوي'},
-    {id:'core',title:'النواة: المهام والمال والتمارين والمذكرات',tag:'v0.3.0-test.1',status:'wait',note:'دُمجت مع المرحلة 3 في dev، بانتظار تحققك'},
-    {id:'daily',title:'الحياة اليومية',tag:'v0.3.0-test.1',status:'wait',note:'منشورة في v0.3.0-test.1 مع النواة، بانتظار تحققك'},
-    {id:'intro',title:'مقدمة الأنمي والبوابة',tag:'v0.3.0-test.1',status:'wait',note:'منشور في v0.3.0-test.1، بانتظار تحققك'},
-    {id:'design',title:'المكتبة السحرية وتسجيل البيانات',tag:'v0.3.0-test.1',status:'wait',note:'التاج منشور وبُني app-qa.apk بنجاح، بانتظار تحققك على الجهاز'},
-    {id:'device',title:'أدوات الجهاز',tag:'v0.5.0-test.1',status:'wait',note:'منشورة في v0.5.0-test.1 (app-qa.apk)، بانتظار تحققك على الجهاز'},
-    {id:'server',title:'الخادم والمجتمع',tag:'v0.5.0-test.1',status:'wait',note:'منشورة في v0.5.0-test.1، ويلزم تهيئة config.php واستيراد المخطط قبل اختبار المزامنة'},
-    {id:'game',title:'اللعبة: الرتب والحملات',tag:'v0.8.0-test.1',status:'wait',note:'منشورة في v0.8.0-test.1 (app-qa.apk)، بانتظار تثبيتك'},
-    {id:'style',title:'التخصيص والترخيص',tag:'v0.8.0-test.1',status:'wait',note:'منشورة في v0.8.0-test.1 مع ألوان ورموز وترخيص وتشخيص'},
-    {id:'insights',title:'الرسائل والفحص الذاتي',tag:'v0.8.0-test.1',status:'wait',note:'منشورة في v0.8.0-test.1، استيراد اختياري ومحلي'},
-    {id:'hub',title:'الواجهة الموحّدة والأقسام الأربعة',tag:'v0.9.0-test.1',status:'wait',note:'المسار والإحصائيات والأدوات والحساب مع إضافة سريعة، بانتظار التحقق'}
+/* توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com */
+window.PROJECT_STATUS = {
+  updated: '2026-12-02',
+  updatedBy: 'Arena Agent',
+  stages: [
+    { id: 'repo', title: 'المستودع والإصدار', tag: 'v0.25.3', status: 'wait', note: 'راجع إصدار GitHub ونتائج CI للتأكد من النشر والتوقيع والأصول.' },
+    { id: 'ui', title: 'الواجهة والتنقل', tag: 'v0.25.3', status: 'done', note: 'تحسين الواجهات المرنة والتراجع والبحث وتقليل الحركة.' },
+    { id: 'core', title: 'المهام والمال', tag: 'v0.25.3', status: 'done', note: 'تحسين التكرار والمؤقت والتحقق من المبالغ والعملات والميزانيات.' },
+    { id: 'daily', title: 'الحياة اليومية', tag: 'v0.25.3', status: 'done', note: 'تحسين الماء والنوم والعادات والمكتبة والمذكرات.' },
+    { id: 'usage', title: 'ملخص استخدام الجهاز', tag: 'v0.25.3', status: 'wait', note: 'إجمالي واي فاي والجوال منذ منتصف الليل واستعادة الإشعار؛ راجع اختبارات المحاكي وجهاز فعلي.' },
+    { id: 'accounts', title: 'الحسابات', tag: 'v0.25.3', status: 'wait', note: 'لقطات مستقلة حسب الحساب والخادم؛ راجع اختبارات المحاكي والتحقق اليدوي على جهاز.' },
+    { id: 'learning', title: 'التعلم', tag: 'v0.25.3', status: 'wait', note: 'محتوى تفاعلي معزول واستيراد محدود؛ أعد نشر الصفحات القديمة وتحقق على جهاز.' },
+    { id: 'server', title: 'الخادم واللوحة', tag: 'v0.25.3', status: 'wait', note: 'لوحة متجاوبة وترحيل المال 008؛ راجع نتيجة MySQL وفعّل الحزمة على الاستضافة.' },
+    { id: 'tests', title: 'الاختبارات', tag: 'v0.25.3', status: 'wait', note: 'اختبارات وحدات ومحاكي ومتصفح وتكامل؛ نتائج CI تخص الالتزام الذي اختُبر فقط.' }
   ]
 };
+/* توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com */

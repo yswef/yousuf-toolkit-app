@@ -1,0 +1,174 @@
+<!doctype html>
+<!-- موقع الخطة التفاعلي — Y- Dimensions | توليد: tools/build_data.py -->
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d13">
+<title>خطة Y- Dimensions التفاعلية</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <h1>خطة <span class="dim">Y- Dimensions</span> التفاعلية</h1>
+  <div class="sub" id="meta-line">…</div>
+  <div class="top-actions">
+    <button class="chip-btn accent" onclick="exportData()">⬇ تصدير JSON</button>
+    <button class="chip-btn" onclick="document.getElementById('import-file').click()">⬆ استيراد</button>
+    <button class="chip-btn" onclick="if(confirm('إعادة تعيين كل الملاحظات والاختيارات؟')) resetData()">♻ تصفير</button>
+    <input id="import-file" type="file" accept="application/json" hidden onchange="importData(event)">
+  </div>
+</header>
+
+<!-- 1) التقييم -->
+<main id="page-eval" class="page active"></main>
+
+<!-- 2) خريطة الواجهات -->
+<main id="page-screens" class="page">
+  <div class="search-bar">
+    <input id="screen-search" placeholder="🔍 ابحث باسم واجهة أو عنصر أو وظيفة…" oninput="renderScreens()">
+  </div>
+  <div class="filter-scroll" id="screen-filters"></div>
+  <div id="screens-count" class="small" style="margin-bottom:10px"></div>
+  <div id="screens-list"></div>
+</main>
+
+<!-- 3) المتطلبات -->
+<main id="page-reqs" class="page">
+  <div class="card">
+    <h2>🧩 متطلبات إكمال التطبيق</h2>
+    <div class="muted">قائمة كل ما يحتاجه التطبيق منك فعلياً (أسرار، مفاتيح، استضافة، اختبارات…) — مبنية على README وCHANGELOG وحالة التسليم.</div>
+    <div class="progress-wrap" style="margin-top:14px">
+      <div class="lbl"><span>التقدم</span><span id="req-pct">0%</span></div>
+      <div class="bar"><i id="req-bar" style="width:0%"></i></div>
+    </div>
+    <div class="filter-scroll" id="req-filters"></div>
+  </div>
+  <div id="reqs-list"></div>
+</main>
+
+<!-- 4) الاستكشاف -->
+<main id="page-ask" class="page">
+  <div class="card">
+    <h2>🧭 الاستكشاف وسياقك الشخصي</h2>
+    <div class="muted">أسئلة ذكية تساعدني على ابتكار ميزات مخصصة لحياتك. إجاباتك محفوظة تلقائياً وتُدمج في البرومت الشامل.</div>
+    <div class="progress-wrap" style="margin-top:14px">
+      <div class="lbl"><span>أجبت عن</span><span id="ask-pct">0 / 24</span></div>
+      <div class="bar"><i id="ask-bar" style="width:0%"></i></div>
+    </div>
+  </div>
+  <div id="ask-list"></div>
+</main>
+
+<!-- 5) بنك الأفكار -->
+<main id="page-ideas" class="page">
+  <div class="card">
+    <h2>💡 بنك التحسينات — 300 فكرة</h2>
+    <div class="muted">كل اقتراح مبني على تحليل الكود الفعلي مع وصف موجز. وسّم ما توافق عليه (يختفي بعد 5 ثوانٍ) أو أجّله لقسم «مؤجل»؛ عدّله أو أضف ملاحظتك حول تطبيقه.</div>
+    <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center">
+      <span class="count-pill">مُختار: <b id="ideas-picked">0</b> / 300</span>
+      <span class="count-pill">مخفي: <b id="ideas-hidden">0</b></span>
+      <span class="count-pill">مؤجل: <b id="ideas-deferred">0</b></span>
+      <span class="count-pill">ظاهر: <b id="ideas-shown">300</b></span>
+      <button class="chip-btn" id="toggle-hidden-btn" onclick="toggleShowHidden()">👁 إظهار المخفي</button>
+    </div>
+  </div>
+  <div class="search-bar">
+    <input id="idea-search" placeholder="🔍 ابحث في الـ300 فكرة…" oninput="renderIdeas()">
+  </div>
+  <div class="filter-scroll" id="idea-filters"></div>
+  <div id="ideas-list"></div>
+</main>
+
+<!-- 5-ب) المتجر: الثيمات + واجهة المتجر -->
+<main id="page-store" class="page">
+  <div class="card">
+    <h2>🎨 متجر الثيمات — 15 ثيم</h2>
+    <div class="muted">5 ثيمات مجانية عادية + 10 ثيمات مميزة «عند التفعيل» بأساليب أنمي شهيرة، كل ثيم بعرض وأسلوب مختلف. هذه الثيمات مطبّقة في التطبيق وفي واجهة المتجر.</div>
+    <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
+      <button class="chip-btn accent" onclick="openStore()">🛍️ فتح واجهة المتجر (ui-store)</button>
+    </div>
+  </div>
+  <div id="themes-list"></div>
+</main>
+
+<!-- 5-ج) التطبيقات المرجعية -->
+<main id="page-apps" class="page">
+  <div class="card">
+    <h2>📱 تطبيقات أخذنا/يمكن أن نأخذ منها الأفكار</h2>
+    <div class="muted">لكل تطبيق: الأفكار المأخوذة منه، ولماذا هو المرجع. اضغط «إضافة ملاحظة» لتدوين تجربتك للبرنامج ومقارنتك بالتطبيق الخاص بنا.</div>
+  </div>
+  <div id="apps-list"></div>
+</main>
+
+<!-- 6) الإعدادات والبرومت -->
+<main id="page-settings" class="page">
+  <div class="toggle-row">
+    <div class="info">
+      <b>حالة المشروع</b>
+      <div class="small" id="toggle-desc">مغلق — الفكرة لم تكتمل بعد (تُطبَّق التعديلات + يُحدَّث موقع الخطة)</div>
+    </div>
+    <button id="state-toggle" class="toggle" onclick="toggleState()"></button>
+  </div>
+  <div class="card">
+    <h2>⚙️ توليد البرومت الشامل</h2>
+    <div class="muted">يجمع كل ما أدخلته: ملاحظات الواجهات، المتطلبات المنجزة، إجابات الاستكشاف، الاقتراحات المختارة وتعديلاتها — في برومت برمجي جاهز للنسخ.</div>
+    <button class="big-btn" style="margin-top:12px" onclick="generateMaster()">✨ توليد البرومت الشامل</button>
+    <button class="ghost-btn" onclick="copyText(document.getElementById('master-out').value)">📋 نسخ البرومت</button>
+    <textarea id="master-out" class="prompt-out" style="margin-top:10px" placeholder="اضغط «توليد البرومت الشامل»…"></textarea>
+    <div class="small" id="master-stats" style="margin-top:8px"></div>
+  </div>
+</main>
+
+<!-- 7) برومتات اللوحة الأم -->
+<main id="page-admin" class="page">
+  <div class="card">
+    <h2>🖥️ مزامنة لوحة التحكم الأم / الـBackend</h2>
+    <div class="muted">حدّد ما تغيّر في هيكل البيانات أو الـAPI أو الميزات (من تطبيق الجوال)، ليُولَّد برومت مفصّل ترسله لموديل «لوحة التحكم الأم» ليُحدّث الخادم واللوحة بما يتوافق تماماً.</div>
+    <div class="progress-wrap" style="margin-top:12px">
+      <div class="lbl"><span>عناصر موسومة بالتغيير</span><span id="admin-count">0</span></div>
+      <div class="bar"><i id="admin-bar" style="width:0%"></i></div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">📝 تفاصيل إضافية للبرومت (اختياري)</h3>
+    <textarea id="admin-notes" class="note" placeholder="مثال: أضفنا عمود currency_note لجدول ledger؛ نقطة API جديدة /api/wallets/import…" oninput="saveField('adminNotes', this.value)"></textarea>
+  </div>
+  <div id="admin-sections"></div>
+  <div class="card">
+    <h3 style="margin-top:0">📤 البرومتات الجاهزة</h3>
+    <button class="big-btn gold" onclick="generateAdmin()">🛠️ توليد برومتي التحديث (Schema/API + اللوحة)</button>
+    <div id="admin-prompts" style="margin-top:12px"></div>
+  </div>
+</main>
+
+<!-- النافذة المنبثقة للتفاصيل -->
+<div class="modal" id="detail-modal" onclick="if(event.target===this)closeDetail()">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="detail-title"></h3>
+      <button class="sheet-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="sheet-body" id="detail-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<nav class="nav" id="nav">
+  <button data-page="eval" class="active"><span class="ic">⭐</span>التقييم</button>
+  <button data-page="screens"><span class="ic">🗺️</span>الواجهات</button>
+  <button data-page="store"><span class="ic">🛍️</span>المتجر</button>
+  <button data-page="reqs"><span class="ic">🧩</span>المتطلبات</button>
+  <button data-page="ask"><span class="ic">🧭</span>الاستكشاف</button>
+  <button data-page="ideas"><span class="ic">💡</span>الأفكار</button>
+  <button data-page="apps"><span class="ic">📱</span>تطبيقات</button>
+  <button data-page="settings"><span class="ic">⚙️</span>الإعدادات</button>
+  <button data-page="admin"><span class="ic">🖥️</span>لوحة الأم</button>
+</nav>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

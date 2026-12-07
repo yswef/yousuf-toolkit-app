@@ -1,16 +1,32 @@
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.home
 
+import androidx.activity.compose.BackHandler
+import core.design.LocalSnackbar
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material.icons.outlined.ShoppingCart
+import androidx.compose.material.icons.outlined.List
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -23,6 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,60 +48,104 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yousuf.toolkit.R
 import core.design.MagicBackground
-import core.design.UiState
+import core.design.LocalMotionLevel
+import core.design.ms
+import core.design.V3Avatar
+import core.navigation.Routes
+import core.widget.WidgetRouter
+import androidx.compose.runtime.key
 import data.local.LocalStore
+import feature.money.MoneyScreen
+import feature.tasks.TasksScreen
 
-private data class Tab(val label: Int, val icon: ImageVector)
+private data class Tab(val label: Int, val icon: ImageVector, val iconOff: ImageVector)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onFeature: (String) -> Unit, onSettings: () -> Unit, ui: UiState) {
+fun HomeScreen(
+    onFeature: (String) -> Unit,
+    onSettings: () -> Unit,
+    onAccount: () -> Unit
+) {
     val store = LocalStore.current
+    val starterTasks = stringArrayResource(R.array.starter_tasks).toList()
+    LaunchedEffect(Unit) { store.seedStarterTasks(starterTasks) }
     var tab by rememberSaveable { mutableStateOf(0) }
     var adding by remember { mutableStateOf(false) }
+    var toolsQuery by remember { mutableStateOf("") }
+    var toolsRequest by remember { mutableStateOf(0L) }
+    val homeRequest = WidgetRouter.homeRequest.value
+    LaunchedEffect(homeRequest?.id) {
+        val req = homeRequest ?: return@LaunchedEffect
+        if (req.tab >= 0) tab = req.tab.coerceIn(0, 3)
+        toolsQuery = req.toolsQuery
+        toolsRequest = req.id
+        if (req.quickAdd) adding = true
+        WidgetRouter.homeRequest.value = null
+    }
+    val motionMs = LocalMotionLevel.current.ms(220)
+    BackHandler(enabled = tab != 0 && !adding) { tab = 0 }
     val tabs = listOf(
-        Tab(R.string.tab_path, Icons.Filled.Star),
-        Tab(R.string.tab_stats, Icons.Filled.DateRange),
-        Tab(R.string.tab_tools, Icons.Filled.List),
-        Tab(R.string.tab_account, Icons.Filled.Person)
+        Tab(R.string.tab_today, Icons.Filled.Home, Icons.Outlined.Home),
+        Tab(R.string.tab_tasks, Icons.Filled.CheckCircle, Icons.Outlined.CheckCircle),
+        Tab(R.string.tab_money, Icons.Filled.ShoppingCart, Icons.Outlined.ShoppingCart),
+        Tab(R.string.tab_tools, Icons.Filled.List, Icons.Outlined.List)
     )
     val title = when (tab) {
-        0 -> R.string.path_title
-        1 -> R.string.stats_title
-        2 -> R.string.tools_title
-        else -> R.string.account_title
+        0 -> R.string.tab_today
+        1 -> R.string.tab_tasks
+        2 -> R.string.tab_money
+        else -> R.string.tab_tools
     }
 
+    val homeSnack = remember { SnackbarHostState() }
+    CompositionLocalProvider(LocalSnackbar provides homeSnack) {
     MagicBackground {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            snackbarHost = { SnackbarHost(homeSnack) },
             topBar = {
                 TopAppBar(
+                    navigationIcon = {
+                        V3Avatar(
+                            name = store.profileName,
+                            fallback = stringResource(R.string.v3_avatar_guest),
+                            onClick = onAccount
+                        )
+                    },
                     title = {
-                        Column {
-                            Text(
-                                stringResource(title),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                            if (tab == 0) {
+                        if (tab == 0) {
+                            Column {
                                 Text(
                                     if (store.profileName.isNotBlank()) {
                                         stringResource(R.string.home_greeting, store.profileName)
                                     } else {
                                         stringResource(R.string.home_greeting_guest)
                                     },
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    stringResource(title),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
+                        } else {
+                            Text(
+                                stringResource(title),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold
+                            )
                         }
                     },
                     actions = {
@@ -96,13 +157,13 @@ fun HomeScreen(onFeature: (String) -> Unit, onSettings: () -> Unit, ui: UiState)
                 )
             },
             bottomBar = {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
                     tabs.forEachIndexed { index, item ->
                         NavigationBarItem(
                             selected = tab == index,
                             onClick = { tab = index },
-                            icon = { Icon(item.icon, contentDescription = null) },
-                            label = { Text(stringResource(item.label), fontSize = 11.sp) }
+                            icon = { Icon(if (tab == index) item.icon else item.iconOff, contentDescription = null) },
+                            label = { Text(stringResource(item.label), fontSize = 12.sp) }
                         )
                     }
                 }
@@ -116,11 +177,38 @@ fun HomeScreen(onFeature: (String) -> Unit, onSettings: () -> Unit, ui: UiState)
             }
         ) { padding ->
             Box(Modifier.fillMaxSize().padding(padding)) {
-                when (tab) {
-                    0 -> PathTab(store, onFeature, onAdd = { adding = true }, Modifier.fillMaxSize())
-                    1 -> StatsTab(store, Modifier.fillMaxSize())
-                    2 -> ToolsTab(onFeature, Modifier.fillMaxSize())
-                    else -> AccountTab(store, ui, onFeature, onSettings, Modifier.fillMaxSize())
+                AnimatedContent(
+                    targetState = tab,
+                    transitionSpec = {
+                        fadeIn(tween(motionMs, delayMillis = if (motionMs == 0) 0 else 60)) togetherWith
+                            fadeOut(tween(if (motionMs == 0) 0 else 120))
+                    },
+                    label = "home-tabs"
+                ) { current ->
+                when (current) {
+                    0 -> TodayTab(
+                        store = store,
+                        onTasks = { tab = 1 },
+                        onRank = { onFeature(Routes.PATH) },
+                        onStats = { onFeature(Routes.STATS) },
+                        onWater = { onFeature(Routes.WATER) },
+                        onFaith = { onFeature(Routes.FAITH) },
+                        onSleep = { onFeature(Routes.SLEEP) },
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    1 -> TasksScreen(
+                        embedded = true,
+                        onMore = { onFeature(Routes.TASKSPRO) }
+                    )
+                    2 -> MoneyScreen(
+                        embedded = true,
+                        onWallets = { onFeature(Routes.WALLETS) },
+                        onMore = { onFeature(Routes.MONEYPRO) }
+                    )
+                    else -> key(toolsRequest) {
+                        ToolsTab(onFeature, Modifier.fillMaxSize(), initialQuery = toolsQuery)
+                    }
+                }
                 }
             }
         }
@@ -129,4 +217,7 @@ fun HomeScreen(onFeature: (String) -> Unit, onSettings: () -> Unit, ui: UiState)
             QuickAddSheet(store, onDismiss = { adding = false })
         }
     }
+    }
 }
+
+// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

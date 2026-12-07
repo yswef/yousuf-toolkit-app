@@ -1,5 +1,9 @@
 package feature.workouts
 
+import core.design.EmptyIllustration
+import core.design.rememberUndoHost
+import core.design.SwipeActionRow
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,6 +50,14 @@ import java.time.ZoneId
 fun WorkoutsScreen(onBack: () -> Unit) {
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
+    var openPlan by remember { mutableStateOf<WorkoutPlan?>(null) }
+    var library by remember { mutableStateOf(false) }
+
+    if (library) {
+        BackHandler { library = false }
+        ExerciseLibraryScreen(onBack = { library = false })
+        return
+    }
 
     val logs = store.workouts.sortedByDescending { it.at }
     val total = store.workouts.sumOf { it.minutes }
@@ -59,6 +71,7 @@ fun WorkoutsScreen(onBack: () -> Unit) {
             }
         }
     ) { padding ->
+        val undo = rememberUndoHost()
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
@@ -86,20 +99,32 @@ fun WorkoutsScreen(onBack: () -> Unit) {
                     }
                 }
             }
+            item(key = "library-entry") {
+                Card(onClick = { library = true }, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text("مكتبة التمارين", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "أكثر من 870 تمريناً بالصور والشرح، مع بحث وفلترة بالعضلة والأداة والمستوى.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            workoutPlansSection { openPlan = it }
             if (logs.isEmpty()) {
                 item {
-                    Text(
-                        stringResource(R.string.workout_none),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(vertical = 24.dp)
-                    )
+                    EmptyIllustration(R.drawable.empty_workouts, stringResource(R.string.workout_none))
                 }
             }
             items(logs, key = { it.id }) { log ->
-                WorkoutRow(log = log, onDelete = { store.deleteWorkout(log.id) })
+                val remove = { store.deleteWorkout(log.id); undo.deleted { store.restoreWorkout(log) } }
+                SwipeActionRow(Modifier.animateItem(), onSwipeEnd = remove) { WorkoutRow(log = log, onDelete = remove) }
             }
         }
     }
+
+    openPlan?.let { WorkoutPlanSheet(it, store) { openPlan = null } }
 
     if (adding) {
         WorkoutDialog(
