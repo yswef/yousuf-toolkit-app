@@ -45,6 +45,7 @@
     </div>
     <div class="filter-scroll" id="req-filters"></div>
   </div>
+  <div id="audio-library"></div>
   <div id="reqs-list"></div>
 </main>
 
@@ -154,14 +155,17 @@
 <div class="modal" id="detail-modal" onclick="if(event.target===this)closeDetail()">
   <div class="sheet">
     <div class="sheet-head">
+      <button class="sheet-nav" id="detail-prev" onclick="stepDetail(-1)" title="السابق">›</button>
       <h3 id="detail-title"></h3>
       <button class="sheet-close" onclick="closeDetail()">✕</button>
+      <button class="sheet-nav" id="detail-next" onclick="stepDetail(1)" title="التالي">‹</button>
     </div>
     <div class="sheet-body" id="detail-body"></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
+<button class="to-top" id="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="أعلى الصفحة">↑</button>
 
 <nav class="nav" id="nav">
   <button data-page="eval" class="active"><span class="ic">⭐</span>التقييم</button>

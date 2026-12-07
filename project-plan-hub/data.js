@@ -4,7 +4,7 @@ window.YD_DATA = {
   "app": "Y- Dimensions",
   "version": "0.25.8 (versionCode 34)",
   "builtFrom": "ui-map.json (92 شاشة بمعاينات HTML حية) + تحليل الشيفرة الفعلي (38,000+ سطراً Kotlin)",
-  "generatedAt": "2026-12-05"
+  "generatedAt": "2026-12-08"
  },
  "evaluation": {
   "overall": 6.2,
@@ -102,7 +102,7 @@ window.YD_DATA = {
      "type": "Avatar",
      "note": "صورة/حرف المستخدم — تفتح AccountScreen.",
      "goto": "AccountScreen",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -110,7 +110,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "أيقونة الترس — تفتح SettingsScreen.",
      "goto": "SettingsScreen",
-     "x": 93,
+     "x": 7,
      "y": 5
     },
     {
@@ -134,7 +134,7 @@ window.YD_DATA = {
      "type": "V3HabitTile",
      "note": "بلاطة الماء مع زر إضافة سريع.",
      "goto": "WaterScreen",
-     "x": 20,
+     "x": 80,
      "y": 69
     },
     {
@@ -150,7 +150,7 @@ window.YD_DATA = {
      "type": "V3HabitTile",
      "note": "بلاطة النوم — تفتح شاشة النوم.",
      "goto": "SleepScreen",
-     "x": 80,
+     "x": 20,
      "y": 69
     },
     {
@@ -166,7 +166,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + عائم يفتح BottomSheet الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -174,7 +174,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «اليوم» في شريط التنقل السفلي.",
      "goto": "HomeScreen",
-     "x": 12.5,
+     "x": 87.5,
      "y": 96
     },
     {
@@ -182,7 +182,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «المال» في شريط التنقل السفلي.",
      "goto": "MoneyScreen",
-     "x": 62.5,
+     "x": 37.5,
      "y": 96
     },
     {
@@ -190,7 +190,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «الأدوات» في شريط التنقل السفلي.",
      "goto": "ToolsTab",
-     "x": 87.5,
+     "x": 12.5,
      "y": 96
     },
     {
@@ -425,7 +425,7 @@ window.YD_DATA = {
      "type": "TextButton",
      "note": "«تخطي الحوار» ينتقل مباشرة إلى التسجيل.",
      "goto": "RegisterScreen",
-     "x": 86,
+     "x": 14,
      "y": 4
     },
     {
@@ -441,7 +441,7 @@ window.YD_DATA = {
      "type": "Text",
      "note": "اسم التطبيق بالذهبي أعلى الشاشة.",
      "goto": "",
-     "x": 18,
+     "x": 82,
      "y": 4
     },
     {
@@ -457,7 +457,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "يشغّل المقطع الصوتي R.raw.nour_intro.",
      "goto": "",
-     "x": 84,
+     "x": 16,
      "y": 50
     },
     {
@@ -465,7 +465,7 @@ window.YD_DATA = {
      "type": "Row",
      "note": "أربعة مؤشرات: الحالي عريض 22dp والمنجز ذهبي.",
      "goto": "",
-     "x": 22,
+     "x": 78,
      "y": 78
     }
    ],
@@ -595,7 +595,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «المهام» في شريط التنقل السفلي.",
      "goto": "TasksScreen",
-     "x": 37.5,
+     "x": 62.5,
      "y": 96
     },
     {
@@ -603,7 +603,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «المال» في شريط التنقل السفلي.",
      "goto": "MoneyScreen",
-     "x": 62.5,
+     "x": 37.5,
      "y": 96
     },
     {
@@ -803,7 +803,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «اليوم» في شريط التنقل السفلي.",
      "goto": "HomeScreen",
-     "x": 12.5,
+     "x": 87.5,
      "y": 96
     },
     {
@@ -811,7 +811,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «الأدوات» في شريط التنقل السفلي.",
      "goto": "ToolsTab",
-     "x": 87.5,
+     "x": 12.5,
      "y": 96
     },
     {
@@ -868,7 +868,7 @@ window.YD_DATA = {
      "type": "Tile",
      "note": "ينقل إلى المهام مع فتح حوار الإضافة.",
      "goto": "TasksScreen",
-     "x": 25,
+     "x": 75,
      "y": 58
     },
     {
@@ -876,7 +876,7 @@ window.YD_DATA = {
      "type": "Tile",
      "note": "ينقل إلى المال مع فتح حوار العملية.",
      "goto": "MoneyScreen",
-     "x": 75,
+     "x": 25,
      "y": 58
     },
     {
@@ -884,7 +884,7 @@ window.YD_DATA = {
      "type": "Tile",
      "note": "يزيد كأس ماء مباشرة ثم يغلق.",
      "goto": "WaterScreen",
-     "x": 25,
+     "x": 75,
      "y": 70
     },
     {
@@ -892,7 +892,7 @@ window.YD_DATA = {
      "type": "Tile",
      "note": "ينقل إلى محرر المذكرة.",
      "goto": "JournalEditorScreen",
-     "x": 75,
+     "x": 25,
      "y": 70
     },
     {
@@ -933,7 +933,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "يفتح حوار إضافة مهمة (عنوان، أولوية، تاريخ، تكرار).",
      "goto": "TasksScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -941,7 +941,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -949,7 +949,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «اليوم» في شريط التنقل السفلي.",
      "goto": "HomeScreen",
-     "x": 12.5,
+     "x": 87.5,
      "y": 96
     },
     {
@@ -957,7 +957,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «المال» في شريط التنقل السفلي.",
      "goto": "MoneyScreen",
-     "x": 62.5,
+     "x": 37.5,
      "y": 96
     },
     {
@@ -965,7 +965,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «الأدوات» في شريط التنقل السفلي.",
      "goto": "ToolsTab",
-     "x": 87.5,
+     "x": 12.5,
      "y": 96
     },
     {
@@ -1022,7 +1022,7 @@ window.YD_DATA = {
      "type": "V3Chip",
      "note": "يفتح إدارة المحافظ.",
      "goto": "WalletsScreen",
-     "x": 88,
+     "x": 12,
      "y": 28
     },
     {
@@ -1030,7 +1030,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "يفتح حوار إضافة عملية (مبلغ، عملة، فئة، ملاحظة).",
      "goto": "MoneyScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1038,7 +1038,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "ينقل إلى المال المتقدّم.",
      "goto": "MoneyProScreen",
-     "x": 93,
+     "x": 7,
      "y": 5
     },
     {
@@ -1046,7 +1046,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «اليوم» في شريط التنقل السفلي.",
      "goto": "HomeScreen",
-     "x": 12.5,
+     "x": 87.5,
      "y": 96
     },
     {
@@ -1054,7 +1054,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «المهام» في شريط التنقل السفلي.",
      "goto": "TasksScreen",
-     "x": 37.5,
+     "x": 62.5,
      "y": 96
     },
     {
@@ -1062,7 +1062,7 @@ window.YD_DATA = {
      "type": "NavigationBarItem",
      "note": "تبويب «الأدوات» في شريط التنقل السفلي.",
      "goto": "ToolsTab",
-     "x": 87.5,
+     "x": 12.5,
      "y": 96
     },
     {
@@ -1119,7 +1119,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1151,7 +1151,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "ينقص كأساً، معطّل عند الصفر.",
      "goto": "",
-     "x": 34,
+     "x": 66,
      "y": 56
     },
     {
@@ -1159,7 +1159,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "يزيد كأساً بحد أقصى 100.",
      "goto": "",
-     "x": 66,
+     "x": 34,
      "y": 56
     },
     {
@@ -1191,7 +1191,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1384,7 +1384,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1465,7 +1465,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1473,7 +1473,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1506,7 +1506,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1514,7 +1514,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في مسار الترقّي.",
      "goto": "RewardsScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1522,7 +1522,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1555,7 +1555,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1596,14 +1596,14 @@ window.YD_DATA = {
    "name": "JournalScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "المذكرات — دوّن يومك وتابع مزاجك.",
+   "role": "المذكرات — دوّن يومك وتابع مزاجك. — قائمة المذكرات + بحث + تحليل المزاج + مزامنة. أُضيف «📥 استرداد من MyDiary» (MyDiaryImporter.kt): يقرأ ملف التصدير النصي لتطبيق MyDiary (تواريخ عربية/هندية + عنوان اختياري + نص) ويستورد المذكرات الأقدم أولاً بالتوقيت الأصلي مع تخطّي المكرر.",
    "elements": [
     {
      "name": "BackButton",
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1611,7 +1611,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في المذكرات.",
      "goto": "JournalEditorScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1619,7 +1619,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1652,7 +1652,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1660,7 +1660,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في التمارين.",
      "goto": "WorkoutExerciseScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1668,7 +1668,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1701,7 +1701,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1709,7 +1709,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في العبادات.",
      "goto": "AdhkarScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1717,7 +1717,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1743,14 +1743,14 @@ window.YD_DATA = {
    "name": "SleepScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "النوم — تتبّع ساعات نومك وجودته.",
+   "role": "النوم — تتبّع ساعات نومك وجودته. — النوم: ساعات يدوية + هدف + متوسط أسبوع — أُضيف في 0.25.8 «استشعار جودة النوم» (SleepSenseService: حركة/مقاطعات شاشة/ضجيج اختياري → درجة 0-100 + تسجيل الساعات تلقائياً).",
    "elements": [
     {
      "name": "BackButton",
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1758,7 +1758,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في النوم.",
      "goto": "SleepScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1766,7 +1766,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1799,7 +1799,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1807,7 +1807,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "نموذج إضافة متقدّم.",
      "goto": "TasksProScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1815,7 +1815,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1848,7 +1848,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1856,7 +1856,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إضافة بند مالي متقدّم.",
      "goto": "MoneyProScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1864,7 +1864,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -1913,7 +1913,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1929,7 +1929,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "فتح حوار مبلغ الإيداع.",
      "goto": "",
-     "x": 36,
+     "x": 64,
      "y": 26
     },
     {
@@ -1937,7 +1937,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "فتح حوار مبلغ السحب.",
      "goto": "",
-     "x": 64,
+     "x": 36,
      "y": 26
     },
     {
@@ -1969,7 +1969,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -1977,7 +1977,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2010,7 +2010,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2018,7 +2018,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2051,7 +2051,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2059,7 +2059,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في النطاقات.",
      "goto": "FirewallScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2067,7 +2067,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2100,7 +2100,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2116,7 +2116,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2149,7 +2149,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2207,14 +2207,14 @@ window.YD_DATA = {
    "name": "SkinScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "تخصيص المظهر: اختيار الأفاتار من شبكة، واختيار اللون الأساسي (سِكن) من أربعة ألوان (بنفسجي/ذهبي/أخضر مزرق/وردي)، مع وصف مختصر. التغيير يُطبَّق فوراً على السمة.",
+   "role": "تخصيص المظهر: اختيار الأفاتار من شبكة، واختيار اللون الأساسي (سِكن) من أربعة ألوان (بنفسجي/ذهبي/أخضر مزرق/وردي)، مع وصف مختصر. التغيير يُطبَّق فوراً على السمة. — المظهر: أُصبح صفحة الثيمات في 0.25.8 — 15 ثيم (5 مجانية + 10 مميزة تُفعَّل بالترخيص) ببطاقات تدرّج + الرمز الشخصي.",
    "elements": [
     {
      "name": "BackButton",
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2262,7 +2262,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2270,7 +2270,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2296,14 +2296,14 @@ window.YD_DATA = {
    "name": "JournalEditorScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "محرر المذكرة: عنوان ونص، اختيار المزاج من أربع حالات، اختيار الخلفية، وأزرار حفظ/إلغاء. الحفظ يعود إلى قائمة المذكرات ويُحدّث تحليل المزاج.",
+   "role": "محرر المذكرة: عنوان ونص، اختيار المزاج من أربع حالات، اختيار الخلفية، وأزرار حفظ/إلغاء. الحفظ يعود إلى قائمة المذكرات ويُحدّث تحليل المزاج. — محرر المذكرات — أُعيد تصميمه في 0.25.8: شريط أدوات سفلي بأوراق منبثقة (تنسيق/رسم/صورة/تسجيل/ملصقات/خلفية/خطوط/ألوان) + خلفيات بيئات أنمي مولّدة (5 صور بشخصيات).",
    "elements": [
     {
      "name": "BackButton",
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2311,7 +2311,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "حفظ والعودة للقائمة.",
      "goto": "JournalScreen",
-     "x": 72,
+     "x": 28,
      "y": 84
     },
     {
@@ -2368,7 +2368,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2376,7 +2376,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في اللعبة.",
      "goto": "GameScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2384,7 +2384,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2417,7 +2417,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2425,7 +2425,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في المكافآت.",
      "goto": "ShopScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2433,7 +2433,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2466,7 +2466,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2474,7 +2474,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في المتجر.",
      "goto": "RewardsScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2482,7 +2482,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2515,7 +2515,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2523,7 +2523,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2556,7 +2556,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2564,7 +2564,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في التعلّم.",
      "goto": "LearnScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2572,7 +2572,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2605,7 +2605,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2613,7 +2613,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في المكتبة.",
      "goto": "LearnScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2621,7 +2621,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2654,7 +2654,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2662,7 +2662,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2695,7 +2695,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2703,7 +2703,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في المنبّه.",
      "goto": "AlarmScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2711,7 +2711,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2744,7 +2744,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2752,7 +2752,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2785,7 +2785,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2825,7 +2825,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2858,7 +2858,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2866,7 +2866,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في التنظيف.",
      "goto": "CleanerScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2874,7 +2874,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2907,7 +2907,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2915,7 +2915,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2948,7 +2948,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -2964,7 +2964,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -2997,7 +2997,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3005,7 +3005,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3038,7 +3038,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3046,7 +3046,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في التشخيص.",
      "goto": "DiagnosticsScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3054,7 +3054,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3087,7 +3087,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3095,7 +3095,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في الاختبارات.",
      "goto": "TestsScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3103,7 +3103,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3136,7 +3136,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3144,7 +3144,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في الترخيص.",
      "goto": "LicenseScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3152,7 +3152,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3185,7 +3185,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3193,7 +3193,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في الحقوق.",
      "goto": "HomeScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3201,7 +3201,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3234,7 +3234,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3250,7 +3250,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3283,7 +3283,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3291,7 +3291,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في التحديث.",
      "goto": "UpdaterScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3299,7 +3299,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3332,7 +3332,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3340,7 +3340,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3373,7 +3373,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3381,7 +3381,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3414,7 +3414,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3422,7 +3422,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في الوسائط.",
      "goto": "MediaVaultScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3430,7 +3430,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3463,7 +3463,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3479,7 +3479,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3512,7 +3512,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3552,7 +3552,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3560,7 +3560,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "إجراء الإضافة في المنتدى.",
      "goto": "ForumScreen",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3568,7 +3568,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3601,7 +3601,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3609,7 +3609,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3642,7 +3642,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3650,7 +3650,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3683,7 +3683,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3691,7 +3691,7 @@ window.YD_DATA = {
      "type": "FloatingActionButton",
      "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
      "goto": "QuickAddSheet",
-     "x": 88,
+     "x": 12,
      "y": 84
     },
     {
@@ -3724,7 +3724,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3773,7 +3773,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3910,7 +3910,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -3982,7 +3982,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4006,7 +4006,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "إنشاء مستودع جديد.",
      "goto": "",
-     "x": 32,
+     "x": 68,
      "y": 62
     },
     {
@@ -4014,7 +4014,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "ربط مستودع موجود.",
      "goto": "",
-     "x": 70,
+     "x": 30,
      "y": 62
     }
    ],
@@ -4038,7 +4038,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4070,7 +4070,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "Stage — معطّل حين لا يدعم المحرّك.",
      "goto": "",
-     "x": 30,
+     "x": 70,
      "y": 80
     },
     {
@@ -4078,7 +4078,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "Unstage — معطّل حين لا يدعم المحرّك.",
      "goto": "",
-     "x": 70,
+     "x": 30,
      "y": 80
     }
    ],
@@ -4102,7 +4102,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4126,7 +4126,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "خطة Commit لكل ملف.",
      "goto": "",
-     "x": 30,
+     "x": 70,
      "y": 62
     },
     {
@@ -4134,7 +4134,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "Commit مجمّع بعد التأكيد.",
      "goto": "",
-     "x": 70,
+     "x": 30,
      "y": 62
     }
    ],
@@ -4158,7 +4158,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4214,7 +4214,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4246,7 +4246,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "نسخ البصمة الكاملة.",
      "goto": "",
-     "x": 35,
+     "x": 65,
      "y": 82
     },
     {
@@ -4254,7 +4254,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "استعادة ملف واحد بعد تأكيد.",
      "goto": "",
-     "x": 72,
+     "x": 28,
      "y": 82
     }
    ],
@@ -4278,7 +4278,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4294,7 +4294,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "Fetch: قراءة المراجع البعيدة أولاً.",
      "goto": "",
-     "x": 32,
+     "x": 68,
      "y": 28
     },
     {
@@ -4302,7 +4302,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "تحليل Ahead/Behind/Conflicted.",
      "goto": "",
-     "x": 72,
+     "x": 28,
      "y": 28
     },
     {
@@ -4358,7 +4358,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4382,7 +4382,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "استعادة إلى مجلد جديد.",
      "goto": "",
-     "x": 35,
+     "x": 65,
      "y": 64
     },
     {
@@ -4390,7 +4390,7 @@ window.YD_DATA = {
      "type": "OutlinedButton",
      "note": "مقارنة قبل الاستعادة.",
      "goto": "",
-     "x": 70,
+     "x": 30,
      "y": 64
     }
    ],
@@ -4414,7 +4414,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4422,7 +4422,7 @@ window.YD_DATA = {
      "type": "Switch",
      "note": "تبديل حزمة كاملة أم خفيفة.",
      "goto": "",
-     "x": 82,
+     "x": 18,
      "y": 16
     },
     {
@@ -4478,7 +4478,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4526,7 +4526,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4606,7 +4606,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4662,7 +4662,7 @@ window.YD_DATA = {
      "type": "IconButton",
      "note": "زر الرجوع في الشريط العلوي (popBackStack).",
      "goto": "",
-     "x": 8,
+     "x": 92,
      "y": 5
     },
     {
@@ -4710,7 +4710,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم الرئيسية.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 22
     },
     {
@@ -4718,7 +4718,7 @@ window.YD_DATA = {
      "type": "QuickLink",
      "note": "أربعة روابط سريعة إلى الأقسام الأكثر استخداماً.",
      "goto": "PanelUsersPage",
-     "x": 55,
+     "x": 45,
      "y": 30
     },
     {
@@ -4726,7 +4726,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -4734,7 +4734,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -4742,7 +4742,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -4750,7 +4750,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -4758,7 +4758,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -4766,7 +4766,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -4774,7 +4774,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -4782,7 +4782,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -4790,7 +4790,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -4798,7 +4798,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -4806,7 +4806,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -4814,7 +4814,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -4822,7 +4822,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -4830,7 +4830,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -4838,7 +4838,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -4846,7 +4846,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -4862,7 +4862,7 @@ window.YD_DATA = {
      "type": "Sidebar",
      "note": "قائمة الأقسام الأربعة مع بحث فوري وروابط التصفية.",
      "goto": "",
-     "x": 9,
+     "x": 91,
      "y": 45
     },
     {
@@ -4870,7 +4870,7 @@ window.YD_DATA = {
      "type": "Hero",
      "note": "بطاقة تطبيق Y- Dimensions من data/app.json.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 16
     },
     {
@@ -4878,7 +4878,7 @@ window.YD_DATA = {
      "type": "StatCard",
      "note": "إحصاءات حيّة تُقرأ من قاعدة البيانات عند كل تحميل.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 48
     },
     {
@@ -4886,7 +4886,7 @@ window.YD_DATA = {
      "type": "Card",
      "note": "شرح مصادر التعبئة التلقائية وملفات data.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 78
     }
    ],
@@ -4912,7 +4912,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -4920,7 +4920,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -4928,7 +4928,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -4936,7 +4936,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -4944,7 +4944,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -4952,7 +4952,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -4960,7 +4960,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -4968,7 +4968,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -4976,7 +4976,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -4984,7 +4984,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -4992,7 +4992,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -5000,7 +5000,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -5008,7 +5008,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -5016,7 +5016,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -5024,7 +5024,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -5032,7 +5032,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -5040,7 +5040,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -5048,7 +5048,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -5056,7 +5056,7 @@ window.YD_DATA = {
      "type": "Hero",
      "note": "بطاقة التطبيق.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 12
     },
     {
@@ -5064,7 +5064,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "حقول data/app.json كاملة.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 42
     },
     {
@@ -5072,7 +5072,7 @@ window.YD_DATA = {
      "type": "Card",
      "note": "أيقونتا SVG/PNG من assets.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 66
     },
     {
@@ -5080,7 +5080,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "جدول تطبيقات العائلة من sister_apps.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 82
     },
     {
@@ -5088,7 +5088,7 @@ window.YD_DATA = {
      "type": "Card",
      "note": "حالة اللوحة التابعة boards/y-dimensions.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 93
     }
    ],
@@ -5114,7 +5114,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -5122,7 +5122,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -5130,7 +5130,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -5138,7 +5138,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -5146,7 +5146,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -5154,7 +5154,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -5162,7 +5162,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -5170,7 +5170,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -5178,7 +5178,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -5186,7 +5186,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -5194,7 +5194,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -5202,7 +5202,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -5210,7 +5210,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -5218,7 +5218,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -5226,7 +5226,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -5234,7 +5234,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -5242,7 +5242,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -5250,7 +5250,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -5258,7 +5258,7 @@ window.YD_DATA = {
      "type": "StatCard",
      "note": "إحصاءات المستخدمين.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 20
     },
     {
@@ -5266,7 +5266,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "جدول المستخدمين مع البحث والتصفية.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 55
     },
     {
@@ -5274,7 +5274,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "إجراءات الصف: عرض الملف / إيقاف.",
      "goto": "",
-     "x": 90,
+     "x": 10,
      "y": 52
     },
     {
@@ -5282,7 +5282,7 @@ window.YD_DATA = {
      "type": "ButtonRow",
      "note": "تصدير، إعادة تعيين، دعوة مستخدم.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 88
     }
    ],
@@ -5308,7 +5308,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -5316,7 +5316,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -5324,7 +5324,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -5332,7 +5332,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -5340,7 +5340,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -5348,7 +5348,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -5356,7 +5356,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -5364,7 +5364,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -5372,7 +5372,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -5380,7 +5380,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -5388,7 +5388,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -5396,7 +5396,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -5404,7 +5404,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -5412,7 +5412,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -5420,7 +5420,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -5428,7 +5428,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -5436,7 +5436,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -5444,7 +5444,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -5452,7 +5452,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "كل الإصدارات وحالتها.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 32
     },
     {
@@ -5460,7 +5460,7 @@ window.YD_DATA = {
      "type": "Card",
      "note": "تفاصيل تشغيل CI والمخرجات.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 62
     },
     {
@@ -5468,7 +5468,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "تنزيل حزمة APK.",
      "goto": "",
-     "x": 40,
+     "x": 60,
      "y": 80
     },
     {
@@ -5476,7 +5476,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "فتح صفحة الإصدار على GitHub.",
      "goto": "",
-     "x": 62,
+     "x": 38,
      "y": 80
     },
     {
@@ -5484,7 +5484,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "تنزيل حزمة اللوحة.",
      "goto": "",
-     "x": 84,
+     "x": 16,
      "y": 80
     }
    ],
@@ -5510,7 +5510,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -5518,7 +5518,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -5526,7 +5526,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -5534,7 +5534,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -5542,7 +5542,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -5550,7 +5550,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -5558,7 +5558,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -5566,7 +5566,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -5574,7 +5574,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -5582,7 +5582,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -5590,7 +5590,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -5598,7 +5598,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -5606,7 +5606,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -5614,7 +5614,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -5622,7 +5622,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -5630,7 +5630,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -5638,7 +5638,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -5646,7 +5646,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -5654,7 +5654,7 @@ window.YD_DATA = {
      "type": "StatCard",
      "note": "ملخص الأجهزة.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 20
     },
     {
@@ -5662,7 +5662,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "الأجهزة المرتبطة بالحسابات.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 50
     },
     {
@@ -5670,7 +5670,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "إبطال جلسة الجهاز المحدد.",
      "goto": "",
-     "x": 90,
+     "x": 10,
      "y": 47
     },
     {
@@ -5678,7 +5678,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "إبطال كل الجلسات القديمة.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 85
     }
    ],
@@ -5704,7 +5704,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -5712,7 +5712,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -5720,7 +5720,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -5728,7 +5728,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -5736,7 +5736,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -5744,7 +5744,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -5752,7 +5752,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -5760,7 +5760,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -5768,7 +5768,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -5776,7 +5776,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -5784,7 +5784,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -5792,7 +5792,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -5800,7 +5800,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -5808,7 +5808,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -5816,7 +5816,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -5824,7 +5824,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -5832,7 +5832,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -5840,7 +5840,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -5848,7 +5848,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "كل التراخيص وحالتها.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 40
     },
     {
@@ -5856,7 +5856,7 @@ window.YD_DATA = {
      "type": "Form",
      "note": "توليد دفعة أكواد حسب الخطة والمدة.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 78
     },
     {
@@ -5864,7 +5864,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "إبطال ترخيص.",
      "goto": "",
-     "x": 90,
+     "x": 10,
      "y": 37
     }
    ],
@@ -5890,7 +5890,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -5898,7 +5898,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -5906,7 +5906,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -5914,7 +5914,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -5922,7 +5922,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -5930,7 +5930,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -5938,7 +5938,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -5946,7 +5946,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -5954,7 +5954,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -5962,7 +5962,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -5970,7 +5970,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -5978,7 +5978,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -5986,7 +5986,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -5994,7 +5994,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -6002,7 +6002,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -6010,7 +6010,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -6018,7 +6018,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -6026,7 +6026,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -6034,7 +6034,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "قائمة النقاط وطريقة مصادقتها.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 35
     },
     {
@@ -6042,7 +6042,7 @@ window.YD_DATA = {
      "type": "Pre",
      "note": "مثال cURL جاهز للنسخ.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 70
     }
    ],
@@ -6068,7 +6068,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -6076,7 +6076,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -6084,7 +6084,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -6092,7 +6092,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -6100,7 +6100,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -6108,7 +6108,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -6116,7 +6116,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -6124,7 +6124,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -6132,7 +6132,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -6140,7 +6140,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -6148,7 +6148,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -6156,7 +6156,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -6164,7 +6164,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -6172,7 +6172,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -6180,7 +6180,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -6188,7 +6188,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -6196,7 +6196,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -6204,7 +6204,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -6212,7 +6212,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "خريطة الحقول ومصادرها.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 40
     },
     {
@@ -6220,7 +6220,7 @@ window.YD_DATA = {
      "type": "Card",
      "note": "نتيجة التحقق من عدم وجود قيم غير مستبدلة.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 80
     }
    ],
@@ -6246,7 +6246,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -6254,7 +6254,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -6262,7 +6262,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -6270,7 +6270,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -6278,7 +6278,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -6286,7 +6286,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -6294,7 +6294,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -6302,7 +6302,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -6310,7 +6310,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -6318,7 +6318,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -6326,7 +6326,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -6334,7 +6334,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -6342,7 +6342,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -6350,7 +6350,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -6358,7 +6358,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -6366,7 +6366,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -6374,7 +6374,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -6382,7 +6382,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -6390,7 +6390,7 @@ window.YD_DATA = {
      "type": "Select",
      "note": "اختيار الأداة التنفيذية.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 20
     },
     {
@@ -6398,7 +6398,7 @@ window.YD_DATA = {
      "type": "Input",
      "note": "معاملات آمنة.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 30
     },
     {
@@ -6406,7 +6406,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "تنفيذ وإظهار المخرجات.",
      "goto": "",
-     "x": 42,
+     "x": 58,
      "y": 40
     },
     {
@@ -6414,7 +6414,7 @@ window.YD_DATA = {
      "type": "Pre",
      "note": "المخرجات ورمز الخروج.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 62
     }
    ],
@@ -6440,7 +6440,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -6448,7 +6448,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -6456,7 +6456,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -6464,7 +6464,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -6472,7 +6472,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -6480,7 +6480,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -6488,7 +6488,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -6496,7 +6496,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -6504,7 +6504,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -6512,7 +6512,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -6520,7 +6520,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -6528,7 +6528,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -6536,7 +6536,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -6544,7 +6544,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -6552,7 +6552,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -6560,7 +6560,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -6568,7 +6568,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -6576,7 +6576,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -6584,7 +6584,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "متطلبات كل تطبيق.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 40
     },
     {
@@ -6592,7 +6592,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "تشغيل فحص التوافق.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 78
     }
    ],
@@ -6618,7 +6618,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -6626,7 +6626,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -6634,7 +6634,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -6642,7 +6642,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -6650,7 +6650,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -6658,7 +6658,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -6666,7 +6666,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -6674,7 +6674,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -6682,7 +6682,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -6690,7 +6690,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -6698,7 +6698,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -6706,7 +6706,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -6714,7 +6714,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -6722,7 +6722,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -6730,7 +6730,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -6738,7 +6738,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -6746,7 +6746,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -6754,7 +6754,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -6762,7 +6762,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "مفاتيح المحتوى وحالتها.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 35
     },
     {
@@ -6770,7 +6770,7 @@ window.YD_DATA = {
      "type": "Form",
      "note": "تحرير ونشر قيمة مفتاح.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 78
     }
    ],
@@ -6796,7 +6796,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -6804,7 +6804,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -6812,7 +6812,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -6820,7 +6820,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -6828,7 +6828,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -6836,7 +6836,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -6844,7 +6844,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -6852,7 +6852,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -6860,7 +6860,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -6868,7 +6868,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -6876,7 +6876,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -6884,7 +6884,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -6892,7 +6892,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -6900,7 +6900,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -6908,7 +6908,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -6916,7 +6916,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -6924,7 +6924,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -6932,7 +6932,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -6940,7 +6940,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "مواضيع المنتدى مع حالة الإشراف.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 38
     },
     {
@@ -6948,7 +6948,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "إخفاء/تثبيت/حذف موضوع.",
      "goto": "",
-     "x": 90,
+     "x": 10,
      "y": 35
     },
     {
@@ -6956,7 +6956,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "تقييمات المستخدمين.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 74
     }
    ],
@@ -6982,7 +6982,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -6990,7 +6990,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -6998,7 +6998,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -7006,7 +7006,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -7014,7 +7014,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -7022,7 +7022,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -7030,7 +7030,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -7038,7 +7038,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -7046,7 +7046,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -7054,7 +7054,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -7062,7 +7062,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -7070,7 +7070,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -7078,7 +7078,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -7086,7 +7086,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -7094,7 +7094,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -7102,7 +7102,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -7110,7 +7110,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -7118,7 +7118,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -7126,7 +7126,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "خطط التعلم المرفوعة وحالتها وفحص الحقوق.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 26
     },
     {
@@ -7134,7 +7134,7 @@ window.YD_DATA = {
      "type": "Card",
      "note": "معاينة course.md و site.html.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 58
     },
     {
@@ -7142,7 +7142,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "نشر الموقع إلى /learn/{id}/.",
      "goto": "",
-     "x": 88,
+     "x": 12,
      "y": 23
     },
     {
@@ -7150,7 +7150,7 @@ window.YD_DATA = {
      "type": "Button",
      "note": "رفض الخطة.",
      "goto": "",
-     "x": 80,
+     "x": 20,
      "y": 23
     },
     {
@@ -7158,7 +7158,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "الخطط المنشورة وروابطها.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 88
     }
    ],
@@ -7184,7 +7184,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -7192,7 +7192,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -7200,7 +7200,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -7208,7 +7208,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -7216,7 +7216,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -7224,7 +7224,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -7232,7 +7232,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -7240,7 +7240,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -7248,7 +7248,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -7256,7 +7256,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -7264,7 +7264,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -7272,7 +7272,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -7280,7 +7280,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -7288,7 +7288,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -7296,7 +7296,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -7304,7 +7304,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -7312,7 +7312,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -7320,7 +7320,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -7328,7 +7328,7 @@ window.YD_DATA = {
      "type": "StatCard",
      "note": "ملخص الاختبارات.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 18
     },
     {
@@ -7336,7 +7336,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "نتائج اختبارات المطوّر.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 45
     },
     {
@@ -7344,7 +7344,7 @@ window.YD_DATA = {
      "type": "Pre",
      "note": "الأعطال المفتوحة بتفاصيلها.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 82
     }
    ],
@@ -7370,7 +7370,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -7378,7 +7378,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -7386,7 +7386,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -7394,7 +7394,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -7402,7 +7402,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -7410,7 +7410,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -7418,7 +7418,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -7426,7 +7426,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -7434,7 +7434,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -7442,7 +7442,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -7450,7 +7450,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -7458,7 +7458,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -7466,7 +7466,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -7474,7 +7474,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -7482,7 +7482,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -7490,7 +7490,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -7498,7 +7498,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -7506,7 +7506,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -7514,7 +7514,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "حسابات الإدارة وأدوارها.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 38
     },
     {
@@ -7522,7 +7522,7 @@ window.YD_DATA = {
      "type": "Form",
      "note": "دعوة مشرف أو مطوّر بالبريد.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 78
     },
     {
@@ -7530,7 +7530,7 @@ window.YD_DATA = {
      "type": "Select",
      "note": "تغيير دور الحساب.",
      "goto": "",
-     "x": 78,
+     "x": 22,
      "y": 78
     }
    ],
@@ -7556,7 +7556,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -7564,7 +7564,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -7572,7 +7572,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -7580,7 +7580,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -7588,7 +7588,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -7596,7 +7596,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -7604,7 +7604,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -7612,7 +7612,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -7620,7 +7620,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -7628,7 +7628,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -7636,7 +7636,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -7644,7 +7644,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -7652,7 +7652,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -7660,7 +7660,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -7668,7 +7668,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -7676,7 +7676,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -7684,7 +7684,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -7692,7 +7692,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -7700,7 +7700,7 @@ window.YD_DATA = {
      "type": "BookGrid",
      "note": "شبكة 31 كتاباً في 5 أقسام مع لون ومسار كل كتاب.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 50
     },
     {
@@ -7708,7 +7708,7 @@ window.YD_DATA = {
      "type": "Card",
      "note": "بطاقة قسم «الأساسيات» (المهام/المال/التمارين/المذكرات).",
      "goto": "",
-     "x": 30,
+     "x": 70,
      "y": 18
     },
     {
@@ -7716,7 +7716,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "كتب المستخدمين المخزّنة في جدول books.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 95
     }
    ],
@@ -7742,7 +7742,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -7750,7 +7750,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -7758,7 +7758,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -7766,7 +7766,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -7774,7 +7774,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -7782,7 +7782,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -7790,7 +7790,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -7798,7 +7798,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -7806,7 +7806,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -7814,7 +7814,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -7822,7 +7822,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -7830,7 +7830,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -7838,7 +7838,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -7846,7 +7846,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -7854,7 +7854,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -7862,7 +7862,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -7870,7 +7870,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -7878,7 +7878,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -7886,7 +7886,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "نقاط الـAPI المفحوصة تلقائياً مع وجود ملف التنفيذ.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 32
     },
     {
@@ -7894,7 +7894,7 @@ window.YD_DATA = {
      "type": "Select",
      "note": "اختيار جدول للاستعلام.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 72
     },
     {
@@ -7902,7 +7902,7 @@ window.YD_DATA = {
      "type": "Input",
      "note": "بحث فوري داخل صفوف الجدول المحدد.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 82
     }
    ],
@@ -7928,7 +7928,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelHomePage",
-     "x": 9,
+     "x": 91,
      "y": 18
     },
     {
@@ -7936,7 +7936,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelAppsPage",
-     "x": 9,
+     "x": 91,
      "y": 22.4
     },
     {
@@ -7944,7 +7944,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelBooksPage",
-     "x": 9,
+     "x": 91,
      "y": 26.7
     },
     {
@@ -7952,7 +7952,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelToolsPage",
-     "x": 9,
+     "x": 91,
      "y": 31.1
     },
     {
@@ -7960,7 +7960,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelUsersPage",
-     "x": 9,
+     "x": 91,
      "y": 35.4
     },
     {
@@ -7968,7 +7968,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLicensesPage",
-     "x": 9,
+     "x": 91,
      "y": 39.8
     },
     {
@@ -7976,7 +7976,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelOpinionsPage",
-     "x": 9,
+     "x": 91,
      "y": 44.1
     },
     {
@@ -7984,7 +7984,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelLearningPage",
-     "x": 9,
+     "x": 91,
      "y": 48.5
     },
     {
@@ -7992,7 +7992,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevicesPage",
-     "x": 9,
+     "x": 91,
      "y": 52.8
     },
     {
@@ -8000,7 +8000,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelCommandsPage",
-     "x": 9,
+     "x": 91,
      "y": 57.2
     },
     {
@@ -8008,7 +8008,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelFieldsPage",
-     "x": 9,
+     "x": 91,
      "y": 61.5
     },
     {
@@ -8016,7 +8016,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelApiPage",
-     "x": 9,
+     "x": 91,
      "y": 65.9
     },
     {
@@ -8024,7 +8024,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelRequirementsPage",
-     "x": 9,
+     "x": 91,
      "y": 70.2
     },
     {
@@ -8032,7 +8032,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelContentPage",
-     "x": 9,
+     "x": 91,
      "y": 74.6
     },
     {
@@ -8040,7 +8040,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelReleasesPage",
-     "x": 9,
+     "x": 91,
      "y": 78.9
     },
     {
@@ -8048,7 +8048,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevelopersPage",
-     "x": 9,
+     "x": 91,
      "y": 83.3
     },
     {
@@ -8056,7 +8056,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDevtestsPage",
-     "x": 9,
+     "x": 91,
      "y": 87.6
     },
     {
@@ -8064,7 +8064,7 @@ window.YD_DATA = {
      "type": "NavLink",
      "note": "قسم في الشريط الجانبي للوحة.",
      "goto": "PanelDiagnosticsPage",
-     "x": 9,
+     "x": 91,
      "y": 92
     },
     {
@@ -8072,7 +8072,7 @@ window.YD_DATA = {
      "type": "Card",
      "note": "شرح ما يجمعه المساعد وحدود الخصوصية.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 18
     },
     {
@@ -8080,7 +8080,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "آخر بلاغات التشخيص.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 42
     },
     {
@@ -8088,7 +8088,7 @@ window.YD_DATA = {
      "type": "Table",
      "note": "الحلول المعروفة القابلة للمطابقة.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 72
     },
     {
@@ -8096,7 +8096,7 @@ window.YD_DATA = {
      "type": "Link",
      "note": "رابط System Prompt الكامل.",
      "goto": "",
-     "x": 55,
+     "x": 45,
      "y": 90
     }
    ],
@@ -8712,14 +8712,13 @@ window.YD_DATA = {
    "id": "R23",
    "cat": "الموارد والصوتيات",
    "title": "أصوات مؤذنين (أذان) للمنبّه/الإنذار",
-   "why": "طلبك: إضافة أصوات مؤذنين كخيار للتنبيهات. الأصوات تحتاج مصادر مرخّصة (تسجيلات شخصية أو مصادر مفتوحة بلا حقوق) ثم تُضاف كملفات raw وتظهر في منتقي نغمة المنبّه.",
+   "why": "طلبك: إضافة أصوات مؤذنين كخيار للتنبيهات. ✅ رفعت 12 تسجيلاً للمؤذّن محمد المرهبي في assts/adhan/محمد المرهبي/ (الأسماء موحّدة أذان 01..12) — المتبقي ربطها بالتطبيق.",
    "steps": [
     {
-     "text": "جهّز التسجيلات: أذان فجر/إقامة بصيغة m4a أو mp3 (جودة 44.1kHz، بلا موسيقى خلفية).",
-     "code": "app/src/main/res/raw/adhan_fajr.mp3\napp/src/main/res/raw/adhan_iqama.mp3"
+     "text": "✅ الملفات متوفرة ومفصولة عن الأذكار: assts/adhan/محمد المرهبي/أذان 01..12.m4a (انظر assts/README.md)."
     },
     {
-     "text": "اختر المُؤذّن/المصدر بحقوق واضحة (تسجيل شخصي أو موقع مفتوح الترخيص) ووثّق المصدر في الملف."
+     "text": "انقل نسخة مضغوطة إلى app/src/main/res/raw/ أو حمّلها عند الطلب من مجلد assts — ووثّق المصدر في الملف."
     },
     {
      "text": "أضف أسماء الأصوات في strings.xml ومنتقي النغمة في AlarmScreen (بيانات SoundsCatalog)."
@@ -8743,6 +8742,65 @@ window.YD_DATA = {
     },
     {
      "text": "اختبر على الجهاز: الأصوات في إعدادات الصوت (SoundFx) عند كل حدث حفظ/إنجاز."
+    }
+   ]
+  },
+  {
+   "id": "R25",
+   "cat": "الموارد والصوتيات",
+   "title": "مكتبة الأذكار الكاملة (باقي الأذكار) — مفصولة عن الأذان",
+   "why": "طلبك: فصل الأذان عن الأذكار وإكمال باقي الأذكار. ✅ الصباح والمساء متوفران (مشاري العفاسي) في assts/adhkar/{الصباح,المساء}/ — المطلوب بقية الأقسام الصوتية.",
+   "steps": [
+    {
+     "text": "✅ المتوفر: أذكار الصباح + أذكار المساء (assts/adhkar/ — منفصلة عن assts/adhan/)."
+    },
+    {
+     "text": "المطلوب إضافة: بعد الصلاة، النوم، الاستيقاظ، المنزل (دخول/خروج)، السفر، الطعام، الهم والحزن، المريض، المسجد، سيد الاستغفار والتكبيرات.",
+     "code": "assts/adhkar/بعد الصلاة/  assts/adhkar/النوم/  assts/adhkar/الاستيقاظ/\nassts/adhkar/المنزل/  assts/adhkar/السفر/  assts/adhkar/الطعام/ …"
+    },
+    {
+     "text": "ادمجها في شاشة الأذكار (feature/adhkar) مع مشغّل صوتي وتكرار عدّاد لكل ذكر."
+    },
+    {
+     "text": "اختبر: التشغيل في الخلفية + الاستمرار عند قفل الشاشة + الحفظ بين الجلسات."
+    }
+   ]
+  },
+  {
+   "id": "R26",
+   "cat": "الموارد والصوتيات",
+   "title": "أصوات القرّاء والمؤذّنين — فارس عباد أولاً ثم البقية",
+   "why": "طلبك: إضافة باقي أصوات المقرئين وخصوصاً فارس عباد. كل قارئ في مجلد مستقل باسمه داخل assts/ — بصيغ موحدة وحقوق واضحة.",
+   "steps": [
+    {
+     "text": "⭐ الأولوية القصوى: تسجيلات فارس عباد (تلاوات + أذكار) — مجلد assts/adhkar/فارس عباد/ و assts/adhan/فارس عباد/ عند توفّر أذانه."
+    },
+    {
+     "text": "باقي القائمة: عبدالباسط عبدالصمد، سعد الغامدي، ماهر المعيقلي، ياسر الدوسري، خالد الجليل، ناصر القطامي، عبدالرحمن السديس، سعد الحميد، عبدالله عواد الجهني.",
+     "code": "assts/adhkar/<اسم القارئ>/<الذكر>.mp3"
+    },
+    {
+     "text": "اختر المصدر بحقوق واضحة (تسجيل شخصي أو مفتوح الترخيص) ووثّقه في assts/README.md."
+    },
+    {
+     "text": "اختبر في التطبيق: التبديل بين القرّاء أثناء التشغيل دون انقطاع."
+    }
+   ]
+  },
+  {
+   "id": "R27",
+   "cat": "البيانات",
+   "title": "استرداد المذكرات من تصدير MyDiary",
+   "why": "طلبك: طريقة للاسترداد من تطبيق مذكراتك القديم. ✅ نُفّذ في هذه الجولة: MyDiaryImporter.kt يحلّل ملف التصدير النصي (تواريخ عربية/هندية + عنوان اختياري + نص) وزر «📥 استرداد» في شاشة المذكرات.",
+   "steps": [
+    {
+     "text": "✅ المحلل MyDiaryImporter يفصل العنوان عن النص ويستخرج المزاج من سؤال «شعورك اليوم» ويستورد الأقدم أولاً مع تخطّي المكرر."
+    },
+    {
+     "text": "من المذكرات → 📥 استرداد → اختر ملف MyDiary_all_*.txt → تظهر رسالة بعدد المستورد والمكرر."
+    },
+    {
+     "text": "اختبر بملفك الحقيقي: MyDiary_all_1796683812768.txt (9 مذكرات من 2022 إلى 2027)."
     }
    ]
   }
@@ -10975,6 +11033,165 @@ window.YD_DATA = {
    "why": "مرجع الأحادية البسيطة: زر واحد = تجربة كاملة — ينطبق على وضع النوم والتركيز."
   }
  ],
+ "audioLibrary": {
+  "adhan": [
+   {
+    "name": "محمد المرهبي",
+    "files": 12,
+    "done": true,
+    "path": "assts/adhan/محمد المرهبي/أذان 01..12.m4a",
+    "note": "12 تسجيلاً — الأسماء موحّدة بعد التنظيف"
+   }
+  ],
+  "adhanPlanned": [
+   "فارس عباد",
+   "سعد الغامدي",
+   "ماهر المعيقلي",
+   "ياسر الدوسري",
+   "خالد الجليل",
+   "ناصر القطامي",
+   "سعد الحميد",
+   "عبدالله عواد الجهني"
+  ],
+  "adhkar": [
+   {
+    "name": "أذكار الصباح",
+    "done": true,
+    "path": "assts/adhkar/الصباح/",
+    "reciter": "مشاري العفاسي"
+   },
+   {
+    "name": "أذكار المساء",
+    "done": true,
+    "path": "assts/adhkar/المساء/",
+    "reciter": "مشاري العفاسي HD"
+   },
+   {
+    "name": "أذكار بعد الصلاة",
+    "done": false,
+    "path": "assts/adhkar/بعد الصلاة/"
+   },
+   {
+    "name": "أذكار النوم",
+    "done": false,
+    "path": "assts/adhkar/النوم/"
+   },
+   {
+    "name": "أذكار الاستيقاظ",
+    "done": false,
+    "path": "assts/adhkar/الاستيقاظ/"
+   },
+   {
+    "name": "أذكار المنزل (دخول/خروج)",
+    "done": false,
+    "path": "assts/adhkar/المنزل/"
+   },
+   {
+    "name": "أذكار السفر",
+    "done": false,
+    "path": "assts/adhkar/السفر/"
+   },
+   {
+    "name": "أذكار الطعام",
+    "done": false,
+    "path": "assts/adhkar/الطعام/"
+   },
+   {
+    "name": "أذكار الهم والحزن",
+    "done": false,
+    "path": "assts/adhkar/الهم والحزن/"
+   },
+   {
+    "name": "أذكار المريض",
+    "done": false,
+    "path": "assts/adhkar/المريض/"
+   },
+   {
+    "name": "أذكار المسجد",
+    "done": false,
+    "path": "assts/adhkar/المسجد/"
+   },
+   {
+    "name": "سيد الاستغفار والتكبيرات",
+    "done": false,
+    "path": "assts/adhkar/متنوعة/"
+   }
+  ],
+  "reciters": [
+   {
+    "name": "فارس عباد",
+    "priority": "⭐ أولوية قصوى",
+    "done": false,
+    "kind": "تلاوات + أذكار"
+   },
+   {
+    "name": "مشاري العفاسي",
+    "priority": "",
+    "done": true,
+    "kind": "أذكار (متوفر)"
+   },
+   {
+    "name": "محمد المرهبي",
+    "priority": "",
+    "done": true,
+    "kind": "أذان (12 تسجيلاً)"
+   },
+   {
+    "name": "عبدالباسط عبدالصمد",
+    "priority": "",
+    "done": false,
+    "kind": "تلاوات"
+   },
+   {
+    "name": "سعد الغامدي",
+    "priority": "",
+    "done": false,
+    "kind": "أذان + تلاوات"
+   },
+   {
+    "name": "ماهر المعيقلي",
+    "priority": "",
+    "done": false,
+    "kind": "أذان + تلاوات"
+   },
+   {
+    "name": "ياسر الدوسري",
+    "priority": "",
+    "done": false,
+    "kind": "أذان + تلاوات"
+   },
+   {
+    "name": "خالد الجليل",
+    "priority": "",
+    "done": false,
+    "kind": "أذان"
+   },
+   {
+    "name": "ناصر القطامي",
+    "priority": "",
+    "done": false,
+    "kind": "أذان + تلاوات"
+   },
+   {
+    "name": "عبدالرحمن السديس",
+    "priority": "",
+    "done": false,
+    "kind": "تلاوات"
+   },
+   {
+    "name": "سعد الحميد",
+    "priority": "",
+    "done": false,
+    "kind": "أذان"
+   },
+   {
+    "name": "عبدالله عواد الجهني",
+    "priority": "",
+    "done": false,
+    "kind": "أذان"
+   }
+  ]
+ },
  "adminModules": {
   "tables": [
    {
