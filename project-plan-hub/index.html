@@ -110,6 +110,20 @@
   <div id="apps-list"></div>
 </main>
 
+<!-- 5-د) الصور والملاحظات المرقّمة -->
+<main id="page-shots" class="page">
+  <div class="card">
+    <h2>📷 إضافة صور مع ملاحظات مرقّمة</h2>
+    <div class="muted">أضف صور الواجهات/المشاكل مع ملاحظة لكل صورة — كل صورة لها رقم تسلسلي (001، 002…) وتُحفظ تلقائياً، وتُجمع كلها في مجلد واحد عند الاستخراج.</div>
+    <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
+      <button class="chip-btn accent" onclick="document.getElementById('shots-file').click()">＋ إضافة صور</button>
+      <button class="chip-btn" onclick="exportSiteZip()">⬇ استخراج البيانات (ZIP)</button>
+    </div>
+    <input type="file" id="shots-file" accept="image/*" multiple hidden onchange="addShotFiles(this.files)">
+  </div>
+  <div id="shots-list"></div>
+</main>
+
 <!-- 6) الإعدادات والبرومت -->
 <main id="page-settings" class="page">
   <div class="toggle-row">
@@ -175,6 +189,7 @@
   <button data-page="ask"><span class="ic">🧭</span>الاستكشاف</button>
   <button data-page="ideas"><span class="ic">💡</span>الأفكار</button>
   <button data-page="apps"><span class="ic">📱</span>تطبيقات</button>
+  <button data-page="shots"><span class="ic">📷</span>الصور</button>
   <button data-page="settings"><span class="ic">⚙️</span>الإعدادات</button>
   <button data-page="admin"><span class="ic">🖥️</span>لوحة الأم</button>
 </nav>
