@@ -1,0 +1,141 @@
+# توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
+# إصدار تلقائي: أي push إلى main يغيّر كود التطبيق ← حذف الإصدار المنشور الحالي
+# ونشر بناء جديد بنفس التاغ (v{versionName} من build-config.json).
+# التغييرات في اللوحة/الخادم/الموقع فقط لا تُطلق أي إصدار.
+name: auto-release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'build-config.json'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'ci/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: ${{ !contains(github.event.head_commit.message, '[skip-release]') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: read build config
+        id: cfg
+        run: |
+          set -euo pipefail
+          VERSION="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
+          CHANNEL="$(python3 -c "import json;print(json.load(open('build-config.json')).get('channel','stable'))")"
+          CODE="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionCode'])")"
+          ICON="$(python3 -c "import json;print(json.load(open('build-config.json')).get('iconPath',''))")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          test -z "$ICON" || test -f "$ICON" || { echo "::error::iconPath not found: $ICON"; exit 1; }
+          echo "tag=v$VERSION"
+
+      - name: delete previous release at same tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.cfg.outputs.version }}
+        run: gh release delete "$TAG" -y 2>/dev/null || echo "لا يوجد إصدار سابق بـ $TAG"
+
+      - name: move tag to this build (same tag)
+        env:
+          TAG: v${{ steps.cfg.outputs.version }}
+        run: |
+          git tag -f "$TAG" HEAD
+          git push -f origin "$TAG"
+
+      - name: build panel package
+        run: |
+          python3 server/tools/build_panel_data.py
+          python3 server/tools/build_mother_panel_zip.py
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: prepare android sdk
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SM" ]; then
+            echo "::warning::sdkmanager not found at $SM; relying on Gradle SDK auto-download"
+          else
+            yes | "$SM" --licenses > /dev/null || true
+            "$SM" --install "platforms;android-36" "platform-tools" || true
+          fi
+          mkdir -p "$HOME/.gradle"
+          echo "android.builder.sdkDownload=true" >> "$HOME/.gradle/gradle.properties"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::KEYSTORE_B64 is missing; Gradle will sign with the bundled test key ci/test-signing.p12."
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+
+      - name: build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          set +e
+          status=1
+          for attempt in 1 2 3; do
+            extra=()
+            if [ "$attempt" -gt 1 ]; then extra+=(--refresh-dependencies); fi
+            ./gradlew --no-daemon --stacktrace "${extra[@]}" assembleRelease 2>&1 | tee build.log
+            status=${PIPESTATUS[0]}
+            if [ "$status" -eq 0 ]; then break; fi
+            if ! grep -Eiq 'Plugin .* was not found|Could not (find|resolve|GET|HEAD)|UnknownHostException|Connection timed out|Temporary failure in name resolution' build.log; then break; fi
+            if [ "$attempt" -lt 3 ]; then sleep 20; fi
+          done
+          if [ "$status" -ne 0 ]; then
+            { grep -E -A 6 -B 1 '^(e:|.*error:|FAILURE:|Plugin .* was not found|.*Could not (find|resolve|GET|HEAD))' build.log || tail -60 build.log; } | tail -n 80 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+          fi
+          exit "$status"
+
+      - name: collect apk
+        env:
+          TAG: v${{ steps.cfg.outputs.version }}
+        run: |
+          mkdir -p out
+          APK="$(find app/build/outputs/apk -name '*.apk' -type f | head -n 1)"
+          test -n "$APK" || { echo "::error::no apk produced"; exit 1; }
+          cp "$APK" "out/Y-Dimension-${TAG}.apk"
+
+      - name: publish release (same tag)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.cfg.outputs.version }}
+          CHANNEL: ${{ steps.cfg.outputs.channel }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "test" ]; then flags+=(--prerelease); fi
+          NOTES="إصدار تلقائي بنفس التاغ $TAG — بُني تلقائياً من build-config.json (versionCode ${{ steps.cfg.outputs.code }}، القناة: $CHANNEL) بعد push تغيّر فيه كود التطبيق."
+          gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "Y-Dimension $TAG" --notes "$NOTES" "${flags[@]}"
+          gh release upload "$TAG" "out/Y-Dimension-${TAG}.apk" docs/mother-panel/y-dimensions-mother-panel.zip --clobber
+# توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

@@ -36,17 +36,18 @@ a { color: var(--acc2); text-decoration: none; }
 /* ===== الشريط السفلي ===== */
 .nav {
   position: fixed; bottom: 0; right: 0; left: 0; z-index: 90;
-  display: flex; flex-wrap: wrap; justify-content: center; overflow-x: visible;
+  display: flex; flex-wrap: nowrap; justify-content: flex-start;
+  overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   background: rgba(13, 17, 26, .96);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
-  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
 }
 .nav::-webkit-scrollbar { display: none; }
 .nav button {
-  flex: 0 1 76px; min-width: 68px;
+  flex: 0 0 auto; min-width: 72px;
   display: flex; flex-direction: column; align-items: center; gap: 3px;
-  padding: 6px 2px; border-radius: 12px; color: var(--txt3);
+  padding: 6px 4px; border-radius: 12px; color: var(--txt3);
   font-size: 9.5px; font-weight: 700; transition: .18s;
 }
 .nav button .ic { font-size: 19px; line-height: 1; }
@@ -72,7 +73,7 @@ a { color: var(--acc2); text-decoration: none; }
 .chip-btn.accent { border-color: var(--acc); color: var(--acc2); }
 
 /* ===== الصفحات ===== */
-.page { display: none; padding: 4px 14px 20px; animation: fade .22s ease; }
+.page { display: none; padding: 4px 14px 110px; animation: fade .22s ease; }
 .page.active { display: block; }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
@@ -473,3 +474,26 @@ textarea.note:focus { border-color: var(--acc); }
 .idea-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .idea.deferred { border-right: 3px solid rgba(255, 190, 60, .8); }
 .idea.is-hidden { opacity: .55; }
+
+/* ===== تحسينات الجمال (جولة مطابقة الواجهات) ===== */
+.top { box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
+.card, .s-card, .el-card, .shot-card, .theme-card, .req, .idea, .q-item {
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.card:hover, .s-card:hover, .el-card:hover, .shot-card:hover,
+.theme-card:hover, .req:hover, .idea:hover, .q-item:hover {
+  transform: translateY(-3px);
+  border-color: var(--acc);
+  box-shadow: 0 14px 34px rgba(139, 92, 246, .14);
+}
+.shot-img img, .shot-img { border-radius: 18px; }
+.theme-card { overflow: hidden; }
+.big-btn {
+  background: linear-gradient(135deg, var(--acc), var(--acc2));
+  box-shadow: 0 10px 26px rgba(139, 92, 246, .35);
+  transition: filter .18s ease, box-shadow .18s ease;
+}
+.big-btn:hover { filter: brightness(1.08); box-shadow: 0 14px 32px rgba(139, 92, 246, .45); }
+.nav { box-shadow: 0 -10px 30px rgba(0, 0, 0, .35); }
+.phone-frame, .preview-frame { box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
+/* ===== نهاية التحسينات ===== */
