@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f gradlew
-          VERSION="$(sed -nE 's/.*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          VERSION="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
           BASE_TAG="${TAG%%-*}"
           test "$BASE_TAG" = "v$VERSION" || { echo "::error::Tag and app version differ"; exit 1; }
           SOURCE="$(git rev-parse HEAD)"

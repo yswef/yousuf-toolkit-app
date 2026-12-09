@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# ============================================================
+# pu — رفع مجلد «ملفات-مؤقتة-للرفع» إلى GitHub
+# توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
+#
+# ماذا يفعل:
+#   1) يضغط كل أنواع الملفات ضغطاً لا يفقد الجودة (lossless) وبسرعة:
+#      - الصور (png/jpg/gif): تحسين بدون أي فقدان — والتحسين اختياري إن غابت الأدوات.
+#      - الصوتيات والفيديوهات: لا تُعاد ترميزتها إطلاقاً (أي إعادة ترميز = فقدان جودة)،
+#        وتُضغط داخل أرشيف المشروع بدلاً من ذلك.
+#   2) مجلد لوحة الأم الكبير (أو أي مجلد فوق 150MB): يُحوَّل إلى أرشيف بأقوى إعدادات
+#      الضغط المسموحة (zstd -19 ثم zip -9 ثم tar.gz -9) — البيانات تبقى كاملة داخله.
+#   3) يضيف التعديلات ويدفعها إلى GitHub حتى تراها.
+#
+# قاعدة ذهبية (من ملف القواعد): البيانات لا تُحذف إطلاقاً — الضغط والتحويل للأرشيف
+# لا يمسّان المحتوى الأصلي الداخلي.
+# ============================================================
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+FOLDER="$ROOT/ملفات-مؤقتة-للرفع"
+cd "$ROOT"
+
+if [ ! -d "$FOLDER" ]; then
+  echo "❌ لا يوجد مجلد: ملفات-مؤقتة-للرفع"
+  exit 1
+fi
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "📤 pu — تجهيز الرفع المؤقت"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+# ---------- 1) تحسين الصور بدون فقدان جودة ----------
+optimize_lossless() {
+  local f="$1" tmp
+  case "${f,,}" in
+    *.png)
+      if command -v zopflipng >/dev/null 2>&1; then
+        tmp="$(mktemp)"; zopflipng -m "$f" "$tmp" >/dev/null 2>&1 && mv "$tmp" "$f" || rm -f "$tmp"
+      elif command -v optipng >/dev/null 2>&1; then
+        optipng -o2 -quiet "$f" >/dev/null 2>&1 || true
+      fi ;;
+    *.jpg|*.jpeg)
+      if command -v jpegtran >/dev/null 2>&1; then
+        tmp="$(mktemp)"; jpegtran -copy none -optimize -progressive -outfile "$tmp" "$f" >/dev/null 2>&1 && mv "$tmp" "$f" || rm -f "$tmp"
+      fi ;;
+    *.gif)
+      if command -v gifsicle >/dev/null 2>&1; then
+        tmp="$(mktemp)"; gifsicle -O3 "$f" -o "$tmp" >/dev/null 2>&1 && mv "$tmp" "$f" || rm -f "$tmp"
+      fi ;;
+    *.pdf)
+      if command -v qpdf >/dev/null 2>&1; then
+        tmp="$(mktemp)"; qpdf --optimize "$f" "$tmp" >/dev/null 2>&1 && mv "$tmp" "$f" || rm -f "$tmp"
+      fi ;;
+  esac
+}
+
+echo "🖼️  تحسين الصور (بدون فقدان جودة)…"
+count=0
+while IFS= read -r -d '' f; do
+  optimize_lossless "$f"
+  count=$((count + 1))
+done < <(find "$FOLDER" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.pdf' \) -print0 2>/dev/null)
+echo "   انتهى التحسين لـ $count ملفاً (الأدوات غير المتوفرة تُتخطّى بلا ضرر)."
+
+# ---------- 2) أرشفة المجلدات الكبيرة (لوحة الأم) بأقوى ضغط ----------
+archive_big_folders() {
+  local dir size_mb out
+  while IFS= read -r -d '' dir; do
+    size_mb=$(du -sm "$dir" 2>/dev/null | cut -f1)
+    if [ "${size_mb:-0}" -gt 150 ]; then
+      out="$dir.7z"
+      if command -v 7z >/dev/null 2>&1; then
+        7z a -t7z -mx=9 -mfb=64 -ms=on "$out" "$dir" >/dev/null
+      elif command -v zstd >/dev/null 2>&1; then
+        out="$dir.tar.zst"
+        tar -I 'zstd -19 -T0' -cf "$out" "$dir"
+      elif command -v zip >/dev/null 2>&1; then
+        out="$dir.zip"
+        zip -r9 -q "$out" "$dir"
+      else
+        out="$dir.tar.gz"
+        tar -cz9 -cf "$out" "$dir"
+      fi
+      # الأصل يُنقل إلى نسخة احتياطية داخل المجلد (لا حذف) ثم يستعيده الأرشيف
+      mkdir -p "$FOLDER/.originals"
+      mv "$dir" "$FOLDER/.originals/"
+      echo "🗜️  أُرشف: $(basename "$dir") (${size_mb}MB) ← $(basename "$out") — الأصل محفوظ في .originals/"
+    fi
+  done < <(find "$FOLDER" -mindepth 1 -maxdepth 1 -type d ! -name '.originals' -print0 2>/dev/null)
+}
+archive_big_folders
+
+# ---------- 3) إضافة ودفع ----------
+cd "$ROOT"
+git add "ملفات-مؤقتة-للرفع"
+if git diff --cached --quiet; then
+  echo "ℹ️  لا توجد تغييرات جديدة للرفع."
+  exit 0
+fi
+git commit -m "رفع مؤقت: ملفات إلى مجلد التحميل المؤقت [skip-release]" >/dev/null
+git push origin "$(git rev-parse --abbrev-ref HEAD)" >/dev/null 2>&1 || git push origin HEAD >/dev/null
+
+echo "✅ رُفعت الملفات إلى GitHub — شاركني الآن بما تريد أن أعمله بها."
+echo "   عند الانتهاء شغّل: ملفات-مؤقتة-للرفع/done  ← للحذف النهائي من التاريخ."

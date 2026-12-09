@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# ============================================================
+# done — حذف مجلد «ملفات-مؤقتة-للرفع» نهائياً
+# توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
+#
+# ⚠️ حذف نهائي حتى من تاريخ كومتات المستودع — كأن المجلد لم يكن موجوداً أبداً.
+# بعد التشغيل: يُعاد كتابة التاريخ (git filter-repo أو filter-branch) ثم دفع قسري.
+# ============================================================
+set -euo pipefail
+
+FOLDER_NAME="ملفات-مؤقتة-للرفع"
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🗑️  done — حذف نهائي للمجلد المؤقت"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "سيُحذف: $FOLDER_NAME"
+echo "⚠️  الحذف نهائي حتى من تاريخ الكومتات (كأنه لم يكن)."
+read -r -p 'اكتب «نعم» للتأكيد: ' ANSWER
+if [ "$ANSWER" != "نعم" ]; then
+  echo "أُلغي."
+  exit 1
+fi
+
+# 1) إزالة المجلد من الشجرة الحالية
+git rm -r --cached --quiet "$FOLDER_NAME" 2>/dev/null || true
+rm -rf "$FOLDER_NAME"
+
+# 2) محوه من التاريخ كاملاً
+if command -v git-filter-repo >/dev/null 2>&1 || python3 -c "import git_filter_repo" 2>/dev/null; then
+  git filter-repo --path "$FOLDER_NAME" --invert-paths --force
+else
+  echo "ℹ️  git-filter-repo غير متوفر — أستخدم filter-branch (أبطأ لكنه مدمج)…"
+  FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch \
+    --index-filter "git rm -r --cached --ignore-unmatch '$FOLDER_NAME'" \
+    --prune-empty -- --all
+  rm -rf .git/refs/original .git/logs/refs/original 2>/dev/null || true
+fi
+
+# 3) دفع قسري — التاريخ الجديد بلا أثر للمجلد
+git push --force --all origin
+git push --force --tags origin
+
+echo "✅ حُذف المجلد نهائياً من الشجرة والتاريخ — كأنه لم يكن موجوداً."
