@@ -17,6 +17,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,6 +58,7 @@ fun TodayTab(
     onWater: () -> Unit,
     onFaith: () -> Unit,
     onSleep: () -> Unit,
+    onAdhkar: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var denied by remember { mutableStateOf(false) }
@@ -207,6 +210,33 @@ fun TodayTab(
                     modifier = tileModifier
                 )
               }
+            }
+        }
+
+        item {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        stringResource(R.string.today_adhkar_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        stringResource(R.string.today_adhkar_sub),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FilledTonalButton(
+                            onClick = { onAdhkar(feature.adhkar.AdhkarLaunch.FOCUS_MORNING) },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("🌅 " + stringResource(R.string.adhkar_morning)) }
+                        FilledTonalButton(
+                            onClick = { onAdhkar(feature.adhkar.AdhkarLaunch.FOCUS_EVENING) },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("🌙 " + stringResource(R.string.adhkar_evening)) }
+                    }
+                }
             }
         }
 

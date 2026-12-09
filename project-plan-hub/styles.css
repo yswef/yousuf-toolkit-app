@@ -435,6 +435,23 @@ textarea.note:focus { border-color: var(--acc); }
 .audio-item.done { border-color: rgba(34, 197, 94, .35); background: rgba(34, 197, 94, .07); }
 .audio-item .ai-ic { flex: none; font-size: 15px; line-height: 1.6; }
 
+/* بطاقات الصور المرقّمة */
+.shot-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 14px; padding: 12px; margin-bottom: 12px;
+}
+.shot-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.shot-num {
+  min-width: 46px; height: 30px; padding: 0 10px; border-radius: 9px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, .3), rgba(139, 92, 246, .1));
+  color: var(--acc2); font-weight: 900; font-size: 13px;
+  display: grid; place-items: center; direction: ltr;
+}
+.shot-img {
+  width: 100%; border-radius: 10px; border: 1px solid var(--line);
+  display: block; cursor: zoom-in; margin-bottom: 8px;
+}
+
 /* ===== بطاقات الثيمات (المتجر) ===== */
 .theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin: 10px 0 22px; }
 .theme-card {

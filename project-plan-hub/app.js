@@ -896,9 +896,182 @@ function renderAll() {
   renderAsk();
   renderIdeaFilters(); renderIdeas();
   renderToggle();
+  renderShots();
   renderAdmin();
   const ta = document.getElementById("admin-notes");
   ta.value = S.adminNotes || "";
+}
+
+/* ================== 10) الصور والملاحظات المرقّمة + استخراج ZIP ================== */
+const SHOTS_KEY = "yd_plan_shots_v1";
+function loadShots() { try { return JSON.parse(localStorage.getItem(SHOTS_KEY)) || []; } catch (e) { return []; } }
+function saveShots(list) { try { localStorage.setItem(SHOTS_KEY, JSON.stringify(list)); } catch (e) { toast("المساحة ممتلئة — استخرج البيانات ثم احذف بعض الصور ⚠"); } }
+function pad3(n) { return String(n).padStart(3, "0"); }
+
+function renderShots() {
+  const box = document.getElementById("shots-list");
+  if (!box) return;
+  const list = loadShots();
+  box.innerHTML = list.map(s => `
+    <div class="shot-card">
+      <div class="shot-head">
+        <div class="shot-num">${s.n}</div>
+        <button class="i-note-btn" onclick="delShot('${s.id}')">🗑 حذف</button>
+      </div>
+      <img class="shot-img" src="${s.dataUrl}" alt="${s.n}" onclick="window.open(this.src)">
+      <textarea class="note" placeholder="ملاحظة الصورة ${s.n}… تُحفظ تلقائياً" oninput="saveShotNote('${s.id}', this.value)">${esc(s.note || "")}</textarea>
+    </div>`).join("") || `<div class="card muted">لا صور بعد — أضف أول صورة من الزر بالأعلى.</div>`;
+}
+
+function fileToDownscaledDataURL(file, maxW = 1000, quality = 0.68) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxW / (img.width || maxW));
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round((img.width || maxW) * scale));
+        cv.height = Math.max(1, Math.round((img.height || maxW) * scale));
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL("image/jpeg", quality));
+      } catch (e) { reject(e); }
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function addShotFiles(files) {
+  const list = loadShots();
+  let added = 0;
+  for (const f of [...files]) {
+    try {
+      const dataUrl = await fileToDownscaledDataURL(f);
+      list.push({ id: "sh" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n: pad3(list.length + 1), note: "", dataUrl, at: Date.now() });
+      added++;
+    } catch (e) { /* ملف غير صالح */ }
+  }
+  saveShots(list);
+  renderShots();
+  const input = document.getElementById("shots-file");
+  if (input) input.value = "";
+  toast(added ? `أُضيفت ${added} صورة — أرقامها ${pad3(list.length - added + 1)}..${pad3(list.length)} 📷` : "لم يُقرأ أي ملف صورة ⚠");
+}
+
+function delShot(id) {
+  if (!confirm("حذف الصورة وملاحظتها؟")) return;
+  const list = loadShots().filter(s => s.id !== id);
+  list.forEach((s, i) => { s.n = pad3(i + 1); });
+  saveShots(list);
+  renderShots();
+  toast("حُذفت الصورة 🗑");
+}
+
+function saveShotNote(id, v) {
+  const list = loadShots();
+  const s = list.find(x => x.id === id);
+  if (s) { s.note = v; saveShots(list); }
+}
+
+/* ZIP بسيط (STORE) بلا مكتبات خارجية — يعمل مباشرة من الملف */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function dataUrlToBytes(dataUrl) {
+  const b64 = dataUrl.split(",")[1] || "";
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const data = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+    const crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true); local.setUint16(8, 0, true);
+    local.setUint16(10, dosTime, true); local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true); local.setUint32(18, data.length, true); local.setUint32(22, data.length, true);
+    local.setUint16(26, nameBytes.length, true); local.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true);
+    cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true); cd.setUint16(10, 0, true);
+    cd.setUint16(12, dosTime, true); cd.setUint16(14, dosDate, true);
+    cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true);
+    cd.setUint16(28, nameBytes.length, true);
+    cd.setUint32(42, offset, true);
+    central.push(new Uint8Array(cd.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true);
+  eocd.setUint16(8, files.length, true); eocd.setUint16(10, files.length, true);
+  eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(eocd.buffer)], { type: "application/zip" });
+}
+
+function exportSiteZip() {
+  const list = loadShots();
+  const folder = "images-and-notes";
+  const files = [];
+  const notesJson = [];
+  for (const s of list) {
+    const ext = s.dataUrl.startsWith("data:image/png") ? "png" : "jpg";
+    files.push({ name: `${folder}/${s.n}.${ext}`, data: dataUrlToBytes(s.dataUrl) });
+    notesJson.push({ n: s.n, file: `${s.n}.${ext}`, note: s.note || "", at: s.at });
+  }
+  files.push({ name: `${folder}/notes.json`, data: JSON.stringify(notesJson, null, 2) });
+  files.push({
+    name: `${folder}/notes.txt`,
+    data: notesJson.map(x => `[${x.n}] ${x.note || "—"}\n    (${x.file})`).join("\n") + "\n"
+  });
+  files.push({
+    name: "site-data.json",
+    data: JSON.stringify({
+      app: "yd-plan-hub",
+      exportedAt: new Date().toISOString(),
+      meta: D.meta,
+      counts: {
+        screens: D.screens.length, popups: D.popups.length, ideas: D.ideas.length,
+        requirements: D.requirements.length, questions: D.questions.length, themes: D.themes.length
+      },
+      state: S,
+      images: notesJson
+    }, null, 2)
+  });
+  files.push({
+    name: "README.txt",
+    data: "تصدير موقع خطة Y- Dimensions\n\n" +
+      "images-and-notes/  ← مجلد واحد يحوي كل الصور المرقّمة (001…) وكل الملاحظات (notes.txt و notes.json).\n" +
+      "site-data.json     ← كل بيانات الموقع: ملاحظاتي، إجاباتي، الأفكار، المتطلبات، الملاحظات التمهيدية، حالة كل شيء.\n"
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(zipStore(files));
+  a.download = `yd-plan-export-${new Date().toISOString().slice(0, 10)}.zip`;
+  a.click();
+  toast("تم استخراج كل البيانات في ملف ZIP ⬇");
 }
 document.getElementById("meta-line").textContent =
   `${D.meta.app} · ${D.meta.version} · ${D.meta.builtFrom}`;
