@@ -382,12 +382,16 @@ textarea.note:focus { border-color: var(--acc); }
   border: 2px solid rgba(139, 92, 246, .4); background: #10131a; flex: none;
 }
 .preview-frame { width: 100%; height: 100%; border: 0; }
-.hotspot-layer { position: absolute; inset: 0; }
+/* pointer-events:none على الطبقة نفسها يسمح للنقرات بالمرور إلى المعاينة الحيّة
+   تحتها (لهذا كان الموقع يبدو "غير تفاعلي" — هذه الطبقة كانت تحجب كل نقرة على
+   كامل مساحة الهاتف)، وpointer-events:auto على كل نقطة رقمية تُبقيها قابلة للنقر. */
+.hotspot-layer { position: absolute; inset: 0; pointer-events: none; }
 .hotspot {
   position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px;
   border-radius: 50%; border: 2px solid #fff; background: rgba(139, 92, 246, .85);
   color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; line-height: 1;
   display: flex; align-items: center; justify-content: center; padding: 0;
+  pointer-events: auto;
 }
 .hotspot:hover { background: var(--acc2); transform: translate(-50%, -50%) scale(1.18); }
 .el-card {

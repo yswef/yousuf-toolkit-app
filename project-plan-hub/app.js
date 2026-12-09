@@ -229,9 +229,44 @@ function openDetail(name) {
   }, 350));
   const frame = document.getElementById("preview-frame");
   if (frame) {
-    frame.addEventListener("load", () => layoutHotspots(name));
-    // أمان: إن لم ينطلق الحدث
-    setTimeout(() => layoutHotspots(name), 600);
+    // تهيئة واحدة فقط (نقاط + تمرير/تحجيم + نقر داخل المعاينة). نستدعيها من
+    // حدث "load" ومن مؤقّت احتياطي 600ms معاً لأن iframe من نوع srcdoc يملك
+    // مستنداً مؤقتاً فارغاً قبل استبداله بالمستند الحقيقي — فحص جاهزية فوري
+    // كان يربط الأحداث بالمستند الفارغ الخطأ، لذلك نتحقق هنا أن جسم المستند
+    // يحوي محتوى فعلي قبل الربط، ونعيد المحاولة من المؤقّت إن لم يكن جاهزاً بعد.
+    let wired = false;
+    const wireFrame = () => {
+      layoutHotspots(name);
+      if (wired) return;
+      let doc2 = null;
+      try { doc2 = frame.contentDocument; } catch (err) { return; }
+      if (!doc2 || !doc2.body || !doc2.body.firstElementChild) return;
+      wired = true;
+      const relayout = () => layoutHotspots(name);
+      try {
+        const win = frame.contentWindow;
+        win.addEventListener("scroll", relayout, { passive: true });
+        win.addEventListener("resize", relayout);
+      } catch (err) { /* تجاهل إن تعذّر الوصول */ }
+      // اجعل المعاينة قابلة للنقر فعلياً: الضغط على أي عنصر بداخلها (زر، تبويب،
+      // بطاقة...) يفتح شاشته المستهدفة داخل هذه الأداة نفسها، بدل أن تبقى
+      // المعاينة صورة ثابتة لا تستجيب للنقر.
+      try {
+        doc2.addEventListener("click", (ev) => {
+          const el = ev.target.closest("[data-goto]");
+          if (!el) return;
+          const target = el.getAttribute("data-goto");
+          if (!target || target === "back") return;
+          const exists = [...D.screens, ...D.popups].some(x => x.name === target);
+          if (!exists) return;
+          ev.preventDefault();
+          openDetail(target);
+        });
+      } catch (err) { /* تجاهل إن تعذّر الوصول */ }
+    };
+    frame.addEventListener("load", wireFrame);
+    // أمان: إن لم ينطلق الحدث، أو انطلق على المستند المؤقت الفارغ
+    setTimeout(wireFrame, 600);
   }
   document.getElementById("detail-modal").classList.add("open");
 }
@@ -274,11 +309,15 @@ function layoutHotspots(name) {
         node = found[k] || null;
       }
       if (node && node.getBoundingClientRect) {
-        const fr = frame.getBoundingClientRect();
+        // r صادرة من getBoundingClientRect() على عقدة داخل iframe، لذا إحداثياتها
+        // أصلاً نسبةً لأعلى يسار الـ iframe نفسه (0,0) — لا تُطرح منها fr.left/fr.top
+        // (موضع الإطار داخل الصفحة الأم)، وإلا تتولّد نسب خاطئة تماماً (سالبة أو ضخمة).
+        const frW = frame.clientWidth || frame.getBoundingClientRect().width;
+        const frH = frame.clientHeight || frame.getBoundingClientRect().height;
         const r = node.getBoundingClientRect();
-        if (r.width > 0 || r.height > 0) {
-          left = ((r.left + r.width / 2 - fr.left) / fr.width) * 100;
-          top = ((r.top + r.height / 2 - fr.top) / fr.height) * 100;
+        if ((r.width > 0 || r.height > 0) && frW > 0 && frH > 0) {
+          left = ((r.left + r.width / 2) / frW) * 100;
+          top = ((r.top + r.height / 2) / frH) * 100;
         }
       }
     }
