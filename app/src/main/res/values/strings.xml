@@ -1095,5 +1095,15 @@
     <string name="journal_tool_background">خلفية</string>
     <string name="journal_tool_fonts">خطوط</string>
     <string name="journal_tool_colors">ألوان</string>
+    <!-- كتب PDF — فئات الكتب ونظام الأرشفة -->
+    <string name="book_section_title">📚 كتب PDF</string>
+    <string name="book_export_md">استخراج ملف فئات الكتب (MD)</string>
+    <string name="book_export_md_sub">ملف بكل الفئات والفئات الفرعية + قالب بيانات الكتاب</string>
+    <string name="book_export_chooser">مشاركة ملف الفئات</string>
+    <string name="book_template_row">قالب بيانات الكتاب (JSON)</string>
+    <string name="book_template_sub">البيانات المطلوبة لكل كتاب لنظام الأرشفة والبحث المتعدد</string>
+    <string name="book_template_title">🧾 قالب بيانات الكتاب</string>
+    <string name="book_copy_template">📋 نسخ قالب البيانات</string>
+    <string name="book_copied">تم نسخ القالب ✓</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

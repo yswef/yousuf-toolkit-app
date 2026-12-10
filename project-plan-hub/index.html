@@ -88,6 +88,87 @@
   <div id="ideas-list"></div>
 </main>
 
+<!-- 5-ألف) الأفكار الشاطحة والمستقبلية -->
+<main id="page-wild" class="page">
+  <div id="wild-list-view">
+    <div class="card">
+      <h2>🚀 أفكار شاطحة ومستقبلية</h2>
+      <div class="muted">أفكار كبيرة/غريبة/مستقبلية لا تناسب بنك التحسينات اليومي. اضغط أي فكرة لتفتح «طاولة عمل» كاملة: برومبت مبدئي جاهز لأي موديل، فوق 100 اقتراح تطوير تختار منهم ما تشاء، أسئلة واستفسارات، ومولّد برومبت جاهز لإضافة الميزة. وأضف ما تشاء من الأفكار فلا تُنسى أبداً.</div>
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
+        <span class="count-pill">الأفكار: <b id="wild-count">3</b></span>
+        <span class="count-pill">مرشّحاتي: <b id="wild-picked-total">0</b> اقتراح</span>
+      </div>
+    </div>
+    <div class="search-bar">
+      <input id="wild-search" placeholder="🔍 ابحث في الأفكار الشاطحة…" oninput="renderWildList()">
+    </div>
+    <div id="wild-list"></div>
+    <div class="card" style="margin-top:12px">
+      <h2>➕ أضف فكرة شاطحة</h2>
+      <div class="muted">بلا حدّ أقصى — كل ما يخطر يُسجَّل هنا حتى لا يُنسى.</div>
+      <div class="small" style="margin:10px 0 4px">١) اسم الفكرة</div>
+      <input id="wild-new-name" placeholder="مثال: مساعد صوتي يفهم اللهجة اليمنية…">
+      <div class="small" style="margin:10px 0 4px">٢) المجال</div>
+      <input id="wild-new-field" placeholder="مثال: الذكاء الاصطناعي">
+      <div class="small" style="margin:10px 0 4px">٣) وصف الفكرة</div>
+      <textarea id="wild-new-desc" class="note" placeholder="اشرح فكرتك كما تتخيلها…"></textarea>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap">
+        <button class="big-btn" onclick="addWildIdea()">➕ إضافة الفكرة إلى القائمة</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="wild-detail-view" style="display:none">
+    <button class="ghost-btn" onclick="closeWildIdea()">→ رجوع إلى قائمة الأفكار الشاطحة</button>
+    <div class="card" style="margin-top:12px">
+      <h2 id="wild-d-title"></h2>
+      <div class="muted" id="wild-d-field"></div>
+      <div style="margin-top:8px" id="wild-d-desc"></div>
+    </div>
+
+    <div class="card">
+      <h2>١) البرومت المبدئي — يعرّف أي موديل بالتطبيق والميزة</h2>
+      <div class="muted">انسخه وأعطِه لأي موديل ذكاء اصطناعي؛ سيُنشئ لك فوق 100 اقتراح تطوير وأسئلة وبرومبت إضافة — بنفس أساليب هذا الموقع.</div>
+      <textarea id="wild-d-prompt" class="prompt-out" readonly></textarea>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap">
+        <button class="big-btn" onclick="copyText(document.getElementById('wild-d-prompt').value)">📋 نسخ البرومت المبدئي</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>٢) اقتراحات تطوير الفكرة — اختر ما تشاء</h2>
+      <div class="muted">فوق 100 اقتراح مبني على تحليل الفكرة، بنفس أسلوب بنك الأفكار: وسّم ما توافق عليه، وستدخل تلقائياً في برومبت الإضافة.</div>
+      <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center">
+        <span class="count-pill">مُختار: <b id="wild-picked">0</b> / <b id="wild-total">0</b></span>
+        <button class="chip-btn" onclick="wildPickAll(true)">✓ تحديد الكل</button>
+        <button class="chip-btn" onclick="wildPickAll(false)">✕ إلغاء التحديد</button>
+      </div>
+      <div class="search-bar" style="margin-top:10px">
+        <input id="wild-sug-search" placeholder="🔍 ابحث في الاقتراحات…" oninput="renderWildDetail()">
+      </div>
+    </div>
+    <div id="wild-sug-groups"></div>
+
+    <div class="card">
+      <h2>٣) أسئلة واستفسارات</h2>
+      <div class="muted">أجب عن الأسئلة هنا — إجاباتك تدخل في برومبت الإضافة وتوضّح الرؤية.</div>
+    </div>
+    <div id="wild-questions"></div>
+
+    <div class="card">
+      <h2>٤) توليد برومبت إضافة الميزة فقط</h2>
+      <div class="muted">يجمع اسم الفكرة ووصفها + اقتراحاتك المختارة + إجاباتك في برومبت برمجي واحد يطلب إضافة هذه الميزة فقط.</div>
+      <div style="display:flex; gap:8px; justify-content:center; margin-top:12px; flex-wrap:wrap">
+        <button class="big-btn" onclick="generateWildPrompt()">✨ توليد برومبت إضافة الميزة</button>
+        <button class="ghost-btn" onclick="copyText(document.getElementById('wild-out').value)">📋 نسخ البرومبت</button>
+      </div>
+      <textarea id="wild-out" class="prompt-out" style="margin-top:10px" placeholder="اضغط «توليد برومبت إضافة الميزة»…"></textarea>
+      <div class="small" id="wild-out-stats" style="margin-top:8px"></div>
+    </div>
+    <button class="ghost-btn" onclick="closeWildIdea()">→ رجوع إلى قائمة الأفكار الشاطحة</button>
+  </div>
+</main>
+
 <!-- 5-ب) المتجر: الثيمات + رابط موقع المتجر المستقل -->
 <main id="page-store" class="page">
   <div class="card">
@@ -188,6 +269,7 @@
   <button data-page="reqs"><span class="ic">🧩</span>المتطلبات</button>
   <button data-page="ask"><span class="ic">🧭</span>الاستكشاف</button>
   <button data-page="ideas"><span class="ic">💡</span>الأفكار</button>
+  <button data-page="wild"><span class="ic">🚀</span>شواطح</button>
   <button data-page="apps"><span class="ic">📱</span>تطبيقات</button>
   <button data-page="shots"><span class="ic">📷</span>الصور</button>
   <button data-page="settings"><span class="ic">⚙️</span>الإعدادات</button>

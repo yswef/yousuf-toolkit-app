@@ -195,6 +195,8 @@ fun SettingsScreen(
                 )
             }
 
+            BookCategoriesSection()
+
             V3SectionHeader(title = stringResource(R.string.journal_cloud_sync))
             V3Group {
                 V3SwitchRow(

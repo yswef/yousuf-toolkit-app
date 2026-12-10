@@ -358,5 +358,15 @@
     <string name="gitbook_repo_description">Repository description (optional)</string>
     <string name="gitbook_transfer_confirm">Press “Transfer” again to move %1$s to %2$s. This cannot be undone from the app.</string>
     <string name="tools_title">Tools</string>
+    <!-- PDF Books — categories and archiving -->
+    <string name="book_section_title">📚 PDF Books</string>
+    <string name="book_export_md">Export book categories file (MD)</string>
+    <string name="book_export_md_sub">A file with all categories and subcategories + the book data template</string>
+    <string name="book_export_chooser">Share categories file</string>
+    <string name="book_template_row">Book data template (JSON)</string>
+    <string name="book_template_sub">Data required per book for archiving and multi-criteria search</string>
+    <string name="book_template_title">🧾 Book data template</string>
+    <string name="book_copy_template">📋 Copy the template</string>
+    <string name="book_copied">Template copied ✓</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

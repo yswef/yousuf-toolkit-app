@@ -897,6 +897,7 @@ function renderAll() {
   renderIdeaFilters(); renderIdeas();
   renderToggle();
   renderShots();
+  renderWildList();
   renderAdmin();
   const ta = document.getElementById("admin-notes");
   ta.value = S.adminNotes || "";
@@ -1073,6 +1074,194 @@ function exportSiteZip() {
   a.click();
   toast("تم استخراج كل البيانات في ملف ZIP ⬇");
 }
+/* ================== 11) الأفكار الشاطحة والمستقبلية ================== */
+function wildState() { S.wild = S.wild || { picked: {}, qnotes: {}, custom: [], open: null }; return S.wild; }
+function allWildIdeas() {
+  const w = wildState();
+  return [...D.wildIdeas, ...(w.custom || [])];
+}
+function getWildIdea(id) { return allWildIdeas().find(x => x.id === id); }
+
+function renderWildList() {
+  const w = wildState();
+  const q = (document.getElementById("wild-search").value || "").trim().toLowerCase();
+  const all = allWildIdeas();
+  const list = all.filter(i => !q || (i.name + " " + (i.field || "") + " " + (i.desc || "")).toLowerCase().includes(q));
+  document.getElementById("wild-count").textContent = all.length;
+  const totalPicked = Object.values(w.picked || {}).reduce((a, o) => a + Object.values(o).filter(Boolean).length, 0);
+  document.getElementById("wild-picked-total").textContent = totalPicked;
+  const isCustom = id => (w.custom || []).some(c => c.id === id);
+  document.getElementById("wild-list").innerHTML = list.map(i => `
+    <div class="idea" id="wild-${esc(i.id)}">
+      <button class="ic-check" style="visibility:hidden"></button>
+      <div class="ibody">
+        <div class="itext"><b>${esc(i.name)}</b></div>
+        <div class="icat"><span class="tag">${esc(i.field || "فكرة خاصة")}</span><span class="small">${esc(i.id)}${isCustom(i.id) ? " · مُضافة" : ""}</span></div>
+        <div class="muted small" style="margin-top:4px">${esc(i.desc || "")}</div>
+        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap">
+          <button class="big-btn" style="padding:8px 18px" onclick="openWildIdea('${esc(i.id)}')">🚀 فتح طاولة العمل</button>
+          ${isCustom(i.id) ? `<button class="chip-btn" onclick="delWildIdea('${esc(i.id)}')">🗑 حذف</button>` : ""}
+        </div>
+      </div>
+    </div>`).join("") || `<div class="card muted">لا نتائج.</div>`;
+}
+
+function openWildIdea(id) {
+  const w = wildState(); w.open = id; save();
+  document.getElementById("wild-list-view").style.display = "none";
+  document.getElementById("wild-detail-view").style.display = "block";
+  renderWildDetail();
+  window.scrollTo({ top: 0 });
+}
+function closeWildIdea() {
+  const w = wildState(); w.open = null; save();
+  document.getElementById("wild-detail-view").style.display = "none";
+  document.getElementById("wild-list-view").style.display = "block";
+  renderWildList();
+  window.scrollTo({ top: 0 });
+}
+
+function wildInitialPrompt(idea) {
+  if (idea.prompt) return idea.prompt;
+  return "أنت مساعد تطوير برمجي خبير. مهمتك بناء مخرجات متكاملة لميزة جديدة في تطبيق «Y- Dimensions».\n\n"
+    + "◆ عن التطبيق:\n" + (D.appBrief || "") + "\n\n"
+    + `◆ الميزة المقترحة: «${idea.name}» (${idea.field || "فكرة خاصة"}).\n`
+    + `◆ وصف صاحب التطبيق لها: ${idea.desc || ""}\n\n`
+    + "◆ أنشئ المخرجات التالية بالعربية الواضحة:\n"
+    + "1) قسم «اقتراحات تطوير الفكرة»: فوق 100 اقتراح مرقّم (رقم + عنوان قصير + شرح واضح) في مجموعات، بنفس أسلوب بنك الأفكار.\n"
+    + "2) قسم «أسئلة واستفسارات»: 12 سؤالاً دقيقة توضّح الجوانب الغامضة.\n"
+    + "3) قسم «برومت إضافة الميزة»: برومبت جاهز يطلب فقط إضافة هذه الميزة، مراعياً: لا بيانات وهمية، واجهة سريعة بيد واحدة، أزرار مرتّبة ومركزة.\n";
+}
+
+function renderWildDetail() {
+  const w = wildState();
+  const idea = getWildIdea(w.open);
+  if (!idea) return closeWildIdea();
+  document.getElementById("wild-d-title").textContent = "🚀 " + idea.name;
+  document.getElementById("wild-d-field").textContent = idea.field || "";
+  document.getElementById("wild-d-desc").textContent = idea.desc || "";
+  document.getElementById("wild-d-prompt").value = wildInitialPrompt(idea);
+
+  const q = (document.getElementById("wild-sug-search").value || "").trim().toLowerCase();
+  const pickedMap = w.picked[idea.id] || {};
+  const total = (idea.groups || []).reduce((a, g) => a + g.items.length, 0);
+  document.getElementById("wild-picked").textContent = Object.values(pickedMap).filter(Boolean).length;
+  document.getElementById("wild-total").textContent = total;
+  const groups = (idea.groups || []).map((g, gi) => ({
+    g: g.g,
+    items: g.items
+      .map((it, ii) => ({ t: it.t, d: it.d, key: gi + "-" + ii }))
+      .filter(it => !q || (it.t + " " + it.d).toLowerCase().includes(q))
+  })).filter(g => g.items.length);
+  document.getElementById("wild-sug-groups").innerHTML = groups.map(g => `
+    <div class="card">
+      <h3>${esc(g.g)}</h3>
+      ${g.items.map(it => `
+        <div class="idea ${pickedMap[it.key] ? "checked" : ""}">
+          <button class="ic-check" onclick="toggleWildPick('${esc(idea.id)}','${it.key}')">${pickedMap[it.key] ? "✓" : ""}</button>
+          <div class="ibody">
+            <div class="itext">${esc(it.t)}</div>
+            <div class="muted small" style="margin-top:3px">${esc(it.d)}</div>
+          </div>
+        </div>`).join("")}
+    </div>`).join("") || `<div class="card muted">${total ? "لا نتائج في البحث." : "لا اقتراحات بعد — استخدم البرومت المبدئي في القسم الأول ليولّدها لك أي موديل."}</div>`;
+
+  const qs = idea.questions || [];
+  document.getElementById("wild-questions").innerHTML = qs.map((qq, qi) => `
+    <div class="card">
+      <div class="itext"><b>${qi + 1}.</b> ${esc(qq)}</div>
+      <textarea class="note" style="margin-top:8px" placeholder="إجابتك أو ملاحظتك… (تُحفظ تلقائياً)" oninput="saveWildQNote('${esc(idea.id)}', ${qi}, this.value)">${esc((w.qnotes[idea.id] || {})[qi] || "")}</textarea>
+    </div>`).join("") || `<div class="card muted">لا أسئلة محددة — أضف سؤالاتك في بطاقة التوليد.</div>`;
+}
+
+function toggleWildPick(ideaId, key) {
+  const w = wildState();
+  w.picked[ideaId] = w.picked[ideaId] || {};
+  w.picked[ideaId][key] = !w.picked[ideaId][key];
+  save(); renderWildDetail();
+}
+function wildPickAll(state) {
+  const w = wildState();
+  const idea = getWildIdea(w.open);
+  if (!idea) return;
+  w.picked[idea.id] = w.picked[idea.id] || {};
+  (idea.groups || []).forEach((g, gi) => g.items.forEach((it, ii) => {
+    w.picked[idea.id][gi + "-" + ii] = state;
+  }));
+  save(); renderWildDetail();
+}
+function saveWildQNote(ideaId, qi, v) {
+  clearTimeout(saveWildQNote._t);
+  saveWildQNote._t = setTimeout(() => {
+    const w = wildState();
+    w.qnotes[ideaId] = w.qnotes[ideaId] || {};
+    w.qnotes[ideaId][qi] = v; save();
+  }, 350);
+}
+function addWildIdea() {
+  const w = wildState();
+  const name = (document.getElementById("wild-new-name").value || "").trim();
+  const field = (document.getElementById("wild-new-field").value || "").trim();
+  const desc = (document.getElementById("wild-new-desc").value || "").trim();
+  if (!name) return toast("اكتب اسم الفكرة أولاً ⚠");
+  w.custom = w.custom || [];
+  const id = "C" + String(w.custom.length + 1).padStart(2, "0") + "-" + Date.now().toString(36).slice(-3);
+  w.custom.push({ id, name, field: field || "فكرة خاصة", desc });
+  save();
+  document.getElementById("wild-new-name").value = "";
+  document.getElementById("wild-new-field").value = "";
+  document.getElementById("wild-new-desc").value = "";
+  renderWildList();
+  toast("أُضيفت الفكرة — لن تُنسى 🚀");
+}
+function delWildIdea(id) {
+  if (!confirm("حذف هذه الفكرة المضافة؟")) return;
+  const w = wildState();
+  w.custom = (w.custom || []).filter(c => c.id !== id);
+  save(); renderWildList();
+  toast("حُذفت الفكرة 🗑");
+}
+
+function generateWildPrompt() {
+  const w = wildState();
+  const idea = getWildIdea(w.open);
+  if (!idea) return toast("افتح فكرة أولاً ⚠");
+  const pickedMap = w.picked[idea.id] || {};
+  const pickedList = [];
+  (idea.groups || []).forEach((g, gi) => g.items.forEach((it, ii) => {
+    if (pickedMap[gi + "-" + ii]) pickedList.push(`- [${g.g}] ${it.t}: ${it.d}`);
+  }));
+  const answers = (idea.questions || []).map((qq, qi) => {
+    const a = ((w.qnotes[idea.id] || {})[qi] || "").trim();
+    return a ? `س${qi + 1}: ${qq}\nج${qi + 1}: ${a}` : null;
+  }).filter(Boolean);
+  const out = `أنت مهندس برمجيات محترف في تطوير تطبيق «Y- Dimensions».
+
+${D.appBrief || ""}
+
+◆ المطلوب (إضافة الميزة التالية فقط، لا غيرها):
+«${idea.name}» — ${idea.desc || ""}
+
+◆ المواصفات المختارة من صاحب التطبيق (نفّذها بالضبط):
+${pickedList.join("\n") || "- لا توجد مواصفات مختارة بعد — نفّذ النواة الأساسية للميزة."}
+
+◆ إجابات صاحب التطبيق على الأسئلة (راعِها في التصميم):
+${answers.join("\n\n") || "- لا توجد إجابات بعد."}
+
+◆ قواعد المشروع (إلزامية):
+- لا بيانات وهمية أو Placeholder — كل المحتوى حقيقي.
+- واجهة سريعة نظيفة سهلة تُستخدم بيد واحدة على الجوال.
+- أزرار مرتّبة ومركزة ومقترنة بعناصرها بصرياً.
+- ابنِ كل شيء على تحليل الكود الفعلي للتطبيق الحالي.
+- سجّل التعديلات في CHANGELOG وحدّث بيانات موقع الخطة.
+
+◆ المخرجات المطلوبة: خطة تنفيذ مرتّبة (خطوات + ملفات + تغييرات) ثم الكود.`;
+  document.getElementById("wild-out").value = out;
+  document.getElementById("wild-out-stats").textContent =
+    `تم التوليد: ${pickedList.length} مواصفة مختارة + ${answers.length} إجابة.`;
+  toast("تم توليد برومبت إضافة الميزة ✨");
+}
+
 document.getElementById("meta-line").textContent =
   `${D.meta.app} · ${D.meta.version} · ${D.meta.builtFrom}`;
 renderAll();
