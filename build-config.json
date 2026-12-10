@@ -10,7 +10,8 @@
   "autoRelease": {
     "enabled": true,
     "trigger": "push-to-main-with-app-changes",
-    "sameTag": true,
-    "deletePreviousRelease": true
+    "bumpVersion": true,
+    "deletePreviousRelease": true,
+    "note": "الإصدار يُرفع تلقائياً قبل النشر (versionCode يزيد دائماً) حتى يُثبَّت التحديث فوق القديم."
   }
 }

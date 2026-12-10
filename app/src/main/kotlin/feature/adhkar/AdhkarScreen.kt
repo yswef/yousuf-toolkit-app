@@ -19,22 +19,28 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +52,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yousuf.toolkit.R
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import core.design.ScreenScaffold
 
 /**
@@ -59,7 +67,13 @@ fun AdhkarScreen(onBack: () -> Unit) {
     val categories = remember { AdhkarRepo.load(context) }
     val (morning, evening) = remember { AdhkarRepo.morningAndEvening(context) }
     val voice = remember { AdhkarVoice(context) }
-    DisposableEffect(Unit) { onDispose { voice.shutdown() } }
+    val recitation = remember { AdhkarRecitation(context) }
+    DisposableEffect(Unit) {
+        onDispose {
+            voice.shutdown()
+            recitation.shutdown()
+        }
+    }
 
     var selected by remember {
         val focus = AdhkarLaunch.pendingFocus
@@ -79,6 +93,7 @@ fun AdhkarScreen(onBack: () -> Unit) {
         title = selected?.title ?: stringResource(R.string.feature_adhkar),
         onBack = {
             voice.stop()
+            recitation.stop()
             if (selected != null) selected = null else onBack()
         }
     ) { padding ->
@@ -87,6 +102,7 @@ fun AdhkarScreen(onBack: () -> Unit) {
             DhikrPager(
                 category = current,
                 voice = voice,
+                recitation = recitation,
                 favs = favs,
                 onToggleFav = { key ->
                     AdhkarFavs.toggle(context, key)
@@ -281,40 +297,114 @@ private fun AdhkarCategoryRow(
 private fun DhikrPager(
     category: DhikrCategory,
     voice: AdhkarVoice,
+    recitation: AdhkarRecitation,
     favs: Set<String>,
     onToggleFav: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val items = category.items
-    var index by remember(category.id) { mutableIntStateOf(0) }
+    val pagerState = rememberPagerState(pageCount = { items.size })
     val taps = remember(category.id) { mutableStateMapOf<Int, Int>() }
+    var autoFlip by remember(category.id) { mutableStateOf(false) }
+    var autoSeconds by remember(category.id) { mutableIntStateOf(60) }
+    val scope = rememberCoroutineScope()
+
     if (items.isEmpty()) {
         Box(modifier, contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.adhkar_none))
         }
         return
     }
-    val pos = index.coerceIn(0, items.size - 1)
+
+    val pos = pagerState.currentPage.coerceIn(0, items.size - 1)
     val dhikr = items[pos]
     val tapped = taps[dhikr.id] ?: 0
     val remaining = (dhikr.count - tapped).coerceAtLeast(0)
+    val recitationRes = when {
+        category.title.contains("الصباح") -> R.raw.adhkar_morning
+        category.title.contains("المساء") -> R.raw.adhkar_evening
+        else -> 0
+    }
+
+    // تحديث مؤشر التلاوة أثناء التشغيل
+    LaunchedEffect(recitation.isPlaying) {
+        while (recitation.isPlaying) {
+            delay(500)
+            recitation.tick()
+        }
+    }
+
+    fun goToNext() {
+        val next = if (pos + 1 < items.size) pos + 1 else 0
+        scope.launch { pagerState.animateScrollToPage(next) }
+    }
+
+    // السبحة التلقائية: عند إكمال العدّ يقلب الذكر التالي من نفسه
+    LaunchedEffect(remaining, autoFlip, pos) {
+        if (autoFlip && remaining == 0 && tapped > 0) {
+            delay(1400)
+            goToNext()
+        }
+    }
+
+    // التقليب التلقائي بالفترة الزمنية — بدون أي زر تقليب
+    LaunchedEffect(autoFlip, autoSeconds, pos) {
+        if (autoFlip) {
+            delay(autoSeconds * 1000L)
+            goToNext()
+        }
+    }
 
     Column(modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        // شريط الاستمع (تحويل النص إلى صوت)
+        // شريط التلاوة الحقيقية (تسجيل مشاري العفاسي) — أو النطق النصي لغير الصباح/المساء
         Card(Modifier.fillMaxWidth()) {
-            Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(R.string.adhkar_listen),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f)
-                )
-                Button(onClick = { voice.speak(dhikr.text) }) { Text("▶") }
-                Spacer(Modifier.width(8.dp))
-                Button(onClick = { voice.stop() }) { Text("⏹") }
+            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.adhkar_recitation),
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.weight(1f)
+                    )
+                    if (recitationRes != 0) {
+                        val playingThis = recitation.playingRes == recitationRes && recitation.isPlaying
+                        Button(onClick = { recitation.toggle(recitationRes) }) {
+                            Text(if (playingThis) "⏸" else "▶")
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Button(onClick = { recitation.stop() }) { Text("⏹") }
+                    } else {
+                        Button(onClick = { voice.speak(dhikr.text) }) { Text("▶") }
+                        Spacer(Modifier.width(8.dp))
+                        Button(onClick = { voice.stop() }) { Text("⏹") }
+                    }
+                }
+                if (recitationRes != 0 && recitation.playingRes == recitationRes && recitation.durationMs > 0) {
+                    Slider(
+                        value = recitation.positionMs.toFloat().coerceIn(0f, recitation.durationMs.toFloat()),
+                        onValueChange = { recitation.seekTo(it.toInt()) },
+                        valueRange = 0f..recitation.durationMs.toFloat()
+                    )
+                    Row {
+                        Text(
+                            formatRecitationTime(recitation.positionMs),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            formatRecitationTime(recitation.durationMs),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                TextButton(onClick = { voice.speak(dhikr.text) }) {
+                    Text(stringResource(R.string.adhkar_speak_text))
+                }
             }
         }
 
-        // التقدّم: الذكر N من M + نقاط
+        // التقدّم + السبحة التلقائية
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.adhkar_of, pos + 1, items.size),
@@ -338,20 +428,50 @@ private fun DhikrPager(
                 }
             }
         }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            FilterChip(
+                selected = autoFlip,
+                onClick = { autoFlip = !autoFlip },
+                label = { Text(stringResource(R.string.adhkar_auto_flip)) }
+            )
+            if (autoFlip) {
+                listOf(30, 60, 90).forEach { sec ->
+                    FilterChip(
+                        selected = autoSeconds == sec,
+                        onClick = { autoSeconds = sec },
+                        label = { Text(stringResource(R.string.adhkar_auto_every, sec)) }
+                    )
+                }
+            }
+        }
 
-        // نص الذكر
-        Card(Modifier.fillMaxWidth().weight(1f, fill = true)) {
-            Column(
-                Modifier.fillMaxSize().padding(16.dp),
-                verticalArrangement = Arrangement.Center
+        // نص الذكر — بطاقة قابلة للسحب يميناً ويساراً (Pager)
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxWidth().weight(1f, fill = true)
+        ) { page ->
+            val pageDhikr = items[page]
+            Card(
+                Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 2.dp)
             ) {
-                Text(
-                    dhikr.text,
-                    style = MaterialTheme.typography.bodyLarge,
-                    lineHeight = 30.sp,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                Column(
+                    Modifier.fillMaxSize().padding(16.dp),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        pageDhikr.text,
+                        style = MaterialTheme.typography.bodyLarge,
+                        lineHeight = 30.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                    )
+                }
             }
         }
 
@@ -389,7 +509,7 @@ private fun DhikrPager(
             Button(
                 onClick = {
                     voice.stop()
-                    index = if (pos + 1 < items.size) pos + 1 else 0
+                    goToNext()
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -401,4 +521,5 @@ private fun DhikrPager(
         }
     }
 }
+
 // توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

@@ -222,6 +222,21 @@
     <textarea id="master-out" class="prompt-out" style="margin-top:10px" placeholder="اضغط «توليد البرومت الشامل»…"></textarea>
     <div class="small" id="master-stats" style="margin-top:8px"></div>
   </div>
+  <div class="card" style="margin-top:12px">
+    <h2>📚 فئات كتب PDF — الاستخراج والقالب</h2>
+    <div class="muted">المصدر الكامل لفئات الكتب: 26 فئة رئيسية بمعانيها + 264 فئة فرعية، وبيانات أرشفة كل كتاب لنظام البحث المتعدد.</div>
+    <div class="small" style="margin:14px 0 4px">١) ملف الفئات (MD) — كل الفئات والفئات الفرعية</div>
+    <div class="muted">ملف MD فيه كل الفئة الكبيرة وتحتها فئاتها الفرعية (الروايات ← حب/رعب/إثارة…) وفي نهايته قالب بيانات JSON.</div>
+    <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap">
+      <button class="big-btn" onclick="exportBookMd()">📥 استخراج ملف فئات الكتب (MD)</button>
+    </div>
+    <div class="small" style="margin:16px 0 4px">٢) قالب بيانات الكتاب (JSON) — تحت زر الاستخراج</div>
+    <textarea id="book-template-out" class="prompt-out" readonly></textarea>
+    <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap">
+      <button class="big-btn" onclick="copyText(document.getElementById('book-template-out').value)">📋 نسخ قالب البيانات</button>
+      <button class="ghost-btn" onclick="exportBookJson()">📥 استخراج القالب (JSON)</button>
+    </div>
+  </div>
 </main>
 
 <!-- 7) برومتات اللوحة الأم -->
