@@ -12,6 +12,6 @@
     "trigger": "push-to-main-with-app-changes",
     "bumpVersion": true,
     "deletePreviousRelease": true,
-    "note": "الإصدار يُرفع تلقائياً قبل النشر (versionCode يزيد دائماً) حتى يُثبَّت التحديث فوق القديم."
+    "note": "الإصدار يُرفع تلقائياً قبل النشر: versionName بقاعدة بعد-6 مع تخطي التاغات المستخدمة، وversionCode مشتق ومتزايد دائماً (major*10000+minor*100+patch) حتى يُثبَّت التحديث فوق القديم بلا حظر."
   }
 }
