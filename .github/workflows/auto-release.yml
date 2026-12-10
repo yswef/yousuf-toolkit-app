@@ -1,6 +1,7 @@
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
-# إصدار تلقائي: أي push إلى main يغيّر كود التطبيق ← حذف الإصدار المنشور الحالي
-# ونشر بناء جديد بنفس التاغ (v{versionName} من build-config.json).
+# إصدار تلقائي: أي push إلى main يغيّر كود التطبيق ← يُرفع رقم الإصدار تلقائياً
+# (tools/version_next.py: بعد الرقم 6 يرتفع الثاني ويصفّر الثالث) ثم يُنشر الإصدار الجديد
+# بتاغه vX.Y.Z — versionCode يزيد دائماً فيُثبَّت التحديث فوق القديم بلا حظر.
 # التغييرات في اللوحة/الخادم/الموقع فقط لا تُطلق أي إصدار.
 name: auto-release
 
@@ -28,27 +29,34 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: read build config
+      - name: read and bump build config (الرقم يرتفع ليُثبَّت فوق القديم)
         id: cfg
         run: |
           set -euo pipefail
+          ICON="$(python3 -c "import json;print(json.load(open('build-config.json')).get('iconPath',''))")"
+          test -z "$ICON" || test -f "$ICON" || { echo "::error::iconPath not found: $ICON"; exit 1; }
+          OLD="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
+          python3 tools/version_next.py --set
           VERSION="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
           CHANNEL="$(python3 -c "import json;print(json.load(open('build-config.json')).get('channel','stable'))")"
           CODE="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionCode'])")"
-          ICON="$(python3 -c "import json;print(json.load(open('build-config.json')).get('iconPath',''))")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          test -z "$ICON" || test -f "$ICON" || { echo "::error::iconPath not found: $ICON"; exit 1; }
-          echo "tag=v$VERSION"
+          echo "رفع الإصدار التلقائي: $OLD → $VERSION (versionCode $CODE)"
+          git config user.name "Y-Dimensions Release Bot"
+          git config user.email "yswefalhmzy@gmail.com"
+          git add build-config.json
+          git commit -m "رفع الإصدار التلقائي إلى v$VERSION [skip-release]"
+          git push origin HEAD:main
 
-      - name: delete previous release at same tag
+      - name: delete previous release at same tag (إن وُجد)
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.cfg.outputs.version }}
         run: gh release delete "$TAG" -y 2>/dev/null || echo "لا يوجد إصدار سابق بـ $TAG"
 
-      - name: move tag to this build (same tag)
+      - name: tag the new version
         env:
           TAG: v${{ steps.cfg.outputs.version }}
         run: |
@@ -135,7 +143,7 @@ jobs:
           set -euo pipefail
           flags=()
           if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "test" ]; then flags+=(--prerelease); fi
-          NOTES="إصدار تلقائي بنفس التاغ $TAG — بُني تلقائياً من build-config.json (versionCode ${{ steps.cfg.outputs.code }}، القناة: $CHANNEL) بعد push تغيّر فيه كود التطبيق."
+          NOTES="إصدار تلقائي $TAG — رُفع رقم الإصدار تلقائياً (versionCode ${{ steps.cfg.outputs.code }}، القناة: $CHANNEL) بعد push تغيّر فيه كود التطبيق، فيُثبَّت فوق النسخة السابقة مباشرة."
           gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "Y-Dimension $TAG" --notes "$NOTES" "${flags[@]}"
           gh release upload "$TAG" "out/Y-Dimension-${TAG}.apk" docs/mother-panel/y-dimensions-mother-panel.zip --clobber
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

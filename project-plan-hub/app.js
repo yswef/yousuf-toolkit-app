@@ -1262,6 +1262,30 @@ ${answers.join("\n\n") || "- لا توجد إجابات بعد."}
   toast("تم توليد برومبت إضافة الميزة ✨");
 }
 
+/* ================== 12) فئات كتب PDF — الاستخراج والقالب (إعدادات الموقع) ================== */
+function downloadText(text, name, mime) {
+  const a = document.createElement("a");
+  if (window.URL && URL.createObjectURL) {
+    a.href = URL.createObjectURL(new Blob([text], { type: mime || "text/plain;charset=utf-8" }));
+  } else {
+    a.href = "data:" + (mime || "text/plain") + ";charset=utf-8," + encodeURIComponent(text);
+  }
+  a.download = name;
+  a.click();
+}
+function exportBookMd() {
+  if (!D.bookMd) return toast("لا توجد بيانات فئات ⚠");
+  downloadText(D.bookMd, "book-categories.md", "text/markdown");
+  toast("تم استخراج ملف الفئات ⬇");
+}
+function exportBookJson() {
+  const tpl = JSON.stringify(D.bookJsonTemplate || {}, null, 2);
+  downloadText(tpl, "book-template.json", "application/json");
+  toast("تم استخراج قالب البيانات ⬇");
+}
+
 document.getElementById("meta-line").textContent =
   `${D.meta.app} · ${D.meta.version} · ${D.meta.builtFrom}`;
 renderAll();
+document.getElementById("book-template-out").value =
+  JSON.stringify(D.bookJsonTemplate || {}, null, 2);
