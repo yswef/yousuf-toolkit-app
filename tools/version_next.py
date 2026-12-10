@@ -39,6 +39,27 @@ def main() -> int:
         return 0
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
     current = cfg["versionName"]
+    if "--release" in sys.argv:
+        # وضع الإصدار التلقائي: ارفع الرقم حتى أول تاغ غير مستخدم،
+        # واجعل versionCode مشتقاً ومتزايداً دائماً (التحديث يُثبَّت فوق القديم بلا حظر).
+        import subprocess
+        v = current
+        for _ in range(200):
+            v = next_version(v)
+            taken = subprocess.run(
+                ["git", "rev-parse", "-q", "--verify", f"refs/tags/v{v}"],
+                capture_output=True,
+            ).returncode == 0
+            if not taken:
+                break
+        major, minor, patch = (int(p) for p in v.split("."))
+        derived = major * 10000 + minor * 100 + patch
+        code = max(int(cfg.get("versionCode", 0)) + 1, derived)
+        cfg["versionName"] = v
+        cfg["versionCode"] = code
+        CONFIG.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"{v} {code}")
+        return 0
     nxt = next_version(current)
     if "--set" in sys.argv:
         cfg["versionName"] = nxt
