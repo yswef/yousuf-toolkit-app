@@ -35,20 +35,22 @@ jobs:
           set -euo pipefail
           ICON="$(python3 -c "import json;print(json.load(open('build-config.json')).get('iconPath',''))")"
           test -z "$ICON" || test -f "$ICON" || { echo "::error::iconPath not found: $ICON"; exit 1; }
+          git fetch --tags --force
           OLD="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
-          python3 tools/version_next.py --set
-          VERSION="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
+          # القاعدة: بعد الرقم 6 يرتفع الثاني ويصفّر الثالث — مع تخطي التاغات المستخدمة،
+          # وversionCode مشتق ومتزايد دائماً (major*10000+minor*100+patch) فيُثبَّت فوق القديم.
+          read -r VERSION CODE <<< "$(python3 tools/version_next.py --release)"
           CHANNEL="$(python3 -c "import json;print(json.load(open('build-config.json')).get('channel','stable'))")"
-          CODE="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionCode'])")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
           echo "رفع الإصدار التلقائي: $OLD → $VERSION (versionCode $CODE)"
+          # محاولة حفظ الترقية في المستودع — قد تمنعها حماية الفرع؛ لا توقف الإصدار.
           git config user.name "Y-Dimensions Release Bot"
           git config user.email "yswefalhmzy@gmail.com"
           git add build-config.json
-          git commit -m "رفع الإصدار التلقائي إلى v$VERSION [skip-release]"
-          git push origin HEAD:main
+          git commit -m "رفع الإصدار التلقائي إلى v$VERSION [skip-release]" || true
+          git push origin HEAD:main 2>/dev/null || echo "::warning::تعذّر حفظ الترقية في build-config.json (حماية الفرع) — التصاعد مضمون عبر التاغات."
 
       - name: delete previous release at same tag (إن وُجد)
         env:
@@ -134,7 +136,7 @@ jobs:
           test -n "$APK" || { echo "::error::no apk produced"; exit 1; }
           cp "$APK" "out/Y-Dimension-${TAG}.apk"
 
-      - name: publish release (same tag)
+      - name: publish release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.cfg.outputs.version }}
