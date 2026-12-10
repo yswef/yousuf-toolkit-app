@@ -11,8 +11,13 @@
 
 import json
 import re
+import sys
 from collections import deque
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from book_categories import BOOK_CATEGORIES, BOOK_JSON_TEMPLATE, render_md as render_book_md  # noqa: E402
+from wild_ideas_data import APP_BRIEF, WILD_IDEAS  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 UI_MAP = ROOT / "ui-map.json"
