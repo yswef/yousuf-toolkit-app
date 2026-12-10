@@ -56,7 +56,7 @@ jobs:
         id: apk
         if: success()
         run: |
-          VERSION="$(grep 'versionName =' app/build.gradle.kts | head -n 1 | sed -E 's/.*versionName = "([^"]+)".*/\1/')"
+          VERSION="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
           APK="$(find app/build/outputs/apk/release -name '*.apk' -type f | head -n 1)"
           test -n "$VERSION" && test -n "$APK"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -206,7 +206,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          VERSION="$(sed -nE 's/.*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts | head -n 1)"
+          VERSION="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           TAG="v$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"

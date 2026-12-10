@@ -67,6 +67,21 @@ class NotificationCollectorService : NotificationListenerService() {
             packageName !in store.notificationCleanupKeepPackages &&
             rule?.action != "keep"
         if (cleanerMatches) runCatching { cancelNotification(sbn.key) }
+
+        // حركات المحفظة (جيب/جب...) تُسجَّل تلقائياً من أي إشعار لمصدر محفظة معروف، حتى لو
+        // لم تكن حزمة الإشعار ضمن قائمة الالتقاط المحدَّدة — هذه ميزة «الإشعارات إلى المال».
+        if (title.isNotBlank() || combined.isNotBlank()) {
+            val parsed = WalletTxParser.parseAll(
+                context = this,
+                source = "notification",
+                sender = sbn.packageName,
+                title = title,
+                text = combined,
+                at = sbn.postTime
+            )
+            store.importSmsDetailed(parsed).forEach(::postRecordedTransaction)
+        }
+
         if (!captureSelected || (title.isBlank() && combined.isBlank())) return
 
         if (rule?.action == "discard") {
@@ -81,15 +96,6 @@ class NotificationCollectorService : NotificationListenerService() {
 
         val entry = store.addNotification(sbn.packageName, title, combined, sbn.postTime, favorite = rule?.action == "favorite")
         if (rule?.action == "favorite" && entry != null) postFavoriteNotification(rule, title, combined)
-        val parsed = WalletTxParser.parseAll(
-            context = this,
-            source = "notification",
-            sender = sbn.packageName,
-            title = title,
-            text = combined,
-            at = sbn.postTime
-        )
-        store.importSmsDetailed(parsed).forEach(::postRecordedTransaction)
     }
 
     private fun postFavoriteNotification(rule: NotificationRule, title: String, text: String) {

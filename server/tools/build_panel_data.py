@@ -62,7 +62,13 @@ def books_catalog(strings):
 
 
 def version():
+    # رقم الإصدار مصدره الوحيد: build-config.json
+    config = ROOT / "build-config.json"
+    if config.exists():
+        data = json.loads(config.read_text(encoding="utf-8"))
+        return str(data.get("versionName") or ""), int(data.get("versionCode") or 0)
     text = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+
     code = re.search(r"versionCode\s*=\s*(\d+)", text)
     name = re.search(r'versionName\s*=\s*"([^"]+)"', text)
     return (name.group(1) if name else ""), int(code.group(1)) if code else 0

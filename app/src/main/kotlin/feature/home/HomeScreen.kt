@@ -194,6 +194,10 @@ fun HomeScreen(
                         onWater = { onFeature(Routes.WATER) },
                         onFaith = { onFeature(Routes.FAITH) },
                         onSleep = { onFeature(Routes.SLEEP) },
+                        onAdhkar = { focus ->
+                            feature.adhkar.AdhkarLaunch.pendingFocus = focus
+                            onFeature(Routes.ADHKAR)
+                        },
                         modifier = Modifier.fillMaxSize()
                     )
                     1 -> TasksScreen(

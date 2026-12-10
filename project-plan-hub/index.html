@@ -45,6 +45,7 @@
     </div>
     <div class="filter-scroll" id="req-filters"></div>
   </div>
+  <div id="audio-library"></div>
   <div id="reqs-list"></div>
 </main>
 
@@ -58,24 +59,69 @@
       <div class="bar"><i id="ask-bar" style="width:0%"></i></div>
     </div>
   </div>
+  <div class="card">
+    <h2>📝 ملاحظاتي قبل الأسئلة</h2>
+    <div class="muted">اكتب ملاحظاتك أولاً قبل البدء بالإجابة عن الأسئلة — تُحفظ تلقائياً وتُدمج في البرومت الشامل <b>قبل</b> الإجابات.</div>
+    <div id="ask-notes" style="margin-top:10px"></div>
+    <button class="ghost-btn" style="margin-top:10px" onclick="addAskNote()">＋ إضافة ملاحظة</button>
+  </div>
   <div id="ask-list"></div>
 </main>
 
 <!-- 5) بنك الأفكار -->
 <main id="page-ideas" class="page">
   <div class="card">
-    <h2>💡 بنك التحسينات — 150 فكرة</h2>
-    <div class="muted">كل اقتراح مبني على تحليل الكود الفعلي. وسّم ما توافق عليه؛ عدّله أو أضف ملاحظتك حول تطبيقه.</div>
-    <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
-      <span class="count-pill">مُختار: <b id="ideas-picked">0</b> / 150</span>
-      <span class="count-pill">ظاهر: <b id="ideas-shown">150</b></span>
+    <h2>💡 بنك التحسينات — 300 فكرة</h2>
+    <div class="muted">كل اقتراح مبني على تحليل الكود الفعلي مع وصف موجز. وسّم ما توافق عليه (يختفي بعد 5 ثوانٍ) أو أجّله لقسم «مؤجل»؛ عدّله أو أضف ملاحظتك حول تطبيقه.</div>
+    <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center">
+      <span class="count-pill">مُختار: <b id="ideas-picked">0</b> / 300</span>
+      <span class="count-pill">مخفي: <b id="ideas-hidden">0</b></span>
+      <span class="count-pill">مؤجل: <b id="ideas-deferred">0</b></span>
+      <span class="count-pill">ظاهر: <b id="ideas-shown">300</b></span>
+      <button class="chip-btn" id="toggle-hidden-btn" onclick="toggleShowHidden()">👁 إظهار المخفي</button>
     </div>
   </div>
   <div class="search-bar">
-    <input id="idea-search" placeholder="🔍 ابحث في الـ150 فكرة…" oninput="renderIdeas()">
+    <input id="idea-search" placeholder="🔍 ابحث في الـ300 فكرة…" oninput="renderIdeas()">
   </div>
   <div class="filter-scroll" id="idea-filters"></div>
   <div id="ideas-list"></div>
+</main>
+
+<!-- 5-ب) المتجر: الثيمات + رابط موقع المتجر المستقل -->
+<main id="page-store" class="page">
+  <div class="card">
+    <h2>🎨 متجر الثيمات — 15 ثيم</h2>
+    <div class="muted">5 ثيمات مجانية عادية + 10 ثيمات مميزة «عند التفعيل» بأساليب أنمي شهيرة، كل ثيم بعرض وأسلوب مختلف. هذه الثيمات مطبّقة في التطبيق وفي موقع المتجر.</div>
+    <div class="muted" style="margin-top:8px">🛍️ <b>موقع المتجر المستقل</b> موجود في مجلد <code style="direction:ltr">ui-store/</code> بجوار مجلد موقع الخطة — افتح <code style="direction:ltr">ui-store/index.html</code> مباشرة أو من الرابط أدناه.</div>
+    <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
+      <a class="chip-btn accent" href="../ui-store/index.html" target="_blank">🛍️ فتح موقع المتجر المستقل</a>
+    </div>
+  </div>
+  <div id="themes-list"></div>
+</main>
+
+<!-- 5-ج) التطبيقات المرجعية -->
+<main id="page-apps" class="page">
+  <div class="card">
+    <h2>📱 تطبيقات أخذنا/يمكن أن نأخذ منها الأفكار</h2>
+    <div class="muted">لكل تطبيق: الأفكار المأخوذة منه، ولماذا هو المرجع. اضغط «إضافة ملاحظة» لتدوين تجربتك للبرنامج ومقارنتك بالتطبيق الخاص بنا.</div>
+  </div>
+  <div id="apps-list"></div>
+</main>
+
+<!-- 5-د) الصور والملاحظات المرقّمة -->
+<main id="page-shots" class="page">
+  <div class="card">
+    <h2>📷 إضافة صور مع ملاحظات مرقّمة</h2>
+    <div class="muted">أضف صور الواجهات/المشاكل مع ملاحظة لكل صورة — كل صورة لها رقم تسلسلي (001، 002…) وتُحفظ تلقائياً، وتُجمع كلها في مجلد واحد عند الاستخراج.</div>
+    <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
+      <button class="chip-btn accent" onclick="document.getElementById('shots-file').click()">＋ إضافة صور</button>
+      <button class="chip-btn" onclick="exportSiteZip()">⬇ استخراج البيانات (ZIP)</button>
+    </div>
+    <input type="file" id="shots-file" accept="image/*" multiple hidden onchange="addShotFiles(this.files)">
+  </div>
+  <div id="shots-list"></div>
 </main>
 
 <!-- 6) الإعدادات والبرومت -->
@@ -123,21 +169,27 @@
 <div class="modal" id="detail-modal" onclick="if(event.target===this)closeDetail()">
   <div class="sheet">
     <div class="sheet-head">
+      <button class="sheet-nav" id="detail-prev" onclick="stepDetail(-1)" title="السابق">›</button>
       <h3 id="detail-title"></h3>
       <button class="sheet-close" onclick="closeDetail()">✕</button>
+      <button class="sheet-nav" id="detail-next" onclick="stepDetail(1)" title="التالي">‹</button>
     </div>
     <div class="sheet-body" id="detail-body"></div>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
+<button class="to-top" id="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="أعلى الصفحة">↑</button>
 
 <nav class="nav" id="nav">
   <button data-page="eval" class="active"><span class="ic">⭐</span>التقييم</button>
   <button data-page="screens"><span class="ic">🗺️</span>الواجهات</button>
+  <button data-page="store"><span class="ic">🛍️</span>المتجر</button>
   <button data-page="reqs"><span class="ic">🧩</span>المتطلبات</button>
   <button data-page="ask"><span class="ic">🧭</span>الاستكشاف</button>
   <button data-page="ideas"><span class="ic">💡</span>الأفكار</button>
+  <button data-page="apps"><span class="ic">📱</span>تطبيقات</button>
+  <button data-page="shots"><span class="ic">📷</span>الصور</button>
   <button data-page="settings"><span class="ic">⚙️</span>الإعدادات</button>
   <button data-page="admin"><span class="ic">🖥️</span>لوحة الأم</button>
 </nav>

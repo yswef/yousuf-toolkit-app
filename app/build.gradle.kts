@@ -1,8 +1,14 @@
 // توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
+import groovy.json.JsonSlurper
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose.compiler)
 }
+
+// إعدادات البناء تُقرأ من build-config.json في جذر المستودع (الاسم، رقم الإصدار، القناة…)
+val buildConfig: Map<*, *> =
+    JsonSlurper().parse(rootProject.file("build-config.json")) as Map<*, *>
 
 android {
     namespace = "com.yousuf.toolkit"
@@ -12,8 +18,8 @@ android {
         applicationId = "com.yousuf.toolkit"
         minSdk = 34
         targetSdk = 36
-        versionCode = 33
-        versionName = "0.25.7"
+        versionCode = (buildConfig["versionCode"] as Number).toInt()
+        versionName = buildConfig["versionName"] as String
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

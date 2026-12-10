@@ -12,7 +12,7 @@ function loadState() {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) { /* تجاهل ملفات تالفة */ }
-  return { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, stateOpen: false, adminNotes: "" };
+  return { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, askNotes: [], stateOpen: false, adminNotes: "" };
 }
 function save() { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
 function saveField(k, v) { S[k] = v; save(); }
@@ -45,7 +45,7 @@ function importData(ev) {
   r.readAsText(f);
 }
 function resetData() {
-  S = { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, stateOpen: false, adminNotes: "" };
+  S = { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, askNotes: [], stateOpen: false, adminNotes: "" };
   save(); renderAll();
   toast("تمت إعادة التعيين ♻");
 }
@@ -68,6 +68,11 @@ function copyText(text) {
 }
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+/* زر (!) لشرح الحقل: بدل الشرح الطويل المعروض دائماً، ملاحظة تظهر عند الضغط */
+function hintHtml(text, label) {
+  if (!text) return "";
+  return `<span class="hint-wrap"><button class="hint-btn" onclick="this.parentElement.classList.toggle('open')" title="شرح الحقل">!</button><b class="hint-label">${esc(label || "شرح الحقل")}</b><span class="hint-pop">${esc(text)}</span></span>`;
 }
 function debounce(fn, ms) {
   let h; return (...a) => { clearTimeout(h); h = setTimeout(() => fn(...a), ms); };
@@ -141,6 +146,10 @@ function renderScreenFilters() {
 }
 function setScreenFilter(id) { screenFilter = id; renderScreenFilters(); renderScreens(); }
 
+// حالة تنقّل التفاصيل (السابق/التالي داخل النافذة)
+let detailList = [];
+let detailIdx = 0;
+
 function renderScreens() {
   const q = (document.getElementById("screen-search").value || "").trim().toLowerCase();
   const all = [...D.screens, ...D.popups.map(p => ({ ...p, kind: "popup", elements: [] }))];
@@ -150,6 +159,7 @@ function renderScreens() {
     const hay = [s.name, s.role, ...(s.elements || []).map(e => e.name + " " + e.note + " " + (e.goto || ""))].join(" ").toLowerCase();
     return hay.includes(q);
   });
+  detailList = filtered.map(s => s.name);
   document.getElementById("screens-count").textContent = `عدد البطاقات: ${filtered.length} — مرتبة تنازلياً حسب الأولوية (1 = الأهم)`;
   const list = document.getElementById("screens-list");
   list.innerHTML = filtered.map(s => {
@@ -172,18 +182,35 @@ function renderScreens() {
 function openDetail(name) {
   const s = [...D.screens, ...D.popups].find(x => x.name === name);
   if (!s) return;
+  // قائمة التنقّل: كل البطاقات الظاهرة حالياً (السابق/التالي)
+  if (!detailList.includes(name)) detailList = [name];
+  detailIdx = detailList.indexOf(name);
+  updateDetailNav();
   document.getElementById("detail-title").innerHTML =
     `#${s.n} ${esc(s.name)} <span class="tag">${({ screen: "واجهة", tab: "تبويب", popup: "نافذة منبثقة", panel: "لوحة تحكم" }[s.kind])}</span>`;
-  const els = (s.elements || []).map(e => `
-    <div class="el-row">
-      <span class="en">${esc(e.name)}</span>
+  const els = (s.elements || []).map((e, idx) => `
+    <button class="el-row" onclick="showElementCard('${esc(name)}', ${idx})">
+      <span class="en">${idx + 1}. ${esc(e.name)}</span>
       <span class="et">${esc(e.type)}</span>
       ${e.goto ? `<span class="goto">→ ${esc(e.goto)}</span>` : ""}
       <div class="enote">${esc(e.note)}</div>
-    </div>`).join("") || `<div class="small">— عناصر تفصيلية متوفرة في ui-map لهذه الوحدة (انظر ملف المصادر).</div>`;
+    </button>`).join("") || `<div class="small">— عناصر تفصيلية متوفرة في ui-map لهذه الوحدة (انظر ملف المصادر).</div>`;
   const steps = (s.testGuide || []).map(t => `<li>${esc(t)}</li>`).join("");
+  // معاينة حية من ui-map مع نقاط ساخنة قابلة للنقر — تُثبَّت ديناميكياً فوق العناصر الحقيقية
+  const preview = s.html ? `
+    <h3 style="margin-top:0">🖼️ معاينة الواجهة (حية)
+      <button class="chip-btn" style="margin-right:8px" onclick="openPreviewTab('${esc(name)}')">⛶ فتح كامل</button>
+    </h3>
+    <div class="preview-wrap">
+      <div class="phone-frame">
+        <iframe class="preview-frame" id="preview-frame" sandbox="allow-scripts allow-same-origin" srcdoc="${esc(s.html)}"></iframe>
+        <div class="hotspot-layer" id="hotspot-layer"></div>
+      </div>
+      <div class="el-card" id="el-card"><div class="small muted">اضغط أي زر مرقّم فوق العناصر لعرض وظيفته.</div></div>
+    </div>` : "";
   document.getElementById("detail-body").innerHTML = `
-    <h3 style="margin-top:0">🎯 وظيفة الوجهة</h3>
+    ${preview}
+    <h3 ${s.html ? "" : 'style="margin-top:0"'}>🎯 وظيفة الوجهة</h3>
     <div class="muted">${esc(s.role)}</div>
     ${s.file ? `<div class="small" style="margin-top:6px">الملف: <code style="direction:ltr">${esc(s.file)}</code> — المُستضيف: ${esc(s.host)}</div>` : ""}
     <h3>🔘 العناصر والأزرار ووظائفها</h3>
@@ -200,11 +227,187 @@ function openDetail(name) {
     f.classList.add("show"); setTimeout(() => f.classList.remove("show"), 1200);
     renderScreens();
   }, 350));
+  const frame = document.getElementById("preview-frame");
+  if (frame) {
+    // تهيئة واحدة فقط (نقاط + تمرير/تحجيم + نقر داخل المعاينة). نستدعيها من
+    // حدث "load" ومن مؤقّت احتياطي 600ms معاً لأن iframe من نوع srcdoc يملك
+    // مستنداً مؤقتاً فارغاً قبل استبداله بالمستند الحقيقي — فحص جاهزية فوري
+    // كان يربط الأحداث بالمستند الفارغ الخطأ، لذلك نتحقق هنا أن جسم المستند
+    // يحوي محتوى فعلي قبل الربط، ونعيد المحاولة من المؤقّت إن لم يكن جاهزاً بعد.
+    let wired = false;
+    const wireFrame = () => {
+      layoutHotspots(name);
+      if (wired) return;
+      let doc2 = null;
+      try { doc2 = frame.contentDocument; } catch (err) { return; }
+      if (!doc2 || !doc2.body || !doc2.body.firstElementChild) return;
+      wired = true;
+      const relayout = () => layoutHotspots(name);
+      try {
+        const win = frame.contentWindow;
+        win.addEventListener("scroll", relayout, { passive: true });
+        win.addEventListener("resize", relayout);
+      } catch (err) { /* تجاهل إن تعذّر الوصول */ }
+      // اجعل المعاينة قابلة للنقر فعلياً: الضغط على أي عنصر بداخلها (زر، تبويب،
+      // بطاقة...) يفتح شاشته المستهدفة داخل هذه الأداة نفسها، بدل أن تبقى
+      // المعاينة صورة ثابتة لا تستجيب للنقر.
+      try {
+        doc2.addEventListener("click", (ev) => {
+          const el = ev.target.closest("[data-goto]");
+          if (!el) return;
+          const target = el.getAttribute("data-goto");
+          if (!target || target === "back") return;
+          const exists = [...D.screens, ...D.popups].some(x => x.name === target);
+          if (!exists) return;
+          ev.preventDefault();
+          openDetail(target);
+        });
+      } catch (err) { /* تجاهل إن تعذّر الوصول */ }
+    };
+    frame.addEventListener("load", wireFrame);
+    // أمان: إن لم ينطلق الحدث، أو انطلق على المستند المؤقت الفارغ
+    setTimeout(wireFrame, 600);
+  }
   document.getElementById("detail-modal").classList.add("open");
+}
+
+// محددات احتياطية: مطابقة نوع العنصر إلى فئة CSS في المعاينة
+const TYPE_SEL = {
+  Avatar: ".avatar", IconButton: ".iconbtn", BackButton: ".backbtn", TopAppBar: ".topbar",
+  FloatingActionButton: ".fab", NavigationBarItem: ".bottomnav button", V3HabitTile: ".tile",
+  SectionHeader: ".sec", V3Row: ".row", Card: ".card", Button: ".btn", Chip: ".chip",
+  Book: ".book", Pill: ".pill", Stat: ".stat", Field: ".field", Tab: ".pill", ListItem: ".row",
+};
+
+/**
+ * يثبّت الأزرار المرقمة فوق عناصرها بالضبط:
+ * 1) مطابقة مباشرة عبر data-goto داخل المعاينة (شامل زر الرجوع "back").
+ * 2) مطابقة عبر نوع العنصر (الحدوث رقم k).
+ * 3) احتياطي: الإحداثيات من البيانات (معكوسة في المصدر للاتجاه RTL).
+ */
+function layoutHotspots(name) {
+  const s = [...D.screens, ...D.popups].find(x => x.name === name);
+  const frame = document.getElementById("preview-frame");
+  const layer = document.getElementById("hotspot-layer");
+  if (!s || !frame || !layer) return;
+  const doc = frame.contentDocument;
+  const els = s.elements || [];
+  const typeCount = {};
+  layer.innerHTML = els.map((e, idx) => {
+    if (e.x == null && e.y == null) return "";
+    let left = Number(e.x) || 50;   // البيانات معكوسة في المصدر (صحيحة للاتجاه RTL)
+    let top = Number(e.y) || 50;
+    if (doc) {
+      let node = null;
+      const g = e.goto || (e.type === "BackButton" ? "back" : "");
+      if (g) {
+        try { node = doc.querySelector('[data-goto="' + g.replace(/"/g, '\\"') + '"]'); } catch (err) { node = null; }
+      }
+      if (!node && TYPE_SEL[e.type]) {
+        const k = (typeCount[e.type] = (typeCount[e.type] || 0) + 1) - 1;
+        const found = doc.querySelectorAll(TYPE_SEL[e.type]);
+        node = found[k] || null;
+      }
+      if (node && node.getBoundingClientRect) {
+        // r صادرة من getBoundingClientRect() على عقدة داخل iframe، لذا إحداثياتها
+        // أصلاً نسبةً لأعلى يسار الـ iframe نفسه (0,0) — لا تُطرح منها fr.left/fr.top
+        // (موضع الإطار داخل الصفحة الأم)، وإلا تتولّد نسب خاطئة تماماً (سالبة أو ضخمة).
+        const frW = frame.clientWidth || frame.getBoundingClientRect().width;
+        const frH = frame.clientHeight || frame.getBoundingClientRect().height;
+        const r = node.getBoundingClientRect();
+        if ((r.width > 0 || r.height > 0) && frW > 0 && frH > 0) {
+          left = ((r.left + r.width / 2) / frW) * 100;
+          top = ((r.top + r.height / 2) / frH) * 100;
+        }
+      }
+    }
+    return `<button class="hotspot" style="left:${left.toFixed(1)}%; top:${top.toFixed(1)}%"
+      onclick="showElementCard('${esc(name)}', ${idx})" title="${esc(e.name)}">${idx + 1}</button>`;
+  }).join("");
+}
+function showElementCard(screenName, idx) {
+  const s = [...D.screens, ...D.popups].find(x => x.name === screenName);
+  const e = (s?.elements || [])[idx];
+  const card = document.getElementById("el-card");
+  if (!e || !card) return;
+  card.innerHTML = `
+    <div class="ec-name">${idx + 1}. ${esc(e.name)} <span class="tag">${esc(e.type)}</span></div>
+    <div class="ec-note">${esc(e.note)}</div>
+    ${e.goto ? `<div class="ec-goto">→ ينتقل إلى: <b>${esc(e.goto)}</b></div>` : ""}`;
+  card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+  // نبض النقطة المطابقة
+  const hot = document.querySelector(`#hotspot-layer .hotspot[title="${(e.name || "").replace(/"/g, '\\"')}"]`);
+  if (hot) { hot.classList.remove("pulse"); void hot.offsetWidth; hot.classList.add("pulse"); }
+}
+function openPreviewTab(name) {
+  const s = [...D.screens, ...D.popups].find(x => x.name === name);
+  if (!s || !s.html) return;
+  const blob = new Blob([s.html], { type: "text/html" });
+  window.open(URL.createObjectURL(blob), "_blank");
 }
 function closeDetail() { document.getElementById("detail-modal").classList.remove("open"); }
 
+function updateDetailNav() {
+  const prev = document.getElementById("detail-prev");
+  const next = document.getElementById("detail-next");
+  if (!prev || !next) return;
+  prev.style.visibility = detailList.length > 1 ? "visible" : "hidden";
+  next.style.visibility = detailList.length > 1 ? "visible" : "hidden";
+}
+function stepDetail(dir) {
+  if (detailList.length < 2) return;
+  detailIdx = (detailIdx + dir + detailList.length) % detailList.length;
+  openDetail(detailList[detailIdx]);
+}
+// أسهم لوحة المفاتيح: يمين = السابق، يسار = التالي (اتجاه RTL)
+document.addEventListener("keydown", (e) => {
+  const modal = document.getElementById("detail-modal");
+  if (!modal || !modal.classList.contains("open")) return;
+  if (e.key === "Escape") closeDetail();
+  if (e.key === "ArrowLeft") stepDetail(1);
+  if (e.key === "ArrowRight") stepDetail(-1);
+});
+// زر العودة للأعلى
+window.addEventListener("scroll", () => {
+  const b = document.getElementById("to-top");
+  if (b) b.classList.toggle("show", window.scrollY > 420);
+}, { passive: true });
+
 /* ================== 3) المتطلبات ================== */
+// 🎧 مكتبة الصوتيات — الأذان منفصل عن الأذكار + خطة القرّاء
+function renderAudioLibrary() {
+  const box = document.getElementById("audio-library");
+  if (!box || !D.audioLibrary) return;
+  const A = D.audioLibrary;
+  const adhkar = A.adhkar.map(a => `
+    <div class="audio-item ${a.done ? "done" : ""}">
+      <span class="ai-ic">${a.done ? "✅" : "⬜"}</span>
+      <div><b>${esc(a.name)}</b>
+        <div class="small muted">${a.reciter ? esc(a.reciter) + " — " : ""}<code style="direction:ltr">${esc(a.path)}</code></div>
+      </div>
+    </div>`).join("");
+  const reciters = A.reciters.map(r => `
+    <div class="audio-item ${r.done ? "done" : ""}">
+      <span class="ai-ic">${r.done ? "✅" : "⬜"}</span>
+      <div><b>${esc(r.name)}</b> <span class="tag ${r.priority ? "gold" : ""}">${esc(r.priority || r.kind)}</span>
+        ${r.priority ? `<div class="small muted">${esc(r.kind)}</div>` : ""}
+      </div>
+    </div>`).join("");
+  box.innerHTML = `
+  <div class="card">
+    <h2 style="margin-top:0">🎧 مكتبة الصوتيات — الأذان منفصل عن الأذكار</h2>
+    <div class="muted">الملفات مرتّبة في <code style="direction:ltr">assts/</code>: مجلد للأذان ومجلد للأذكار (انظر <code style="direction:ltr">assts/README.md</code>). الغامق = متوفر.</div>
+    <h3>🕌 الأذان (المؤذّنون)</h3>
+    ${A.adhan.map(a => `<div class="audio-item done"><span class="ai-ic">✅</span><div><b>${esc(a.name)}</b> — ${esc(a.note)}<div class="small muted"><code style="direction:ltr">${esc(a.path)}</code></div></div></div>`).join("")}
+    <div class="muted small">⬜ مخطط إضافتهم: ${A.adhanPlanned.map(esc).join("، ")}</div>
+    <h3>📿 الأذكار (الأقسام)</h3>
+    ${adhkar}
+    <h3>🎙️ القرّاء والمؤذّنون</h3>
+    ${reciters}
+    <div class="muted small" style="margin-top:8px">⭐ طلبك الخاص: <b>فارس عباد</b> أولاً — ثم بقية القائمة. كل تفصيلة في المتطلبات R23–R26.</div>
+  </div>`;
+}
+
 let reqFilter = "all";
 function renderReqFilters() {
   const cats = ["all", ...new Set(D.requirements.map(r => r.cat))];
@@ -235,7 +438,7 @@ function renderReqs() {
         </button>
       </div>
       <div class="req-body">
-        <div class="muted">${esc(r.why)}</div>
+        ${hintHtml(r.why, "لماذا هذا مهم؟")}
         <h3>خطوات التنفيذ خطوة بخطوة</h3>
         <ol class="step-list">${steps}</ol>
       </div>
@@ -249,6 +452,40 @@ function toggleReq(id, ev) {
 }
 
 /* ================== 4) الاستكشاف ================== */
+/* ملاحظاتي قبل الأسئلة — قسم مستقل فوق الأسئلة، تُدمج في البرومت قبل الإجابات */
+function renderAskNotes() {
+  const box = document.getElementById("ask-notes");
+  if (!box) return;
+  if (!Array.isArray(S.askNotes)) S.askNotes = [];
+  if (S.askNotes.length === 0) S.askNotes = [""];
+  box.innerHTML = S.askNotes.map((n, i) => `
+    <div class="q-item" style="margin-bottom:8px">
+      <div class="qt" style="display:flex; justify-content:space-between; align-items:center">
+        <span>ملاحظة ${i + 1}</span>
+        <button class="i-note-btn" onclick="removeAskNote(${i})">🗑 حذف</button>
+      </div>
+      <textarea class="note" placeholder="اكتب ملاحظتك هنا… تُحفظ تلقائياً" oninput="saveAskNote(${i}, this.value)">${esc(n || "")}</textarea>
+    </div>`).join("");
+}
+function addAskNote() {
+  if (!Array.isArray(S.askNotes)) S.askNotes = [];
+  S.askNotes.push("");
+  save(); renderAskNotes();
+}
+function removeAskNote(i) {
+  if (!Array.isArray(S.askNotes)) return;
+  S.askNotes.splice(i, 1);
+  save(); renderAskNotes();
+}
+// حفظ بمؤقّت مستقل لكل ملاحظة (debounce مشترك كان يُسقط التحرير السريع من ملاحظتين)
+const askNoteTimers = {};
+function saveAskNote(i, v) {
+  if (!Array.isArray(S.askNotes)) S.askNotes = [];
+  S.askNotes[i] = v;
+  clearTimeout(askNoteTimers[i]);
+  askNoteTimers[i] = setTimeout(save, 350);
+}
+
 function renderAsk() {
   const groups = {};
   D.questions.forEach(q => { (groups[q.group] = groups[q.group] || []).push(q); });
@@ -261,7 +498,7 @@ function renderAsk() {
       return `
       <div class="q-item">
         <div class="qt">${esc(q.text)}</div>
-        ${q.hint ? `<div class="qh">💡 ${esc(q.hint)}</div>` : ""}
+        ${hintHtml(q.hint, "ملاحظة")}
         <textarea class="note" data-q="${q.id}" placeholder="إجابتك…">${esc(v)}</textarea>
       </div>`;
     }).join("")}`).join("");
@@ -280,49 +517,103 @@ function renderAsk() {
 
 /* ================== 5) الأفكار ================== */
 let ideaFilter = "all";
+let showHiddenIdeas = false;
+const IDEA_STATES = [
+  { id: "all", label: "الكل" },
+  { id: "picked", label: "المختارة" },
+  { id: "deferred", label: "المؤجلة" },
+  { id: "hidden", label: "المخفية" },
+];
 function renderIdeaFilters() {
-  const cats = ["all", ...D.ideaCategories];
-  document.getElementById("idea-filters").innerHTML = cats.map(c =>
-    `<button class="f-chip ${c === ideaFilter ? "on" : ""}" onclick="setIdeaFilter('${c}')">${c === "all" ? "الكل" : esc(c)}</button>`
-  ).join("");
+  const chips = [
+    ...IDEA_STATES.map(s => `<button class="f-chip ${s.id === ideaFilter ? "on" : ""}" onclick="setIdeaFilter('${s.id}')">${s.label}</button>`),
+    ...D.ideaCategories.map(c => `<button class="f-chip ${c === ideaFilter ? "on" : ""}" onclick="setIdeaFilter('${esc(c)}')">${esc(c)}</button>`),
+  ];
+  document.getElementById("idea-filters").innerHTML = chips.join("");
 }
 function setIdeaFilter(c) { ideaFilter = c; renderIdeaFilters(); renderIdeas(); }
+function toggleShowHidden() {
+  showHiddenIdeas = !showHiddenIdeas;
+  document.getElementById("toggle-hidden-btn").textContent = showHiddenIdeas ? "🙈 إخفاء المخفي" : "👁 إظهار المخفي";
+  renderIdeas();
+}
 
 function renderIdeas() {
   const q = (document.getElementById("idea-search").value || "").trim().toLowerCase();
+  const states = Object.values(S.ideas);
   const picked = D.ideas.filter(i => S.ideas[i.id]?.done).length;
+  const hidden = D.ideas.filter(i => S.ideas[i.id]?.hidden).length;
+  const deferred = D.ideas.filter(i => S.ideas[i.id]?.deferred).length;
   document.getElementById("ideas-picked").textContent = picked;
+  document.getElementById("ideas-hidden").textContent = hidden;
+  document.getElementById("ideas-deferred").textContent = deferred;
   const items = D.ideas.filter(i => {
-    if (ideaFilter !== "all" && i.cat !== ideaFilter) return false;
+    const st = S.ideas[i.id] || {};
+    if (ideaFilter === "picked" && !st.done) return false;
+    if (ideaFilter === "deferred" && !st.deferred) return false;
+    if (ideaFilter === "hidden" && !st.hidden) return false;
+    if (ideaFilter !== "all" && ideaFilter !== "picked" && ideaFilter !== "deferred" && ideaFilter !== "hidden" && i.cat !== ideaFilter) return false;
+    if (st.hidden && !showHiddenIdeas && ideaFilter !== "hidden") return false;
     if (!q) return true;
-    return (i.text + " " + (S.ideas[i.id]?.note || "")).toLowerCase().includes(q);
+    return (i.text + " " + (i.desc || "") + " " + (S.ideas[i.id]?.note || "")).toLowerCase().includes(q);
   });
   document.getElementById("ideas-shown").textContent = items.length;
   document.getElementById("ideas-list").innerHTML = items.map(i => {
     const st = S.ideas[i.id] || {};
     return `
-    <div class="idea ${st.done ? "checked" : ""} ${st.open ? "note-open" : ""}" id="idea-${i.id}">
+    <div class="idea ${st.done ? "checked" : ""} ${st.deferred ? "deferred" : ""} ${st.hidden ? "is-hidden" : ""} ${st.open ? "note-open" : ""}" id="idea-${i.id}">
       <button class="ic-check" onclick="toggleIdea('${i.id}')">${st.done ? "✓" : ""}</button>
       <div class="ibody">
         <div class="itext">${esc(i.text)}</div>
-        <div class="icat"><span class="tag">${esc(i.cat)}</span><span class="small">${i.id}</span></div>
-        <button class="i-note-btn" onclick="toggleIdeaNote('${i.id}')">✏️ تعديل / ملاحظة</button>
+        <div class="idesc">${esc(i.desc || "")}</div>
+        <div class="icat"><span class="tag">${esc(i.cat)}</span><span class="small">${i.id}</span>${st.deferred ? '<span class="tag gold">مؤجل</span>' : ""}${st.hidden ? '<span class="tag info">مخفي</span>' : ""}</div>
+        <div class="idea-actions">
+          <button class="i-note-btn" onclick="toggleIdeaNote('${i.id}')">✏️ تعديل / ملاحظة</button>
+          <button class="i-note-btn" onclick="deferIdea('${i.id}')">${st.deferred ? "↩️ إرجاع من المؤجل" : "⏸️ تأجيل"}</button>
+          <button class="i-note-btn" onclick="hideIdeaNow('${i.id}')">🙈 إخفاء</button>
+        </div>
         <textarea class="note i-note" placeholder="عدّل الاقتراح أو اكتب كيفية تطبيقه…" oninput="saveIdeaNote('${i.id}', this.value)">${esc(st.note || "")}</textarea>
       </div>
     </div>`;
   }).join("") || `<div class="card muted">لا نتائج.</div>`;
 }
 function toggleIdea(id) {
-  S.ideas[id] = { ...(S.ideas[id] || {}), done: !(S.ideas[id]?.done) };
+  const nowDone = !(S.ideas[id]?.done);
+  S.ideas[id] = { ...(S.ideas[id] || {}), done: nowDone };
   save(); renderIdeas();
+  if (nowDone) {
+    // الفكرة المختارة تختفي تلقائياً بعد 5 ثوانٍ (قابلة للإظهار من «إظهار المخفي»)
+    clearTimeout(window._ideaHideTimers?.[id]);
+    window._ideaHideTimers = window._ideaHideTimers || {};
+    window._ideaHideTimers[id] = setTimeout(() => {
+      if (S.ideas[id]?.done) {
+        S.ideas[id].hidden = true;
+        save(); renderIdeas();
+        toast("اختفت الفكرة بعد 5 ثوانٍ — أظهرها من «إظهار المخفي» عند الحاجة");
+      }
+    }, 5000);
+  }
+}
+function deferIdea(id) {
+  S.ideas[id] = { ...(S.ideas[id] || {}), deferred: !(S.ideas[id]?.deferred) };
+  save(); renderIdeas();
+}
+function hideIdeaNow(id) {
+  S.ideas[id] = { ...(S.ideas[id] || {}), hidden: true };
+  save(); renderIdeas();
+  toast("أُخفيت الفكرة — من زر «إظهار المخفي» يمكنك استعادتها");
 }
 function toggleIdeaNote(id) {
   const st = S.ideas[id] = { ...(S.ideas[id] || {}), open: !(S.ideas[id]?.open) };
   save(); renderIdeas();
 }
-const saveIdeaNote = debounce((id, v) => {
-  S.ideas[id] = { ...(S.ideas[id] || {}), note: v }; save();
-}, 350);
+// حفظ بمؤقّت مستقل لكل فكرة (يمنع فقد التحرير السريع بين بطاقتين)
+const ideaNoteTimers = {};
+function saveIdeaNote(id, v) {
+  S.ideas[id] = { ...(S.ideas[id] || {}), note: v };
+  clearTimeout(ideaNoteTimers[id]);
+  ideaNoteTimers[id] = setTimeout(save, 350);
+}
 
 /* ================== 6) الإعدادات والبرومت الشامل ================== */
 function toggleState() {
@@ -357,6 +648,22 @@ function generateMaster() {
   } else {
     L.push("- (لم تُختر اقتراحات بعد — راجع صفحة بنك الأفكار)");
   }
+  const deferredIdeas = D.ideas.filter(i => S.ideas[i.id]?.deferred);
+  if (deferredIdeas.length) {
+    L.push("");
+    L.push("### اقتراحات مؤجلة (أعد النظر فيها لاحقاً):");
+    deferredIdeas.forEach(i => L.push(`- [${i.cat}] ${i.text}`));
+  }
+  const appNotes = Object.entries(S.apps || {}).filter(([, v]) => (v?.experience || v?.comparison || "").trim());
+  if (appNotes.length) {
+    L.push("");
+    L.push("### ملاحظاتي على التطبيقات المرجعية:");
+    appNotes.forEach(([id, v]) => {
+      const a = D.apps.find(x => x.id === id);
+      if (v.experience?.trim()) L.push(`- ${a ? a.name : id} — تجربتي: ${v.experience.trim()}`);
+      if (v.comparison?.trim()) L.push(`- ${a ? a.name : id} — مقارنتي بنا: ${v.comparison.trim()}`);
+    });
+  }
   L.push("");
   L.push("## ثانياً: ملاحظاتي على الواجهات (مُلزمة للتنفيذ)");
   if (notesEntries.length) {
@@ -366,6 +673,14 @@ function generateMaster() {
   }
   L.push("");
   L.push("## ثالثاً: سياقي الشخصي (من صفحة الاستكشاف)");
+  const preNotes = (S.askNotes || []).filter(v => v && v.trim());
+  if (preNotes.length) {
+    L.push("");
+    L.push("### ملاحظاتي قبل الأسئلة (صيغتها أصلية وسابقة للإجابات — التزم بها):");
+    preNotes.forEach((n, i) => L.push(`${i + 1}. ${n.trim()}`));
+  }
+  L.push("");
+  L.push("### الإجابات:");
   answers.forEach(([id, v]) => {
     const q = D.questions.find(x => x.id === id);
     L.push(`- ${q ? q.text : id}\n  → ${v.trim()}`);
@@ -491,17 +806,272 @@ function generateAdmin() {
   toast("تم توليد برومتي التحديث 🛠️");
 }
 
+/* ================== 8) المتجر: الثيمات الـ15 ================== */
+function renderThemes() {
+  const card = (t) => `
+    <div class="theme-card ${t.premium ? "premium" : ""}" onclick="openThemeDetail('${t.id}')">
+      <div class="theme-swatch" style="background:linear-gradient(135deg, ${t.colors[0]}, ${t.colors[1]} 55%, ${t.colors[2]})">
+        <span class="theme-badge ${t.premium ? "gold" : ""}">${t.premium ? "مميز · عند التفعيل" : "مجاني"}</span>
+      </div>
+      <div class="theme-meta">
+        <b>${esc(t.name)}</b>
+        <div class="small">${esc(t.desc)}</div>
+        <div class="small muted">أسلوب العرض: ${esc(t.style)}</div>
+      </div>
+    </div>`;
+  document.getElementById("themes-list").innerHTML = `
+    <div class="q-group-title">المجانية (عادية) — 5</div>
+    <div class="theme-grid">${D.themes.filter(t => !t.premium).map(card).join("")}</div>
+    <div class="q-group-title">المميزة — 10 ثيمات بأساليب أنمي شهيرة (عند التفعيل)</div>
+    <div class="theme-grid">${D.themes.filter(t => t.premium).map(card).join("")}</div>`;
+}
+function openThemeDetail(id) {
+  const t = D.themes.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById("detail-title").innerHTML = `🎨 ${esc(t.name)} <span class="tag ${t.premium ? "gold" : ""}">${t.premium ? "مميز" : "مجاني"}</span>`;
+  document.getElementById("detail-body").innerHTML = `
+    <div class="theme-swatch big" style="background:linear-gradient(135deg, ${t.colors[0]}, ${t.colors[1]} 55%, ${t.colors[2]})"></div>
+    <h3>${esc(t.desc)}</h3>
+    <div class="muted">كل ثيم يغيّر كامل واجهة التطبيق (ألوان Material مُشتقة من الثيم) + تدرّج بأسلوب مختلف (${esc(t.style)}). الألوان: <code style="direction:ltr">${t.colors.join(" / ")}</code></div>
+    ${t.premium ? '<div class="muted" style="margin-top:8px">يُفعَّل هذا الثيم عند تفعيل النسخة المتقدمة (ترخيص) من قائمة الإعدادات.</div>' : '<div class="muted" style="margin-top:8px">متاح مباشرة لجميع المستخدمين.</div>'}
+    <h3>📱 في التطبيق</h3>
+    <div class="muted">صفحة الثيمات داخل التطبيق: الإعدادات → المظهر (15 بطاقة بنفس هذا العرض: تدرّج + اسم + وصف + شارة). كما يظهر في واجهة المتجر (ui-store).</div>`;
+  document.getElementById("detail-modal").classList.add("open");
+}
+function openStore() {
+  window.open("../ui-store/index.html", "_blank");
+}
+
+/* ================== 9) التطبيقات المرجعية ================== */
+function renderApps() {
+  document.getElementById("apps-list").innerHTML = D.apps.map(a => {
+    const st = S.apps[a.id] || {};
+    return `
+    <div class="req open" id="app-${a.id}">
+      <div class="req-head">
+        <div class="req-title" style="cursor:default">
+          <span class="tag info">${esc(a.kind)}</span> <b>${esc(a.name)}</b>
+        </div>
+      </div>
+      <div class="req-body">
+        <div class="muted"><b>الأفكار المأخوذة منه:</b> ${esc(a.ideas)}</div>
+        <div style="margin-top:8px">${hintHtml(a.why, "لماذا هو مرجعنا؟")}</div>
+        <div class="idea-actions" style="margin-top:10px">
+          <button class="i-note-btn" onclick="toggleAppNote('${a.id}')">📝 إضافة ملاحظة</button>
+        </div>
+        ${st.open ? `
+          <div class="q-item" style="margin-top:8px">
+            <div class="qt">تجربتي للبرنامج</div>
+            <textarea class="note" placeholder="ما تجربتك الفعلية مع هذا التطبيق؟…" oninput="saveAppField('${a.id}','experience',this.value)">${esc(st.experience || "")}</textarea>
+          </div>
+          <div class="q-item">
+            <div class="qt">مقارنتي بالتطبيق الخاص بنا</div>
+            <textarea class="note" placeholder="أين نتفوق؟ وما الذي نأخذه منه؟ وما الفجوة؟…" oninput="saveAppField('${a.id}','comparison',this.value)">${esc(st.comparison || "")}</textarea>
+          </div>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+function toggleAppNote(id) {
+  S.apps[id] = { ...(S.apps[id] || {}), open: !(S.apps[id]?.open) };
+  save(); renderApps();
+}
+// حفظ بمؤقّت مستقل لكل حقل (تجربتي/مقارنتي)
+const appFieldTimers = {};
+function saveAppField(id, field, v) {
+  S.apps[id] = { ...(S.apps[id] || {}), [field]: v };
+  clearTimeout(appFieldTimers[id + "|" + field]);
+  appFieldTimers[id + "|" + field] = setTimeout(save, 350);
+}
+
 /* ================== التشغيل ================== */
 function renderAll() {
   renderEval();
   renderScreenFilters(); renderScreens();
+  renderThemes();
+  renderApps();
   renderReqFilters(); renderReqs();
+  renderAudioLibrary();
+  renderAskNotes();
   renderAsk();
   renderIdeaFilters(); renderIdeas();
   renderToggle();
+  renderShots();
   renderAdmin();
   const ta = document.getElementById("admin-notes");
   ta.value = S.adminNotes || "";
+}
+
+/* ================== 10) الصور والملاحظات المرقّمة + استخراج ZIP ================== */
+const SHOTS_KEY = "yd_plan_shots_v1";
+function loadShots() { try { return JSON.parse(localStorage.getItem(SHOTS_KEY)) || []; } catch (e) { return []; } }
+function saveShots(list) { try { localStorage.setItem(SHOTS_KEY, JSON.stringify(list)); } catch (e) { toast("المساحة ممتلئة — استخرج البيانات ثم احذف بعض الصور ⚠"); } }
+function pad3(n) { return String(n).padStart(3, "0"); }
+
+function renderShots() {
+  const box = document.getElementById("shots-list");
+  if (!box) return;
+  const list = loadShots();
+  box.innerHTML = list.map(s => `
+    <div class="shot-card">
+      <div class="shot-head">
+        <div class="shot-num">${s.n}</div>
+        <button class="i-note-btn" onclick="delShot('${s.id}')">🗑 حذف</button>
+      </div>
+      <img class="shot-img" src="${s.dataUrl}" alt="${s.n}" onclick="window.open(this.src)">
+      <textarea class="note" placeholder="ملاحظة الصورة ${s.n}… تُحفظ تلقائياً" oninput="saveShotNote('${s.id}', this.value)">${esc(s.note || "")}</textarea>
+    </div>`).join("") || `<div class="card muted">لا صور بعد — أضف أول صورة من الزر بالأعلى.</div>`;
+}
+
+function fileToDownscaledDataURL(file, maxW = 1000, quality = 0.68) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxW / (img.width || maxW));
+        const cv = document.createElement("canvas");
+        cv.width = Math.max(1, Math.round((img.width || maxW) * scale));
+        cv.height = Math.max(1, Math.round((img.height || maxW) * scale));
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        resolve(cv.toDataURL("image/jpeg", quality));
+      } catch (e) { reject(e); }
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+async function addShotFiles(files) {
+  const list = loadShots();
+  let added = 0;
+  for (const f of [...files]) {
+    try {
+      const dataUrl = await fileToDownscaledDataURL(f);
+      list.push({ id: "sh" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n: pad3(list.length + 1), note: "", dataUrl, at: Date.now() });
+      added++;
+    } catch (e) { /* ملف غير صالح */ }
+  }
+  saveShots(list);
+  renderShots();
+  const input = document.getElementById("shots-file");
+  if (input) input.value = "";
+  toast(added ? `أُضيفت ${added} صورة — أرقامها ${pad3(list.length - added + 1)}..${pad3(list.length)} 📷` : "لم يُقرأ أي ملف صورة ⚠");
+}
+
+function delShot(id) {
+  if (!confirm("حذف الصورة وملاحظتها؟")) return;
+  const list = loadShots().filter(s => s.id !== id);
+  list.forEach((s, i) => { s.n = pad3(i + 1); });
+  saveShots(list);
+  renderShots();
+  toast("حُذفت الصورة 🗑");
+}
+
+function saveShotNote(id, v) {
+  const list = loadShots();
+  const s = list.find(x => x.id === id);
+  if (s) { s.note = v; saveShots(list); }
+}
+
+/* ZIP بسيط (STORE) بلا مكتبات خارجية — يعمل مباشرة من الملف */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function dataUrlToBytes(dataUrl) {
+  const b64 = dataUrl.split(",")[1] || "";
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const f of files) {
+    const nameBytes = enc.encode(f.name);
+    const data = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+    const crc = crc32(data);
+    const local = new DataView(new ArrayBuffer(30));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true); local.setUint16(8, 0, true);
+    local.setUint16(10, dosTime, true); local.setUint16(12, dosDate, true);
+    local.setUint32(14, crc, true); local.setUint32(18, data.length, true); local.setUint32(22, data.length, true);
+    local.setUint16(26, nameBytes.length, true); local.setUint16(28, 0, true);
+    chunks.push(new Uint8Array(local.buffer), nameBytes, data);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true);
+    cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(8, 0x0800, true); cd.setUint16(10, 0, true);
+    cd.setUint16(12, dosTime, true); cd.setUint16(14, dosDate, true);
+    cd.setUint32(16, crc, true); cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true);
+    cd.setUint16(28, nameBytes.length, true);
+    cd.setUint32(42, offset, true);
+    central.push(new Uint8Array(cd.buffer), nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true);
+  eocd.setUint16(8, files.length, true); eocd.setUint16(10, files.length, true);
+  eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true);
+  return new Blob([...chunks, ...central, new Uint8Array(eocd.buffer)], { type: "application/zip" });
+}
+
+function exportSiteZip() {
+  const list = loadShots();
+  const folder = "images-and-notes";
+  const files = [];
+  const notesJson = [];
+  for (const s of list) {
+    const ext = s.dataUrl.startsWith("data:image/png") ? "png" : "jpg";
+    files.push({ name: `${folder}/${s.n}.${ext}`, data: dataUrlToBytes(s.dataUrl) });
+    notesJson.push({ n: s.n, file: `${s.n}.${ext}`, note: s.note || "", at: s.at });
+  }
+  files.push({ name: `${folder}/notes.json`, data: JSON.stringify(notesJson, null, 2) });
+  files.push({
+    name: `${folder}/notes.txt`,
+    data: notesJson.map(x => `[${x.n}] ${x.note || "—"}\n    (${x.file})`).join("\n") + "\n"
+  });
+  files.push({
+    name: "site-data.json",
+    data: JSON.stringify({
+      app: "yd-plan-hub",
+      exportedAt: new Date().toISOString(),
+      meta: D.meta,
+      counts: {
+        screens: D.screens.length, popups: D.popups.length, ideas: D.ideas.length,
+        requirements: D.requirements.length, questions: D.questions.length, themes: D.themes.length
+      },
+      state: S,
+      images: notesJson
+    }, null, 2)
+  });
+  files.push({
+    name: "README.txt",
+    data: "تصدير موقع خطة Y- Dimensions\n\n" +
+      "images-and-notes/  ← مجلد واحد يحوي كل الصور المرقّمة (001…) وكل الملاحظات (notes.txt و notes.json).\n" +
+      "site-data.json     ← كل بيانات الموقع: ملاحظاتي، إجاباتي، الأفكار، المتطلبات، الملاحظات التمهيدية، حالة كل شيء.\n"
+  });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(zipStore(files));
+  a.download = `yd-plan-export-${new Date().toISOString().slice(0, 10)}.zip`;
+  a.click();
+  toast("تم استخراج كل البيانات في ملف ZIP ⬇");
 }
 document.getElementById("meta-line").textContent =
   `${D.meta.app} · ${D.meta.version} · ${D.meta.builtFrom}`;

@@ -6,6 +6,22 @@ data class SleepLog(
     val at: Long
 )
 
+/**
+ * جلسة استشعار جودة النوم: تُسجَّل من وضع النوم التلقائي (الاستشعار بمستشعر الحركة
+ * والشاشة والمايكروفون) وتُعرض كتقرير جودة 0-100.
+ */
+data class SleepSenseRecord(
+    val id: Long,
+    val startedAt: Long,
+    val endedAt: Long,
+    val score: Int,
+    val movements: Int,
+    val interruptions: Int,
+    val noisePercent: Int
+) {
+    val hours: Double get() = ((endedAt - startedAt) / 3_600_000.0).coerceAtLeast(0.0)
+}
+
 data class LearnItem(
     val id: Long,
     val title: String,

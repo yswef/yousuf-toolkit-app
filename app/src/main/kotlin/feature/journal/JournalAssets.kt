@@ -1,11 +1,19 @@
 // توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
 package feature.journal
 
-data class JournalBackground(val id: String, val color: Long, val cost: Int)
+import com.yousuf.toolkit.R
+
+data class JournalBackground(val id: String, val color: Long, val cost: Int, val imageRes: Int = 0)
 data class JournalPack(val id: String, val cost: Int, val emojis: List<String>)
 
 object JournalAssets {
+    // خلفيات بيئات أنمي (صور مولّدة) — شخصية داخل البيئة ومساحة وسطية للكتابة
     val backgrounds = listOf(
+        JournalBackground("night_sky", 0xFF24243AL, 0, R.drawable.journal_bg_night_sky),
+        JournalBackground("meadow", 0xFFE8FAF1L, 0, R.drawable.journal_bg_meadow),
+        JournalBackground("rooftop", 0xFFFFF0D9L, 35, R.drawable.journal_bg_rooftop),
+        JournalBackground("room", 0xFFFFF7E6L, 45, R.drawable.journal_bg_room),
+        JournalBackground("ocean_shore", 0xFFE5F6FFL, 50, R.drawable.journal_bg_ocean),
         JournalBackground("cream", 0xFFFFF7E6L, 0),
         JournalBackground("sky", 0xFFE9F4FFL, 0),
         JournalBackground("rose", 0xFFFFECF1L, 35),

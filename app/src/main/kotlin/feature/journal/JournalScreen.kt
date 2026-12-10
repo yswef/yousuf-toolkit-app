@@ -32,6 +32,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import android.text.Html
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.ui.platform.LocalContext
@@ -76,10 +78,44 @@ fun JournalScreen(onBack: () -> Unit, onAdd: () -> Unit) {
         }
     }
 
+    // استرداد المذكرات من ملف تصدير MyDiary
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val result = runCatching {
+            val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty()
+            val parsed = MyDiaryImporter.parse(text)
+            var imported = 0
+            var skipped = 0
+            parsed.forEach { item ->
+                val duplicate = store.journal.any { it.at == item.at && it.title == item.title }
+                if (duplicate) skipped++
+                else {
+                    store.addRichEntry(
+                        JournalEntry(0L, item.title, item.body, item.at, mood = item.mood)
+                    )
+                    imported++
+                }
+            }
+            imported to skipped
+        }
+        syncStatus = result.fold(
+            onSuccess = { (imported, skipped) ->
+                when {
+                    imported == 0 && skipped == 0 -> context.getString(R.string.journal_import_empty)
+                    else -> context.getString(R.string.journal_import_done, imported, skipped)
+                }
+            },
+            onFailure = { context.getString(R.string.journal_import_failed) }
+        )
+    }
+
     ScreenScaffold(
         title = stringResource(R.string.feature_journal),
         onBack = onBack,
         actions = {
+            TextButton(onClick = { importLauncher.launch(arrayOf("text/plain")) }) {
+                Text(stringResource(R.string.journal_import_mydiary))
+            }
             TextButton(onClick = { sync() }) { Text(stringResource(R.string.journal_sync_now)) }
             IconButton(onClick = onAdd) {
                 Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.add))

@@ -1,0 +1,16 @@
+{
+  "appName": "Y- Dimensions",
+  "iconPath": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+  "versionName": "0.25.8",
+  "versionCode": 34,
+  "channel": "beta",
+  "releaseType": "beta",
+  "description": "تطبيق Y- Dimensions — الإصدار يُقرأ من هذا الملف وقت البناء.",
+  "versionRule": "الرقم الثالث يصعد 0..6، وبعد 6 يرتفع الثاني ويصفّر الثالث: 0.25.6 ← 0.26.0",
+  "autoRelease": {
+    "enabled": true,
+    "trigger": "push-to-main-with-app-changes",
+    "sameTag": true,
+    "deletePreviousRelease": true
+  }
+}

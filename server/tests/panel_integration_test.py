@@ -18,9 +18,16 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def app_version():
+    # رقم الإصدار مصدره الوحيد: build-config.json (ملف إعدادات البناء)
+    config = ROOT / "build-config.json"
+    if config.exists():
+        data = json.loads(config.read_text(encoding="utf-8"))
+        version = data.get("versionName")
+        assert version, "versionName not found in build-config.json"
+        return version
     text = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
     match = re.search(r'versionName\s*=\s*"([^"]+)"', text)
-    assert match, "versionName not found in app/build.gradle.kts"
+    assert match, "versionName not found in build-config.json or app/build.gradle.kts"
     return match.group(1)
 
 

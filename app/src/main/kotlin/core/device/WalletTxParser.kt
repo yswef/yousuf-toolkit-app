@@ -8,7 +8,7 @@ import java.io.File
 import java.util.Locale
 
 data class WalletRules(
-    val sources: List<String> = listOf("جيب", "Jaib", "jaib"),
+    val sources: List<String> = listOf("جيب", "جب", "Jaib", "jaib", "Jeeb", "jeeb"),
     val incomeWords: List<String> = listOf("أضيف", "اضيف", "أُضيف", "إيداع", "ايداع", "دخل", "استلمت", "وارد"),
     val expenseWords: List<String> = listOf("خصم", "سحب", "دفع", "شراء"),
     val transferWords: List<String> = listOf("تحويل مشترك", "حوالة", "تحويل بين حساباتي", "تحويل بين الحسابات"),
@@ -84,9 +84,7 @@ object WalletTxParser {
         at: Long
     ): List<SmsMoney> {
         val normalized = normalizeDigits(listOf(title, text).filter { it.isNotBlank() }.joinToString(" "))
-        val knownSource = rules.sources.any {
-            normalized.contains(it, ignoreCase = true) || sender.contains(it, ignoreCase = true)
-        }
+        val knownSource = matchesWalletSource(rules, normalized, sender)
         if (source == "notification" && !knownSource) return emptyList()
         val directionWords = (rules.incomeWords + rules.expenseWords + listOf("مبلغ", "حوالة")).distinct()
         val amountRegex = Regex(
@@ -113,6 +111,21 @@ object WalletTxParser {
             )
         }.filterNotNull()
     }
+
+    /**
+     * مطابقة مصدر المحفظة مع حدود كلمات للأسماء القصيرة (مثل «جب») حتى لا تُخطأ
+     * مطابقة «وجب»/«الجبال»، بينما تبقى الأسماء الطويلة مطابقة بالاحتواء كما كانت.
+     */
+    fun matchesWalletSource(rules: WalletRules, normalized: String, sender: String): Boolean =
+        rules.sources.any { src ->
+            if (sender.contains(src, ignoreCase = true)) return true
+            if (src.length >= 4) {
+                normalized.contains(src, ignoreCase = true)
+            } else {
+                val pattern = "(?:^|[\\s\\-–—:«\"'(])" + Regex.escape(src) + "(?:$|[\\s\\-–—:»\"').،;!?])"
+                Regex(pattern).containsMatchIn(normalized)
+            }
+        }
 
     private fun parseOwnAccountCurrencyTransfer(
         rules: WalletRules,

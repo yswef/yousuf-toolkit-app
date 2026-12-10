@@ -1,7 +1,8 @@
-// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
+// Developer signature: Yousuf Alhamzi — Y- Dimensions — yswefalhmzy@gmail.com
 package core.design
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -30,74 +31,79 @@ fun MotionLevel.ms(full: Int): Int = when (this) {
     MotionLevel.NONE -> 0
 }
 
-private val LightScheme = lightColorScheme(
-    primary = Color(0xFF6C4CF1),
+/**
+ * مخططات الألوان تُشتق من الثيم المختار ([Accent]) — كل ثيم يغيّر كامل واجهة التطبيق،
+ * مع أسطح وحاويات مُشتقة (lerp) لتبقى قراءة النصوص واضحة في الفاتح والداكن.
+ * القيم الأصلية للثيم البنفسجي كانت هذه بالضبط، فلا يتغير مظهره إطلاقاً.
+ */
+private fun lightSchemeFor(a: Accent): ColorScheme = lightColorScheme(
+    primary = a.light,
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE9E3FF),
-    onPrimaryContainer = Color(0xFF241A52),
-    inversePrimary = Color(0xFFB8A6FF),
-    secondary = Color(0xFF2F8F83),
+    primaryContainer = lerp(a.light, Color.White, 0.78f),
+    onPrimaryContainer = lerp(a.light, Color.Black, 0.62f),
+    inversePrimary = a.dark,
+    secondary = a.glowLight,
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD5F3EF),
-    onSecondaryContainer = Color(0xFF00201D),
-    tertiary = Color(0xFF9A741F),
+    secondaryContainer = lerp(a.glowLight, Color.White, 0.80f),
+    onSecondaryContainer = lerp(a.glowLight, Color.Black, 0.62f),
+    tertiary = lerp(a.glowLight, a.light, 0.45f),
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFE9B8),
-    onTertiaryContainer = Color(0xFF2A1D00),
-    background = Color(0xFFFBF9FF),
+    tertiaryContainer = lerp(a.glowLight, Color.White, 0.76f),
+    onTertiaryContainer = lerp(a.glowLight, Color.Black, 0.58f),
+    background = lerp(a.light, Color.White, 0.92f),
     onBackground = Color(0xFF1B1A24),
-    surface = Color(0xFFFFFFFF),
+    surface = lerp(a.light, Color.White, 0.96f),
     onSurface = Color(0xFF1B1A24),
-    surfaceVariant = Color(0xFFF0ECF8),
-    onSurfaceVariant = Color(0xFF5E5A6E),
-    outline = Color(0xFF857F96),
-    outlineVariant = Color(0xFFDDD7EA),
+    surfaceVariant = lerp(a.light, Color.White, 0.86f),
+    onSurfaceVariant = lerp(a.light, Color(0xFF5E5A6E), 0.45f),
+    outline = lerp(a.light, Color(0xFF857F96), 0.5f),
+    outlineVariant = lerp(a.light, Color.White, 0.72f),
     error = Color(0xFFC03943),
     onError = Color.White,
     errorContainer = Color(0xFFFBE0E2),
     onErrorContainer = Color(0xFF3F0008),
-    surfaceDim = Color(0xFFDDD8E6),
-    surfaceBright = Color(0xFFFFFFFF),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF8F5FD),
-    surfaceContainer = Color(0xFFF3EFFA),
-    surfaceContainerHigh = Color(0xFFEEE9F7),
-    surfaceContainerHighest = Color(0xFFE8E3F2)
+    surfaceDim = lerp(a.light, Color(0xFFDDD8E6), 0.6f),
+    surfaceBright = lerp(a.light, Color.White, 0.94f),
+    surfaceContainerLowest = lerp(a.light, Color.White, 0.97f),
+    surfaceContainerLow = lerp(a.light, Color.White, 0.93f),
+    surfaceContainer = lerp(a.light, Color.White, 0.89f),
+    surfaceContainerHigh = lerp(a.light, Color.White, 0.85f),
+    surfaceContainerHighest = lerp(a.light, Color.White, 0.80f)
 )
 
-private val DarkScheme = darkColorScheme(
-    primary = Color(0xFFB8A6FF),
-    onPrimary = Color(0xFF241A52),
-    primaryContainer = Color(0xFF3A2C80),
-    onPrimaryContainer = Color(0xFFE9E3FF),
-    inversePrimary = Color(0xFF6C4CF1),
-    secondary = Color(0xFF6FE3D5),
-    onSecondary = Color(0xFF00201D),
-    secondaryContainer = Color(0xFF00504A),
-    onSecondaryContainer = Color(0xFFB4F2EC),
-    tertiary = Color(0xFFF2C35B),
-    onTertiary = Color(0xFF2A1D00),
-    tertiaryContainer = Color(0xFF6B4300),
-    onTertiaryContainer = Color(0xFFFFE9B8),
-    background = Color(0xFF121118),
-    onBackground = Color(0xFFECE9F5),
-    surface = Color(0xFF1B1A24),
-    onSurface = Color(0xFFECE9F5),
-    surfaceVariant = Color(0xFF25232F),
-    onSurfaceVariant = Color(0xFFB3AEC4),
-    outline = Color(0xFF8C87A0),
-    outlineVariant = Color(0xFF3D3A4C),
+private fun darkSchemeFor(a: Accent): ColorScheme = darkColorScheme(
+    primary = a.dark,
+    onPrimary = lerp(a.dark, Color.Black, 0.78f),
+    primaryContainer = lerp(a.dark, Color.Black, 0.68f),
+    onPrimaryContainer = lerp(a.dark, Color.White, 0.75f),
+    inversePrimary = a.light,
+    secondary = a.glowDark,
+    onSecondary = lerp(a.glowDark, Color.Black, 0.8f),
+    secondaryContainer = lerp(a.glowDark, Color.Black, 0.7f),
+    onSecondaryContainer = lerp(a.glowDark, Color.White, 0.7f),
+    tertiary = lerp(a.glowDark, a.dark, 0.45f),
+    onTertiary = lerp(a.glowDark, Color.Black, 0.78f),
+    tertiaryContainer = lerp(a.glowDark, Color.Black, 0.62f),
+    onTertiaryContainer = lerp(a.glowDark, Color.White, 0.72f),
+    background = lerp(a.dark, Color.Black, 0.86f),
+    onBackground = lerp(a.dark, Color.White, 0.85f),
+    surface = lerp(a.dark, Color.Black, 0.80f),
+    onSurface = lerp(a.dark, Color.White, 0.85f),
+    surfaceVariant = lerp(a.dark, Color.Black, 0.72f),
+    onSurfaceVariant = lerp(a.dark, Color.White, 0.62f),
+    outline = lerp(a.dark, Color(0xFF8C87A0), 0.45f),
+    outlineVariant = lerp(a.dark, Color.Black, 0.62f),
     error = Color(0xFFFF8A92),
     onError = Color(0xFF3A0006),
     errorContainer = Color(0xFF5C1219),
     onErrorContainer = Color(0xFFFFDAD9),
-    surfaceDim = Color(0xFF121118),
-    surfaceBright = Color(0xFF33313F),
-    surfaceContainerLowest = Color(0xFF0E0D13),
-    surfaceContainerLow = Color(0xFF17161E),
-    surfaceContainer = Color(0xFF1B1A24),
-    surfaceContainerHigh = Color(0xFF25232F),
-    surfaceContainerHighest = Color(0xFF2F2D3B)
+    surfaceDim = lerp(a.dark, Color.Black, 0.84f),
+    surfaceBright = lerp(a.dark, Color.Black, 0.58f),
+    surfaceContainerLowest = lerp(a.dark, Color.Black, 0.9f),
+    surfaceContainerLow = lerp(a.dark, Color.Black, 0.82f),
+    surfaceContainer = lerp(a.dark, Color.Black, 0.76f),
+    surfaceContainerHigh = lerp(a.dark, Color.Black, 0.7f),
+    surfaceContainerHighest = lerp(a.dark, Color.Black, 0.62f)
 )
 
 private val AppShapes = Shapes(
@@ -117,21 +123,13 @@ fun AppTheme(
     motion: MotionLevel = MotionLevel.FULL,
     content: @Composable () -> Unit
 ) {
-    val base = if (dark) DarkScheme else LightScheme
-    val skin = accentOf(accent)
-    val tint = if (dark) skin.dark else skin.light
-    val colors = base.copy(
-        primary = tint,
-        inversePrimary = if (dark) skin.light else skin.dark,
-        primaryContainer = if (dark) lerp(base.surface, tint, 0.28f) else lerp(Color.White, tint, 0.16f),
-        onPrimaryContainer = if (dark) lerp(tint, Color.White, 0.65f) else lerp(tint, Color.Black, 0.65f)
-    )
+    val accentSpec = accentOf(accent)
+    val base = if (dark) darkSchemeFor(accentSpec) else lightSchemeFor(accentSpec)
     val type = if (mode == UiMode.SIMPLE) simpleType() else professionalType()
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * fontScale.coerceIn(1f, 1.3f))
     CompositionLocalProvider(LocalDensity provides scaled, LocalMotionLevel provides motion) {
-        MaterialTheme(colorScheme = colors, typography = type, shapes = AppShapes, content = content)
+        MaterialTheme(colorScheme = base, typography = type, shapes = AppShapes, content = content)
     }
 }
-
-// Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
+// Developer signature: Yousuf Alhamzi — Y- Dimensions — yswefalhmzy@gmail.com

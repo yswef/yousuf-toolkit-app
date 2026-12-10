@@ -17,7 +17,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.BatteryManager
-import android.text.format.Formatter
 import android.util.Log
 import com.yousuf.toolkit.MainActivity
 import com.yousuf.toolkit.R
@@ -26,6 +25,7 @@ import core.widget.WidgetRouter
 import data.local.Store
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,7 +114,7 @@ object UsageStatusNotifier {
             (app.getSystemService(Context.BATTERY_SERVICE) as BatteryManager)
                 .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in 0..100 }
         }.getOrNull()
-        val notification = buildNotification(app, access, minutes, network, battery)
+        val notification = buildNotification(app, access, minutes, network, battery, now)
 
         // A slow query crossing midnight or a timezone change must not publish yesterday as today.
         val currentZone = ZoneId.systemDefault()
@@ -133,23 +133,25 @@ object UsageStatusNotifier {
         access: Boolean,
         minutes: Long?,
         network: DailyNetworkUsage?,
-        battery: Int?
+        battery: Int?,
+        now: Instant = Instant.now()
     ): Notification {
         val unavailable = context.getString(R.string.usage_status_unavailable)
         val networkLine = when {
             !access -> context.getString(R.string.usage_status_network_permission)
             network?.total == null -> context.getString(R.string.usage_status_network_unavailable)
-            else -> context.getString(R.string.usage_status_network_total, Formatter.formatFileSize(context, network.total!!.total))
+            else -> context.getString(R.string.usage_status_network_total, formatSize(network.total!!.total))
         }
         val breakdown = if (network == null) null else context.getString(
             R.string.usage_status_network_breakdown,
-            network.wifi?.let { Formatter.formatFileSize(context, it.total) } ?: unavailable,
-            network.mobile?.let { Formatter.formatFileSize(context, it.total) } ?: unavailable
+            network.wifi?.let { formatSize(it.total) } ?: unavailable,
+            network.mobile?.let { formatSize(it.total) } ?: unavailable
         )
         val screen = minutes?.let { formatDuration(context, it) } ?: unavailable
         val batteryText = battery?.let { context.getString(R.string.usage_status_battery_percent, it) } ?: unavailable
         val other = context.getString(R.string.usage_status_other, screen, batteryText)
-        val details = listOfNotNull(networkLine, breakdown, other, context.getString(R.string.usage_status_stats_note)).joinToString("\n")
+        // صفوف مفيدة فقط عند التوسيع — بلا ملاحظات تحذيرية طويلة (قرار المستخدم).
+        val details = listOfNotNull(networkLine, breakdown, other).joinToString("\n")
 
         val dismissed = PendingIntent.getBroadcast(
             context, NOTIFICATION_ID,
@@ -182,6 +184,19 @@ object UsageStatusNotifier {
     private fun formatDuration(context: Context, minutes: Long): String = when {
         minutes >= 60 -> context.getString(R.string.usage_status_hours_minutes, minutes / 60, minutes % 60)
         else -> context.getString(R.string.usage_status_minutes, minutes)
+    }
+
+    /** تنسيق حجم بيانات ثابت ومعروف (يحلّ محل Formatter.formatFileSize الذي كان يُنتج «ب.ب» لقيم صفرية/جزئية). */
+    internal fun formatSize(bytes: Long): String {
+        val kb = 1024.0
+        val mb = kb * 1024.0
+        val gb = mb * 1024.0
+        return when {
+            bytes < kb -> String.format(Locale.getDefault(), "%d ب", bytes)
+            bytes < mb -> String.format(Locale.getDefault(), "%.1f ك.ب", bytes / kb)
+            bytes < gb -> String.format(Locale.getDefault(), "%.1f م.ب", bytes / mb)
+            else -> String.format(Locale.getDefault(), "%.2f غ.ب", bytes / gb)
+        }
     }
 
     internal fun safeUpdate(context: Context) {
