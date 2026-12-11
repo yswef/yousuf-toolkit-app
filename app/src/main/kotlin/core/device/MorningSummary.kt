@@ -44,7 +44,7 @@ object MorningSummary {
         if (at <= System.currentTimeMillis()) {
             at = LocalDate.now().plusDays(1).atTime(MORNING_HOUR, 0).atZone(zone).toInstant().toEpochMilli()
         }
-        schedule(context, MORNING_ID, at, MorningReceiver::class.java)
+        schedule(context, MORNING_ID, at, MorningSummaryReceiver::class.java)
     }
 
     /** يجدول التذكير التالي بعد [from] داخل نافذة اليقظة (9 صباحاً حتى 11 مساءً بفارق 3 ساعات). */
@@ -75,7 +75,7 @@ object MorningSummary {
 
     private fun cancel(context: Context, id: Int) {
         val alarm = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        for (receiver in listOf(MorningReceiver::class.java, WaterGapReceiver::class.java)) {
+        for (receiver in listOf(MorningSummaryReceiver::class.java, WaterGapReceiver::class.java)) {
             val pending = PendingIntent.getBroadcast(
                 context,
                 id,

@@ -466,7 +466,7 @@
     <string name="settings_profile_completion_hint">Complete the five items (tasks, wallet, goal, journal, emergency) for the full experience and better reports.</string>
     <string name="settings_smart_notifs">Smart notifications</string>
     <string name="settings_morning_summary">Morning summary</string>
-    <string name="settings_morning_summary_hint">One notification at 8 AM: remaining tasks, water, and today's priority</string>
+    <string name="settings_morning_summary_hint">One notification at 8 AM: remaining tasks, water, and today\'s priority</string>
     <string name="settings_water_reminder">Water reminder</string>
     <string name="settings_water_reminder_hint">A reminder every 3 hours (9 AM–11 PM) when you fall behind your goal</string>
     <string name="achievements_share">Share</string>
