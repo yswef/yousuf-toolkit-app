@@ -418,13 +418,13 @@ function renderReqFilters() {
 function setReqFilter(c) { reqFilter = c; renderReqFilters(); renderReqs(); }
 
 function renderReqs() {
-  const done = D.requirements.filter(r => S.reqs[r.id]).length;
+  const done = D.requirements.filter(r => S.reqs[r.id] || r.done).length;
   const pct = Math.round(done / D.requirements.length * 100);
   document.getElementById("req-pct").textContent = `${done} / ${D.requirements.length} (${pct}%)`;
   document.getElementById("req-bar").style.width = pct + "%";
   const items = D.requirements.filter(r => reqFilter === "all" || r.cat === reqFilter);
   document.getElementById("reqs-list").innerHTML = items.map(r => {
-    const on = !!S.reqs[r.id];
+    const on = !!S.reqs[r.id] || !!r.done;
     const steps = r.steps.map(st => `
       <li>${esc(st.text)}</li>
       ${st.code ? `<div class="code-box">${esc(st.code)}<button class="copy-btn" onclick="copyText(this.parentElement.firstChild.textContent)">نسخ</button></div>` : ""}`
@@ -490,7 +490,16 @@ function renderAsk() {
   const groups = {};
   D.questions.forEach(q => { (groups[q.group] = groups[q.group] || []).push(q); });
   let answered = 0;
-  const html = Object.entries(groups).map(([g, qs]) => `
+  const insights = (D.answerInsights || []).map(i => `
+    <div class="q-item" style="border-right:4px solid #6C4CF1">
+      <div class="qt">💡 ${esc(i.title)}</div>
+      <div class="muted small">مصدر: ${esc(i.from)}</div>
+      <div style="font-size:13px;line-height:1.8;margin-top:6px">${esc(i.text)}</div>
+    </div>`).join("");
+  const insightsBlock = insights ? `
+    <div class="q-group-title">💡 اقتراحات مبنية على إجاباتك الفعلية</div>
+    ${insights}` : "";
+  const html = insightsBlock + Object.entries(groups).map(([g, qs]) => `
     <div class="q-group-title">${esc(g)}</div>
     ${qs.map(q => {
       const v = S.answers[q.id] || "";
