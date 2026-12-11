@@ -56,6 +56,7 @@ private enum class QuickType(val label: Int, val symbol: BookSymbol) {
 @Composable
 fun QuickAddSheet(store: Store, onDismiss: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val view = androidx.compose.ui.platform.LocalView.current
     var type by remember { mutableStateOf(QuickType.TASK) }
     var title by remember { mutableStateOf("") }
     var note by remember { mutableStateOf("") }
@@ -88,6 +89,7 @@ fun QuickAddSheet(store: Store, onDismiss: () -> Unit) {
             QuickType.JOURNAL -> store.addEntry(title, note)
             QuickType.CAMPAIGN -> store.addCampaign(title, target)
         }
+        core.design.Feedback.onSaved(view, coin = type == QuickType.MONEY)
         onDismiss()
     }
 

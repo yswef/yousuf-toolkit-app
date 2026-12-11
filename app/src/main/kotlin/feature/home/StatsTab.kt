@@ -16,13 +16,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,6 +69,8 @@ fun StatsTab(store: Store, modifier: Modifier = Modifier) {
     val waterTotal = store.waterToday()
     val labels = stringArrayResource(R.array.week_days_short)
     val track = MaterialTheme.colorScheme.surfaceVariant
+    var query by rememberSaveable { mutableStateOf("") }
+    val searchQuery = query.trim()
 
     LazyColumn(
         modifier.fillMaxSize(),
@@ -75,6 +83,57 @@ fun StatsTab(store: Store, modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+        item {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.today_search_hint)) }
+            )
+        }
+        if (searchQuery.isNotBlank()) {
+            val taskMatches = store.tasks.filter { it.title.contains(searchQuery, ignoreCase = true) }.take(5)
+            val moneyMatches = store.ledger.filter {
+                it.title.contains(searchQuery, ignoreCase = true) || it.note.contains(searchQuery, ignoreCase = true)
+            }.take(5)
+            val journalMatches = store.journal.filter {
+                it.title.contains(searchQuery, ignoreCase = true) || it.body.contains(searchQuery, ignoreCase = true)
+            }.take(5)
+            item {
+                GlassCard {
+                    Text(
+                        stringResource(
+                            R.string.stats_search_results,
+                            taskMatches.size + moneyMatches.size + journalMatches.size
+                        ),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            items(taskMatches, key = { "st-${it.id}" }) { task ->
+                GlassCard {
+                    Text(
+                        (if (task.done) "✓ " else "○ ") + task.title,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+            items(moneyMatches, key = { "sm-${it.id}" }) { entry ->
+                GlassCard {
+                    Text(
+                        currencyAmount(entry.amount, entry.currency) + " · " + entry.title,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
+            items(journalMatches, key = { "sj-${it.id}" }) { entry ->
+                GlassCard {
+                    Text(entry.title, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
         item {
             GlassCard {

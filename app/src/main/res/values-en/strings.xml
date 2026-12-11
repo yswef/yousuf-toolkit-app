@@ -395,6 +395,12 @@
     <string name="settings_move_down">Move down</string>
 
     <string name="today_search_hint">Search today\'s tasks…</string>
+    <string name="stats_search_results">Search results (%1$d)</string>
+    <string name="device_tools_hub">Device tools</string>
+    <string name="device_tools_hub_sub">All device tools in one place</string>
+    <string name="advanced_locked_title">This tool is available in Pro mode</string>
+    <string name="advanced_locked_sub">Beginner mode hides advanced tools like Git, Devmode and Tests.</string>
+    <string name="advanced_unlock">Switch to Pro mode</string>
     <string name="today_what_today">What about today?</string>
     <string name="today_what_sub">Today\'s suggestion: focus on the first task, drink water, pick one priority.</string>
     <string name="today_postpone">Postpone</string>

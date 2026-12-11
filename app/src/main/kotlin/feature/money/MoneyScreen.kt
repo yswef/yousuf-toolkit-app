@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedButton
@@ -484,6 +485,7 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
 
 @Composable
 private fun DebtRow(debt: Debt, onSettled: (Boolean) -> Unit, onDelete: () -> Unit) {
+    val context = LocalContext.current
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -492,6 +494,19 @@ private fun DebtRow(debt: Debt, onSettled: (Boolean) -> Unit, onDelete: () -> Un
                 if (debt.note.isNotBlank()) Text(debt.note, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(if (debt.settled) R.string.debt_settled else R.string.debt_unsettled), style = MaterialTheme.typography.bodySmall)
             }
+            IconButton(onClick = {
+                val text = buildString {
+                    append(debt.person).append('\n')
+                    append(context.getString(if (debt.owedByMe) R.string.debt_i_owe else R.string.debt_owed_to_me, amountText(debt.amount)))
+                    if (debt.note.isNotBlank()) append('\n').append(debt.note)
+                    append('\n').append(context.getString(R.string.app_name))
+                }
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                }
+                context.startActivity(Intent.createChooser(send, context.getString(R.string.debt_share)))
+            }) { Icon(Icons.Filled.Share, contentDescription = stringResource(R.string.debt_share)) }
             Checkbox(checked = debt.settled, onCheckedChange = onSettled)
             IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete)) }
         }

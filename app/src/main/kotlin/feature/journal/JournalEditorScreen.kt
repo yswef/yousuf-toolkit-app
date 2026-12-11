@@ -101,6 +101,7 @@ fun JournalEditorScreen(onBack: () -> Unit) {
     var status by remember { mutableStateOf("") }
     var web by remember { mutableStateOf<WebView?>(null) }
     var tool by remember { mutableStateOf<JournalTool?>(null) }
+    var readingMode by remember { mutableStateOf(false) }
     val background = JournalAssets.backgrounds.first { it.id == backgroundId }
     val initialHtml = remember { JournalEditorHtml.build(JournalAssets.backgrounds.first().color, "") }
     val emojiNames = stringArrayResource(R.array.journal_emoji_pack_names)
@@ -300,24 +301,46 @@ fun JournalEditorScreen(onBack: () -> Unit) {
                         }
                     }
                 )
-                // شريط الأدوات السفلي (الأدوات في شريط تحت كما في التطبيقات الحديثة)
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(vertical = 2.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                androidx.compose.material3.Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shadowElevation = 8.dp,
+                    color = MaterialTheme.colorScheme.surfaceContainer
                 ) {
-                    OutlinedButton(onClick = { tool = JournalTool.FORMAT }) { Text("B · " + stringResource(R.string.journal_tool_format)) }
-                    OutlinedButton(onClick = { tool = JournalTool.DRAW }) { Text("✏ " + stringResource(R.string.journal_tool_draw)) }
-                    OutlinedButton(onClick = { tool = JournalTool.IMAGE }) { Text("🖼 " + stringResource(R.string.journal_tool_image)) }
-                    OutlinedButton(onClick = { tool = JournalTool.MIC }) { Text("🎙 " + stringResource(R.string.journal_tool_mic)) }
-                    OutlinedButton(onClick = { tool = JournalTool.STICKERS }) { Text("⭐ " + stringResource(R.string.journal_tool_stickers)) }
-                    OutlinedButton(onClick = { tool = JournalTool.BACKGROUND }) { Text("🌈 " + stringResource(R.string.journal_tool_background)) }
-                    OutlinedButton(onClick = { tool = JournalTool.FONTS }) { Text("Aa " + stringResource(R.string.journal_tool_fonts)) }
-                    OutlinedButton(onClick = { tool = JournalTool.COLORS }) { Text("🎨 " + stringResource(R.string.journal_tool_colors)) }
+                    Row(
+                        Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        OutlinedButton(onClick = { tool = JournalTool.FORMAT }) { Text("B · " + stringResource(R.string.journal_tool_format)) }
+                        OutlinedButton(onClick = { tool = JournalTool.DRAW }) { Text("✏ " + stringResource(R.string.journal_tool_draw)) }
+                        OutlinedButton(onClick = { tool = JournalTool.IMAGE }) { Text("🖼 " + stringResource(R.string.journal_tool_image)) }
+                        OutlinedButton(onClick = { tool = JournalTool.MIC }) { Text("🎙 " + stringResource(R.string.journal_tool_mic)) }
+                        OutlinedButton(onClick = { tool = JournalTool.STICKERS }) { Text("⭐ " + stringResource(R.string.journal_tool_stickers)) }
+                        OutlinedButton(onClick = { tool = JournalTool.BACKGROUND }) { Text("🌈 " + stringResource(R.string.journal_tool_background)) }
+                        OutlinedButton(onClick = { tool = JournalTool.FONTS }) { Text("Aa " + stringResource(R.string.journal_tool_fonts)) }
+                        OutlinedButton(onClick = { tool = JournalTool.COLORS }) { Text("🎨 " + stringResource(R.string.journal_tool_colors)) }
+                        OutlinedButton(onClick = {
+                            readingMode = !readingMode
+                            web?.evaluateJavascript(
+                                if (readingMode) {
+                                    "document.body.style.lineHeight='2.1';document.body.style.fontSize='1.22em';"
+                                } else {
+                                    "document.body.style.lineHeight='';document.body.style.fontSize='';"
+                                },
+                                null
+                            )
+                        }) {
+                            Text(
+                                "📖 " + stringResource(R.string.journal_reading_mode) +
+                                    if (readingMode) " ✓" else ""
+                            )
+                        }
+                        Button(onClick = { save() }) { Text(stringResource(R.string.save)) }
+                    }
                 }
-                Button(onClick = { save() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.save)) }
             }
         }
 
