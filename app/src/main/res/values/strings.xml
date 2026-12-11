@@ -1138,6 +1138,8 @@
     <string name="settings_move_down">تحريك لأسفل</string>
 
     <!-- ===== شاشة اليوم ===== -->
+    <string name="shortcut_add_task">مهمة جديدة</string>
+    <string name="shortcut_add_expense">مصروف جديد</string>
     <string name="debt_share">مشاركة الدين</string>
     <string name="stats_search_results">نتائج البحث (%1$d)</string>
     <string name="today_search_hint">ابحث في مهام اليوم…</string>

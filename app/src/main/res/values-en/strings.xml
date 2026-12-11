@@ -401,6 +401,9 @@
     <string name="advanced_locked_title">This tool is available in Pro mode</string>
     <string name="advanced_locked_sub">Beginner mode hides advanced tools like Git, Devmode and Tests.</string>
     <string name="advanced_unlock">Switch to Pro mode</string>
+    <string name="shortcut_add_task">New task</string>
+    <string name="shortcut_add_expense">New expense</string>
+    <string name="debt_share">Share debt</string>
     <string name="today_what_today">What about today?</string>
     <string name="today_what_sub">Today\'s suggestion: focus on the first task, drink water, pick one priority.</string>
     <string name="today_postpone">Postpone</string>

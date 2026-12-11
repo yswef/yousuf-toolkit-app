@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="quick_task"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_add_task">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.yousuf.toolkit"
+            android:targetClass="com.yousuf.toolkit.MainActivity">
+            <extra android:name="yd_widget_has" android:value="true" />
+            <extra android:name="yd_widget_tab" android:value="1" />
+            <extra android:name="yd_widget_quick" android:value="true" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="quick_expense"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_add_expense">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.yousuf.toolkit"
+            android:targetClass="com.yousuf.toolkit.MainActivity">
+            <extra android:name="yd_widget_has" android:value="true" />
+            <extra android:name="yd_widget_tab" android:value="2" />
+            <extra android:name="yd_widget_quick" android:value="true" />
+        </intent>
+    </shortcut>
+</shortcuts>
