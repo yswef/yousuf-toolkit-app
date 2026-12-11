@@ -196,7 +196,7 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
                     listOf("YER", "SAR").forEach { code ->
                         FilterChip(selected = summaryCurrency == code, onClick = { summaryCurrency = code }, label = { Text(currencyName(code)) })
                     }
-                    IconButton(onClick = { store.setPrivacyMode(!store.privacyMode) }) {
+                    IconButton(onClick = { store.updatePrivacyMode(!store.privacyMode) }) {
                         Icon(
                             Icons.Filled.Lock,
                             contentDescription = stringResource(R.string.settings_privacy_mode),

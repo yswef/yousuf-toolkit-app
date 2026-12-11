@@ -162,7 +162,7 @@ fun SettingsScreen(
                         subtitle = stringResource(R.string.settings_privacy_mode_hint),
                         checked = store.privacyMode,
                         divider = true,
-                        onChange = { store.setPrivacyMode(it) }
+                        onChange = { store.updatePrivacyMode(it) }
                     )
                 }
 

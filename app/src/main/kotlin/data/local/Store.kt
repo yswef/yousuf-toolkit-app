@@ -899,7 +899,7 @@ class Store(context: Context) {
         save()
     }
 
-    fun setPrivacyMode(value: Boolean) {
+    fun updatePrivacyMode(value: Boolean) {
         privacyMode = value
         save()
     }
