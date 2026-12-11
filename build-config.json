@@ -1,8 +1,8 @@
 {
   "appName": "Y- Dimensions",
   "iconPath": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
-  "versionName": "0.26.0",
-  "versionCode": 2600,
+  "versionName": "0.26.2",
+  "versionCode": 2602,
   "channel": "beta",
   "releaseType": "beta",
   "description": "تطبيق Y- Dimensions — الإصدار يُقرأ من هذا الملف وقت البناء.",
