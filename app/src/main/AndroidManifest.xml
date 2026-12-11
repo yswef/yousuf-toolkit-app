@@ -82,6 +82,14 @@
             android:exported="false" />
 
         <receiver
+            android:name="core.device.MorningSummaryReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name="core.device.WaterGapReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name="core.widget.FeatureTasksWidget"
             android:exported="false"
             android:label="@string/widget_label_tasks">

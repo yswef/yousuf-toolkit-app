@@ -1187,5 +1187,46 @@
     <string name="setup_first_wallet">أضف محفظتك الأولى</string>
     <string name="setup_done">تم</string>
     <string name="setup_dismiss">إخفاء</string>
+
+    <string name="daily_notif_channel">الملخص اليومي</string>
+    <string name="daily_notif_channel_desc">الملخص الصباحي وتذكير الماء</string>
+    <string name="morning_summary_title">ملخص يومك ☀️</string>
+    <string name="morning_summary_water">الماء %1$d من %2$d كوب</string>
+    <string name="morning_summary_priority">الأولوية: %1$s</string>
+    <string name="water_reminder_title">تذكير الماء 💧</string>
+    <string name="water_reminder_text">الماء %1$d من %2$d كوب — اشرب كوباً الآن</string>
+    <string name="moneypro_envelope_title">ميزانيات الظرف 🎯</string>
+    <string name="moneypro_envelope_total">إجمالي الظروف هذا الشهر</string>
+    <string name="moneypro_envelope_percent">%1$d%%</string>
+    <string name="moneypro_envelope_carry">مرحّل من الشهر الماضي: %1$s</string>
+    <string name="moneypro_envelope_warn">اقتربت من حد الظرف — راقب إنفاقك</string>
+    <string name="emergency_title">بطاقة الطوارئ</string>
+    <string name="emergency_hint">معلوماتك الطارئة في متناول يدك</string>
+    <string name="emergency_fields">المعلومات الطارئة</string>
+    <string name="emergency_blood">فصيلة الدم</string>
+    <string name="emergency_allergy">الحساسية</string>
+    <string name="emergency_chronic">الأمراض المزمنة</string>
+    <string name="emergency_medicine">الأدوية المستمرة</string>
+    <string name="emergency_contacts">أرقام الطوارئ (الأهل/الطبيب)</string>
+    <string name="emergency_notes">ملاحظات إضافية</string>
+    <string name="emergency_privacy_note">تُحفظ البيانات على جهازك ضمن حالة التطبيق ويمكن حمايتها بقفل التطبيق.</string>
+    <string name="emergency_sos_note">عند الطوارئ: افتح البطاقة واعرضها للفريق الطبي مباشرة.</string>
+    <string name="settings_profile_completion">اكتمال ملفك: %1$d%%</string>
+    <string name="settings_profile_completion_hint">أكمل البيانات الخمس (مهام، محفظة، هدف، مذكرة، طوارئ) للحصول على تجربة كاملة وتقارير أدق.</string>
+    <string name="settings_smart_notifs">الإشعارات الذكية</string>
+    <string name="settings_morning_summary">الملخص الصباحي</string>
+    <string name="settings_morning_summary_hint">إشعار واحد عند 8 صباحاً: المهام المتبقية والماء وأولوية اليوم</string>
+    <string name="settings_water_reminder">تذكير الماء</string>
+    <string name="settings_water_reminder_hint">تذكير كل 3 ساعات (9 صباحاً حتى 11 مساءً) إذا تأخرت عن هدفك</string>
+    <string name="achievements_share">مشاركة</string>
+    <string name="achievements_share_text">%1$s — %2$s</string>
+    <plurals name="morning_summary_tasks">
+        <item quantity="zero">لا مهام متبقية</item>
+        <item quantity="one">مهمة متبقية واحدة</item>
+        <item quantity="two">مهمتان متبقية</item>
+        <item quantity="few">%d مهام متبقية</item>
+        <item quantity="many">%d مهمة متبقية</item>
+        <item quantity="other">%d مهمة متبقية</item>
+    </plurals>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

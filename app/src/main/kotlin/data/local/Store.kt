@@ -127,6 +127,14 @@ class Store(context: Context) {
         private set
     var usageStatusEnabled by mutableStateOf(devicePreferences.getBoolean("usageStatusEnabled", false))
         private set
+    var morningSummaryEnabled by mutableStateOf(devicePreferences.getBoolean("morningSummaryEnabled", true))
+        private set
+    var waterReminderEnabled by mutableStateOf(devicePreferences.getBoolean("waterReminderEnabled", true))
+        private set
+    var budgetCarry by mutableStateOf<Map<String, Double>>(emptyMap())
+        private set
+    var budgetRolloverMonth by mutableStateOf("")
+        private set
     var notificationCapturePackages by mutableStateOf<Set<String>>(emptySet())
         private set
     var notificationCleanupEnabled by mutableStateOf(false)
@@ -456,6 +464,38 @@ class Store(context: Context) {
     fun updateUsageStatusEnabled(enabled: Boolean) {
         usageStatusEnabled = enabled
         devicePreferences.edit().putBoolean("usageStatusEnabled", enabled).apply()
+        save()
+    }
+
+    fun updateMorningSummaryEnabled(enabled: Boolean) {
+        morningSummaryEnabled = enabled
+        devicePreferences.edit().putBoolean("morningSummaryEnabled", enabled).apply()
+        save()
+    }
+
+    fun updateWaterReminderEnabled(enabled: Boolean) {
+        waterReminderEnabled = enabled
+        devicePreferences.edit().putBoolean("waterReminderEnabled", enabled).apply()
+        save()
+    }
+
+    /** ترحيل أرصدة الظروف: عند أول استخدام في شهر جديد يُحتسب متبقي كل ظرف ويُضاف لرصيده. */
+    fun applyBudgetRolloverIfNeeded() {
+        val month = java.time.YearMonth.now().toString()
+        if (budgetRolloverMonth == month) return
+        val zone = java.time.ZoneId.systemDefault()
+        val start = java.time.YearMonth.now().atDay(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        val carry = mutableMapOf<String, Double>()
+        for (budget in extras.filter { it.kind == "budget" }) {
+            val spent = ledger.asSequence()
+                .filter { !it.income && it.category == budget.detail && it.currency == budget.currency && it.at >= start }
+                .sumOf { it.amount }
+            val key = budget.currency + "|" + budget.detail
+            val left = budget.amount + (budgetCarry[key] ?: 0.0) - spent
+            carry[key] = left.coerceAtLeast(0.0)
+        }
+        budgetCarry = carry
+        budgetRolloverMonth = month
         save()
     }
 
@@ -1868,6 +1908,22 @@ class Store(context: Context) {
         save()
     }
 
+    fun emergencyField(field: String): String =
+        extras.firstOrNull { it.kind == "emergency" && it.title == field }?.detail.orEmpty()
+
+    fun setEmergencyField(field: String, value: String) {
+        if (field.isBlank()) return
+        val existing = extras.firstOrNull { it.kind == "emergency" && it.title == field }
+        extras = when {
+            value.isBlank() -> extras.filterNot { it.kind == "emergency" && it.title == field }
+            existing != null -> extras.map {
+                if (it.id == existing.id) it.copy(detail = value.trim()) else it
+            }
+            else -> listOf(ExtraRecord(nextId(), "emergency", field, value.trim(), 0.0, "open", 0L, System.currentTimeMillis())) + extras
+        }
+        save()
+    }
+
     fun transferBetweenWallets(fromId: Long, toId: Long, amount: Double, receivedAmount: Double = amount): Boolean {
         if (amount <= 0.0 || receivedAmount <= 0.0 || !amount.isFinite() || !receivedAmount.isFinite() || fromId == toId) return false
         val from = wallets.firstOrNull { it.id == fromId } ?: return false
@@ -1958,6 +2014,8 @@ class Store(context: Context) {
         root.put("routeOrder", JSONArray(routeOrder))
         root.put("mainTabOrder", JSONArray(mainTabOrder))
         root.put("privacyMode", privacyMode)
+        root.put("budgetRolloverMonth", budgetRolloverMonth)
+        root.put("budgetCarry", JSONObject().apply { budgetCarry.forEach { (k, v) -> put(k, v) } })
         root.put("setupDismissed", setupDismissed)
         root.put("auditLog", JSONArray().apply {
             auditLog.forEach { a ->
@@ -2385,6 +2443,12 @@ class Store(context: Context) {
             routeOrder = root.optJSONArray("routeOrder").strings()
             mainTabOrder = root.optJSONArray("mainTabOrder").strings().filter { it in MAIN_TAB_KEYS }
             privacyMode = root.optBoolean("privacyMode", false)
+            budgetRolloverMonth = root.optString("budgetRolloverMonth", "")
+            budgetCarry = root.optJSONObject("budgetCarry")?.let { obj ->
+                val out = mutableMapOf<String, Double>()
+                for (key in obj.keys()) out[key] = obj.optDouble(key, 0.0)
+                out
+            } ?: emptyMap()
             setupDismissed = root.optBoolean("setupDismissed", false)
             auditLog = root.optJSONArray("auditLog").mapObjects {
                 AuditEntry(

@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -129,18 +130,41 @@ fun AchievementsScreen(store: Store, onBack: () -> Unit) {
                                 trackColor = MaterialTheme.colorScheme.surfaceVariant
                             )
                         }
-                        Text(
-                            when (badge.tier) {
-                                3 -> stringResource(R.string.achievements_gold)
-                                2 -> stringResource(R.string.achievements_silver)
-                                1 -> stringResource(R.string.achievements_bronze)
-                                else -> stringResource(R.string.achievements_locked)
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                when (badge.tier) {
+                                    3 -> stringResource(R.string.achievements_gold)
+                                    2 -> stringResource(R.string.achievements_silver)
+                                    1 -> stringResource(R.string.achievements_bronze)
+                                    else -> stringResource(R.string.achievements_locked)
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                            val context = androidx.compose.ui.platform.LocalContext.current
+                            val shareTitle = badgeTitle(badge.key)
+                            val shareHint = badgeHint(badge.key)
+                            TextButton(onClick = {
+                                val tierLabel = when (badge.tier) {
+                                    3 -> context.getString(R.string.achievements_gold)
+                                    2 -> context.getString(R.string.achievements_silver)
+                                    1 -> context.getString(R.string.achievements_bronze)
+                                    else -> context.getString(R.string.achievements_locked)
+                                }
+                                val text = "\uD83C\uDFC6 " + context.getString(R.string.achievements_share_text, shareTitle, tierLabel) +
+                                    "\n" + shareHint +
+                                    "\n" + context.getString(R.string.app_name)
+                                val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(android.content.Intent.EXTRA_TEXT, text)
+                                }
+                                context.startActivity(android.content.Intent.createChooser(send, context.getString(R.string.debt_share)))
+                            }) {
+                                Text(stringResource(R.string.achievements_share), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
                     }
                 }
             }

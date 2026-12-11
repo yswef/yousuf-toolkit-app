@@ -3,6 +3,7 @@ package core.navigation
 
 object Routes {
     const val HEALTHPRO = "healthpro"
+    const val EMERGENCY = "emergency"
     const val LEARNPRO = "learnpro"
     const val FAITHPRO = "faithpro"
     const val LIBRARYPRO = "librarypro"
