@@ -79,6 +79,7 @@ ROLE_EXTRA = {
     "AchievementsScreen": "الإنجازات والشارات (جديدة 0.26.0): ميداليات برونزية/فضية/ذهبية للسلاسل الحقيقية (نشاط/ماء/إيمان/مهام/مذكرات/رياضة/مال) مع تقدّم كل شارة + زر مشاركة كل شارة كنص. الكود: feature/rewards/AchievementsScreen.kt.",
     "MoneyProScreen": "المال الاحترافي: تبويب «ميزانيات الظرف» بنظام ظرف حقيقي — رصيد يُرحَّل تلقائياً للشهر القادم (applyBudgetRolloverIfNeeded)، شريط ألوان (أخضر/برتقالي/أحمر) ونسبة استهلاك لكل ظرف وتحذير عند 80%، + قائمة الأمنيات والمدفوعات الدورية. الكود: feature/moneypro/MoneyProScreen.kt.",
     "EmergencyScreen": "بطاقة الطوارئ (جديدة 0.26.1): فصيلة الدم/الحساسية/الأمراض المزمنة/الأدوية/أرقام الطوارئ/ملاحظات — تُحفظ على الجهاز في extras من نوع emergency. الكود: feature/emergency/EmergencyScreen.kt.",
+    "StatsTab": "الإحصاءات: تقدّم اليوم + أسبوع النشاط + المال + بحث شامل (مهام/مال/مذكرات) + «تقرير الشهر PDF» (MonthlyReport.kt: مال/عادات/نوم/مهام/مذكرات). الكود: feature/home/StatsTab.kt + feature/reports/MonthlyReport.kt.",
     "AuditLogScreen": "سجل النشاط (جديد 0.26.0): كل تعديل مالي أو مذكرة (إضافة/تعديل/حذف) موثّق بالوقت والتفاصيل (آخر 500 قيد). الكود: feature/settings/AuditLogScreen.kt.",
 }
 

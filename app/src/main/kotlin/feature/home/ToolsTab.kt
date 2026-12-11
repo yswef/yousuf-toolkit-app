@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +34,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +46,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
 import core.design.BookSymbol
@@ -260,6 +263,36 @@ fun DataManagement() {
             status = context.getString(if (count > 0) R.string.tools_csv_done else R.string.tools_csv_none, count)
         }
     }
+    var pwdDialog by remember { mutableStateOf(false) }
+    var pwdMode by remember { mutableStateOf("seal") }
+    var pendingBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var pwd1 by remember { mutableStateOf("") }
+    var pwd2 by remember { mutableStateOf("") }
+    var pwdError by remember { mutableStateOf<String?>(null) }
+    val ydbBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        if (uri != null) {
+            val ok = runCatching {
+                val sealed = core.security.BackupCrypto.seal(pwd1.toCharArray(), store.backupText().toByteArray(Charsets.UTF_8))
+                context.contentResolver.openOutputStream(uri)?.use { it.write(sealed) } != null
+            }.getOrDefault(false)
+            status = context.getString(if (ok) R.string.tools_backup_encrypted_done else R.string.tools_backup_failed)
+        }
+    }
+    val ydbRestore = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val bytes = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }.getOrNull()
+            if (bytes == null) {
+                status = context.getString(R.string.tools_restore_failed)
+            } else {
+                pendingBytes = bytes
+                pwdMode = "open"
+                pwd1 = ""; pwd2 = ""; pwdError = null
+                pwdDialog = true
+            }
+        }
+    }
 
     GlassCard {
         Text(
@@ -302,7 +335,83 @@ fun DataManagement() {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = {
+                    pwdMode = "seal"; pwd1 = ""; pwd2 = ""; pwdError = null; pwdDialog = true
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.tools_backup_encrypted))
+            }
+            OutlinedButton(
+                onClick = { ydbRestore.launch(arrayOf("*/*")) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.tools_restore_encrypted))
+            }
+        }
+        Text(
+            stringResource(R.string.tools_backup_encrypted_hint),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         status?.let { InfoCard(text = it) }
+    }
+    if (pwdDialog) {
+        AlertDialog(
+            onDismissRequest = { pwdDialog = false },
+            title = { Text(stringResource(R.string.backup_pwd_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = pwd1,
+                        onValueChange = { pwd1 = it },
+                        label = { Text(stringResource(R.string.backup_pwd_hint)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation()
+                    )
+                    if (pwdMode == "seal") {
+                        OutlinedTextField(
+                            value = pwd2,
+                            onValueChange = { pwd2 = it },
+                            label = { Text(stringResource(R.string.backup_pwd_confirm)) },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation()
+                        )
+                    }
+                    pwdError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    when {
+                        pwd1.isBlank() -> pwdError = context.getString(R.string.backup_pwd_empty)
+                        pwdMode == "seal" && pwd1 != pwd2 -> pwdError = context.getString(R.string.backup_pwd_mismatch)
+                        else -> {
+                            pwdError = null
+                            pwdDialog = false
+                            if (pwdMode == "seal") {
+                                ydbBackup.launch("yd-backup-" + java.time.LocalDate.now().toString() + ".ydbackup")
+                            } else {
+                                val text = pendingBytes?.let { core.security.BackupCrypto.open(pwd1.toCharArray(), it) }
+                                    ?.toString(Charsets.UTF_8)
+                                val ok = text != null && store.restoreBackup(text)
+                                status = context.getString(
+                                    if (ok) R.string.tools_restore_done else R.string.tools_restore_badpwd
+                                )
+                                pendingBytes = null
+                            }
+                        }
+                    }
+                }) { Text(stringResource(R.string.backup_pwd_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { pwdDialog = false; pendingBytes = null }) {
+                    Text(stringResource(R.string.setup_dismiss))
+                }
+            }
+        )
     }
 }
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
