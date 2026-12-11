@@ -31,17 +31,26 @@ object WidgetRouter {
     val homeRequest: MutableState<HomeRequest?> = mutableStateOf(null)
 
     fun accept(intent: Intent?) {
-        if (intent == null || !intent.getBooleanExtra(EXTRA_HAS, false)) return
+        if (intent == null) return
+        val extras = intent.extras
+        val rawHas = extras?.get(EXTRA_HAS)
+        if (rawHas != true && rawHas != "true") return
         val route = intent.getStringExtra(EXTRA_ROUTE)
         pendingLedgerId.value = intent.getLongExtra(EXTRA_LEDGER_ID, 0L).takeIf { it > 0L }
         if (!route.isNullOrBlank()) {
             pendingRoute.value = route
         } else {
+            val rawTab = extras?.get(EXTRA_TAB)
+            val rawQuick = extras?.get(EXTRA_QUICK)
             homeRequest.value = HomeRequest(
                 id = System.nanoTime(),
-                tab = intent.getIntExtra(EXTRA_TAB, -1),
+                tab = when (rawTab) {
+                    is Int -> rawTab
+                    is String -> rawTab.toIntOrNull() ?: -1
+                    else -> -1
+                },
                 toolsQuery = intent.getStringExtra(EXTRA_QUERY).orEmpty(),
-                quickAdd = intent.getBooleanExtra(EXTRA_QUICK, false)
+                quickAdd = rawQuick == true || rawQuick == "true"
             )
         }
         // نمنع إعادة التنفيذ عند إعادة إنشاء النشاط بنفس الـ Intent.

@@ -2,9 +2,9 @@
 window.YD_DATA = {
  "meta": {
   "app": "Y- Dimensions",
-  "version": "0.25.8 (versionCode 34)",
-  "builtFrom": "ui-map.json (92 شاشة بمعاينات HTML حية) + تحليل الشيفرة الفعلي (38,000+ سطراً Kotlin)",
-  "generatedAt": "2026-12-08"
+  "version": "0.26.0 (versionCode 2600) — مولَّد بعد 0.25.8 (34)",
+  "builtFrom": "ui-map.json (94 شاشة بمعاينات HTML حية) + تحليل الشيفرة الفعلي (38,000+ سطراً Kotlin)",
+  "generatedAt": "2026-12-11"
  },
  "evaluation": {
   "overall": 6.2,
@@ -71,7 +71,7 @@ window.YD_DATA = {
    {
     "area": "المنطق والموثوقية",
     "points": [
-     "شاشتان ميتتان مسجّلتان بلا أي navigate(): Routes.DEVICE و Routes.NOTIFLOG — كود وصيانة بلا قيمة.",
+     "أُصلحت الشاشتان الميتتان في 0.26.0: Routes.DEVICE مدخل حقيقي من ToolsTab، وسجل الإشعارات تبويب داخل DeviceNotificationsScreen.",
      "سلسلة فشل البناء (3 التزامات متتالية) كشفت اقتراناً هشاً: رقم الإصدار → ملفات مولّدة → git diff — تم تثبيت الجذر (توليد حرفي) لكن العملية كلها تحتاج أتمتة كاملة.",
      "لا معالجة أخطاء موحدة للشبكة/الخلفية؛ retry يدوي في CI فقط، والمزامنة تفشل بصمت في التطبيق.",
      "لا نظام Feature Flags — كل ميزة تُشحن دائماً لكل المستخدمين."
@@ -95,7 +95,7 @@ window.YD_DATA = {
    "name": "HomeScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "الشاشة الرئيسية بأربعة تبويبات سفلية (اليوم، المهام، المال، الأدوات). تبويب «اليوم»: بطاقة البطل مع حلقة إنجاز المهام واسم الرتبة وشريط XP، صفّ الطاقة القابل للاستراحة، أول 3 مهام مع شارة نقاط، ثلاثة بلاطات عادات (الماء/العبادات/النوم)، صفّ الإحصاءات، وثلاث بلاطات أرقام. الشريط العلوي: صورة الحساب (تفتح AccountScreen) والتحية وزرّ الإعدادات. زر عائم + يفتح QuickAddSheet. — الحاوية الأم: 4 تبويبات سفلية (اليوم/المهام/المال/الأدوات) + زر + للإضافة السريعة + شريط علوي بالحساب والإعدادات. الكود: feature/home/HomeScreen.kt.",
+   "role": "الرئيسية بأربعة تبويبات قابلة لإعادة الترتيب من الإعدادات (اليوم/المهام/المال/الأدوات — الرئيسية ثابتة أولاً). تبويب «اليوم» قائمة مهام مركّزة: زر تنفيذ دائري لكل مهمة، سحب للتأجيل إلى الغد، سحب للحذف مع تراجع، بحث فوري، بطاقة «ماذا اليوم؟» صباحاً، بطاقة إعداد الحساب الأول، واحتفال مصغّر عند اكتمال هدف اليوم. — الحاوية الأم: 4 تبويبات سفلية قابلة لإعادة الترتيب من الإعدادات (اليوم/المهام/المال/الأدوات — الرئيسية ثابتة أولاً) + زر + للإضافة السريعة + شريط علوي بالحساب والإعدادات. الكود: feature/home/HomeScreen.kt.",
    "elements": [
     {
      "name": "V3Avatar",
@@ -240,7 +240,7 @@ window.YD_DATA = {
    "name": "AuthGateScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "بوابة المصادقة على الخادم: عنوان الخادم ورمز التطبيق وفحص الصحة، شرائح دخول/تسجيل، حقل الاسم في وضع التسجيل، البريد وكلمة المرور مع تحقق 8 أحرف، زر الدخول/التسجيل، مؤشر تحميل، بطاقة حالة/خطأ، وصفّ الجهاز (الماركة والموديل)، وقائمة تبديل الحساب/إعادة المصادقة/إضافة حساب. — بوابة الدخول للخادم: عنوان API، رمز التطبيق، فحص الصحة، تسجيل/دخول/استرجاع كلمة المرور. الكود: feature/auth/AuthGateScreen.kt + core/net/Api.kt.",
+   "role": "صفحة دخول مبسّطة: حقلان فقط (اسم المستخدم/البريد + كلمة المرور) والتبديل بين دخول/تسجيل — إعدادات الخادم ورمز التطبيق مدمجة في الكود ولا تظهر للمستخدم، مع مبدّل الحسابات للحسابات المحفوظة. — بوابة الدخول المبسّطة (0.26.0): حقلان فقط (اسم المستخدم + كلمة المرور) والتبديل دخول/تسجيل — إعدادات الخادم ورمز التطبيق مدمجة في الكود (store.serverUrl/appToken) ولا تظهر للمستخدم. الكود: feature/auth/AuthGateScreen.kt + core/net/Api.kt.",
    "elements": [
     {
      "name": "AuthSubmitButton",
@@ -532,7 +532,7 @@ window.YD_DATA = {
    "name": "ToolsTab",
    "kind": "tab",
    "device": "mobile",
-   "role": "تبويب «الأدوات»: بحث فوري داخل كل الكتب، وصف مختصر، إجراءات سريعة (الماء/النوم/العبادات/المكتبة)، بطاقات مجموعات (المال، الصحة، الجهاز)، ثم شبكة الكتب السحرية مقسّمة إلى أقسام (الأساسيات، اليومية، اللعب، الجهاز، المزيد) ببطاقات متدرّجة اللون. الضغط على أي كتاب يفتح حوار التحميل ثم الشاشة. — شبكة الـ32 كتاباً سحرياً مع بحث فوري وإخفاء حسب المزاج (moodHiddenRoutes). الكود: feature/home/ToolsTab.kt + Books.kt.",
+   "role": "شبكة الكتب السحرية مع بحث فوري، ومجموعة «أدوات الجهاز» تبدأ بمدخل حقيقي «أدوات الجهاز» (Routes.DEVICE)، ووضع المبتدئ يخفي كتب Git/وضع المطور/الاختبارات عن المستخدم العادي. — شبكة الكتب السحرية مع بحث فوري وإخفاء حسب المزاج (moodHiddenRoutes)، ومجموعة «أدوات الجهاز» تبدأ بمدخل حقيقي «أدوات الجهاز» (Routes.DEVICE)، ووضع المبتدئ يخفي Git/Devmode/Tests. الكود: feature/home/ToolsTab.kt + Books.kt.",
    "elements": [
     {
      "name": "ToolsQuickActions",
@@ -861,7 +861,7 @@ window.YD_DATA = {
    "name": "QuickAddSheet",
    "kind": "popup",
    "device": "mobile",
-   "role": "لوحة سفلية (BottomSheet) تُفتح من زر + العائم في الرئيسية: مقبض سحب، عنوان «إضافة سريعة»، أربع بلاطات (مهمة، عملية مالية، كأس ماء، مذكرة) تنقل إلى الشاشة المناسبة مع فتح نموذج الإضافة، وزر إغلاق. — BottomSheet للإضافة السريعة (مهمة/عملية مالية/ماء/مذكرة) من زر + العائم. الكود: feature/home/QuickAdd.kt.",
+   "role": "لوحة سفلية (BottomSheet) تُفتح من زر + العائم في الرئيسية: مقبض سحب، عنوان «إضافة سريعة»، أربع بلاطات (مهمة، عملية مالية، كأس ماء، مذكرة) تنقل إلى الشاشة المناسبة مع فتح نموذج الإضافة، وزر إغلاق. — BottomSheet للإضافة السريعة (مهمة/عملية مالية/ماء/مذكرة) من زر + العائم، مع تأكيد صوتي+اهتزازي (Feedback) عند الحفظ. الكود: feature/home/QuickAdd.kt.",
    "elements": [
     {
      "name": "QuickAddTaskTile",
@@ -1015,7 +1015,7 @@ window.YD_DATA = {
    "name": "MoneyScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "إدارة المال: بطاقة رصيد ببطاقة المحفظة واللون الذهبي مع الإيراد والمصروف، شرائح فترة (اليوم/الأسبوع/الشهر) وزر المحافظ، قائمة العمليات (مصروف/دخل بلون ورمز الفئة)، ومخططات توزيع المصروف حسب الفئة. زر + يفتح إضافة عملية.",
+   "role": "المال مع الميزانية المتبقية لهذا الشهر مباشرة في الرأس (من ميزانيات MoneyPro)، ووضع الخصوصية (إخفاء المبالغ بنقاط) بزر سريع، وتحرير كامل للحركات المالية (المبلغ/النوع/الفئة/العملة/الملاحظة) مع سجل نشاط، ومشاركة الديون كنص، والوصول إلى الأدوات الاحترافية — قسم المال كله (MoneyScreen + MoneyProScreen) واجهة واحدة. — المال: الميزانية المتبقية للشهر في الرأس (من ميزانيات MoneyPro)، وضع الخصوصية (إخفاء المبالغ)، تحرير كامل للحركات مع سجل نشاط، ومشاركة الديون كنص — قسم المال (MoneyScreen + MoneyProScreen) واجهة واحدة.",
    "elements": [
     {
      "name": "MoneyWalletsButton",
@@ -1109,6 +1109,71 @@ window.YD_DATA = {
   {
    "id": "S010",
    "n": 10,
+   "name": "MoneyProScreen",
+   "kind": "screen",
+   "device": "mobile",
+   "role": "المال المتقدّم: فلاتر زمنية، فئات مخصّصة، ميزانيات شهرية بأشرطة استهلاك، مدخرات وأهداف، والتزامات وأقساط، وتصدير CSV.",
+   "elements": [
+    {
+     "name": "BackButton",
+     "type": "IconButton",
+     "note": "زر الرجوع في الشريط العلوي (popBackStack).",
+     "goto": "",
+     "x": 92,
+     "y": 5
+    },
+    {
+     "name": "MoneyProAddFab",
+     "type": "FloatingActionButton",
+     "note": "إضافة بند مالي متقدّم.",
+     "goto": "MoneyProScreen",
+     "x": 12,
+     "y": 84
+    },
+    {
+     "name": "QuickAddFab",
+     "type": "FloatingActionButton",
+     "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
+     "goto": "QuickAddSheet",
+     "x": 12,
+     "y": 84
+    },
+    {
+     "name": "MoneyProBudgetsRow",
+     "type": "V3Row",
+     "note": "الميزانيات الحالية واستهلاكها.",
+     "goto": "",
+     "x": 50,
+     "y": 40
+    },
+    {
+     "name": "MoneyProSavingsRow",
+     "type": "V3Row",
+     "note": "أهداف الادخار.",
+     "goto": "",
+     "x": 50,
+     "y": 50
+    },
+    {
+     "name": "MoneyProObligationsRow",
+     "type": "V3Row",
+     "note": "الأقساط والالتزامات.",
+     "goto": "",
+     "x": 50,
+     "y": 60
+    }
+   ],
+   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>المال المتقدّم</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title h1:empty{display:none}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;cursor:pointer;background:transparent;border:0;width:100%;text-align:start;font:inherit;color:inherit}\n.row:hover{background:#EEE9F7}\n.row+.row{border-top:1px solid #DDD7EA}\n.row .ic{width:44px;height:44px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;flex:none;font-size:16px}\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:15px;font-weight:600}\n.row .txt span{display:block;font-size:12px;color:#5E5A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sec{font-size:13px;font-weight:700;color:#6C4CF1;margin:14px 4px 6px}\nh2.sec2{font-size:16px;margin:6px 2px 2px}\n.btn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#6C4CF1;color:#FFFFFF}\n.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}\n.btn.block{width:100%;display:block}\n.chip{border:1px solid #857F96;border-radius:999px;padding:8px 14px;background:transparent;color:#1B1A24;font:inherit;cursor:pointer;font-size:13px}\n.chip.on{background:#E9E3FF;border-color:#6C4CF1;color:#241A52;font-weight:700}\n.field{display:grid;gap:6px}\n.field label{font-size:12px;color:#5E5A6E}\n.field input,.field select,.field textarea{border:1px solid #857F96;border-radius:12px;padding:13px;font:inherit;background:transparent;color:inherit;width:100%}\n.note{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:12px;background:#EEE9F7;color:#1B1A24}\n.note.warn{background:#FFF3E6;color:#8A4B00}.note.err{background:#FBE0E2;color:#3F0008}\n.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.pill{display:inline-block;border-radius:999px;background:#D5F3EF;color:#00201D;padding:3px 10px;font-size:11px;font-weight:700}\n.bottomnav{position:fixed;bottom:0;left:0;right:0;max-width:412px;margin:0 auto;background:#F3EFFA;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #DDD7EA;padding:6px 0 10px;z-index:5}\n.bottomnav button{border:0;background:transparent;color:#5E5A6E;display:grid;justify-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;padding:6px 0}\n.bottomnav button.on{color:#6C4CF1;font-weight:700}\n.fab{position:fixed;bottom:92px;inset-inline-end:calc(50% - 206px + 16px);width:56px;height:56px;border-radius:18px;border:0;background:#6C4CF1;color:#FFFFFF;font-size:24px;box-shadow:0 12px 24px rgba(108,76,241,.35);cursor:pointer;z-index:6}\n.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}\n.tile{background:#F3EFFA;border-radius:16px;padding:14px;display:grid;gap:8px;text-align:center;cursor:pointer;border:0;font:inherit;color:inherit}\n.tile .sym{font-size:22px}.tile b{font-size:13px}\n.bar{height:8px;border-radius:99px;background:#E8E3F2;overflow:hidden}.bar i{display:block;height:100%;background:#6C4CF1}\n.mono{font-family:ui-monospace,'Courier New',monospace;font-size:12px;direction:ltr;text-align:left;background:#EEE9F7;border-radius:12px;padding:12px;white-space:pre-wrap}\n.book{border-radius:16px;padding:14px;min-height:112px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.16)}\n.book b{font-size:13px;line-height:1.35}.book .sym{font-size:18px}\n.progress{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}.progress i{display:block;height:100%;background:#6C4CF1}\n.backbtn{border:0;background:#EEE9F7;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:inherit}\n</style></head><body class=\"\"><div class=\"phone\"><div class=\"topbar\"><button class=\"backbtn\" data-goto=\"back\">→</button><div class=\"topbar-title\"><h1>المال المتقدّم</h1><p>ميزانيات ومدخرات والتزامات وتقارير.</p></div></div><div class=\"body\"><div class=\"card\"><b style=\"font-size:14px\">الميزانية</b><p style=\"margin:6px 0 0;font-size:13px;color:#5E5A6E\">شريط الاستهلاك يتحول للأحمر عند تجاوز الحد.</p></div><p style=\"margin:0;font-size:13px;color:#5E5A6E\">ميزانيات ومدخرات والتزامات وتقارير.</p><div class=\"group\"><div class=\"row\"><span class=\"ic\">📊</span><div class=\"txt\"><b>الميزانيات</b><span>3 ميزانيات نشطة</span></div></div><div class=\"row\"><span class=\"ic\">🏦</span><div class=\"txt\"><b>المدخرات</b><span>هدف 500,000</span></div></div><div class=\"row\"><span class=\"ic\">📅</span><div class=\"txt\"><b>الالتزامات</b><span>قسطان مستحقان</span></div></div><div class=\"row\"><span class=\"ic\">🏷</span><div class=\"txt\"><b>الفئات</b><span>12 فئة</span></div></div></div><button class=\"btn block\" style=\"margin-top:10px\" data-goto=\"MoneyProScreen\">إضافة ميزانية</button></div><button class=\"fab\" data-goto=\"QuickAddSheet\" aria-label=\"إضافة\">+</button></div></body></html>",
+   "testGuide": [
+    "خطوات الوصول: MoneyProScreen ← MoneyScreen ← HomeScreen.",
+    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع في الشريط العلوي (popBackStack).؛ «MoneyProAddFab» (FloatingActionButton) — إضافة بند مالي متقدّم.؛ «QuickAddFab» (FloatingActionButton) — زر + العائم يفتح لوحة الإضافة السريعة.؛ «MoneyProBudgetsRow» (V3Row) — الميزانيات الحالية واستهلاكها..",
+    "اختبار الترابط: اضغط «MoneyProAddFab» يجب أن يفتح MoneyProScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «QuickAddFab» يجب أن يفتح QuickAddSheet ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
+    "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
+   ]
+  },
+  {
+   "id": "S011",
+   "n": 11,
    "name": "WaterScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1179,12 +1244,12 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S011",
-   "n": 11,
+   "id": "S012",
+   "n": 12,
    "name": "SettingsScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "شاشة الإعدادات: المظهر (اتباع النظام/داكن/الأصوات)، الحركة (3 شرائح)، الألوان (4 دوائر للسِكن)، الإعدادات (الملف الشخصي، المظهر، الترخيص، الحقوق، القفل، الاختبارات، إعادة المقدمة)، الأدوات (الأجهزة، التطبيقات، الظهور، الوسائط، الملفات، التشخيص)، مزامنة السحابة، وبطاقة معلومات المطوّر. تُستخدم V3Row وV3Group وV3SwitchRow.",
+   "role": "الإعدادات مع بحث عام فوري في كل الخيارات، ووضع عرض (مبتدئ يخفي Git/Devmode/Tests — محترف يعرضها)، وترتيب التبويبات الأربعة الرئيسية (الرئيسية ثابتة دائماً)، ووضع الخصوصية (إخفاء المبالغ)، ورابط سجل النشاط، مع أقسام المظهر والخصوصية والبيانات المعتادة.",
    "elements": [
     {
      "name": "BackButton",
@@ -1372,8 +1437,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S012",
-   "n": 12,
+   "id": "S013",
+   "n": 13,
    "name": "AccountScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1453,8 +1518,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S013",
-   "n": 13,
+   "id": "S014",
+   "n": 14,
    "name": "StatsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1494,8 +1559,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S014",
-   "n": 14,
+   "id": "S015",
+   "n": 15,
    "name": "PathScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1543,8 +1608,80 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S015",
-   "n": 15,
+   "id": "S016",
+   "n": 16,
+   "name": "AchievementsScreen",
+   "kind": "screen",
+   "device": "mobile",
+   "role": "شاشة الإنجازات والشارات: بطاقات ميداليات (برونزية/فضية/ذهبية) للسلاسل الحقيقية — سلسلة النشاط، الماء، الإيمان، المهام، المذكرات، الرياضة، المال — مع شريط تقدّم لكل شارة ومستويات مقفلة. تُفتح من شاشة اليوم. — الإنجازات والشارات (جديدة 0.26.0): ميداليات برونزية/فضية/ذهبية للسلاسل الحقيقية (نشاط/ماء/إيمان/مهام/مذكرات/رياضة/مال) مع تقدّم كل شارة. الكود: feature/rewards/AchievementsScreen.kt.",
+   "elements": [
+    {
+     "name": "BackButton",
+     "type": "IconButton",
+     "note": "زر الرجوع (popBackStack).",
+     "goto": "",
+     "x": 92,
+     "y": 5
+    },
+    {
+     "name": "AchievementsHero",
+     "type": "V3Hero",
+     "note": "ملخص الشارات المفتوحة وشريط التقدّم العام.",
+     "goto": "",
+     "x": 50,
+     "y": 18
+    },
+    {
+     "name": "BadgeList",
+     "type": "V3Group",
+     "note": "صفوف الشارات مع الميدالية والتقدّم ومستوى التميّز.",
+     "goto": "",
+     "x": 50,
+     "y": 55
+    }
+   ],
+   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>الإنجازات والشارات</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px}\n.row+.row{border-top:1px solid #E4DEEF}\n.row .ic{width:40px;height:40px;border-radius:50%;background:#E9E3FF;display:grid;place-items:center;flex:none}\n.row .t{flex:1}.row .t b{display:block;font-size:14px}.row .t span{font-size:11px;color:#5E5A6E}\n.hero{background:linear-gradient(135deg,#6C4CF1,#8B6CFF);border-radius:28px;padding:20px;color:#fff}\n.hero h2{margin:0 0 6px;font-size:17px}\n.hero p{margin:0;font-size:12px;opacity:.92}\n.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden}\n.bar i{display:block;height:100%;border-radius:99px;background:#FFD54F}\n.medal{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px}\n.pill{display:inline-block;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:700}\n</style></head><body><div class='phone'><div class='topbar'><button class='iconbtn'>›</button><div class='topbar-title'><h1>الإنجازات والشارات</h1><p>كل سلسلة تبدأ بخطوة واحدة</p></div></div><div class='body'>\n<div class='hero'><h2>فتحت 3 من 7 شارات</h2><p>استمر لفتح الشارات الذهبية — بياناتك الحقيقية هي مصدر كل شارة.</p>\n<div class='bar'><i style='width:43%'></i></div></div>\n<div class='group'>\n<div class='row'><div class='medal' style='background:linear-gradient(135deg,#FFD54F,#FFA000)'>🏆</div><div class='t'><b>سلسلة النشاط</b><span>أيام متتالية بنشاط واحد على الأقل — 7 أيام</span></div><span class='pill' style='background:#FFF3D6;color:#8A6100'>فضية</span></div>\n<div class='row'><div class='medal' style='background:linear-gradient(135deg,#FFD54F,#FFA000)'>💧</div><div class='t'><b>بطل الماء</b><span>أيام بلغت فيها هدف الماء — 12 يوماً</span></div><span class='pill' style='background:#FFF3D6;color:#8A6100'>فضية</span></div>\n<div class='row'><div class='medal' style='background:linear-gradient(135deg,#D8A06A,#B46A3C)'>🌙</div><div class='t'><b>سلسلة الإيمان</b><span>أيام صلاة كاملة — 4 أيام</span></div><span class='pill' style='background:#F6E7D8;color:#7A4415'>برونزية</span></div>\n<div class='row'><div class='medal' style='background:linear-gradient(135deg,#DDD8E6,#BDB8C9)'>🔒</div><div class='t'><b>منجز المهام</b><span>مهام مكتملة — 8 من 10</span></div><span class='pill' style='background:#ECEAF3;color:#5E5A6E'>مقفلة</span></div>\n</div></div></div></body></html>",
+   "testGuide": [
+    "هذه الواجهة غير موصولة في خريطة التنقل الحالية — تحقق أولاً من سبب عدم إمكانية الوصول إليها (انظر ملاحظات الفحص).",
+    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع (popBackStack).؛ «AchievementsHero» (V3Hero) — ملخص الشارات المفتوحة وشريط التقدّم العام.؛ «BadgeList» (V3Group) — صفوف الشارات مع الميدالية والتقدّم ومستوى التميّز..",
+    "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
+   ]
+  },
+  {
+   "id": "S017",
+   "n": 17,
+   "name": "AuditLogScreen",
+   "kind": "screen",
+   "device": "mobile",
+   "role": "سجل النشاط الكامل: كل تعديل مالي أو مذكرة (إضافة/تعديل/حذف) مع التفاصيل والوقت، للرجوع إلى أي تغيير. يُفتح من الإعدادات أو من قسم المال. — سجل النشاط (جديد 0.26.0): كل تعديل مالي أو مذكرة (إضافة/تعديل/حذف) موثّق بالوقت والتفاصيل (آخر 500 قيد). الكود: feature/settings/AuditLogScreen.kt.",
+   "elements": [
+    {
+     "name": "BackButton",
+     "type": "IconButton",
+     "note": "زر الرجوع (popBackStack).",
+     "goto": "",
+     "x": 92,
+     "y": 5
+    },
+    {
+     "name": "AuditList",
+     "type": "V3Group",
+     "note": "قائمة قيود النشاط مرتّبة من الأحدث (آخر 500 قيد).",
+     "goto": "",
+     "x": 50,
+     "y": 45
+    }
+   ],
+   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>سجل النشاط</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px}\n.row+.row{border-top:1px solid #E4DEEF}\n.row .ic{width:40px;height:40px;border-radius:50%;background:#E9E3FF;display:grid;place-items:center;flex:none}\n.row .t{flex:1}.row .t b{display:block;font-size:14px}.row .t span{font-size:11px;color:#5E5A6E}\n.hero{background:linear-gradient(135deg,#6C4CF1,#8B6CFF);border-radius:28px;padding:20px;color:#fff}\n.hero h2{margin:0 0 6px;font-size:17px}\n.hero p{margin:0;font-size:12px;opacity:.92}\n.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden}\n.bar i{display:block;height:100%;border-radius:99px;background:#FFD54F}\n.medal{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px}\n.pill{display:inline-block;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:700}\n</style></head><body><div class='phone'><div class='topbar'><button class='iconbtn'>›</button><div class='topbar-title'><h1>سجل النشاط</h1><p>كل تعديل مالي أو مذكرة موثّق</p></div></div><div class='body'>\n<div class='card'><b style='font-size:13px'>آخر النشاطات</b></div>\n<div class='group'>\n<div class='row'><div class='ic'>💰</div><div class='t'><b>المال · إضافة</b><span>قهوة: 1500 YER — اليوم 09:12</span></div></div>\n<div class='row'><div class='ic'>✏️</div><div class='t'><b>المال · تعديل</b><span>الراتب: 2000 → 2200 SAR — أمس 21:40</span></div></div>\n<div class='row'><div class='ic'>📓</div><div class='t'><b>المذكرات · إضافة</b><span>يوم جديد — أمس 18:02</span></div></div>\n<div class='row'><div class='ic'>🗑️</div><div class='t'><b>المال · حذف</b><span>نقلة مكررة: 500 YER — قبل يومين</span></div></div>\n</div></div></div></body></html>",
+   "testGuide": [
+    "هذه الواجهة غير موصولة في خريطة التنقل الحالية — تحقق أولاً من سبب عدم إمكانية الوصول إليها (انظر ملاحظات الفحص).",
+    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع (popBackStack).؛ «AuditList» (V3Group) — قائمة قيود النشاط مرتّبة من الأحدث (آخر 500 قيد)..",
+    "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
+   ]
+  },
+  {
+   "id": "S018",
+   "n": 18,
    "name": "VaultScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1591,8 +1728,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S016",
-   "n": 16,
+   "id": "S019",
+   "n": 19,
    "name": "JournalScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1640,8 +1777,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S017",
-   "n": 17,
+   "id": "S020",
+   "n": 20,
    "name": "WorkoutsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1689,8 +1826,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S018",
-   "n": 18,
+   "id": "S021",
+   "n": 21,
    "name": "FaithScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1738,8 +1875,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S019",
-   "n": 19,
+   "id": "S022",
+   "n": 22,
    "name": "SleepScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1787,8 +1924,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S020",
-   "n": 20,
+   "id": "S023",
+   "n": 23,
    "name": "TasksProScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1836,73 +1973,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S021",
-   "n": 21,
-   "name": "MoneyProScreen",
-   "kind": "screen",
-   "device": "mobile",
-   "role": "المال المتقدّم: فلاتر زمنية، فئات مخصّصة، ميزانيات شهرية بأشرطة استهلاك، مدخرات وأهداف، والتزامات وأقساط، وتصدير CSV.",
-   "elements": [
-    {
-     "name": "BackButton",
-     "type": "IconButton",
-     "note": "زر الرجوع في الشريط العلوي (popBackStack).",
-     "goto": "",
-     "x": 92,
-     "y": 5
-    },
-    {
-     "name": "MoneyProAddFab",
-     "type": "FloatingActionButton",
-     "note": "إضافة بند مالي متقدّم.",
-     "goto": "MoneyProScreen",
-     "x": 12,
-     "y": 84
-    },
-    {
-     "name": "QuickAddFab",
-     "type": "FloatingActionButton",
-     "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
-     "goto": "QuickAddSheet",
-     "x": 12,
-     "y": 84
-    },
-    {
-     "name": "MoneyProBudgetsRow",
-     "type": "V3Row",
-     "note": "الميزانيات الحالية واستهلاكها.",
-     "goto": "",
-     "x": 50,
-     "y": 40
-    },
-    {
-     "name": "MoneyProSavingsRow",
-     "type": "V3Row",
-     "note": "أهداف الادخار.",
-     "goto": "",
-     "x": 50,
-     "y": 50
-    },
-    {
-     "name": "MoneyProObligationsRow",
-     "type": "V3Row",
-     "note": "الأقساط والالتزامات.",
-     "goto": "",
-     "x": 50,
-     "y": 60
-    }
-   ],
-   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>المال المتقدّم</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title h1:empty{display:none}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;cursor:pointer;background:transparent;border:0;width:100%;text-align:start;font:inherit;color:inherit}\n.row:hover{background:#EEE9F7}\n.row+.row{border-top:1px solid #DDD7EA}\n.row .ic{width:44px;height:44px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;flex:none;font-size:16px}\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:15px;font-weight:600}\n.row .txt span{display:block;font-size:12px;color:#5E5A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sec{font-size:13px;font-weight:700;color:#6C4CF1;margin:14px 4px 6px}\nh2.sec2{font-size:16px;margin:6px 2px 2px}\n.btn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#6C4CF1;color:#FFFFFF}\n.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}\n.btn.block{width:100%;display:block}\n.chip{border:1px solid #857F96;border-radius:999px;padding:8px 14px;background:transparent;color:#1B1A24;font:inherit;cursor:pointer;font-size:13px}\n.chip.on{background:#E9E3FF;border-color:#6C4CF1;color:#241A52;font-weight:700}\n.field{display:grid;gap:6px}\n.field label{font-size:12px;color:#5E5A6E}\n.field input,.field select,.field textarea{border:1px solid #857F96;border-radius:12px;padding:13px;font:inherit;background:transparent;color:inherit;width:100%}\n.note{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:12px;background:#EEE9F7;color:#1B1A24}\n.note.warn{background:#FFF3E6;color:#8A4B00}.note.err{background:#FBE0E2;color:#3F0008}\n.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.pill{display:inline-block;border-radius:999px;background:#D5F3EF;color:#00201D;padding:3px 10px;font-size:11px;font-weight:700}\n.bottomnav{position:fixed;bottom:0;left:0;right:0;max-width:412px;margin:0 auto;background:#F3EFFA;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #DDD7EA;padding:6px 0 10px;z-index:5}\n.bottomnav button{border:0;background:transparent;color:#5E5A6E;display:grid;justify-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;padding:6px 0}\n.bottomnav button.on{color:#6C4CF1;font-weight:700}\n.fab{position:fixed;bottom:92px;inset-inline-end:calc(50% - 206px + 16px);width:56px;height:56px;border-radius:18px;border:0;background:#6C4CF1;color:#FFFFFF;font-size:24px;box-shadow:0 12px 24px rgba(108,76,241,.35);cursor:pointer;z-index:6}\n.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}\n.tile{background:#F3EFFA;border-radius:16px;padding:14px;display:grid;gap:8px;text-align:center;cursor:pointer;border:0;font:inherit;color:inherit}\n.tile .sym{font-size:22px}.tile b{font-size:13px}\n.bar{height:8px;border-radius:99px;background:#E8E3F2;overflow:hidden}.bar i{display:block;height:100%;background:#6C4CF1}\n.mono{font-family:ui-monospace,'Courier New',monospace;font-size:12px;direction:ltr;text-align:left;background:#EEE9F7;border-radius:12px;padding:12px;white-space:pre-wrap}\n.book{border-radius:16px;padding:14px;min-height:112px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.16)}\n.book b{font-size:13px;line-height:1.35}.book .sym{font-size:18px}\n.progress{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}.progress i{display:block;height:100%;background:#6C4CF1}\n.backbtn{border:0;background:#EEE9F7;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:inherit}\n</style></head><body class=\"\"><div class=\"phone\"><div class=\"topbar\"><button class=\"backbtn\" data-goto=\"back\">→</button><div class=\"topbar-title\"><h1>المال المتقدّم</h1><p>ميزانيات ومدخرات والتزامات وتقارير.</p></div></div><div class=\"body\"><div class=\"card\"><b style=\"font-size:14px\">الميزانية</b><p style=\"margin:6px 0 0;font-size:13px;color:#5E5A6E\">شريط الاستهلاك يتحول للأحمر عند تجاوز الحد.</p></div><p style=\"margin:0;font-size:13px;color:#5E5A6E\">ميزانيات ومدخرات والتزامات وتقارير.</p><div class=\"group\"><div class=\"row\"><span class=\"ic\">📊</span><div class=\"txt\"><b>الميزانيات</b><span>3 ميزانيات نشطة</span></div></div><div class=\"row\"><span class=\"ic\">🏦</span><div class=\"txt\"><b>المدخرات</b><span>هدف 500,000</span></div></div><div class=\"row\"><span class=\"ic\">📅</span><div class=\"txt\"><b>الالتزامات</b><span>قسطان مستحقان</span></div></div><div class=\"row\"><span class=\"ic\">🏷</span><div class=\"txt\"><b>الفئات</b><span>12 فئة</span></div></div></div><button class=\"btn block\" style=\"margin-top:10px\" data-goto=\"MoneyProScreen\">إضافة ميزانية</button></div><button class=\"fab\" data-goto=\"QuickAddSheet\" aria-label=\"إضافة\">+</button></div></body></html>",
-   "testGuide": [
-    "خطوات الوصول: MoneyProScreen ← MoneyScreen ← HomeScreen.",
-    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع في الشريط العلوي (popBackStack).؛ «MoneyProAddFab» (FloatingActionButton) — إضافة بند مالي متقدّم.؛ «QuickAddFab» (FloatingActionButton) — زر + العائم يفتح لوحة الإضافة السريعة.؛ «MoneyProBudgetsRow» (V3Row) — الميزانيات الحالية واستهلاكها..",
-    "اختبار الترابط: اضغط «MoneyProAddFab» يجب أن يفتح MoneyProScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «QuickAddFab» يجب أن يفتح QuickAddSheet ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
-    "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
-   ]
-  },
-  {
-   "id": "S022",
-   "n": 22,
+   "id": "S024",
+   "n": 24,
    "name": "WalletsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1957,8 +2029,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S023",
-   "n": 23,
+   "id": "S025",
+   "n": 25,
    "name": "DeviceUsageScreen",
    "kind": "screen",
    "device": "mobile",
@@ -1998,8 +2070,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S024",
-   "n": 24,
+   "id": "S026",
+   "n": 26,
    "name": "BlockerScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2039,8 +2111,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S025",
-   "n": 25,
+   "id": "S027",
+   "n": 27,
    "name": "FirewallScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2088,12 +2160,12 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S026",
-   "n": 26,
+   "id": "S028",
+   "n": 28,
    "name": "DeviceNotificationsScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "إشعارات الجهاز — ملخص الاستخدام وسجلّ الإشعارات.",
+   "role": "إشعارات الجهاز في تبويبين: «الإشعارات» (التقاط وتصنيف الإشعارات) و«السجل» (سجل الإشعارات الكامل بعد دمجه هنا — لم تعد شاشة مستقلة).",
    "elements": [
     {
      "name": "BackButton",
@@ -2137,8 +2209,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S027",
-   "n": 27,
+   "id": "S029",
+   "n": 29,
    "name": "ProfileScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2202,12 +2274,12 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S028",
-   "n": 28,
+   "id": "S030",
+   "n": 30,
    "name": "SkinScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "تخصيص المظهر: اختيار الأفاتار من شبكة، واختيار اللون الأساسي (سِكن) من أربعة ألوان (بنفسجي/ذهبي/أخضر مزرق/وردي)، مع وصف مختصر. التغيير يُطبَّق فوراً على السمة. — المظهر: أُصبح صفحة الثيمات في 0.25.8 — 15 ثيم (5 مجانية + 10 مميزة تُفعَّل بالترخيص) ببطاقات تدرّج + الرمز الشخصي.",
+   "role": "تخصيص المظهر: اختيار الأفاتار من شبكة، واختيار اللون الأساسي (سِكن) من أربعة ألوان (بنفسجي/ذهبي/أخضر مزرق/وردي)، مع وصف مختصر. التغيير يُطبَّق فوراً على السمة. — المظهر: صفحة الثيمات — 15 ثيم (5 مجانية + 10 مميزة تُفعَّل بالترخيص) ببطاقات تدرّج + الرمز الشخصي، وكل ثيم يغيّر زوايا وأشكال الواجهات (ThemeStyle → Shapes).",
    "elements": [
     {
      "name": "BackButton",
@@ -2250,8 +2322,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S029",
-   "n": 29,
+   "id": "S031",
+   "n": 31,
    "name": "AppLockSettingsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2291,12 +2363,12 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S030",
-   "n": 30,
+   "id": "S032",
+   "n": 32,
    "name": "JournalEditorScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "محرر المذكرة: عنوان ونص، اختيار المزاج من أربع حالات، اختيار الخلفية، وأزرار حفظ/إلغاء. الحفظ يعود إلى قائمة المذكرات ويُحدّث تحليل المزاج. — محرر المذكرات — أُعيد تصميمه في 0.25.8: شريط أدوات سفلي بأوراق منبثقة (تنسيق/رسم/صورة/تسجيل/ملصقات/خلفية/خطوط/ألوان) + خلفيات بيئات أنمي مولّدة (5 صور بشخصيات).",
+   "role": "محرر المذكرات بشريط أدوات سفلي ثابت (تنسيق/رسم/صورة/تسجيل/ملصقات/خلفية/خطوط/ألوان + حفظ) فوق سطح مرفوع، ووضع القراءة (مسافات أسطر أوسع وخط أكبر) يُطبَّق فوراً على المحرر، مع خلفيات أنمي مولّدة (مكتب الغروب/سطح النجوم). — محرر المذكرات — شريط أدوات سفلي ثابت (تنسيق/رسم/صورة/تسجيل/ملصقات/خلفية/خطوط/ألوان + حفظ) فوق سطح مرفوع، وضع القراءة (مسافات أوسع وخط أكبر)، وخلفيات بيئات أنمي مولّدة (مكتب الغروب/سطح النجوم).",
    "elements": [
     {
      "name": "BackButton",
@@ -2356,8 +2428,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S031",
-   "n": 31,
+   "id": "S033",
+   "n": 33,
    "name": "GameScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2405,8 +2477,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S032",
-   "n": 32,
+   "id": "S034",
+   "n": 34,
    "name": "RewardsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2454,8 +2526,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S033",
-   "n": 33,
+   "id": "S035",
+   "n": 35,
    "name": "ShopScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2503,8 +2575,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S034",
-   "n": 34,
+   "id": "S036",
+   "n": 36,
    "name": "RaidsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2544,8 +2616,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S035",
-   "n": 35,
+   "id": "S037",
+   "n": 37,
    "name": "LearnScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2593,8 +2665,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S036",
-   "n": 36,
+   "id": "S038",
+   "n": 38,
    "name": "LibraryScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2642,8 +2714,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S037",
-   "n": 37,
+   "id": "S039",
+   "n": 39,
    "name": "AdhkarScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2683,8 +2755,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S038",
-   "n": 38,
+   "id": "S040",
+   "n": 40,
    "name": "AlarmScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2732,8 +2804,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S039",
-   "n": 39,
+   "id": "S041",
+   "n": 41,
    "name": "WatchScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2773,8 +2845,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S040",
-   "n": 40,
+   "id": "S042",
+   "n": 42,
    "name": "DeviceProScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2846,8 +2918,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S041",
-   "n": 41,
+   "id": "S043",
+   "n": 43,
    "name": "CleanerScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2895,8 +2967,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S042",
-   "n": 42,
+   "id": "S044",
+   "n": 44,
    "name": "ContactsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2936,8 +3008,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S043",
-   "n": 43,
+   "id": "S045",
+   "n": 45,
    "name": "AccountsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2985,8 +3057,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S044",
-   "n": 44,
+   "id": "S046",
+   "n": 46,
    "name": "DevicesScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3026,8 +3098,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S045",
-   "n": 45,
+   "id": "S047",
+   "n": 47,
    "name": "DiagnosticsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3075,8 +3147,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S046",
-   "n": 46,
+   "id": "S048",
+   "n": 48,
    "name": "TestsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3124,8 +3196,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S047",
-   "n": 47,
+   "id": "S049",
+   "n": 49,
    "name": "LicenseScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3173,8 +3245,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S048",
-   "n": 48,
+   "id": "S050",
+   "n": 50,
    "name": "RightsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3222,8 +3294,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S049",
-   "n": 49,
+   "id": "S051",
+   "n": 51,
    "name": "DevmodeScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3271,8 +3343,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S050",
-   "n": 50,
+   "id": "S052",
+   "n": 52,
    "name": "UpdaterScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3320,8 +3392,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S051",
-   "n": 51,
+   "id": "S053",
+   "n": 53,
    "name": "VisibilityScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3361,8 +3433,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S052",
-   "n": 52,
+   "id": "S054",
+   "n": 54,
    "name": "AppsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3402,8 +3474,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S053",
-   "n": 53,
+   "id": "S055",
+   "n": 55,
    "name": "MediaVaultScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3451,8 +3523,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S054",
-   "n": 54,
+   "id": "S056",
+   "n": 56,
    "name": "FileManagerScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3500,8 +3572,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S055",
-   "n": 55,
+   "id": "S057",
+   "n": 57,
    "name": "PdfReaderScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3540,8 +3612,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S056",
-   "n": 56,
+   "id": "S058",
+   "n": 58,
    "name": "ForumScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3589,8 +3661,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S057",
-   "n": 57,
+   "id": "S059",
+   "n": 59,
    "name": "SiblingAppsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3630,8 +3702,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S058",
-   "n": 58,
+   "id": "S060",
+   "n": 60,
    "name": "LifeScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3671,12 +3743,12 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S059",
-   "n": 59,
+   "id": "S061",
+   "n": 61,
    "name": "NotiflogScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "سجلّ الإشعارات — كل ما وصلك مصنّفاً. — سجل الإشعارات المصنّف — ملاحظة فحص: المسار Routes.NOTIFLOG مسجّل في NavGraph لكن لا يوجد أي navigate() يفتحه (شاشة ميتة فعلياً).",
+   "role": "ندمجت هذه الشاشة كتبويب «السجل» داخل DeviceNotificationsScreen — لم تعد شاشة مستقلة ميتة، والمسار أُزيل من NavGraph. — ندمجت في 0.26.0 كتبويب «السجل» داخل DeviceNotificationsScreen وأُزيل تسجيلها من NavGraph — لم تعد شاشة مستقلة ميتة.",
    "elements": [
     {
      "name": "BackButton",
@@ -3712,8 +3784,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S060",
-   "n": 60,
+   "id": "S062",
+   "n": 62,
    "name": "WorkoutExerciseScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3761,12 +3833,12 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S061",
-   "n": 61,
+   "id": "S063",
+   "n": 63,
    "name": "GitBookScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "الصفحة الرئيسية لكتاب Git المستقل (14 صفحة): بطاقة رأس برتقالية، بطاقة المستودع المحدد (الاسم، الفرع، آخر Commit، حالة المزامنة، عدد التغييرات)، ومجموعات صفوف: المستودعات (محلية/GitHub)، سير العمل (التغييرات، الالتزامات، الفروع، التاريخ، المزامنة)، البيانات والأدوات (النسخ، النقل، الجودة، الوسوم، الإعدادات)، وملاحظة صريحة أن محرّك Git المحلي غير مضمّن. — مركز كتاب Git المستقل (13 صفحة) مع حالة مشتركة GitBookState ودعم .rmpatch وحسابات GitHub متعددة. الكود: feature/gitbook/.",
+   "role": "الصفحة الرئيسية لكتاب Git المستقل (14 صفحة): بطاقة رأس برتقالية، بطاقة المستودع المحدد (الاسم، الفرع، آخر Commit، حالة المزامنة، عدد التغييرات)، ومجموعات صفوف: المستودعات (محلية/GitHub)، سير العمل (التغييرات، الالتزامات، الفروع، التاريخ، المزامنة)، البيانات والأدوات (النسخ، النقل، الجودة، الوسوم، الإعدادات)، وملاحظة صريحة أن محرّك Git المحلي غير مضمّن. — مركز كتاب Git المستقل (13 صفحة) مع حالة مشتركة GitBookState ودعم .rmpatch وحسابات GitHub متعددة — محجوب في وضع المبتدئ. الكود: feature/gitbook/.",
    "elements": [
     {
      "name": "BackButton",
@@ -3898,8 +3970,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S062",
-   "n": 62,
+   "id": "S064",
+   "n": 64,
    "name": "GitLocalReposScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3970,8 +4042,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S063",
-   "n": 63,
+   "id": "S065",
+   "n": 65,
    "name": "GitGitHubScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4026,8 +4098,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S064",
-   "n": 64,
+   "id": "S066",
+   "n": 66,
    "name": "GitChangesScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4090,8 +4162,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S065",
-   "n": 65,
+   "id": "S067",
+   "n": 67,
    "name": "GitCommitsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4146,8 +4218,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S066",
-   "n": 66,
+   "id": "S068",
+   "n": 68,
    "name": "GitBranchesScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4202,8 +4274,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S067",
-   "n": 67,
+   "id": "S069",
+   "n": 69,
    "name": "GitHistoryScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4266,8 +4338,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S068",
-   "n": 68,
+   "id": "S070",
+   "n": 70,
    "name": "GitSyncScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4346,8 +4418,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S069",
-   "n": 69,
+   "id": "S071",
+   "n": 71,
    "name": "GitBackupsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4402,8 +4474,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S070",
-   "n": 70,
+   "id": "S072",
+   "n": 72,
    "name": "GitMigrationScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4466,8 +4538,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S071",
-   "n": 71,
+   "id": "S073",
+   "n": 73,
    "name": "GitQualityScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4514,8 +4586,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S072",
-   "n": 72,
+   "id": "S074",
+   "n": 74,
    "name": "GitTagsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4594,8 +4666,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S073",
-   "n": 73,
+   "id": "S075",
+   "n": 75,
    "name": "GitSettingsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4650,8 +4722,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S074",
-   "n": 74,
+   "id": "S076",
+   "n": 76,
    "name": "GitRepoDetailScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4698,8 +4770,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S075",
-   "n": 75,
+   "id": "S077",
+   "n": 77,
    "name": "PanelHomePage",
    "kind": "panel",
    "device": "desktop",
@@ -4900,8 +4972,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S076",
-   "n": 76,
+   "id": "S078",
+   "n": 78,
    "name": "PanelAppsPage",
    "kind": "panel",
    "device": "desktop",
@@ -5102,8 +5174,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S077",
-   "n": 77,
+   "id": "S079",
+   "n": 79,
    "name": "PanelUsersPage",
    "kind": "panel",
    "device": "desktop",
@@ -5296,8 +5368,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S078",
-   "n": 78,
+   "id": "S080",
+   "n": 80,
    "name": "PanelReleasesPage",
    "kind": "panel",
    "device": "desktop",
@@ -5498,8 +5570,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S079",
-   "n": 79,
+   "id": "S081",
+   "n": 81,
    "name": "PanelDevicesPage",
    "kind": "panel",
    "device": "desktop",
@@ -5692,8 +5764,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S080",
-   "n": 80,
+   "id": "S082",
+   "n": 82,
    "name": "PanelLicensesPage",
    "kind": "panel",
    "device": "desktop",
@@ -5878,8 +5950,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S081",
-   "n": 81,
+   "id": "S083",
+   "n": 83,
    "name": "PanelApiPage",
    "kind": "panel",
    "device": "desktop",
@@ -6056,8 +6128,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S082",
-   "n": 82,
+   "id": "S084",
+   "n": 84,
    "name": "PanelFieldsPage",
    "kind": "panel",
    "device": "desktop",
@@ -6234,8 +6306,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S083",
-   "n": 83,
+   "id": "S085",
+   "n": 85,
    "name": "PanelCommandsPage",
    "kind": "panel",
    "device": "desktop",
@@ -6428,8 +6500,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S084",
-   "n": 84,
+   "id": "S086",
+   "n": 86,
    "name": "PanelRequirementsPage",
    "kind": "panel",
    "device": "desktop",
@@ -6606,8 +6678,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S085",
-   "n": 85,
+   "id": "S087",
+   "n": 87,
    "name": "PanelContentPage",
    "kind": "panel",
    "device": "desktop",
@@ -6784,8 +6856,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S086",
-   "n": 86,
+   "id": "S088",
+   "n": 88,
    "name": "PanelOpinionsPage",
    "kind": "panel",
    "device": "desktop",
@@ -6970,8 +7042,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S087",
-   "n": 87,
+   "id": "S089",
+   "n": 89,
    "name": "PanelLearningPage",
    "kind": "panel",
    "device": "desktop",
@@ -7172,8 +7244,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S088",
-   "n": 88,
+   "id": "S090",
+   "n": 90,
    "name": "PanelDevtestsPage",
    "kind": "panel",
    "device": "desktop",
@@ -7358,8 +7430,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S089",
-   "n": 89,
+   "id": "S091",
+   "n": 91,
    "name": "PanelDevelopersPage",
    "kind": "panel",
    "device": "desktop",
@@ -7544,8 +7616,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S090",
-   "n": 90,
+   "id": "S092",
+   "n": 92,
    "name": "PanelBooksPage",
    "kind": "panel",
    "device": "desktop",
@@ -7730,8 +7802,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S091",
-   "n": 91,
+   "id": "S093",
+   "n": 93,
    "name": "PanelToolsPage",
    "kind": "panel",
    "device": "desktop",
@@ -7916,8 +7988,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S092",
-   "n": 92,
+   "id": "S094",
+   "n": 94,
    "name": "PanelDiagnosticsPage",
    "kind": "panel",
    "device": "desktop",
@@ -8403,6 +8475,7 @@ window.YD_DATA = {
    "id": "R01",
    "cat": "التوقيع والإصدار",
    "title": "إنشاء أسرار GitHub Secrets للتوقيع الإنتاجي (4 أسرار)",
+   "done": true,
    "why": "بدونها يُوقَّع APK بمفتاح الاختبار المضمّن ci/test-signing.p12 (عام وليس سرياً) — لا يصلح لتوزيع إنتاجي.",
    "steps": [
     {
@@ -8520,12 +8593,12 @@ window.YD_DATA = {
   {
    "id": "R08",
    "cat": "الإصدار",
-   "title": "إطلاق v0.25.7 من التزام أخضر",
-   "why": "v0.25.5 فشل ومُوسوم على التزام مكسور؛ v0.25.6 أصلح البيانات لكنه قبل إصلاح انحراف ZIP.",
+   "title": "إطلاق v0.25.7 من التزام أخضر (والمتابعة v0.25.8/v0.26.0)",
+   "done": true,
+   "why": "✅ نُفِّذ: v0.25.7 ثم v0.25.8 نشرا من التزامات خضراء بنظام الترقية التلقائية (build-config + التاغ).",
    "steps": [
     {
-     "text": "تأكد من خضري CI (Android + Server) على التزام الإصدار.",
-     "code": "git tag v0.25.7 && git push origin v0.25.7"
+     "text": "✅ v0.25.7 نُشر من التزام أخضر، ثم v0.25.8 (versionCode 34) بنظام الإصدار التلقائي."
     },
     {
      "text": "تحقق من الأصول: APK موقّع + y-dimensions-mother-panel.zip مرفق تلقائياً."
@@ -8689,11 +8762,15 @@ window.YD_DATA = {
    "id": "R21",
    "cat": "الأداء",
    "title": "قياس حجم APK وضبط minify/R8",
-   "why": "isMinifyEnabled=false حالياً — APK أكبر وأبطأ وأسهل للهندسة العكسية.",
+   "done": true,
+   "why": "✅ فُعِّل في 0.26.0: isMinifyEnabled + isShrinkResources مع proguard-rules.pro (حماية JavascriptInterface + أسماء ملفات الأعطال). المتبقي: قياس APK Analyzer قبل كل إصدار.",
    "steps": [
     {
-     "text": "فعّل R8 تدريجياً مع قواعد ProGuard للمكتبات الانعكاسية (Keystore/JSON).",
+     "text": "✅ فُعِّل R8 مع proguard-android-optimize.txt و proguard-rules.pro.",
      "code": "./gradlew assembleRelease && ls -lh app/build/outputs/apk/release/"
+    },
+    {
+     "text": "المتبقي: قِس الحجم قبل/بعد عبر APK Analyzer وسجّله في CHANGELOG."
     }
    ]
   },
@@ -8808,22 +8885,139 @@ window.YD_DATA = {
    "id": "R28",
    "cat": "الواجهات",
    "title": "توحيد واجهات التطبيق مع معاينات الخطة (نظام V3)",
-   "why": "اكتشافك: معاينات موقع الخطة أجمل بكثير من واجهات التطبيق الحقيقية. نظام V3 (core/design/V3.kt) مبني على نفس لغة المعاينات (V3Hero/V3Row/V3HabitTile/V3Group…) — المطلوب ترحيل بقية الشاشات إليه شاشة بشاشة.",
+   "why": "اكتشافك: معاينات موقع الخطة أجمل بكثير من واجهات التطبيق الحقيقية. نظام V3 (core/design/V3.kt) مبني على نفس لغة المعاينات (V3Hero/V3Row/V3HabitTile/V3Group…) — المطلوب ترحيل بقية الشاشات إليه شاشة بشاشة. أُضيف في 0.26.0: كل ثيم يغيّر زوايا وأشكال الواجهات (ThemeStyle → Shapes) ليصبح كل ثيم تجربة مختلفة.",
    "steps": [
     {
      "text": "✅ هذه الجولة: أُعيد بناء الأذكار بالكامل بأسلوب المعاينة + بطاقة الأذكار في الرئيسية (صباح/مساء)."
     },
     {
-     "text": "✅ متابعة: شاشة الماء بأسلوب V3 (بطل مائي متدرج + حلقة عدّاد + أعمدة الأسبوع) + تحسينات مظهر الموقع (بطاقات متحركة، ظلال، أزرار متدرجة)."
+     "text": "✅ متابعة: شاشة الماء بأسلوب V3 + شاشة اليوم (قائمة مركّزة + أشكال الثيم) + الإعدادات + المال + شاشتا الإنجازات وسجل النشاط بالأسلوب V3 مباشرة."
     },
     {
-     "text": "المتبقي حسب الأولوية: شاشات المال (MoneyScreen/WalletsScreen)، المهام (TasksScreen)، النوم، الإحصائيات، الإعدادات، ثم شاشات الأدوات الثانوية."
+     "text": "المتبقي حسب الأولوية: TasksScreen، WalletsScreen، النوم، ثم شاشات الأدوات الثانوية."
     },
     {
      "text": "القاعدة: كل شاشة مرحّلة تستبدل Card/Row الخام بمكوّنات V3 (V3Group/V3Row/V3SectionHeader) بنفس ألوان المعاينة (#6C4CF1 أساسي، خلفية فاتحة، بطاقات مستديرة 16-18dp)."
     },
     {
      "text": "التحقق من كل شاشة: مقارنة معاينتها في هذا الموقع مع لقطة من التطبيق — الفارق البصري يجب أن يختفي."
+    }
+   ]
+  },
+  {
+   "id": "R30",
+   "cat": "البنية",
+   "title": "تفكيك state.json إلى نطاقات + تشفير كامل (VaultCrypto لكل البيانات)",
+   "why": "طلبك: نسخة احتياطية كاملة مشفّرة بامتداد خاص بالتطبيق + تفكيك ملف الحالة (المال وحده قد يتجاوز مئات KB) + تشفير state.json كامل. البنية: ملف استخراج بصيغة خاصة (ydbackup) مشفّر AES-GCM مع استعادة كاملة.",
+   "steps": [
+    {
+     "text": "افصل state.json إلى state.money.json / state.tasks.json / state.journal.json مع تحميل جزئي لكل نطاق."
+    },
+    {
+     "text": "وسّع نمط VaultCrypto ليغطي كل ملفات الحالة (لا الخزنة فقط)."
+    },
+    {
+     "text": "صيغة النسخ الاحتياطي: ملف .ydbackup مشفّر بكلمة مرور (PBKDF2 + AES-GCM) + توقيع داخلي لكشف العبث."
+    }
+   ]
+  },
+  {
+   "id": "R31",
+   "cat": "المزامنة",
+   "title": "Offline-first حقيقي: طابور outbox + حل تعارضات ظاهر + شريط حالة اتصال",
+   "why": "sync.php ينتظر طابور عمليات مع إعادة محاولة عند العودة؛ التعارضات اليوم last-write-wins مخفية؛ ولا يوجد شريط حالة اتصال (متصل/آخر مزامنة/فشل).",
+   "steps": [
+    {
+     "text": "طابور outbox على الجهاز: كل تعديل يُسجَّل ويُرسل عند توفّر الشبكة مع إعادة محاولة."
+    },
+    {
+     "text": "اعرض التعارض للمستخدم بدل الحذف الصامت (Diff + اختيار النسخة)."
+    },
+    {
+     "text": "شريط حالة اتصال دائم في شاشة الحساب + ضغط gzip للمزامنة."
+    }
+   ]
+  },
+  {
+   "id": "R32",
+   "cat": "الأتمتة",
+   "title": "الإشعارات الذكية: ملخص صباحي + تذكير الماء + قواعد if-then للإشعارات",
+   "why": "طلبك: إشعار صباحي واحد (المهام المتبقية + الماء + أولوية اليوم) بدل الإشعارات المنفصلة، وتذكير ماء عند الانقطاع الطويل، وقواعد «إذا وصل إشعار بنك X فسجّل مصروفاً» (matchingNotificationRule موجود جزئياً).",
+   "steps": [
+    {
+     "text": "ملخص صباحي مجدول بـWorkManager في وقت نشاطك (بعد الفجر/الصباح)."
+    },
+    {
+     "text": "تذكير ماء تلقائي عند انقطاع العدّاد (ساعتان مثلاً)."
+    },
+    {
+     "text": "محرك قواعد if-then كامل فوق NotificationCollectorService + WalletTxParser."
+    }
+   ]
+  },
+  {
+   "id": "R33",
+   "cat": "المال",
+   "title": "ميزانيات بالظرف + تقارير PDF شهرية + دفتر وصفات مرتبط بالمال",
+   "why": "طلبك من قسم المال الأولوية القصوى: ميزانيات الظرف داخل MoneyPro، تقارير PDF شهرية للعادات والمال قابلة للمشاركة، ودفتر وصفات/وجبات مرتبط بسجل المال والسعرات.",
+   "steps": [
+    {
+     "text": "ميزانيات الظرف (envelope): ظرف لكل فئة بمبلغ ينتقل منه، وتنبيه عند الاقتراب."
+    },
+    {
+     "text": "تقرير PDF شهري (المال + العادات + النوم) قابل للمشاركة عبر SAF."
+    },
+    {
+     "text": "دفتر وصفات: وجبة بسعرات ومكوّنات تُسجَّل كمصروف اختيارياً."
+    }
+   ]
+  },
+  {
+   "id": "R34",
+   "cat": "الخصوصية",
+   "title": "Auto-lock مؤقّت + قفل بيومتري للنسخ + إشعار جهاز جديد + وضع ضيف",
+   "why": "طلبك أمان: AppLockGate موجود لكن بلا مؤقّت خلفية، والنسخ الاحتياطي غير محمي بيومترياً، ولا إشعار بجهاز جديد (بيانات DevicesScreen كافية).",
+   "steps": [
+    {
+     "text": "مؤقّت Auto-lock قابل للضبط (1/5/15 دقيقة خلفية)."
+    },
+    {
+     "text": "قفل بيومتري قبل تفعيل النسخ الاحتياطي + إعادة تشفير عند تغيير الرمز."
+    },
+    {
+     "text": "إشعار عند تسجيل دخول من جهاز جديد + وضع ضيف يخفي البيانات الحساسة."
+    }
+   ]
+  },
+  {
+   "id": "R35",
+   "cat": "البيانات",
+   "title": "تصدير المذكرات EPUB/Markdown/نص + تقارير تشخيصية شاملة",
+   "why": "طلبك: تصدير المذكرات بصيغ منظمة (EPUB/Markdown/نص)، والتقارير التشخيصية الكاملة (نفسية/دينية/مالية) بنسبة وصول للنجاح — بناء على بيانات المزاج والصلاة والمال.",
+   "steps": [
+    {
+     "text": "مصدّر EPUB/Markdown/نصي للمذكرات مع الصور والخلفيات."
+    },
+    {
+     "text": "تقرير تشخيصي شامل أسبوعي/شهري بنسبة موحّدة للنجاح."
+    },
+    {
+     "text": "بطاقات مشاركة (Share cards) للإنجازات بتصميم يحمل شعار التطبيق."
+    }
+   ]
+  },
+  {
+   "id": "R36",
+   "cat": "الاختبار",
+   "title": "اختبارات MoneyMath/Store + Baseline Profiles + قياس أول إطار",
+   "why": "خط النار المالي (MoneyMath) وStore بلا تغطية كافية، والشاشات الثقيلة (Home/Money/Git book) بلا Baseline Profiles.",
+   "steps": [
+    {
+     "text": "اختبارات MoneyMath (تحويلات العملات/الأرصدة) و Store (toggle/archive/audit).",
+     "code": "./gradlew testDebugUnitTest"
+    },
+    {
+     "text": "Baseline Profile module للشاشات الثقيلة + قياس أول إطار <500ms."
     }
    ]
   },
@@ -8998,6 +9192,92 @@ window.YD_DATA = {
    "group": "تفاصيل تخصّني",
    "text": "ما الشيء الذي يدفعك للتخلي عن تطبيق نهائياً؟ (إعلانات، بطء، تعقيد، خصوصية...)",
    "hint": ""
+  },
+  {
+   "id": "Q25",
+   "group": "التخيّل المستقبلي",
+   "text": "في التقرير التشخيصي الشامل (نسبة وصول الشخص للنجاح): ما الأوزان التي تراها عادلة بين المال والإيمان والصحة والتنظيم؟ وهل تريد شرحاً لكل نسبة تفصيلاً؟",
+   "hint": "بنيتُ هذا السؤال على إجابتك عن التقارير التشخيصية الكاملة."
+  },
+  {
+   "id": "Q26",
+   "group": "التخيّل المستقبلي",
+   "text": "مسار الحياة الواقعي: ما أول مجال تريد أن يرسم لك التطبيق فيه مساراً واقعياً قابلاً للانتكاس والعودة؟ (تنظيم/مال/صحة/دين/تطوير)",
+   "hint": "طلبك: مسار غير مثالي كاذب — حدد المجال الأول."
+  },
+  {
+   "id": "Q27",
+   "group": "أدواتي وروتيني",
+   "text": "بما أن ذروتك من 10 مساءً حتى الفجر: متى تريد ملخص اليوم — قبل النوم مباشرةً، أم بعد الاستيقاظ؟ ومتى تريد تذكير الماء والأذكار؟",
+   "hint": "سنضبط الإشعارات الذكية على إيقاعك أنت لا على الصباح التقليدي."
+  },
+  {
+   "id": "Q28",
+   "group": "أدواتي وروتيني",
+   "text": "كم ساعة تقريباً تبرمج داخل التطبيق نفسه (وضع المطور/Git)؟ وهل تريد ميزة تتبع وقت البرمجة ضمن الإنتاجية؟",
+   "hint": ""
+  },
+  {
+   "id": "Q29",
+   "group": "تحدياتي اليومية",
+   "text": "الفوضى الرقمية (15+ بريد وكلمات مرور): هل تريد إدارة كلمات مرور داخل التطبيق (خزنة كلمات مرور مشفّرة) أم تكفي الخزنة الحالية للملاحظات؟",
+   "hint": "الخزنة الحالية AES-GCM — توسعتها لكلمات المرور سهلة."
+  },
+  {
+   "id": "Q30",
+   "group": "تفاصيل تخصّني",
+   "text": "طرق الدفع (جيب/كريمي): هل تفضل روابط تبرع مباشرة داخل التطبيق، أم أكواد نقاط تُشحن يدوياً عبر الدعم، أم مشاهدة إعلانات اختيارية لنقاط؟",
+   "hint": "بناءً على إجابتك عن نموذج الدعم دون إعلانات مزعجة."
+  }
+ ],
+ "answerInsights": [
+  {
+   "id": "AI01",
+   "from": "Q04 + Q13",
+   "title": "مسار واقعي بمساحة للانتكاس",
+   "text": "طلبك مسار «غير مثالي كاذب» قابل للتوقف والعودة. التنفيذ المقترح: خطة أسبوعية بأهداف دنيا (30% من المستحيل) مع آليات «العودة» — مهمة فائتة لا تُصفّر السلسلة بل تُخفّضها، وبطاقة «عدنا» تظهر بعد أي يوم مفقود بدل شاشة إدانة."
+  },
+  {
+   "id": "AI02",
+   "from": "Q01",
+   "title": "التقرير التشخيصي الشامل بنسبة نجاح واحدة",
+   "text": "رؤيتك: تقرير يجمع النفسية (المزاج) والدينية (الصلاة/الأذكار) والمالية (الالتزام بالميزانية) والصحة (ماء/نوم/رياضة) في نسبة وصول واحدة للنجاح — مع شرح تفصيلي لكل مكوّن. الميزات المساعدة جاهزة (faithFullDays، سجل المزاج، money) ويحتاج دمجها في محرك تقرير واحد (R35)."
+  },
+  {
+   "id": "AI03",
+   "from": "Q09",
+   "title": "قائمة المشتريات المرتقبة (Wish List)",
+   "text": "أكثر ما يزعجك في تطبيق المال الحالي: لا تستطيع تسجيل الأشياء التي تخطط لشرائها «لما تجي فلوس». مقترح: قائمة مشتريات مرتقبة (اسم/سعر تقريبي/أولوية/محفظة الهدف) مرتبطة بمحفظة الادخار، وعند وصول دخل جديد يقترح التطبيق تمويل أقرب عنصر."
+  },
+  {
+   "id": "AI04",
+   "from": "Q19 + Q08",
+   "title": "إيقاع ليلي للتنبيهات",
+   "text": "ذروتك من 10 مساءً حتى الفجر. الإشعارات الذكية يجب أن تتجنب الصباح التقليدي: ملخص «ماذا اليوم؟» قبل بداية نشاطك مباشرةً، وتذكيرات الأذكار في فترات الراحة بين 10 مساءً والفاتح، والنوم يُذكَّر قبل الفجر لا عند منتصف الليل."
+  },
+  {
+   "id": "AI05",
+   "from": "Q23 + ملاحظاتك",
+   "title": "دعم بلا اشتراكات مزعجة",
+   "text": "فلسفتك: الميزات المدفوعة لدعم المشروع لا للطمع. المقترح المبني على إجاباتك: روابط تبرع مباشرة (جيب 784609423 / كريمي يمني 3121735503 / دولار 3121731133 / سعودي 3121800348) + طلب ترخيص مجاني عبر التواصل مع المطور لمن لا يستطيع الدفع + نقاط اختيارية من إعلانات مطوّلة بإرادة المستخدم فقط."
+  },
+  {
+   "id": "AI06",
+   "from": "Q21",
+   "title": "إنجليزي أثناء الاستخدام",
+   "text": "تستخدم العربية وتريد تعلم الإنجليزية: خيار «لغة الواجهة» عربي/إنجليزي مع بقاء قواميس المصطلحات ثنائية اللغة في التقارير — تدقيق R15 (استكمال values-en) هو الخطوة الأولى."
+  },
+  {
+   "id": "AI07",
+   "from": "Q02 + Q06",
+   "title": "جوهر المنتج: الإحصاءات والمال",
+   "text": "قلت إن الإحصاءات وصفحة الاستخدام أجمل ما لديك، وأهم ميزة إدارة المال والمحافظ. الأولوية القادمة: عمّق الإحصاءات المالية (اتجاهات، تصنيفات، مقارنة أشهر) واجعلها قلب التقرير الشهري."
+  },
+  {
+   "id": "AI08",
+   "from": "Q13",
+   "text": "المهام المؤجلة لديك سببها الكسل والهاتف والبرد. مقترح: مهمة مؤجلة مرتين تتحول تلقائياً إلى «مهمة صغيرة» (نسخة مصغّرة من المهمة الأصلية: 5 دقائق) مع اقتراح وقتها من نشاطك الفعلي — بدل التذكير الروتيني الممل.",
+   "title": "محرك التأجيل اللطيف"
   }
  ],
  "ideas": [

@@ -81,10 +81,14 @@ fun HomeScreen(
     var adding by remember { mutableStateOf(false) }
     var toolsQuery by remember { mutableStateOf("") }
     var toolsRequest by remember { mutableStateOf(0L) }
+    val tabOrder = (store.mainTabOrder.filter { it in data.local.MAIN_TAB_KEYS } + data.local.MAIN_TAB_KEYS.filter { it !in store.mainTabOrder }).distinct()
     val homeRequest = WidgetRouter.homeRequest.value
     LaunchedEffect(homeRequest?.id) {
         val req = homeRequest ?: return@LaunchedEffect
-        if (req.tab >= 0) tab = req.tab.coerceIn(0, 3)
+        if (req.tab >= 0) {
+            val key = data.local.MAIN_TAB_KEYS.getOrNull(req.tab.coerceIn(0, 3)) ?: "today"
+            tab = tabOrder.indexOf(key).coerceAtLeast(0)
+        }
         toolsQuery = req.toolsQuery
         toolsRequest = req.id
         if (req.quickAdd) adding = true
@@ -92,17 +96,19 @@ fun HomeScreen(
     }
     val motionMs = LocalMotionLevel.current.ms(220)
     BackHandler(enabled = tab != 0 && !adding) { tab = 0 }
-    val tabs = listOf(
-        Tab(R.string.tab_today, Icons.Filled.Home, Icons.Outlined.Home),
-        Tab(R.string.tab_tasks, Icons.Filled.CheckCircle, Icons.Outlined.CheckCircle),
-        Tab(R.string.tab_money, Icons.Filled.ShoppingCart, Icons.Outlined.ShoppingCart),
-        Tab(R.string.tab_tools, Icons.Filled.List, Icons.Outlined.List)
-    )
-    val title = when (tab) {
-        0 -> R.string.tab_today
-        1 -> R.string.tab_tasks
-        2 -> R.string.tab_money
-        else -> R.string.tab_tools
+    val tabs = tabOrder.map { key ->
+        when (key) {
+            "tasks" -> Tab(R.string.tab_tasks, Icons.Filled.CheckCircle, Icons.Outlined.CheckCircle)
+            "money" -> Tab(R.string.tab_money, Icons.Filled.ShoppingCart, Icons.Outlined.ShoppingCart)
+            "tools" -> Tab(R.string.tab_tools, Icons.Filled.List, Icons.Outlined.List)
+            else -> Tab(R.string.tab_today, Icons.Filled.Home, Icons.Outlined.Home)
+        }
+    }
+    val title = when (tabOrder.getOrNull(tab)) {
+        "tasks" -> R.string.tab_tasks
+        "money" -> R.string.tab_money
+        "tools" -> R.string.tab_tools
+        else -> R.string.tab_today
     }
 
     val homeSnack = remember { SnackbarHostState() }
@@ -169,7 +175,7 @@ fun HomeScreen(
                 }
             },
             floatingActionButton = {
-                if (tab != 3) {
+                if (tabOrder.getOrNull(tab) != "tools") {
                     FloatingActionButton(onClick = { adding = true }) {
                         Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.quick_add))
                     }
@@ -185,10 +191,22 @@ fun HomeScreen(
                     },
                     label = "home-tabs"
                 ) { current ->
-                when (current) {
-                    0 -> TodayTab(
+                when (tabOrder.getOrNull(current)) {
+                    "tasks" -> TasksScreen(
+                        embedded = true,
+                        onMore = { onFeature(Routes.TASKSPRO) }
+                    )
+                    "money" -> MoneyScreen(
+                        embedded = true,
+                        onWallets = { onFeature(Routes.WALLETS) },
+                        onMore = { onFeature(Routes.MONEYPRO) }
+                    )
+                    "tools" -> key(toolsRequest) {
+                        ToolsTab(onFeature, Modifier.fillMaxSize(), initialQuery = toolsQuery)
+                    }
+                    else -> TodayTab(
                         store = store,
-                        onTasks = { tab = 1 },
+                        onTasks = { tab = tabOrder.indexOf("tasks").coerceAtLeast(0) },
                         onRank = { onFeature(Routes.PATH) },
                         onStats = { onFeature(Routes.STATS) },
                         onWater = { onFeature(Routes.WATER) },
@@ -198,20 +216,17 @@ fun HomeScreen(
                             feature.adhkar.AdhkarLaunch.pendingFocus = focus
                             onFeature(Routes.ADHKAR)
                         },
+                        onAchievements = { onFeature(Routes.ACHIEVEMENTS) },
+                        onSetup = { key ->
+                            when (key) {
+                                "permissions" -> onFeature(Routes.SETTINGS)
+                                "goal" -> onFeature(Routes.PROFILE)
+                                "task" -> tab = tabOrder.indexOf("tasks").coerceAtLeast(0)
+                                "wallet" -> onFeature(Routes.WALLETS)
+                            }
+                        },
                         modifier = Modifier.fillMaxSize()
                     )
-                    1 -> TasksScreen(
-                        embedded = true,
-                        onMore = { onFeature(Routes.TASKSPRO) }
-                    )
-                    2 -> MoneyScreen(
-                        embedded = true,
-                        onWallets = { onFeature(Routes.WALLETS) },
-                        onMore = { onFeature(Routes.MONEYPRO) }
-                    )
-                    else -> key(toolsRequest) {
-                        ToolsTab(onFeature, Modifier.fillMaxSize(), initialQuery = toolsQuery)
-                    }
                 }
                 }
             }

@@ -14,6 +14,8 @@ object JournalAssets {
         JournalBackground("rooftop", 0xFFFFF0D9L, 35, R.drawable.journal_bg_rooftop),
         JournalBackground("room", 0xFFFFF7E6L, 45, R.drawable.journal_bg_room),
         JournalBackground("ocean_shore", 0xFFE5F6FFL, 50, R.drawable.journal_bg_ocean),
+        JournalBackground("anime_study", 0xFFFFF7E6L, 55, R.drawable.journal_bg_anime_study),
+        JournalBackground("anime_night_rooftop", 0xFF24243AL, 55, R.drawable.journal_bg_anime_night_rooftop),
         JournalBackground("cream", 0xFFFFF7E6L, 0),
         JournalBackground("sky", 0xFFE9F4FFL, 0),
         JournalBackground("rose", 0xFFFFECF1L, 35),

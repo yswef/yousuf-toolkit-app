@@ -14,6 +14,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 enum class UiMode {
@@ -106,13 +107,56 @@ private fun darkSchemeFor(a: Accent): ColorScheme = darkColorScheme(
     surfaceContainerHighest = lerp(a.dark, Color.Black, 0.62f)
 )
 
-private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
-    extraLarge = RoundedCornerShape(28.dp)
-)
+val LocalAppStyle = compositionLocalOf { ThemeStyle.GLOW }
+
+/**
+ * أشكال هندسية مختلفة لكل أسلوب ثيم — كل ثيم يغيّر زوايا وكل حجم سطح في التطبيق
+ * كاملاً، ليصبح كل ثيم تجربة مختلفة فعلاً لا مجرد تغيير لون.
+ */
+private fun shapesFor(style: ThemeStyle): Shapes {
+    val (xs, sm, md, lg, xl) = when (style) {
+        ThemeStyle.GLOW -> listOf(8.dp, 12.dp, 16.dp, 22.dp, 28.dp)
+        ThemeStyle.EMBER -> listOf(6.dp, 10.dp, 14.dp, 20.dp, 26.dp)
+        ThemeStyle.OCEAN -> listOf(12.dp, 16.dp, 20.dp, 28.dp, 36.dp)
+        ThemeStyle.SAKURA -> listOf(14.dp, 18.dp, 22.dp, 30.dp, 38.dp)
+        ThemeStyle.COSMIC -> listOf(6.dp, 10.dp, 14.dp, 20.dp, 26.dp)
+        ThemeStyle.STEEL -> listOf(2.dp, 4.dp, 6.dp, 10.dp, 14.dp)
+        ThemeStyle.FLAME -> listOf(10.dp, 14.dp, 18.dp, 24.dp, 32.dp)
+        ThemeStyle.FOREST -> listOf(9.dp, 13.dp, 17.dp, 23.dp, 29.dp)
+        ThemeStyle.NEON -> listOf(12.dp, 15.dp, 19.dp, 25.dp, 31.dp)
+    }
+    return Shapes(
+        extraSmall = RoundedCornerShape(xs),
+        small = RoundedCornerShape(sm),
+        medium = RoundedCornerShape(md),
+        large = RoundedCornerShape(lg),
+        extraLarge = RoundedCornerShape(xl)
+    )
+}
+
+fun ThemeStyle.heroCorner(): Dp = when (this) {
+    ThemeStyle.GLOW -> 28.dp
+    ThemeStyle.EMBER -> 22.dp
+    ThemeStyle.OCEAN -> 34.dp
+    ThemeStyle.SAKURA -> 38.dp
+    ThemeStyle.COSMIC -> 22.dp
+    ThemeStyle.STEEL -> 10.dp
+    ThemeStyle.FLAME -> 26.dp
+    ThemeStyle.FOREST -> 24.dp
+    ThemeStyle.NEON -> 30.dp
+}
+
+fun ThemeStyle.groupCorner(): Dp = when (this) {
+    ThemeStyle.GLOW -> 24.dp
+    ThemeStyle.EMBER -> 18.dp
+    ThemeStyle.OCEAN -> 28.dp
+    ThemeStyle.SAKURA -> 32.dp
+    ThemeStyle.COSMIC -> 18.dp
+    ThemeStyle.STEEL -> 8.dp
+    ThemeStyle.FLAME -> 22.dp
+    ThemeStyle.FOREST -> 20.dp
+    ThemeStyle.NEON -> 25.dp
+}
 
 @Composable
 fun AppTheme(
@@ -124,12 +168,17 @@ fun AppTheme(
     content: @Composable () -> Unit
 ) {
     val accentSpec = accentOf(accent)
+    val style = ThemeCatalog.of(accentSpec.key).style
     val base = if (dark) darkSchemeFor(accentSpec) else lightSchemeFor(accentSpec)
     val type = if (mode == UiMode.SIMPLE) simpleType() else professionalType()
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * fontScale.coerceIn(1f, 1.3f))
-    CompositionLocalProvider(LocalDensity provides scaled, LocalMotionLevel provides motion) {
-        MaterialTheme(colorScheme = base, typography = type, shapes = AppShapes, content = content)
+    CompositionLocalProvider(
+        LocalDensity provides scaled,
+        LocalMotionLevel provides motion,
+        LocalAppStyle provides style
+    ) {
+        MaterialTheme(colorScheme = base, typography = type, shapes = shapesFor(style), content = content)
     }
 }
 // Developer signature: Yousuf Alhamzi — Y- Dimensions — yswefalhmzy@gmail.com

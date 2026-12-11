@@ -358,5 +358,85 @@
     <string name="gitbook_repo_description">Repository description (optional)</string>
     <string name="gitbook_transfer_confirm">Press “Transfer” again to move %1$s to %2$s. This cannot be undone from the app.</string>
     <string name="tools_title">Tools</string>
+
+    <string name="achievements_title">Achievements and badges</string>
+    <string name="achievements_summary">%1$d of %2$d badges unlocked</string>
+    <string name="achievements_hint">Every streak starts with one step — keep going to unlock gold.</string>
+    <string name="achievements_gold">Gold</string>
+    <string name="achievements_silver">Silver</string>
+    <string name="achievements_bronze">Bronze</string>
+    <string name="achievements_locked">Locked</string>
+    <string name="achievements_streak">Activity streak</string>
+    <string name="achievements_streak_hint">Consecutive days with at least one activity</string>
+    <string name="achievements_water">Water champion</string>
+    <string name="achievements_water_hint">Days you reached the water goal</string>
+    <string name="achievements_faith">Faith streak</string>
+    <string name="achievements_faith_hint">Full prayer days</string>
+    <string name="achievements_tasks">Task finisher</string>
+    <string name="achievements_tasks_hint">Completed tasks</string>
+    <string name="achievements_journal">Journal writer</string>
+    <string name="achievements_journal_hint">Saved journal entries</string>
+    <string name="achievements_workouts">Athlete</string>
+    <string name="achievements_workouts_hint">Logged workouts</string>
+    <string name="achievements_money">Money keeper</string>
+    <string name="achievements_money_hint">Logged money movements</string>
+
+    <string name="settings_search_hint">Search settings…</string>
+    <string name="settings_mode_title">View mode</string>
+    <string name="settings_mode_beginner">Beginner</string>
+    <string name="settings_mode_pro">Pro</string>
+    <string name="settings_mode_beginner_hint">Hides advanced tools (Git/Devmode/Tests)</string>
+    <string name="settings_tabs_title">Main tab order</string>
+    <string name="settings_tabs_hint">Home is always fixed first</string>
+    <string name="settings_privacy_mode">Privacy mode</string>
+    <string name="settings_privacy_mode_hint">Hides amounts and balances</string>
+    <string name="settings_audit_log">Activity log</string>
+    <string name="settings_move_up">Move up</string>
+    <string name="settings_move_down">Move down</string>
+
+    <string name="today_search_hint">Search today\'s tasks…</string>
+    <string name="stats_search_results">Search results (%1$d)</string>
+    <string name="device_tools_hub">Device tools</string>
+    <string name="device_tools_hub_sub">All device tools in one place</string>
+    <string name="advanced_locked_title">This tool is available in Pro mode</string>
+    <string name="advanced_locked_sub">Beginner mode hides advanced tools like Git, Devmode and Tests.</string>
+    <string name="advanced_unlock">Switch to Pro mode</string>
+    <string name="shortcut_add_task">New task</string>
+    <string name="shortcut_add_expense">New expense</string>
+    <string name="debt_share">Share debt</string>
+    <string name="today_what_today">What about today?</string>
+    <string name="today_what_sub">Today\'s suggestion: focus on the first task, drink water, pick one priority.</string>
+    <string name="today_postpone">Postpone</string>
+    <string name="today_achievements">Achievements and badges</string>
+    <string name="today_goal_done">Amazing! Today\'s goal is complete 🎉</string>
+    <string name="today_execute">Done</string>
+
+    <string name="money_month_remaining">Remaining budget this month</string>
+    <string name="money_edit_title">Edit money entry</string>
+    <string name="money_pro_section">Pro tools</string>
+    <string name="money_amount_label">Amount</string>
+    <string name="money_note_label">Note</string>
+
+    <string name="audit_title">Activity log</string>
+    <string name="audit_empty">No activity recorded yet</string>
+    <string name="audit_money">Money</string>
+    <string name="audit_journal">Journal</string>
+    <string name="audit_add">Add</string>
+    <string name="audit_edit">Edit</string>
+    <string name="audit_delete">Delete</string>
+
+    <string name="notif_tab_notifications">Notifications</string>
+    <string name="notif_tab_log">Log</string>
+
+    <string name="journal_reading_mode">Reading mode</string>
+    <string name="journal_reading_mode_hint">Wider line spacing and larger text</string>
+
+    <string name="setup_title">Finish your setup</string>
+    <string name="setup_permissions">Enable required permissions</string>
+    <string name="setup_water_goal">Set your daily water goal</string>
+    <string name="setup_first_task">Add your first task</string>
+    <string name="setup_first_wallet">Add your first wallet</string>
+    <string name="setup_done">Done</string>
+    <string name="setup_dismiss">Dismiss</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

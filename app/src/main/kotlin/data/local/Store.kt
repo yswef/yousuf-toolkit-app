@@ -16,6 +16,7 @@ import domain.model.AccountDevice
 import domain.model.AccountDraft
 import domain.model.AccountItem
 import domain.model.AccountRelation
+import domain.model.AuditEntry
 import domain.model.Book
 import domain.model.Campaign
 import domain.model.Debt
@@ -182,6 +183,16 @@ class Store(context: Context) {
     var hiddenRoutes by mutableStateOf<Set<String>>(emptySet())
         private set
     var routeOrder by mutableStateOf<List<String>>(emptyList())
+        private set
+    var mainTabOrder by mutableStateOf<List<String>>(emptyList())
+        private set
+    var privacyMode by mutableStateOf(false)
+        private set
+    var setupDismissed by mutableStateOf(false)
+        private set
+    var taskArchive by mutableStateOf<List<Task>>(emptyList())
+        private set
+    var auditLog by mutableStateOf<List<AuditEntry>>(emptyList())
         private set
     var mood by mutableStateOf("all")
         private set
@@ -888,6 +899,52 @@ class Store(context: Context) {
         save()
     }
 
+    fun updatePrivacyMode(value: Boolean) {
+        privacyMode = value
+        save()
+    }
+
+    fun dismissSetup() {
+        setupDismissed = true
+        save()
+    }
+
+    fun applyMainTabOrder(value: List<String>) {
+        val known = value.filter { it in MAIN_TAB_KEYS }.distinct()
+        mainTabOrder = listOf(MAIN_TAB_KEYS.first()) + known.filterNot { it == MAIN_TAB_KEYS.first() }
+        save()
+    }
+
+    fun moveMainTab(key: String, up: Boolean) {
+        val all = (mainTabOrder.filter { it in MAIN_TAB_KEYS } + MAIN_TAB_KEYS.filter { it !in mainTabOrder }).toMutableList()
+        val i = all.indexOf(key)
+        if (i <= 0) return
+        val j = i + if (up) -1 else 1
+        if (j <= 0 || j >= all.size) return
+        java.util.Collections.swap(all, i, j)
+        applyMainTabOrder(all)
+    }
+
+    fun logAudit(kind: String, action: String, detail: String) {
+        auditLog = (listOf(AuditEntry(nextId(), System.currentTimeMillis(), kind, action, detail.trim())) + auditLog).take(AUDIT_MAX)
+    }
+
+    fun updateLedger(id: Long, title: String, amount: Double, income: Boolean, category: String, note: String, currency: String): Boolean {
+        if (title.isBlank() || !amount.isFinite() || amount <= 0.0) return false
+        val old = ledger.firstOrNull { it.id == id } ?: return false
+        val code = normalizeCurrency(currency)
+        if (old.currency != code || old.amount != amount || old.income != income) {
+            adjustWalletForCurrency(old.currency, if (old.income) -old.amount else old.amount)
+            adjustWalletForCurrency(code, if (income) amount else -amount)
+        }
+        ledger = ledger.map {
+            if (it.id == id) it.copy(title = title.trim(), amount = amount, income = income, category = category, note = note.trim(), currency = code) else it
+        }
+        logAudit("money", "edit", "${old.title}: ${old.amount} -> $amount ${code.ifBlank { old.currency }}")
+        save()
+        return true
+    }
+
     /**
      * Reads and erases the legacy plaintext GitHub token once.
      *
@@ -1179,6 +1236,13 @@ class Store(context: Context) {
         save()
     }
 
+    fun postponeTask(id: Long) {
+        val task = tasks.firstOrNull { it.id == id } ?: return
+        val next = LocalDate.now().plusDays(1).atTime(9, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        tasks = tasks.map { if (it.id == id) it.copy(dueAt = next) else it }
+        save()
+    }
+
     fun deleteTask(id: Long) {
         tasks = tasks.filterNot { it.id == id }
         save()
@@ -1189,12 +1253,14 @@ class Store(context: Context) {
         val code = normalizeCurrency(currency)
         ledger = ledger + Ledger(nextId(), title.trim(), amount, income, category, at, note.trim(), code)
         adjustWalletForCurrency(code, if (income) amount else -amount)
+        logAudit("money", "add", "${title.trim()}: $amount ${code}")
         save()
     }
 
     fun updateLedgerCategory(id: Long, category: String) {
         if (category !in domain.model.categoryKeys) return
         ledger = ledger.map { if (it.id == id) it.copy(category = category) else it }
+        logAudit("money", "edit", "category -> $category")
         save()
     }
 
@@ -1300,6 +1366,7 @@ class Store(context: Context) {
     fun deleteLedger(id: Long) {
         ledger.firstOrNull { it.id == id }?.let { entry ->
             adjustWalletForCurrency(entry.currency, if (entry.income) -entry.amount else entry.amount)
+            logAudit("money", "delete", "${entry.title}: ${entry.amount} ${entry.currency}")
         }
         ledger = ledger.filterNot { it.id == id }
         save()
@@ -1322,18 +1389,21 @@ class Store(context: Context) {
     fun addEntry(title: String, body: String) {
         if (title.isBlank() && body.isBlank()) return
         journal = journal + JournalEntry(nextId(), title.trim(), body.trim(), System.currentTimeMillis())
+        logAudit("journal", "add", title.trim())
         save()
     }
 
     fun addRichEntry(entry: JournalEntry): JournalEntry {
         val item = entry.copy(id = nextId(), syncedAt = 0L)
         journal = journal + item
+        logAudit("journal", "add", item.title)
         save()
         return item
     }
 
     fun updateJournalEntry(entry: JournalEntry) {
         journal = journal.map { if (it.id == entry.id) entry else it }
+        logAudit("journal", "edit", entry.title)
         save()
     }
 
@@ -1428,6 +1498,7 @@ class Store(context: Context) {
     }
 
     fun deleteEntry(id: Long) {
+        journal.firstOrNull { it.id == id }?.let { logAudit("journal", "delete", it.title) }
         journal = journal.filterNot { it.id == id }
         save()
     }
@@ -1838,6 +1909,16 @@ class Store(context: Context) {
         if (day != energyDay) {
             energyDay = day
             energy = config.energyMax
+            val startOfToday = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            val archiveCutoff = System.currentTimeMillis() - ARCHIVE_DONE_AFTER_MS
+            val (keep, closed) = tasks.partition { task ->
+                !task.done || task.completedAt <= 0L ||
+                    (task.completedAt >= archiveCutoff && !(task.repeat.isNotBlank() && task.completedAt < startOfToday))
+            }
+            if (closed.isNotEmpty()) {
+                taskArchive = (closed + taskArchive).take(ARCHIVE_MAX)
+                tasks = keep
+            }
             if (saveIfChanged) save()
         }
     }
@@ -1875,6 +1956,20 @@ class Store(context: Context) {
         root.put("hiddenApps", JSONArray(hiddenApps))
         root.put("hiddenRoutes", JSONArray(hiddenRoutes))
         root.put("routeOrder", JSONArray(routeOrder))
+        root.put("mainTabOrder", JSONArray(mainTabOrder))
+        root.put("privacyMode", privacyMode)
+        root.put("setupDismissed", setupDismissed)
+        root.put("auditLog", JSONArray().apply {
+            auditLog.forEach { a ->
+                put(JSONObject().apply {
+                    put("id", a.id)
+                    put("at", a.at)
+                    put("kind", a.kind)
+                    put("action", a.action)
+                    put("detail", a.detail)
+                })
+            }
+        })
         root.put("mood", mood)
         root.put("gitOwner", gitOwner)
         root.put("gitRepo", gitRepo)
@@ -1988,6 +2083,23 @@ class Store(context: Context) {
 
         root.put("tasks", JSONArray().apply {
             tasks.forEach { t ->
+                put(JSONObject().apply {
+                    put("id", t.id)
+                    put("title", t.title)
+                    put("note", t.note)
+                    put("priority", t.priority.name)
+                    put("done", t.done)
+                    put("createdAt", t.createdAt)
+                    put("dueAt", t.dueAt)
+                    put("repeat", t.repeat)
+                    put("list", t.list)
+                    put("repeatParentId", t.repeatParentId)
+                    put("completedAt", t.completedAt)
+                })
+            }
+        })
+        root.put("taskArchive", JSONArray().apply {
+            taskArchive.forEach { t ->
                 put(JSONObject().apply {
                     put("id", t.id)
                     put("title", t.title)
@@ -2271,6 +2383,18 @@ class Store(context: Context) {
             hiddenApps = root.optJSONArray("hiddenApps").strings().toSet()
             hiddenRoutes = root.optJSONArray("hiddenRoutes").strings().toSet()
             routeOrder = root.optJSONArray("routeOrder").strings()
+            mainTabOrder = root.optJSONArray("mainTabOrder").strings().filter { it in MAIN_TAB_KEYS }
+            privacyMode = root.optBoolean("privacyMode", false)
+            setupDismissed = root.optBoolean("setupDismissed", false)
+            auditLog = root.optJSONArray("auditLog").mapObjects {
+                AuditEntry(
+                    id = it.optLong("id"),
+                    at = it.optLong("at"),
+                    kind = it.optString("kind"),
+                    action = it.optString("action"),
+                    detail = it.optString("detail")
+                )
+            }
             mood = root.optString("mood", "all")
             // Never restored into state: the migration reads it once from disk and
             // moves it to the Keystore store; it is not written back.
@@ -2359,6 +2483,21 @@ class Store(context: Context) {
             }
 
             tasks = root.optJSONArray("tasks").mapObjects {
+                Task(
+                    id = it.optLong("id"),
+                    title = it.optString("title"),
+                    note = it.optString("note"),
+                    priority = priorityOf(it.optString("priority")),
+                    done = it.optBoolean("done"),
+                    createdAt = it.optLong("createdAt"),
+                    dueAt = it.optLong("dueAt"),
+                    repeat = it.optString("repeat"),
+                    list = it.optString("list"),
+                    repeatParentId = it.optLong("repeatParentId", 0L),
+                    completedAt = it.optLong("completedAt", 0L)
+                )
+            }
+            taskArchive = root.optJSONArray("taskArchive").mapObjects {
                 Task(
                     id = it.optLong("id"),
                     title = it.optString("title"),
@@ -2733,7 +2872,15 @@ data class SavedAccount(
 
 const val DEFAULT_WALLET = "الحساب الافتراضي"
 
+val MAIN_TAB_KEYS = listOf("today", "tasks", "money", "tools")
+
 private const val LESSON_POINTS = 5
+
+private const val ARCHIVE_DONE_AFTER_MS = 30L * 24 * 60 * 60 * 1000
+
+private const val ARCHIVE_MAX = 300
+
+private const val AUDIT_MAX = 500
 
 private fun csvCols(line: String): List<String> {
     val out = ArrayList<String>()

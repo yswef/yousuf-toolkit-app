@@ -11,20 +11,29 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -32,6 +41,7 @@ import com.yousuf.toolkit.R
 import core.design.Accent
 import core.design.InfoCard
 import core.design.InfoTone
+import core.design.LocalUiState
 import core.design.MotionLevel
 import core.design.ScreenScaffold
 import core.design.SoundFx
@@ -46,6 +56,15 @@ import core.design.V3SectionHeader
 import core.design.V3SwitchRow
 import data.local.LocalStore
 import feature.home.DataManagement
+
+private data class SearchEntry(
+    val section: String,
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val advanced: Boolean = false,
+    val onClick: () -> Unit
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -62,171 +81,224 @@ fun SettingsScreen(
     val store = LocalStore.current
     val context = LocalContext.current
     var sound by remember { mutableStateOf(SoundFx.enabled) }
+    var query by remember { mutableStateOf("") }
+    val sectionSettings = stringResource(R.string.feature_settings)
+    val sectionTools = stringResource(R.string.tools_title)
+    val simple = ui.mode == UiMode.SIMPLE
+    val entries = remember(sectionSettings, sectionTools) {
+        listOf(
+            SearchEntry(sectionSettings, context.getString(R.string.settings_profile), context.getString(R.string.settings_visuals), Icons.Filled.Person) { onProfile() },
+            SearchEntry(sectionSettings, context.getString(R.string.settings_skin), "", Icons.Filled.Settings) { onSkin() },
+            SearchEntry(sectionSettings, context.getString(R.string.settings_license), "", Icons.Filled.CheckCircle) { onLicense() },
+            SearchEntry(sectionSettings, context.getString(R.string.rights_title), "", Icons.Filled.Info) { onFeature(core.navigation.Routes.RIGHTS) },
+            SearchEntry(sectionSettings, context.getString(R.string.applock_settings), "", Icons.Filled.Settings) { onFeature(core.navigation.Routes.APPLOCK) },
+            SearchEntry(sectionSettings, context.getString(R.string.settings_audit_log), context.getString(R.string.audit_title), Icons.Filled.List) { onFeature(core.navigation.Routes.AUDIT) },
+            SearchEntry(sectionSettings, context.getString(R.string.settings_tests), "", Icons.Filled.List, advanced = true) { onTests() },
+            SearchEntry(sectionSettings, context.getString(R.string.settings_replay_intro), "", Icons.Filled.PlayArrow) { onReplayIntro() },
+            SearchEntry(sectionTools, context.getString(R.string.devices_title), "", Icons.Filled.Person) { onFeature(core.navigation.Routes.DEVICES) },
+            SearchEntry(sectionTools, context.getString(R.string.apps_title), "", Icons.Filled.Info) { onFeature(core.navigation.Routes.APPS) },
+            SearchEntry(sectionTools, context.getString(R.string.visibility_title), "", Icons.Filled.List) { onFeature(core.navigation.Routes.VISIBILITY) },
+            SearchEntry(sectionTools, context.getString(R.string.media_title), "", Icons.Filled.PlayArrow) { onFeature(core.navigation.Routes.MEDIA) },
+            SearchEntry(sectionTools, context.getString(R.string.files_title), "", Icons.Filled.List) { onFeature(core.navigation.Routes.FILES) },
+            SearchEntry(sectionTools, context.getString(R.string.diagnostics_title), "", Icons.Filled.Info) { onFeature(core.navigation.Routes.DIAGNOSTICS) }
+        )
+    }
+    val filtered = entries.filter {
+        (!simple || !it.advanced) && (
+            query.isBlank() ||
+                it.title.contains(query.trim(), ignoreCase = true) ||
+                it.subtitle.contains(query.trim(), ignoreCase = true) ||
+                it.section.contains(query.trim(), ignoreCase = true)
+            )
+    }
 
     ScreenScaffold(title = stringResource(R.string.feature_settings), onBack = onBack) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            V3SectionHeader(title = stringResource(R.string.v3_appearance))
-            V3Group {
-                V3SwitchRow(
-                    title = stringResource(R.string.theme_system),
-                    subtitle = stringResource(R.string.v3_theme_system_hint),
-                    checked = ui.followsSystem,
-                    onChange = { if (it) ui.followSystem() else ui.dark = ui.dark }
-                )
-                V3SwitchRow(
-                    title = stringResource(R.string.dark_theme),
-                    subtitle = "",
-                    checked = ui.dark,
-                    enabled = !ui.followsSystem,
-                    divider = true,
-                    onChange = { ui.dark = it }
-                )
-                V3SwitchRow(
-                    title = stringResource(R.string.sound_title),
-                    subtitle = stringResource(R.string.sound_desc),
-                    checked = sound,
-                    divider = true,
-                    onChange = { sound = it; SoundFx.setEnabled(context, it) }
-                )
-            }
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.setup_dismiss))
+                        }
+                    }
+                },
+                placeholder = { Text(stringResource(R.string.settings_search_hint)) }
+            )
 
-            Text(stringResource(R.string.v3_motion), style = MaterialTheme.typography.labelLarge)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                V3Chip(stringResource(R.string.v3_motion_full), ui.motion == MotionLevel.FULL, { ui.motion = MotionLevel.FULL }, Modifier.weight(1f))
-                V3Chip(stringResource(R.string.v3_motion_light), ui.motion == MotionLevel.LIGHT, { ui.motion = MotionLevel.LIGHT }, Modifier.weight(1f))
-                V3Chip(stringResource(R.string.v3_motion_none), ui.motion == MotionLevel.NONE, { ui.motion = MotionLevel.NONE }, Modifier.weight(1f))
-            }
-            Text(stringResource(R.string.v3_accent), style = MaterialTheme.typography.labelLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Accent.entries.forEach { accent ->
-                    V3ColorSwatch(
-                        brush = accent.gradient(ui.dark),
-                        selected = store.accent == accent.key,
-                        onClick = { store.saveSkin(accent.key) }
+            if (query.isBlank()) {
+                V3SectionHeader(title = stringResource(R.string.v3_appearance))
+                V3Group {
+                    V3SwitchRow(
+                        title = stringResource(R.string.theme_system),
+                        subtitle = stringResource(R.string.v3_theme_system_hint),
+                        checked = ui.followsSystem,
+                        onChange = { if (it) ui.followSystem() else ui.dark = ui.dark }
                     )
+                    V3SwitchRow(
+                        title = stringResource(R.string.dark_theme),
+                        subtitle = "",
+                        checked = ui.dark,
+                        enabled = !ui.followsSystem,
+                        divider = true,
+                        onChange = { ui.dark = it }
+                    )
+                    V3SwitchRow(
+                        title = stringResource(R.string.sound_title),
+                        subtitle = stringResource(R.string.sound_desc),
+                        checked = sound,
+                        divider = true,
+                        onChange = { sound = it; SoundFx.setEnabled(context, it) }
+                    )
+                    V3SwitchRow(
+                        title = stringResource(R.string.settings_privacy_mode),
+                        subtitle = stringResource(R.string.settings_privacy_mode_hint),
+                        checked = store.privacyMode,
+                        divider = true,
+                        onChange = { store.updatePrivacyMode(it) }
+                    )
+                }
+
+                Text(stringResource(R.string.settings_mode_title), style = MaterialTheme.typography.labelLarge)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    V3Chip(
+                        stringResource(R.string.settings_mode_beginner),
+                        ui.mode == UiMode.SIMPLE,
+                        { ui.mode = UiMode.SIMPLE },
+                        Modifier.weight(1f)
+                    )
+                    V3Chip(
+                        stringResource(R.string.settings_mode_pro),
+                        ui.mode == UiMode.PROFESSIONAL,
+                        { ui.mode = UiMode.PROFESSIONAL },
+                        Modifier.weight(1f)
+                    )
+                }
+                Text(
+                    stringResource(R.string.settings_mode_beginner_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Text(stringResource(R.string.v3_motion), style = MaterialTheme.typography.labelLarge)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    V3Chip(stringResource(R.string.v3_motion_full), ui.motion == MotionLevel.FULL, { ui.motion = MotionLevel.FULL }, Modifier.weight(1f))
+                    V3Chip(stringResource(R.string.v3_motion_light), ui.motion == MotionLevel.LIGHT, { ui.motion = MotionLevel.LIGHT }, Modifier.weight(1f))
+                    V3Chip(stringResource(R.string.v3_motion_none), ui.motion == MotionLevel.NONE, { ui.motion = MotionLevel.NONE }, Modifier.weight(1f))
+                }
+                Text(stringResource(R.string.v3_accent), style = MaterialTheme.typography.labelLarge)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Accent.entries.forEach { accent ->
+                        V3ColorSwatch(
+                            brush = accent.gradient(ui.dark),
+                            selected = store.accent == accent.key,
+                            onClick = { store.saveSkin(accent.key) }
+                        )
+                    }
+                }
+
+                V3SectionHeader(title = stringResource(R.string.settings_tabs_title))
+                Text(
+                    stringResource(R.string.settings_tabs_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                V3Group {
+                    val order = (store.mainTabOrder.filter { it in data.local.MAIN_TAB_KEYS } + data.local.MAIN_TAB_KEYS.filter { it !in store.mainTabOrder }).distinct()
+                    order.forEachIndexed { index, key ->
+                        V3Row(
+                            title = when (key) {
+                                "tasks" -> stringResource(R.string.tab_tasks)
+                                "money" -> stringResource(R.string.tab_money)
+                                "tools" -> stringResource(R.string.tab_tools)
+                                else -> stringResource(R.string.tab_today)
+                            },
+                            subtitle = if (index == 0) stringResource(R.string.settings_tabs_hint) else "",
+                            divider = index > 0,
+                            trailing = {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    IconButton(onClick = { store.moveMainTab(key, up = true) }, enabled = index > 1) {
+                                        Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.settings_move_up))
+                                    }
+                                    IconButton(onClick = { store.moveMainTab(key, up = false) }, enabled = index > 0 && index < order.size - 1) {
+                                        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.settings_move_down))
+                                    }
+                                }
+                            }
+                        )
+                    }
                 }
             }
 
-            V3SectionHeader(title = stringResource(R.string.feature_settings))
-            V3Group {
-                V3Row(
-                    title = stringResource(R.string.settings_profile),
-                    subtitle = stringResource(R.string.settings_visuals),
-                    icon = Icons.Filled.Person,
-                    onClick = onProfile
-                )
-                V3Row(
-                    title = stringResource(R.string.settings_skin),
-                    icon = Icons.Filled.Settings,
-                    divider = true,
-                    onClick = onSkin
-                )
-                V3Row(
-                    title = stringResource(R.string.settings_license),
-                    icon = Icons.Filled.CheckCircle,
-                    divider = true,
-                    onClick = onLicense
-                )
-                V3Row(
-                    title = stringResource(R.string.rights_title),
-                    icon = Icons.Filled.Info,
-                    divider = true,
-                    onClick = { onFeature(core.navigation.Routes.RIGHTS) }
-                )
-                V3Row(
-                    title = stringResource(R.string.applock_settings),
-                    icon = Icons.Filled.Settings,
-                    divider = true,
-                    onClick = { onFeature(core.navigation.Routes.APPLOCK) }
-                )
-                V3Row(
-                    title = stringResource(R.string.settings_tests),
-                    icon = Icons.Filled.List,
-                    divider = true,
-                    onClick = onTests
-                )
-                V3Row(
-                    title = stringResource(R.string.settings_replay_intro),
-                    icon = Icons.Filled.PlayArrow,
-                    divider = true,
-                    onClick = onReplayIntro
-                )
+            if (filtered.isNotEmpty()) {
+                V3SectionHeader(title = if (query.isBlank()) stringResource(R.string.feature_settings) else stringResource(R.string.settings_search_hint))
+                V3Group {
+                    filtered.filter { it.section == sectionSettings }.forEachIndexed { index, entry ->
+                        V3Row(
+                            title = entry.title,
+                            subtitle = entry.subtitle,
+                            icon = entry.icon,
+                            divider = index > 0,
+                            onClick = entry.onClick
+                        )
+                    }
+                }
+                if (filtered.any { it.section == sectionTools }) {
+                    V3SectionHeader(title = sectionTools)
+                    V3Group {
+                        filtered.filter { it.section == sectionTools }.forEachIndexed { index, entry ->
+                            V3Row(
+                                title = entry.title,
+                                subtitle = entry.subtitle,
+                                icon = entry.icon,
+                                divider = index > 0,
+                                onClick = entry.onClick
+                            )
+                        }
+                    }
+                }
             }
 
-            V3SectionHeader(title = stringResource(R.string.tools_title))
-            V3Group {
-                V3Row(
-                    title = stringResource(R.string.devices_title),
-                    icon = Icons.Filled.Person,
-                    onClick = { onFeature(core.navigation.Routes.DEVICES) }
+            if (query.isBlank()) {
+                V3SectionHeader(title = stringResource(R.string.journal_cloud_sync))
+                V3Group {
+                    V3SwitchRow(
+                        title = stringResource(R.string.journal_auto_sync),
+                        subtitle = stringResource(if (store.premium) R.string.journal_auto_sync_hint else R.string.journal_auto_sync_paid),
+                        checked = store.journalAutoSync,
+                        enabled = store.premium,
+                        divider = true,
+                        onChange = { store.setJournalAutoSyncEnabled(it) }
+                    )
+                }
+
+                PermissionsSection()
+
+                DataManagement()
+
+                V3SectionHeader(title = stringResource(R.string.v3_about))
+                InfoCard(
+                    text = stringResource(
+                        R.string.v3_developer_info,
+                        store.config.developerName,
+                        store.config.developerEmail
+                    ),
+                    tone = InfoTone.INFO
                 )
-                V3Row(
-                    title = stringResource(R.string.apps_title),
-                    icon = Icons.Filled.Info,
-                    divider = true,
-                    onClick = { onFeature(core.navigation.Routes.APPS) }
-                )
-                V3Row(
-                    title = stringResource(R.string.visibility_title),
-                    icon = Icons.Filled.List,
-                    divider = true,
-                    onClick = { onFeature(core.navigation.Routes.VISIBILITY) }
-                )
-                V3Row(
-                    title = stringResource(R.string.media_title),
-                    icon = Icons.Filled.PlayArrow,
-                    divider = true,
-                    onClick = { onFeature(core.navigation.Routes.MEDIA) }
-                )
-                V3Row(
-                    title = stringResource(R.string.files_title),
-                    icon = Icons.Filled.List,
-                    divider = true,
-                    onClick = { onFeature(core.navigation.Routes.FILES) }
-                )
-                V3Row(
-                    title = stringResource(R.string.diagnostics_title),
-                    icon = Icons.Filled.Info,
-                    divider = true,
-                    onClick = { onFeature(core.navigation.Routes.DIAGNOSTICS) }
+                Text(
+                    stringResource(R.string.account_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
-
-
-            V3SectionHeader(title = stringResource(R.string.journal_cloud_sync))
-            V3Group {
-                V3SwitchRow(
-                    title = stringResource(R.string.journal_auto_sync),
-                    subtitle = stringResource(if (store.premium) R.string.journal_auto_sync_hint else R.string.journal_auto_sync_paid),
-                    checked = store.journalAutoSync,
-                    enabled = store.premium,
-                    divider = true,
-                    onChange = { store.setJournalAutoSyncEnabled(it) }
-                )
-            }
-
-            PermissionsSection()
-
-            DataManagement()
-
-            V3SectionHeader(title = stringResource(R.string.v3_about))
-            InfoCard(
-                text = stringResource(
-                    R.string.v3_developer_info,
-                    store.config.developerName,
-                    store.config.developerEmail
-                ),
-                tone = InfoTone.INFO
-            )
-            Text(
-                stringResource(R.string.account_hint),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp)
-            )
         }
     }
 }

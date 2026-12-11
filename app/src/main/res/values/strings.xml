@@ -1099,5 +1099,93 @@
     <string name="journal_tool_background">خلفية</string>
     <string name="journal_tool_fonts">خطوط</string>
     <string name="journal_tool_colors">ألوان</string>
+
+    <!-- ===== شاشة الإنجازات والشارات ===== -->
+    <string name="achievements_title">الإنجازات والشارات</string>
+    <string name="achievements_summary">فتحت %1$d من %2$d شارة</string>
+    <string name="achievements_hint">كل سلسلة تبدأ بخطوة واحدة — استمر لفتح الشارات الذهبية.</string>
+    <string name="achievements_gold">ذهبية</string>
+    <string name="achievements_silver">فضية</string>
+    <string name="achievements_bronze">برونزية</string>
+    <string name="achievements_locked">مقفلة</string>
+    <string name="achievements_streak">سلسلة النشاط</string>
+    <string name="achievements_streak_hint">أيام متتالية بنشاط واحد على الأقل</string>
+    <string name="achievements_water">بطل الماء</string>
+    <string name="achievements_water_hint">أيام بلغت فيها هدف الماء</string>
+    <string name="achievements_faith">سلسلة الإيمان</string>
+    <string name="achievements_faith_hint">أيام صلاة كاملة</string>
+    <string name="achievements_tasks">منجز المهام</string>
+    <string name="achievements_tasks_hint">مهام مكتملة</string>
+    <string name="achievements_journal">كاتب المذكرات</string>
+    <string name="achievements_journal_hint">مذكرات محفوظة</string>
+    <string name="achievements_workouts">الرياضي</string>
+    <string name="achievements_workouts_hint">تمارين مسجلة</string>
+    <string name="achievements_money">مراقب المال</string>
+    <string name="achievements_money_hint">حركات مالية مسجلة</string>
+
+    <!-- ===== إعدادات جديدة ===== -->
+    <string name="settings_search_hint">ابحث في الإعدادات…</string>
+    <string name="settings_mode_title">وضع العرض</string>
+    <string name="settings_mode_beginner">مبتدئ</string>
+    <string name="settings_mode_pro">محترف</string>
+    <string name="settings_mode_beginner_hint">يخفي الأدوات المتقدمة (Git/المطور/الاختبارات)</string>
+    <string name="settings_tabs_title">ترتيب التبويبات الرئيسية</string>
+    <string name="settings_tabs_hint">الرئيسية ثابتة دائماً في البداية</string>
+    <string name="settings_privacy_mode">وضع الخصوصية</string>
+    <string name="settings_privacy_mode_hint">يخفي المبالغ والأرصدة بنقاط</string>
+    <string name="settings_audit_log">سجل النشاط</string>
+    <string name="settings_move_up">تحريك لأعلى</string>
+    <string name="settings_move_down">تحريك لأسفل</string>
+
+    <!-- ===== شاشة اليوم ===== -->
+    <string name="shortcut_add_task">مهمة جديدة</string>
+    <string name="shortcut_add_expense">مصروف جديد</string>
+    <string name="debt_share">مشاركة الدين</string>
+    <string name="stats_search_results">نتائج البحث (%1$d)</string>
+    <string name="today_search_hint">ابحث في مهام اليوم…</string>
+    <string name="today_what_today">ماذا اليوم؟</string>
+    <string name="today_what_sub">اقتراح اليوم: ركّز على المهمة الأولى، واشرب ماءً، وحدّد أولوية واحدة.</string>
+    <string name="today_postpone">تأجيل</string>
+    <string name="today_achievements">الإنجازات والشارات</string>
+    <string name="today_goal_done">رائع! اكتمل هدف اليوم 🎉</string>
+    <string name="today_execute">تنفيذ</string>
+
+    <!-- ===== المال ===== -->
+    <string name="money_month_remaining">الميزانية المتبقية لهذا الشهر</string>
+    <string name="money_edit_title">تعديل الحركة المالية</string>
+    <string name="money_pro_section">الأدوات الاحترافية</string>
+    <string name="money_amount_label">المبلغ</string>
+    <string name="money_note_label">ملاحظة</string>
+
+    <!-- ===== سجل النشاط ===== -->
+    <string name="audit_title">سجل النشاط</string>
+    <string name="audit_empty">لا توجد نشاطات مسجّلة بعد</string>
+    <string name="audit_money">المال</string>
+    <string name="audit_journal">المذكرات</string>
+    <string name="audit_add">إضافة</string>
+    <string name="audit_edit">تعديل</string>
+    <string name="audit_delete">حذف</string>
+
+    <!-- ===== الإشعارات والسجل ===== -->
+    <string name="notif_tab_notifications">الإشعارات</string>
+    <string name="notif_tab_log">السجل</string>
+
+    <!-- ===== المذكرات ===== -->
+    <string name="journal_reading_mode">وضع القراءة</string>
+    <string name="journal_reading_mode_hint">مسافات أسطر أوسع وخط أكبر</string>
+
+    <!-- ===== إعداد الحساب الأول ===== -->
+    <string name="advanced_locked_title">هذه الأداة متاحة في الوضع المحترف</string>
+    <string name="advanced_locked_sub">وضع المبتدئ يخفي الأدوات المتقدمة مثل Git ووضع المطور والاختبارات.</string>
+    <string name="advanced_unlock">تفعيل الوضع المحترف</string>
+    <string name="device_tools_hub">أدوات الجهاز</string>
+    <string name="device_tools_hub_sub">كل أدوات الجهاز في مكان واحد</string>
+    <string name="setup_title">أكمل إعدادك</string>
+    <string name="setup_permissions">فعّل الأذونات المطلوبة</string>
+    <string name="setup_water_goal">حدّد هدفك اليومي للماء</string>
+    <string name="setup_first_task">أضف مهمتك الأولى</string>
+    <string name="setup_first_wallet">أضف محفظتك الأولى</string>
+    <string name="setup_done">تم</string>
+    <string name="setup_dismiss">إخفاء</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

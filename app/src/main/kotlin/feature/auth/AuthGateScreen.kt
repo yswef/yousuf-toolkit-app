@@ -4,6 +4,7 @@ package feature.auth
 import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,17 +24,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
+import core.design.Feedback
 import core.design.InfoCard
 import core.design.InfoTone
 import core.design.V3Chip
 import core.net.Api
 import core.net.ApiException
 import core.net.authError
-import core.net.healthStatus
 import data.local.LocalStore
 import kotlinx.coroutines.launch
 
@@ -42,13 +43,14 @@ import kotlinx.coroutines.launch
 fun AuthGateScreen() {
     val store = LocalStore.current
     val context = LocalContext.current
+    val view = LocalView.current
     val scope = rememberCoroutineScope()
     var mode by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf(store.accountEmail) }
     var password by remember { mutableStateOf("") }
-    var server by remember { mutableStateOf(store.serverUrl) }
-    var appToken by remember { mutableStateOf(store.appToken) }
+    var activeBase by remember { mutableStateOf(store.serverUrl) }
+    var activeToken by remember { mutableStateOf(store.appToken) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     val label = remember { "${Build.MANUFACTURER} ${Build.MODEL}".trim() }
@@ -67,30 +69,10 @@ fun AuthGateScreen() {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             V3Chip(stringResource(R.string.auth_gate_login), !mode, { mode = false }, Modifier.weight(1f))
             V3Chip(stringResource(R.string.auth_gate_register), mode, { mode = true }, Modifier.weight(1f))
         }
-        OutlinedTextField(
-            value = server, onValueChange = { server = it },
-            label = { Text(stringResource(R.string.auth_gate_server)) },
-            singleLine = true, modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedTextField(
-            value = appToken, onValueChange = { appToken = it },
-            label = { Text(stringResource(R.string.auth_app_token_field)) },
-            singleLine = true, modifier = Modifier.fillMaxWidth()
-        )
-        OutlinedButton(
-            onClick = {
-                busy = true
-                scope.launch {
-                    try { status = healthStatus(context, Api.health(Api.normalizeBase(server), appToken.trim())) }
-                    finally { busy = false }
-                }
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) { Text(stringResource(R.string.auth_gate_check)) }
         if (mode) {
             OutlinedTextField(
                 value = name, onValueChange = { name = it },
@@ -114,14 +96,16 @@ fun AuthGateScreen() {
                 busy = true
                 status = ""
                 scope.launch {
-                    val base = Api.normalizeBase(server)
+                    val base = Api.normalizeBase(activeBase)
+                    val token = activeToken.trim()
                     runCatching {
-                        if (mode) Api.register(base, name.trim(), email.trim(), password, label, label, appToken.trim())
-                        else Api.login(base, email.trim(), password, label, label, appToken.trim())
+                        if (mode) Api.register(base, name.trim(), email.trim(), password, label, label, token)
+                        else Api.login(base, email.trim(), password, label, label, token)
                     }.onSuccess { result ->
                         val ok = store.attachAccount(
-                            result.token, result.user.id, result.user.name, result.user.email, base, appToken
+                            result.token, result.user.id, result.user.name, result.user.email, base, token
                         )
+                        if (ok) Feedback.onSaved(view)
                         status = if (ok) savedText else fullText
                         password = ""
                     }.onFailure { e ->
@@ -136,18 +120,13 @@ fun AuthGateScreen() {
         ) { Text(stringResource(if (mode) R.string.auth_gate_register else R.string.auth_gate_login)) }
         if (busy) CircularProgressIndicator()
         if (status.isNotBlank()) InfoCard(text = status, tone = InfoTone.WARN)
-        Text(
-            stringResource(R.string.auth_gate_device) + ": " + label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
         AccountSwitcher(
             onSwitch = { status = switchedText },
             onLogout = { status = "" },
             onReauthenticate = { account ->
                 email = account.email
-                server = account.serverBase.ifBlank { store.serverUrl }
-                appToken = account.applicationToken
+                activeBase = account.serverBase.ifBlank { store.serverUrl }
+                activeToken = account.applicationToken
                 password = ""
                 mode = false
                 status = context.getString(R.string.accounts_sign_in_again)
@@ -156,6 +135,8 @@ fun AuthGateScreen() {
                 email = ""
                 password = ""
                 name = ""
+                activeBase = store.serverUrl
+                activeToken = store.appToken
                 mode = false
                 status = ""
             }
