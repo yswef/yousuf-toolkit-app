@@ -159,6 +159,12 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.STATS) {
             StatsScreen(onBack = { nav.popBackStack() })
         }
+        composable(Routes.ACHIEVEMENTS) {
+            feature.rewards.AchievementsScreen(store = store, onBack = { nav.popBackStack() })
+        }
+        composable(Routes.AUDIT) {
+            feature.settings.AuditLogScreen(onBack = { nav.popBackStack() })
+        }
         composable(Routes.PATH) {
             PathScreen(onBack = { nav.popBackStack() }, onFeature = { nav.navigate(it) })
         }

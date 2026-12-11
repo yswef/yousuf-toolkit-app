@@ -52,7 +52,7 @@ fun V3Group(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(LocalAppStyle.current.groupCorner()))
             .background(MaterialTheme.colorScheme.surfaceContainer),
         content = content
     )
@@ -263,7 +263,7 @@ fun V3Hero(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(LocalAppStyle.current.heroCorner()))
             .background(MaterialTheme.colorScheme.primaryContainer)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(20.dp),
@@ -287,7 +287,7 @@ fun V3HabitTile(
     val scheme = MaterialTheme.colorScheme
     Column(
         modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(LocalAppStyle.current.groupCorner()))
             .background(scheme.surfaceContainer)
             .clickable(onClick = onOpen)
             .padding(horizontal = 8.dp, vertical = 14.dp),

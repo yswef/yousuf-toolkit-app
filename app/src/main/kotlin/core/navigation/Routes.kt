@@ -65,5 +65,7 @@ object Routes {
     const val GIT = "git"
     const val GIT_DETAIL = "gitbook_detail/{pane}"
     const val DIAGNOSTICS = "diagnostics"
+    const val ACHIEVEMENTS = "achievements"
+    const val AUDIT = "audit"
 }
 // توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

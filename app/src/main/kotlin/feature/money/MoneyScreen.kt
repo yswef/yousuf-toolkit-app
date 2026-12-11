@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedButton
@@ -58,11 +59,13 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
 import core.design.BookSymbol
+import core.design.Feedback
 import core.design.FormDialog
 import core.design.V3Hero
 import core.design.V3QuickAction
@@ -99,6 +102,7 @@ import java.time.LocalTime
 fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Unit = {}, embedded: Boolean = false, editLedgerId: Long? = null, onEditConsumed: () -> Unit = {}) {
     val store = LocalStore.current
     val context = LocalContext.current
+    val view = LocalView.current
     val scope = rememberCoroutineScope()
     var adding by remember { mutableStateOf(false) }
     var addIncome by remember { mutableStateOf(false) }
@@ -168,6 +172,15 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
     val income = store.ledger.filter { it.income && it.currency == summaryCurrency }.sumOf { it.amount }
     val expense = store.ledger.filter { !it.income && it.currency == summaryCurrency }.sumOf { it.amount }
     val uncategorized = allEntries.filter { it.category == "uncategorized" }
+    val masked = store.privacyMode
+    fun money(value: Double): String = if (masked) "••••" else currencyAmount(value, summaryCurrency)
+    val monthStart = LocalDate.now().withDayOfMonth(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val budgetRecords = store.extras.filter { it.kind == "budget" && it.currency == summaryCurrency && it.amount > 0 }
+    val budgetCategories = budgetRecords.map { it.detail }.filter { it.isNotBlank() }.toSet()
+    val monthSpent = store.ledger
+        .filter { !it.income && it.at >= monthStart && it.currency == summaryCurrency && it.category in budgetCategories }
+        .sumOf { it.amount }
+    val monthRemaining = if (budgetRecords.isEmpty()) null else budgetRecords.sumOf { it.amount } - monthSpent
 
     val content: @Composable (PaddingValues) -> Unit = { padding ->
         val undo = rememberUndoHost()
@@ -182,6 +195,13 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
                     listOf("YER", "SAR").forEach { code ->
                         FilterChip(selected = summaryCurrency == code, onClick = { summaryCurrency = code }, label = { Text(currencyName(code)) })
                     }
+                    IconButton(onClick = { store.setPrivacyMode(!store.privacyMode) }) {
+                        Icon(
+                            Icons.Filled.Lock,
+                            contentDescription = stringResource(R.string.settings_privacy_mode),
+                            tint = if (store.privacyMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
             if (embedded) {
@@ -194,14 +214,21 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
                             color = scheme.onPrimaryContainer
                         )
                         Text(
-                            currencyAmount(income - expense, summaryCurrency),
+                            money(income - expense),
                             style = MaterialTheme.typography.displaySmall,
                             fontWeight = FontWeight.Bold,
                             color = scheme.onPrimaryContainer
                         )
+                        monthRemaining?.let { remaining ->
+                            Text(
+                                stringResource(R.string.money_month_remaining) + ": " + money(remaining),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = scheme.onPrimaryContainer
+                            )
+                        }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            MoneyPill(stringResource(R.string.money_income_value, currencyAmount(income, summaryCurrency)), Modifier.weight(1f))
-                            MoneyPill(stringResource(R.string.money_expense_value, currencyAmount(expense, summaryCurrency)), Modifier.weight(1f))
+                            MoneyPill(stringResource(R.string.money_income_value, money(income)), Modifier.weight(1f))
+                            MoneyPill(stringResource(R.string.money_expense_value, money(expense)), Modifier.weight(1f))
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             V3QuickAction(
@@ -268,7 +295,7 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
                             Column(Modifier.weight(1f)) {
                                 Text(account.name, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
                                 Text(
-                                    currencyAmount(account.balance, account.currency),
+                                    if (masked) "••••" else currencyAmount(account.balance, account.currency),
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -289,9 +316,16 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
-                                currencyAmount(income - expense, summaryCurrency),
+                                money(income - expense),
                                 style = MaterialTheme.typography.headlineMedium
                             )
+                            monthRemaining?.let { remaining ->
+                                Text(
+                                    stringResource(R.string.money_month_remaining) + ": " + money(remaining),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                                 Text(
                                     stringResource(R.string.money_income_value, currencyAmount(income, summaryCurrency)),
@@ -375,7 +409,7 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
             items(entries, key = { it.id }) { entry ->
                 val remove = { store.deleteLedger(entry.id); undo.deleted { store.restoreLedger(entry) } }
                 SwipeActionRow(Modifier.animateItem(), onSwipeEnd = remove) {
-                    LedgerRow(entry = entry, onEdit = { editingLedger = entry }, onDelete = remove)
+                    LedgerRow(entry = entry, masked = masked, onEdit = { editingLedger = entry }, onDelete = remove)
                 }
             }
         }
@@ -426,10 +460,14 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
     }
 
     editingLedger?.let { entry ->
-        LedgerCategoryDialog(
+        LedgerEditDialog(
             entry = entry,
             onDismiss = { editingLedger = null },
-            onSave = { category -> store.updateLedgerCategory(entry.id, category); editingLedger = null }
+            onSave = { title, amount, isIncome, category, note, currency ->
+                store.updateLedger(entry.id, title, amount, isIncome, category, note, currency)
+                Feedback.onSaved(view)
+                editingLedger = null
+            }
         )
     }
 
@@ -501,7 +539,7 @@ private fun MoneyPill(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun LedgerRow(entry: Ledger, onEdit: () -> Unit, onDelete: () -> Unit) {
+private fun LedgerRow(entry: Ledger, masked: Boolean, onEdit: () -> Unit, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Row(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
@@ -530,7 +568,7 @@ private fun LedgerRow(entry: Ledger, onEdit: () -> Unit, onDelete: () -> Unit) {
                 }
             }
             Text(
-                (if (entry.income) "+" else "-") + currencyAmount(entry.amount, entry.currency),
+                if (masked) "••••" else (if (entry.income) "+" else "-") + currencyAmount(entry.amount, entry.currency),
                 color = if (entry.income) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.titleMedium
             )
@@ -543,26 +581,65 @@ private fun LedgerRow(entry: Ledger, onEdit: () -> Unit, onDelete: () -> Unit) {
 }
 
 @Composable
-private fun LedgerCategoryDialog(entry: Ledger, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+private fun LedgerEditDialog(entry: Ledger, onDismiss: () -> Unit, onSave: (String, Double, Boolean, String, String, String) -> Unit) {
+    var title by remember(entry.id) { mutableStateOf(entry.title) }
+    var amount by remember(entry.id) { mutableStateOf(amountText(entry.amount)) }
+    var income by remember(entry.id) { mutableStateOf(entry.income) }
     var category by remember(entry.id) { mutableStateOf(entry.category.takeIf { it in categoryKeys } ?: "other") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.money_review_action)) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(entry.title, style = MaterialTheme.typography.titleSmall)
-                Text(currencyAmount(entry.amount, entry.currency), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(stringResource(R.string.money_category))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(categoryKeys, key = { it }) { key ->
-                        FilterChip(selected = category == key, onClick = { category = key }, label = { Text(categoryLabel(key)) })
-                    }
-                }
-            }
+    var note by remember(entry.id) { mutableStateOf(entry.note) }
+    var currency by remember(entry.id) { mutableStateOf(entry.currency) }
+    val parsed = positiveMoneyAmount(amount)
+    FormDialog(
+        title = stringResource(R.string.money_edit_title),
+        confirm = stringResource(R.string.save),
+        onDismiss = onDismiss,
+        onConfirm = {
+            parsed?.let { onSave(title, it, income, category, note, currency) }
+            onDismiss()
         },
-        confirmButton = { TextButton(onClick = { onSave(category) }) { Text(stringResource(R.string.save)) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
-    )
+        valid = title.isNotBlank() && parsed != null && parsed.isFinite() && parsed > 0.0
+    ) {
+        OutlinedTextField(
+            value = title,
+            onValueChange = { title = it },
+            label = { Text(stringResource(R.string.money_title)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = amount,
+            onValueChange = { amount = it },
+            label = { Text(stringResource(R.string.money_amount_label)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            modifier = Modifier.fillMaxWidth()
+        )
+        Text(stringResource(R.string.money_kind), style = MaterialTheme.typography.labelLarge)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(selected = !income, onClick = { income = false })
+            Text(stringResource(R.string.money_expense))
+            RadioButton(selected = income, onClick = { income = true })
+            Text(stringResource(R.string.money_income))
+        }
+        Text(stringResource(R.string.money_currency), style = MaterialTheme.typography.labelLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("YER", "SAR").forEach { code ->
+                FilterChip(selected = currency == code, onClick = { currency = code }, label = { Text(currencyName(code)) })
+            }
+        }
+        Text(stringResource(R.string.money_category), style = MaterialTheme.typography.labelLarge)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(categoryKeys, key = { it }) { key ->
+                FilterChip(selected = category == key, onClick = { category = key }, label = { Text(categoryLabel(key)) })
+            }
+        }
+        OutlinedTextField(
+            value = note,
+            onValueChange = { note = it },
+            label = { Text(stringResource(R.string.money_note_label)) },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

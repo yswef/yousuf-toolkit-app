@@ -11,6 +11,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import core.design.AppTheme
+import core.design.LocalUiState
 import core.design.SoundFx
 import core.design.UiState
 import core.navigation.AppNav
@@ -39,7 +40,7 @@ class MainActivity : ComponentActivity() {
             val systemDark = isSystemInDarkTheme()
             val ui = remember { UiState(applicationContext, systemDark) }
             SideEffect { ui.systemDark = systemDark }
-            CompositionLocalProvider(LocalStore provides store) {
+            CompositionLocalProvider(LocalStore provides store, LocalUiState provides ui) {
                 AppTheme(mode = ui.mode, dark = ui.dark, accent = store.accent, fontScale = ui.fontScale, motion = ui.effectiveMotion) {
                     LaunchedEffect(Unit) {
                         ContentUpdate.sync(applicationContext, store.serverUrl)

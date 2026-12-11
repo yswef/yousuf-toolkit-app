@@ -6,6 +6,9 @@ import android.provider.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+
+val LocalUiState = staticCompositionLocalOf<UiState> { error("UiState is not provided") }
 
 class UiState(context: Context, initialSystemDark: Boolean) {
     private val appContext = context.applicationContext
