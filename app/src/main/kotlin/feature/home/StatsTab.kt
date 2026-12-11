@@ -345,6 +345,16 @@ fun StatsTab(store: Store, modifier: Modifier = Modifier) {
                 )
             }
         }
+        item {
+            GlassCard {
+                Text(
+                    stringResource(R.string.monthly_report),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                feature.reports.MonthlyReportButton(store)
+            }
+        }
     }
 }
 
