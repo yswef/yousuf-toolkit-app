@@ -12,6 +12,18 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import core.design.UiState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.yousuf.toolkit.R
 import data.local.LocalStore
 import feature.accounts.AccountsScreen
 import feature.adhkar.AdhkarScreen
@@ -51,7 +63,6 @@ import feature.license.LicenseScreen
 import feature.media.MediaVaultScreen
 import feature.money.MoneyScreen
 import feature.moneypro.MoneyProScreen
-import feature.notiflog.NotiflogScreen
 import feature.onboarding.OnboardingScreen
 import feature.onboarding.RegisterScreen
 import feature.profile.DevicesScreen
@@ -206,7 +217,11 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.DEVICE_NOTIFICATIONS) { DeviceNotificationsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.DEVICEPRO) { DeviceProScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }
         composable(Routes.DEVMODE) {
-            DevmodeScreen(onBack = { nav.popBackStack() }, onFeature = { nav.navigate(it) })
+            if (ui.mode == core.design.UiMode.SIMPLE) {
+                AdvancedLockedScreen(ui) { nav.popBackStack() }
+            } else {
+                DevmodeScreen(onBack = { nav.popBackStack() }, onFeature = { nav.navigate(it) })
+            }
         }
         composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.FAITH) { FaithScreen(onBack = { nav.popBackStack() }) }
@@ -245,7 +260,6 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
             )
         }
         composable(Routes.MONEYPRO) { MoneyProScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.NOTIFLOG) { NotiflogScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.PROFILE) { ProfileScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.PDFREADER) { PdfReaderScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.RAIDS) { RaidsScreen(onBack = { nav.popBackStack() }) }
@@ -255,7 +269,13 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.SLEEP) { SleepScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.TASKS) { TasksScreen(onBack = { nav.popBackStack() }, onMore = { nav.navigate(Routes.TASKSPRO) }) }
         composable(Routes.TASKSPRO) { TasksProScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.TESTS) { TestsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.TESTS) {
+            if (ui.mode == core.design.UiMode.SIMPLE) {
+                AdvancedLockedScreen(ui) { nav.popBackStack() }
+            } else {
+                TestsScreen(onBack = { nav.popBackStack() })
+            }
+        }
         composable(Routes.UPDATER) { UpdaterScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.VAULT) { VaultScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.WALLETS) { WalletsScreen(onBack = { nav.popBackStack() }) }
@@ -289,13 +309,17 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.MEDIA) { MediaVaultScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.FILES) { FileManagerScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.GIT) {
-            GitBookPage(
-                route = GitBookRoutes.OVERVIEW,
-                state = gitState,
-                onBack = { nav.popBackStack() },
-                onPage = { route -> nav.navigate(route) { launchSingleTop = true } },
-                onDetail = { pane -> nav.navigate(GitBookRoutes.detail(pane)) { launchSingleTop = true } }
-            )
+            if (ui.mode == core.design.UiMode.SIMPLE) {
+                AdvancedLockedScreen(ui) { nav.popBackStack() }
+            } else {
+                GitBookPage(
+                    route = GitBookRoutes.OVERVIEW,
+                    state = gitState,
+                    onBack = { nav.popBackStack() },
+                    onPage = { route -> nav.navigate(route) { launchSingleTop = true } },
+                    onDetail = { pane -> nav.navigate(GitBookRoutes.detail(pane)) { launchSingleTop = true } }
+                )
+            }
         }
         // Each book page is registered as its own destination; the shared
         // GitBookState keeps the selected repository while navigating.
@@ -315,22 +339,55 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         )
         gitPages.forEach { page ->
             composable(page) {
-                GitBookPage(
-                    route = page,
-                    state = gitState,
-                    onBack = { nav.popBackStack() },
-                    onPage = { target -> nav.navigate(target) { launchSingleTop = true } },
-                    onDetail = { pane -> nav.navigate(GitBookRoutes.detail(pane)) { launchSingleTop = true } }
-                )
+                if (ui.mode == core.design.UiMode.SIMPLE) {
+                    AdvancedLockedScreen(ui) { nav.popBackStack() }
+                } else {
+                    GitBookPage(
+                        route = page,
+                        state = gitState,
+                        onBack = { nav.popBackStack() },
+                        onPage = { target -> nav.navigate(target) { launchSingleTop = true } },
+                        onDetail = { pane -> nav.navigate(GitBookRoutes.detail(pane)) { launchSingleTop = true } }
+                    )
+                }
             }
         }
         composable(GitBookRoutes.DETAIL_PATTERN) { entry ->
-            GitDetailHost(
-                pane = entry.arguments?.getString("pane") ?: GitPanes.REPO,
-                state = gitState,
-                onBack = { nav.popBackStack() },
-                onPage = { target -> nav.navigate(target) { launchSingleTop = true } }
-            )
+            if (ui.mode == core.design.UiMode.SIMPLE) {
+                AdvancedLockedScreen(ui) { nav.popBackStack() }
+            } else {
+                GitDetailHost(
+                    pane = entry.arguments?.getString("pane") ?: GitPanes.REPO,
+                    state = gitState,
+                    onBack = { nav.popBackStack() },
+                    onPage = { target -> nav.navigate(target) { launchSingleTop = true } }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdvancedLockedScreen(ui: UiState, onBack: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            stringResource(R.string.advanced_locked_title),
+            style = MaterialTheme.typography.titleLarge
+        )
+        Text(
+            stringResource(R.string.advanced_locked_sub),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Button(onClick = { ui.mode = core.design.UiMode.PROFESSIONAL }) {
+            Text(stringResource(R.string.advanced_unlock))
+        }
+        Button(onClick = onBack) {
+            Text(stringResource(R.string.back))
         }
     }
 }

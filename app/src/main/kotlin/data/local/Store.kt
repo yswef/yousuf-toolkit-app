@@ -188,6 +188,8 @@ class Store(context: Context) {
         private set
     var privacyMode by mutableStateOf(false)
         private set
+    var setupDismissed by mutableStateOf(false)
+        private set
     var taskArchive by mutableStateOf<List<Task>>(emptyList())
         private set
     var auditLog by mutableStateOf<List<AuditEntry>>(emptyList())
@@ -899,6 +901,11 @@ class Store(context: Context) {
 
     fun setPrivacyMode(value: Boolean) {
         privacyMode = value
+        save()
+    }
+
+    fun dismissSetup() {
+        setupDismissed = true
         save()
     }
 
@@ -1951,6 +1958,7 @@ class Store(context: Context) {
         root.put("routeOrder", JSONArray(routeOrder))
         root.put("mainTabOrder", JSONArray(mainTabOrder))
         root.put("privacyMode", privacyMode)
+        root.put("setupDismissed", setupDismissed)
         root.put("auditLog", JSONArray().apply {
             auditLog.forEach { a ->
                 put(JSONObject().apply {
@@ -2377,6 +2385,7 @@ class Store(context: Context) {
             routeOrder = root.optJSONArray("routeOrder").strings()
             mainTabOrder = root.optJSONArray("mainTabOrder").strings().filter { it in MAIN_TAB_KEYS }
             privacyMode = root.optBoolean("privacyMode", false)
+            setupDismissed = root.optBoolean("setupDismissed", false)
             auditLog = root.optJSONArray("auditLog").mapObjects {
                 AuditEntry(
                     id = it.optLong("id"),

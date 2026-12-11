@@ -217,6 +217,14 @@ fun HomeScreen(
                             onFeature(Routes.ADHKAR)
                         },
                         onAchievements = { onFeature(Routes.ACHIEVEMENTS) },
+                        onSetup = { key ->
+                            when (key) {
+                                "permissions" -> onFeature(Routes.SETTINGS)
+                                "goal" -> onFeature(Routes.PROFILE)
+                                "task" -> tab = tabOrder.indexOf("tasks").coerceAtLeast(0)
+                                "wallet" -> onFeature(Routes.WALLETS)
+                            }
+                        },
                         modifier = Modifier.fillMaxSize()
                     )
                 }

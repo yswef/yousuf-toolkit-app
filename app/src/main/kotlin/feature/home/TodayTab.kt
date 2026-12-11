@@ -4,6 +4,7 @@ package feature.home
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
@@ -80,6 +81,7 @@ fun TodayTab(
     onSleep: () -> Unit,
     onAdhkar: (String) -> Unit = {},
     onAchievements: () -> Unit = {},
+    onSetup: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var denied by remember { mutableStateOf(false) }
@@ -120,6 +122,45 @@ fun TodayTab(
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            if (!store.setupDismissed) {
+                item {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    stringResource(R.string.setup_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                TextButton(onClick = { store.dismissSetup() }) {
+                                    Text(stringResource(R.string.setup_dismiss))
+                                }
+                            }
+                            SetupCheckRow(
+                                label = stringResource(R.string.setup_permissions),
+                                done = store.notificationCaptureEnabled || store.usageStatusEnabled,
+                                onClick = { onSetup("permissions") }
+                            )
+                            SetupCheckRow(
+                                label = stringResource(R.string.setup_water_goal),
+                                done = store.profileGoal.isNotBlank(),
+                                onClick = { onSetup("goal") }
+                            )
+                            SetupCheckRow(
+                                label = stringResource(R.string.setup_first_task),
+                                done = store.tasks.isNotEmpty(),
+                                onClick = { onSetup("task") }
+                            )
+                            SetupCheckRow(
+                                label = stringResource(R.string.setup_first_wallet),
+                                done = store.wallets.isNotEmpty(),
+                                onClick = { onSetup("wallet") }
+                            )
+                        }
+                    }
+                }
+            }
             item {
                 V3Hero(onClick = onRank) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -385,6 +426,33 @@ fun TodayTab(
             confirmButton = { TextButton(onClick = { store.rest(); denied = false }) { Text(stringResource(R.string.home_rest, store.config.restGain)) } },
             dismissButton = { TextButton(onClick = { denied = false }) { Text(stringResource(R.string.cancel)) } }
         )
+    }
+}
+
+@Composable
+private fun SetupCheckRow(label: String, done: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        V3CheckCircle(checked = done)
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f)
+        )
+        if (done) {
+            Text(
+                stringResource(R.string.setup_done),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
 

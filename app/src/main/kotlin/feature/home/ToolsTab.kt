@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
 import core.design.BookSymbol
 import core.design.InfoCard
+import core.design.LocalUiState
+import core.design.UiMode
 import core.design.V3Group
 import core.design.V3QuickAction
 import core.design.V3Row
@@ -65,12 +67,14 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
     var opening by remember { mutableStateOf<MagicBook?>(null) }
     var query by rememberSaveable(initialQuery) { mutableStateOf(initialQuery) }
     val hidden = store.hiddenRoutes + moodHiddenRoutes(store.mood)
+    val advancedRoutes = setOf(Routes.GIT, Routes.DEVMODE, Routes.TESTS)
+    val simpleMode = LocalUiState.current.mode == UiMode.SIMPLE
     val allRoutes = bookSections.flatMap { it.books }.map { it.route }
     val order = (store.routeOrder.filter { it in allRoutes } + allRoutes.filter { it !in store.routeOrder }).distinct()
     val visibleSections = bookSections.mapNotNull { section ->
         val sectionTitle = stringResource(section.title)
         val books = section.books.filter { book ->
-            book.route !in hidden && (
+            book.route !in hidden && (!simpleMode || book.route !in advancedRoutes) && (
                 query.isBlank() ||
                     stringResource(book.title).contains(query, ignoreCase = true) ||
                     sectionTitle.contains(query, ignoreCase = true) ||
@@ -157,6 +161,7 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
                     ToolGroupCard(
                         stringResource(R.string.v3_tools_device),
                         listOf(
+                            ToolLink(R.string.device_tools_hub, R.string.device_tools_hub_sub, Routes.DEVICE, Icons.Filled.Settings),
                             ToolLink(R.string.device_tab_usage, R.string.usage_hint, Routes.DEVICE_USAGE, Icons.Filled.Info),
                             ToolLink(R.string.feature_blocker, R.string.blocker_desc, Routes.BLOCKER, Icons.Filled.Settings),
                             ToolLink(R.string.device_tab_domains, R.string.domains_desc, Routes.FIREWALL, Icons.Filled.Search),

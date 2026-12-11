@@ -1171,6 +1171,11 @@
     <string name="journal_reading_mode_hint">مسافات أسطر أوسع وخط أكبر</string>
 
     <!-- ===== إعداد الحساب الأول ===== -->
+    <string name="advanced_locked_title">هذه الأداة متاحة في الوضع المحترف</string>
+    <string name="advanced_locked_sub">وضع المبتدئ يخفي الأدوات المتقدمة مثل Git ووضع المطور والاختبارات.</string>
+    <string name="advanced_unlock">تفعيل الوضع المحترف</string>
+    <string name="device_tools_hub">أدوات الجهاز</string>
+    <string name="device_tools_hub_sub">كل أدوات الجهاز في مكان واحد</string>
     <string name="setup_title">أكمل إعدادك</string>
     <string name="setup_permissions">فعّل الأذونات المطلوبة</string>
     <string name="setup_water_goal">حدّد هدفك اليومي للماء</string>
