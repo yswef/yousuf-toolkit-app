@@ -60,6 +60,7 @@
     <string name="journal_voice_attached">معها تسجيل صوتي.</string>
     <string-array name="journal_background_names">
         <item>ليل النجوم</item><item>مروج الصيف</item><item>سطح الغروب</item><item>غرفة الليل</item><item>شاطئ القمر</item>
+        <item>مكتب الغروب</item><item>سطح النجوم</item>
         <item>كريمي</item><item>سماوي</item><item>وردي</item><item>نعناعي</item><item>بنفسجي</item>
         <item>رملي</item><item>ليلي</item><item>شبكة</item><item>نقاط</item><item>محيط</item>
     </string-array>
