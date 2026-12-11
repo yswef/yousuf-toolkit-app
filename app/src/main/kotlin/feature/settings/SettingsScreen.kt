@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -134,6 +135,38 @@ fun SettingsScreen(
             )
 
             if (query.isBlank()) {
+                run {
+                    val checks = listOf(
+                        store.tasks.isNotEmpty(),
+                        store.wallets.isNotEmpty(),
+                        store.profileGoal.isNotBlank(),
+                        store.journal.isNotEmpty(),
+                        store.emergencyField("contacts").isNotBlank() || store.emergencyField("blood").isNotBlank()
+                    )
+                    val done = checks.count { it }
+                    val pct = done * 100 / checks.size
+                    V3Group {
+                        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    stringResource(R.string.settings_profile_completion, pct),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text("$done/${checks.size}", style = MaterialTheme.typography.labelMedium)
+                            }
+                            LinearProgressIndicator(
+                                progress = { pct / 100f },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            Text(
+                                stringResource(R.string.settings_profile_completion_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
                 V3SectionHeader(title = stringResource(R.string.v3_appearance))
                 V3Group {
                     V3SwitchRow(
@@ -163,6 +196,29 @@ fun SettingsScreen(
                         checked = store.privacyMode,
                         divider = true,
                         onChange = { store.updatePrivacyMode(it) }
+                    )
+                }
+
+                V3SectionHeader(title = stringResource(R.string.settings_smart_notifs))
+                V3Group {
+                    V3SwitchRow(
+                        title = stringResource(R.string.settings_morning_summary),
+                        subtitle = stringResource(R.string.settings_morning_summary_hint),
+                        checked = store.morningSummaryEnabled,
+                        onChange = {
+                            store.updateMorningSummaryEnabled(it)
+                            core.device.MorningSummary.ensure(context)
+                        }
+                    )
+                    V3SwitchRow(
+                        title = stringResource(R.string.settings_water_reminder),
+                        subtitle = stringResource(R.string.settings_water_reminder_hint),
+                        checked = store.waterReminderEnabled,
+                        divider = true,
+                        onChange = {
+                            store.updateWaterReminderEnabled(it)
+                            core.device.MorningSummary.ensure(context)
+                        }
                     )
                 }
 

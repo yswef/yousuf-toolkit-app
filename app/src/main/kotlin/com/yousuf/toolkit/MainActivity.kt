@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
         SoundFx.init(applicationContext)
         feature.watch.WatchScheduler.ensure(applicationContext)
         core.device.UsageStatusNotifier.ensure(applicationContext)
+        core.device.MorningSummary.ensure(applicationContext)
         setContent {
             val store = remember { Store.of(applicationContext) }
             val systemDark = isSystemInDarkTheme()

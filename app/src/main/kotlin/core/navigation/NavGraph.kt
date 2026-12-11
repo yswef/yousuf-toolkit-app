@@ -34,6 +34,7 @@ import feature.contacts.ContactsScreen
 import feature.device.DeviceScreen
 import feature.device.DeviceUsageScreen
 import feature.device.DeviceNotificationsScreen
+import feature.emergency.EmergencyScreen
 import feature.diagnostics.DiagnosticsScreen
 import feature.devicepro.DeviceProScreen
 import feature.devmode.DevmodeScreen
@@ -213,6 +214,7 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.CLEANER) { CleanerScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.CONTACTS) { ContactsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.DEVICE) { DeviceScreen(onBack = { nav.popBackStack() }, onMore = { nav.navigate(Routes.DEVICEPRO) }) }
+        composable(Routes.EMERGENCY) { EmergencyScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.DEVICE_USAGE) { DeviceUsageScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.DEVICE_NOTIFICATIONS) { DeviceNotificationsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.DEVICEPRO) { DeviceProScreen(onBack = { nav.popBackStack() }, onOpen = { nav.navigate(it) }) }

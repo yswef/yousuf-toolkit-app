@@ -154,7 +154,8 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
                         stringResource(R.string.v3_tools_health),
                         listOf(
                             ToolLink(R.string.feature_life, R.string.v3_tools_sub_life, Routes.HEALTHPRO, Icons.Filled.Person),
-                            ToolLink(R.string.feature_workouts, R.string.v3_tools_sub_workouts, Routes.WORKOUTS, Icons.Filled.Info)
+                            ToolLink(R.string.feature_workouts, R.string.v3_tools_sub_workouts, Routes.WORKOUTS, Icons.Filled.Info),
+                            ToolLink(R.string.emergency_title, R.string.emergency_hint, Routes.EMERGENCY, Icons.Filled.Info)
                         ),
                         onFeature
                     )

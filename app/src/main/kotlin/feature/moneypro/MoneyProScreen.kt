@@ -28,6 +28,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -90,29 +92,80 @@ private fun BudgetTab() {
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
     val now = YearMonth.now()
+    LaunchedEffect(Unit) { store.applyBudgetRolloverIfNeeded() }
     fun spent(category: String, currency: String): Double =
         monthlyCategorySpending(store.ledger, category, currency, now, ZoneId.systemDefault())
     val budgets = store.extras.filter { it.kind == "budget" }
+    val currency = budgets.firstOrNull()?.currency ?: "YER"
+    val totalBudget = budgets.filter { it.currency == currency }.sumOf { it.amount + (store.budgetCarry[it.currency + "|" + it.detail] ?: 0.0) }
+    val totalSpent = budgets.filter { it.currency == currency }.sumOf { spent(it.detail, it.currency) }
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.moneypro_budget), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text(stringResource(R.string.moneypro_envelope_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 TextButton(onClick = { adding = true }) { Text(stringResource(R.string.add)) }
+            }
+        }
+        if (budgets.isNotEmpty()) item {
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(stringResource(R.string.moneypro_envelope_total), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.moneypro_spent, money(totalSpent, currency) + " / " + money(totalBudget, currency)))
+                    val ratio = if (totalBudget <= 0.0) 0f else (totalSpent / totalBudget).toFloat().coerceIn(0f, 1f)
+                    LinearProgressIndicator(
+                        progress = { ratio },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = when {
+                            ratio >= 1f -> MaterialTheme.colorScheme.error
+                            ratio >= 0.8f -> Color(0xFFE8912D)
+                            else -> Color(0xFF2E9E5B)
+                        }
+                    )
+                    Text(
+                        stringResource(R.string.moneypro_budget_left, money((totalBudget - totalSpent).coerceAtLeast(0.0), currency)),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
         if (budgets.isEmpty()) item { InfoCard(text = stringResource(R.string.moneypro_no_data)) }
         items(budgets, key = { it.id }) { budget ->
+            val carry = store.budgetCarry[budget.currency + "|" + budget.detail] ?: 0.0
+            val envelope = budget.amount + carry
             val used = spent(budget.detail, budget.currency)
-            val ratio = if (budget.amount <= 0.0) 0f else (used / budget.amount).toFloat().coerceIn(0f, 1f)
+            val ratio = if (envelope <= 0.0) 0f else (used / envelope).toFloat().coerceIn(0f, 1f)
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(budget.title, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(budget.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        Text(
+                            stringResource(R.string.moneypro_envelope_percent, (ratio * 100).toInt()),
+                            fontWeight = FontWeight.Bold,
+                            color = when {
+                                ratio >= 1f -> MaterialTheme.colorScheme.error
+                                ratio >= 0.8f -> Color(0xFFE8912D)
+                                else -> Color(0xFF2E9E5B)
+                            }
+                        )
+                    }
                     Text(categoryName(budget.detail), style = MaterialTheme.typography.bodySmall)
+                    if (carry > 0.0) {
+                        Text(stringResource(R.string.moneypro_envelope_carry, money(carry, budget.currency)), style = MaterialTheme.typography.bodySmall)
+                    }
                     Text(stringResource(R.string.moneypro_spent, money(used, budget.currency)))
-                    Text(stringResource(R.string.moneypro_limit_value, money(budget.amount, budget.currency)))
-                    Text(stringResource(R.string.moneypro_budget_left, money((budget.amount - used).coerceAtLeast(0.0), budget.currency)))
-                    if (used > budget.amount) Text(stringResource(R.string.moneypro_over_budget, money(used - budget.amount, budget.currency)), color = MaterialTheme.colorScheme.error)
-                    LinearProgressIndicator(progress = { ratio }, modifier = Modifier.fillMaxWidth())
+                    Text(stringResource(R.string.moneypro_limit_value, money(envelope, budget.currency)))
+                    Text(stringResource(R.string.moneypro_budget_left, money((envelope - used).coerceAtLeast(0.0), budget.currency)))
+                    if (used > envelope) Text(stringResource(R.string.moneypro_over_budget, money(used - envelope, budget.currency)), color = MaterialTheme.colorScheme.error)
+                    else if (ratio >= 0.8f) Text(stringResource(R.string.moneypro_envelope_warn), color = Color(0xFFE8912D))
+                    LinearProgressIndicator(
+                        progress = { ratio },
+                        modifier = Modifier.fillMaxWidth(),
+                        color = when {
+                            ratio >= 1f -> MaterialTheme.colorScheme.error
+                            ratio >= 0.8f -> Color(0xFFE8912D)
+                            else -> Color(0xFF2E9E5B)
+                        }
+                    )
                     TextButton(onClick = { store.deleteExtra(budget.id) }) { Text(stringResource(R.string.delete)) }
                 }
             }
