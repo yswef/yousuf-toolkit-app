@@ -1259,6 +1259,7 @@
     <string name="shop_title">المتجر والنقاط</string>
     <string name="shop_points_hero">نقاطك المجمعة — استبدلها بالطاقة والترقيات</string>
     <string name="shop_packs">باقات النقاط</string>
+    <string name="shop_buy_points">شراء نقاط</string>
     <string name="shop_pack_points">%1$d نقطة</string>
     <string name="shop_buy_pack">شراء</string>
     <string name="shop_yer">ريال يمني</string>

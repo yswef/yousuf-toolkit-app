@@ -510,6 +510,7 @@
     <string name="shop_title">Store &amp; Points</string>
     <string name="shop_points_hero">Your earned points — spend them on energy and upgrades</string>
     <string name="shop_packs">Point packs</string>
+    <string name="shop_buy_points">Buy points</string>
     <string name="shop_pack_points">%1$d points</string>
     <string name="shop_buy">Buy</string>
     <string name="shop_buy_pack">Buy</string>
