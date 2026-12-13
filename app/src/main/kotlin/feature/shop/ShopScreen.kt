@@ -126,6 +126,7 @@ fun ShopScreen(onBack: () -> Unit) {
                     }
                 }
             }
+            PointsShopSection(store)
         }
     }
 }

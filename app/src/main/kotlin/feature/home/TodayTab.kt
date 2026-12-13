@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Search
@@ -162,48 +163,7 @@ fun TodayTab(
                 }
             }
             item {
-                V3Hero(onClick = onRank) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                        V3Ring(
-                            progress = if (total == 0) 0f else done.toFloat() / total,
-                            size = 84.dp,
-                            stroke = 9.dp,
-                            color = scheme.primary
-                        ) {
-                            Text(
-                                "$done/$total",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = scheme.onPrimaryContainer
-                            )
-                        }
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text(
-                                stringResource(R.string.v3_today_progress, done, total),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = scheme.onPrimaryContainer
-                            )
-                            Text(
-                                stringResource(R.string.v3_today_level, store.level, rankLabel(store.rankKey)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.onPrimaryContainer
-                            )
-                            LinearProgressIndicator(
-                                progress = { store.rankProgress },
-                                modifier = Modifier.fillMaxWidth(),
-                                color = scheme.primary,
-                                trackColor = scheme.surfaceVariant
-                            )
-                            Text(
-                                store.nextRank?.let { stringResource(R.string.rank_next, rankLabel(it.first), it.second) }
-                                    ?: stringResource(R.string.rank_max),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = scheme.onPrimaryContainer
-                            )
-                        }
-                    }
-                }
+                LifeIndicatorsCard(store, onClick = onStats)
             }
 
             if (showSuggestion) {
@@ -249,10 +209,10 @@ fun TodayTab(
             item {
                 V3Group {
                     V3Row(
-                        title = stringResource(R.string.energy_title),
-                        subtitle = stringResource(R.string.energy_current, store.energy, store.config.energyMax),
-                        icon = Icons.Filled.List,
-                        onClick = { if (store.energy < store.config.energyMax) store.rest() }
+                        title = stringResource(R.string.stats_title),
+                        subtitle = stringResource(R.string.stats_subtitle),
+                        icon = Icons.Filled.Info,
+                        onClick = onStats
                     )
                 }
             }

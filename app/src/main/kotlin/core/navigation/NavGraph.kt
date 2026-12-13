@@ -165,8 +165,12 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
             HomeScreen(
                 onFeature = { nav.navigate(it) },
                 onSettings = { nav.navigate(Routes.SETTINGS) },
-                onAccount = { nav.navigate(Routes.ACCOUNT) }
+                onAccount = { nav.navigate(Routes.ACCOUNT) },
+                onShop = { nav.navigate(Routes.SHOP) }
             )
+        }
+        composable(Routes.AGECALC) {
+            feature.agecalc.AgeCalculatorScreen(onBack = { nav.popBackStack() })
         }
         composable(Routes.STATS) {
             StatsScreen(onBack = { nav.popBackStack() })
