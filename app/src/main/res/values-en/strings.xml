@@ -596,6 +596,17 @@
     <string name="register_nat_auto">Auto detect (location)</string>
     <string name="register_nat_found">Your nationality: %1$s</string>
     <string name="register_nat_failed">Auto detection failed — pick manually</string>
+    <string name="auth_support">Support</string>
+    <string name="auth_box_login">Login</string>
+    <string name="auth_box_register">New account</string>
+    <string name="auth_box_switch">Switch account</string>
+    <string name="auth_pin_prompt">Enter your lock code or use fingerprint to enter the saved account</string>
+    <string name="auth_pin_label">Lock code</string>
+    <string name="auth_pin_enter">Enter</string>
+    <string name="auth_pin_wrong">Wrong code</string>
+    <string name="quick_close">Close</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_hint">Language follows the system per-app setting — tap to open the app language page</string>
     <plurals name="morning_summary_tasks">
         <item quantity="one">One task remaining</item>
         <item quantity="other">%d tasks remaining</item>
