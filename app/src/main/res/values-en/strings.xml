@@ -611,5 +611,7 @@
         <item quantity="one">One task remaining</item>
         <item quantity="other">%d tasks remaining</item>
     </plurals>
+    <string name="applock_biometric_title">Enter your lock code to enable biometrics.</string>
+    <string name="accounts_switch_failed">Account switch failed.</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

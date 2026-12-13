@@ -1363,5 +1363,7 @@
         <item quantity="many">%d مهمة متبقية</item>
         <item quantity="other">%d مهمة متبقية</item>
     </plurals>
+    <string name="applock_biometric_title">أدخل رمز القفل لتفعيل البصمة.</string>
+    <string name="accounts_switch_failed">تعذّر تبديل الحساب.</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
