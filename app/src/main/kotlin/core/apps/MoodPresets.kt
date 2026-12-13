@@ -11,7 +11,7 @@ private val focusHidden = setOf(
     Routes.WATCH, Routes.GAME, Routes.SHOP, Routes.RAIDS, Routes.SKIN, Routes.FORUM
 )
 private val calmHidden = setOf(
-    Routes.WORKOUTS, Routes.RAIDS, Routes.ALARM, Routes.DEVICE_USAGE, Routes.CLEANER, Routes.TASKSPRO
+    Routes.WORKOUTS, Routes.RAIDS, Routes.ALARM, Routes.DEVICE_USAGE, Routes.CLEANER, Routes.TASKS
 )
 private val energyHidden = setOf(
     Routes.SLEEP, Routes.ADHKAR, Routes.JOURNAL, Routes.WATCH

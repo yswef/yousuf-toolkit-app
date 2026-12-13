@@ -1365,5 +1365,39 @@
     </plurals>
     <string name="applock_biometric_title">أدخل رمز القفل لتفعيل البصمة.</string>
     <string name="accounts_switch_failed">تعذّر تبديل الحساب.</string>
+    <string name="tasks_menu_all">كل المهام</string>
+    <string name="tasks_menu_calendar">تقويم الشهر</string>
+    <string name="tasks_menu_habits">العادات</string>
+    <string name="tasks_menu_pomodoro">بومودورو</string>
+    <string name="tasks_menu_matrix">مصفوفة أيزنهاور</string>
+    <string name="tasks_menu_select">تحديد متعدد</string>
+    <string name="tasks_menu_settings">إعدادات المهام</string>
+    <string name="tasks_filter_title">تصفية المهام</string>
+    <string name="tasks_cat">التصنيف</string>
+    <string name="tasks_cat_all">كل التصنيفات</string>
+    <string name="tasks_cat_personal">شخصي</string>
+    <string name="tasks_cat_work">عمل</string>
+    <string name="tasks_cat_education">تعليم</string>
+    <string name="tasks_date">التاريخ</string>
+    <string name="tasks_date_yesterday">أمس</string>
+    <string name="tasks_date_week">هذا الأسبوع</string>
+    <string name="tasks_date_custom">مخصص</string>
+    <string name="tasks_custom_from">من تاريخ</string>
+    <string name="tasks_custom_to">إلى تاريخ</string>
+    <string name="tasks_apply">تطبيق</string>
+    <string name="tasks_select_count">%1$d محددة</string>
+    <string name="tasks_select_all">تحديد الكل</string>
+    <string name="tasks_bulk_done">إكمال المحددة</string>
+    <string name="tasks_bulk_delete">حذف المحددة</string>
+    <string name="tasks_settings">إعدادات المهام</string>
+    <string name="tasks_setting_show_done">إظهار المهام المكتملة</string>
+    <string name="tasks_setting_sort">طريقة الترتيب</string>
+    <string name="tasks_sort_due">الموعد</string>
+    <string name="tasks_sort_priority">الأولوية</string>
+    <string name="tasks_sort_created">تاريخ الإنشاء</string>
+    <string name="tasks_clear_done">حذف المهام المكتملة</string>
+    <string name="tasks_cleared">تم حذف المكتملة</string>
+    <string name="tasks_cal_prev">الشهر السابق</string>
+    <string name="tasks_cal_next">الشهر التالي</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

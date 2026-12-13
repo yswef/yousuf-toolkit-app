@@ -613,5 +613,39 @@
     </plurals>
     <string name="applock_biometric_title">Enter your lock code to enable biometrics.</string>
     <string name="accounts_switch_failed">Account switch failed.</string>
+    <string name="tasks_menu_all">All tasks</string>
+    <string name="tasks_menu_calendar">Month calendar</string>
+    <string name="tasks_menu_habits">Habits</string>
+    <string name="tasks_menu_pomodoro">Pomodoro</string>
+    <string name="tasks_menu_matrix">Eisenhower matrix</string>
+    <string name="tasks_menu_select">Multi-select</string>
+    <string name="tasks_menu_settings">Task settings</string>
+    <string name="tasks_filter_title">Filter tasks</string>
+    <string name="tasks_cat">Category</string>
+    <string name="tasks_cat_all">All categories</string>
+    <string name="tasks_cat_personal">Personal</string>
+    <string name="tasks_cat_work">Work</string>
+    <string name="tasks_cat_education">Education</string>
+    <string name="tasks_date">Date</string>
+    <string name="tasks_date_yesterday">Yesterday</string>
+    <string name="tasks_date_week">This week</string>
+    <string name="tasks_date_custom">Custom</string>
+    <string name="tasks_custom_from">From date</string>
+    <string name="tasks_custom_to">To date</string>
+    <string name="tasks_apply">Apply</string>
+    <string name="tasks_select_count">%1$d selected</string>
+    <string name="tasks_select_all">Select all</string>
+    <string name="tasks_bulk_done">Complete selected</string>
+    <string name="tasks_bulk_delete">Delete selected</string>
+    <string name="tasks_settings">Task settings</string>
+    <string name="tasks_setting_show_done">Show completed tasks</string>
+    <string name="tasks_setting_sort">Sort by</string>
+    <string name="tasks_sort_due">Due date</string>
+    <string name="tasks_sort_priority">Priority</string>
+    <string name="tasks_sort_created">Date created</string>
+    <string name="tasks_clear_done">Delete completed tasks</string>
+    <string name="tasks_cleared">Completed tasks deleted</string>
+    <string name="tasks_cal_prev">Previous month</string>
+    <string name="tasks_cal_next">Next month</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

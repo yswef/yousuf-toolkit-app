@@ -50,7 +50,6 @@ object Routes {
     const val SKIN = "skin"
     const val SLEEP = "sleep"
     const val TASKS = "tasks"
-    const val TASKSPRO = "taskspro"
     const val TESTS = "tests"
     const val UPDATER = "updater"
     const val VAULT = "vault"

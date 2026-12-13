@@ -926,7 +926,7 @@ window.YD_DATA = {
    "name": "TasksScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "إدارة المهام: صفّ الطاقة مع زر الاستراحة، شرائح تصفية (الكل/متأخرة/اليوم/مكررة)، قائمة مهام بعلامة إنجاز وأولوية ونقاط، حوار عند محاولة إنجاز مهمة بلا طاقة كافية، وزر إضافة مهمة عائم. تُضمَّن أيضاً داخل تبويب المهام في الرئيسية.",
+   "role": "المهام المدمجة: قائمة بالبطاقات/السحب + بحث + شرائح التصفية + تبويب المكتملة. القائمة (⋮) تعرض: كل المهام، تقويم الشهر بنقاط المهام، العادات (مع مخصص)، بومودورو، مصفوفة أيزنهاور، تحديد متعدد (إكمال/حذف جماعي)، وإعدادات المهام (إظهار المكتملة/الترتيب/حذف المكتملة). زر التصفية: تصنيف (شخصي/عمل/تعليم) + تاريخ (اليوم/أمس/الأسبوع/مخصص). مهمة متقدمة (TasksPro) مدمجة هنا وحُذفت شاشتها.",
    "elements": [
     {
      "name": "TasksAddFab",
@@ -1926,55 +1926,6 @@ window.YD_DATA = {
   {
    "id": "S023",
    "n": 23,
-   "name": "TasksProScreen",
-   "kind": "screen",
-   "device": "mobile",
-   "role": "المهام المتقدّمة: كل المهام مع بحث وتصفية، إحصاءات إنجاز، تصنيفات، أرشفة وإعادة تعيين، وأدوات للمهام المتكررة والمسودّات.",
-   "elements": [
-    {
-     "name": "BackButton",
-     "type": "IconButton",
-     "note": "زر الرجوع في الشريط العلوي (popBackStack).",
-     "goto": "",
-     "x": 92,
-     "y": 5
-    },
-    {
-     "name": "TasksProAddFab",
-     "type": "FloatingActionButton",
-     "note": "نموذج إضافة متقدّم.",
-     "goto": "TasksProScreen",
-     "x": 12,
-     "y": 84
-    },
-    {
-     "name": "QuickAddFab",
-     "type": "FloatingActionButton",
-     "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
-     "goto": "QuickAddSheet",
-     "x": 12,
-     "y": 84
-    },
-    {
-     "name": "TasksProCategoryList",
-     "type": "V3Row",
-     "note": "تصنيفات المهام مع عدّاداتها.",
-     "goto": "",
-     "x": 50,
-     "y": 45
-    }
-   ],
-   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>المهام المتقدّمة</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title h1:empty{display:none}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;cursor:pointer;background:transparent;border:0;width:100%;text-align:start;font:inherit;color:inherit}\n.row:hover{background:#EEE9F7}\n.row+.row{border-top:1px solid #DDD7EA}\n.row .ic{width:44px;height:44px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;flex:none;font-size:16px}\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:15px;font-weight:600}\n.row .txt span{display:block;font-size:12px;color:#5E5A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sec{font-size:13px;font-weight:700;color:#6C4CF1;margin:14px 4px 6px}\nh2.sec2{font-size:16px;margin:6px 2px 2px}\n.btn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#6C4CF1;color:#FFFFFF}\n.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}\n.btn.block{width:100%;display:block}\n.chip{border:1px solid #857F96;border-radius:999px;padding:8px 14px;background:transparent;color:#1B1A24;font:inherit;cursor:pointer;font-size:13px}\n.chip.on{background:#E9E3FF;border-color:#6C4CF1;color:#241A52;font-weight:700}\n.field{display:grid;gap:6px}\n.field label{font-size:12px;color:#5E5A6E}\n.field input,.field select,.field textarea{border:1px solid #857F96;border-radius:12px;padding:13px;font:inherit;background:transparent;color:inherit;width:100%}\n.note{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:12px;background:#EEE9F7;color:#1B1A24}\n.note.warn{background:#FFF3E6;color:#8A4B00}.note.err{background:#FBE0E2;color:#3F0008}\n.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.pill{display:inline-block;border-radius:999px;background:#D5F3EF;color:#00201D;padding:3px 10px;font-size:11px;font-weight:700}\n.bottomnav{position:fixed;bottom:0;left:0;right:0;max-width:412px;margin:0 auto;background:#F3EFFA;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #DDD7EA;padding:6px 0 10px;z-index:5}\n.bottomnav button{border:0;background:transparent;color:#5E5A6E;display:grid;justify-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;padding:6px 0}\n.bottomnav button.on{color:#6C4CF1;font-weight:700}\n.fab{position:fixed;bottom:92px;inset-inline-end:calc(50% - 206px + 16px);width:56px;height:56px;border-radius:18px;border:0;background:#6C4CF1;color:#FFFFFF;font-size:24px;box-shadow:0 12px 24px rgba(108,76,241,.35);cursor:pointer;z-index:6}\n.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}\n.tile{background:#F3EFFA;border-radius:16px;padding:14px;display:grid;gap:8px;text-align:center;cursor:pointer;border:0;font:inherit;color:inherit}\n.tile .sym{font-size:22px}.tile b{font-size:13px}\n.bar{height:8px;border-radius:99px;background:#E8E3F2;overflow:hidden}.bar i{display:block;height:100%;background:#6C4CF1}\n.mono{font-family:ui-monospace,'Courier New',monospace;font-size:12px;direction:ltr;text-align:left;background:#EEE9F7;border-radius:12px;padding:12px;white-space:pre-wrap}\n.book{border-radius:16px;padding:14px;min-height:112px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.16)}\n.book b{font-size:13px;line-height:1.35}.book .sym{font-size:18px}\n.progress{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}.progress i{display:block;height:100%;background:#6C4CF1}\n.backbtn{border:0;background:#EEE9F7;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:inherit}\n</style></head><body class=\"\"><div class=\"phone\"><div class=\"topbar\"><button class=\"backbtn\" data-goto=\"back\">→</button><div class=\"topbar-title\"><h1>المهام المتقدّمة</h1><p>تحكّم كامل في كل المهام والتصنيفات.</p></div></div><div class=\"body\"><div class=\"card\"><b style=\"font-size:14px\">التصفية</b><p style=\"margin:6px 0 0;font-size:13px;color:#5E5A6E\">صفِّ حسب الأولوية أو التاريخ أو التصنيف.</p></div><p style=\"margin:0;font-size:13px;color:#5E5A6E\">تحكّم كامل في كل المهام والتصنيفات.</p><div class=\"group\"><div class=\"row\"><span class=\"ic\">📋</span><div class=\"txt\"><b>كل المهام</b><span>18 مهمة</span></div></div><div class=\"row\"><span class=\"ic\">↻</span><div class=\"txt\"><b>المكررة</b><span>5 مهام</span></div></div><div class=\"row\"><span class=\"ic\">⏳</span><div class=\"txt\"><b>المؤجّلة</b><span>3 مهام</span></div></div><div class=\"row\"><span class=\"ic\">✅</span><div class=\"txt\"><b>المنجزة</b><span>42 مهمة</span></div></div></div><button class=\"btn block\" style=\"margin-top:10px\" data-goto=\"TasksProScreen\">إضافة متقدّمة</button></div><button class=\"fab\" data-goto=\"QuickAddSheet\" aria-label=\"إضافة\">+</button></div></body></html>",
-   "testGuide": [
-    "هذه الواجهة غير موصولة في خريطة التنقل الحالية — تحقق أولاً من سبب عدم إمكانية الوصول إليها (انظر ملاحظات الفحص).",
-    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع في الشريط العلوي (popBackStack).؛ «TasksProAddFab» (FloatingActionButton) — نموذج إضافة متقدّم.؛ «QuickAddFab» (FloatingActionButton) — زر + العائم يفتح لوحة الإضافة السريعة.؛ «TasksProCategoryList» (V3Row) — تصنيفات المهام مع عدّاداتها..",
-    "اختبار الترابط: اضغط «TasksProAddFab» يجب أن يفتح TasksProScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «QuickAddFab» يجب أن يفتح QuickAddSheet ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
-    "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
-   ]
-  },
-  {
-   "id": "S024",
-   "n": 24,
    "name": "WalletsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2029,8 +1980,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S025",
-   "n": 25,
+   "id": "S024",
+   "n": 24,
    "name": "DeviceUsageScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2070,8 +2021,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S026",
-   "n": 26,
+   "id": "S025",
+   "n": 25,
    "name": "BlockerScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2111,8 +2062,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S027",
-   "n": 27,
+   "id": "S026",
+   "n": 26,
    "name": "FirewallScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2160,8 +2111,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S028",
-   "n": 28,
+   "id": "S027",
+   "n": 27,
    "name": "DeviceNotificationsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2209,8 +2160,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S029",
-   "n": 29,
+   "id": "S028",
+   "n": 28,
    "name": "ProfileScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2274,8 +2225,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S030",
-   "n": 30,
+   "id": "S029",
+   "n": 29,
    "name": "SkinScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2322,8 +2273,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S031",
-   "n": 31,
+   "id": "S030",
+   "n": 30,
    "name": "AppLockSettingsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2363,8 +2314,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S032",
-   "n": 32,
+   "id": "S031",
+   "n": 31,
    "name": "JournalEditorScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2428,8 +2379,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S033",
-   "n": 33,
+   "id": "S032",
+   "n": 32,
    "name": "GameScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2477,8 +2428,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S034",
-   "n": 34,
+   "id": "S033",
+   "n": 33,
    "name": "RewardsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2526,8 +2477,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S035",
-   "n": 35,
+   "id": "S034",
+   "n": 34,
    "name": "ShopScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2566,8 +2517,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S036",
-   "n": 36,
+   "id": "S035",
+   "n": 35,
    "name": "RaidsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2607,8 +2558,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S037",
-   "n": 37,
+   "id": "S036",
+   "n": 36,
    "name": "LearnScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2656,8 +2607,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S038",
-   "n": 38,
+   "id": "S037",
+   "n": 37,
    "name": "LibraryScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2705,8 +2656,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S039",
-   "n": 39,
+   "id": "S038",
+   "n": 38,
    "name": "AdhkarScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2746,8 +2697,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S040",
-   "n": 40,
+   "id": "S039",
+   "n": 39,
    "name": "AlarmScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2795,8 +2746,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S041",
-   "n": 41,
+   "id": "S040",
+   "n": 40,
    "name": "WatchScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2836,8 +2787,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S042",
-   "n": 42,
+   "id": "S041",
+   "n": 41,
    "name": "DeviceProScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2909,8 +2860,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S043",
-   "n": 43,
+   "id": "S042",
+   "n": 42,
    "name": "CleanerScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2958,8 +2909,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S044",
-   "n": 44,
+   "id": "S043",
+   "n": 43,
    "name": "ContactsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -2999,8 +2950,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S045",
-   "n": 45,
+   "id": "S044",
+   "n": 44,
    "name": "AccountsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3048,8 +2999,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S046",
-   "n": 46,
+   "id": "S045",
+   "n": 45,
    "name": "DevicesScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3089,8 +3040,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S047",
-   "n": 47,
+   "id": "S046",
+   "n": 46,
    "name": "DiagnosticsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3138,8 +3089,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S048",
-   "n": 48,
+   "id": "S047",
+   "n": 47,
    "name": "TestsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3187,8 +3138,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S049",
-   "n": 49,
+   "id": "S048",
+   "n": 48,
    "name": "LicenseScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3236,8 +3187,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S050",
-   "n": 50,
+   "id": "S049",
+   "n": 49,
    "name": "RightsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3285,8 +3236,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S051",
-   "n": 51,
+   "id": "S050",
+   "n": 50,
    "name": "DevmodeScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3334,8 +3285,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S052",
-   "n": 52,
+   "id": "S051",
+   "n": 51,
    "name": "UpdaterScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3383,8 +3334,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S053",
-   "n": 53,
+   "id": "S052",
+   "n": 52,
    "name": "VisibilityScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3424,8 +3375,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S054",
-   "n": 54,
+   "id": "S053",
+   "n": 53,
    "name": "AppsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3465,8 +3416,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S055",
-   "n": 55,
+   "id": "S054",
+   "n": 54,
    "name": "MediaVaultScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3514,8 +3465,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S056",
-   "n": 56,
+   "id": "S055",
+   "n": 55,
    "name": "FileManagerScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3563,8 +3514,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S057",
-   "n": 57,
+   "id": "S056",
+   "n": 56,
    "name": "PdfReaderScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3603,8 +3554,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S058",
-   "n": 58,
+   "id": "S057",
+   "n": 57,
    "name": "ForumScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3652,8 +3603,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S059",
-   "n": 59,
+   "id": "S058",
+   "n": 58,
    "name": "SiblingAppsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3693,8 +3644,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S060",
-   "n": 60,
+   "id": "S059",
+   "n": 59,
    "name": "LifeScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3734,8 +3685,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S061",
-   "n": 61,
+   "id": "S060",
+   "n": 60,
    "name": "NotiflogScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3775,8 +3726,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S062",
-   "n": 62,
+   "id": "S061",
+   "n": 61,
    "name": "WorkoutExerciseScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3824,8 +3775,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S063",
-   "n": 63,
+   "id": "S062",
+   "n": 62,
    "name": "GitBookScreen",
    "kind": "screen",
    "device": "mobile",
@@ -3961,8 +3912,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S064",
-   "n": 64,
+   "id": "S063",
+   "n": 63,
    "name": "GitLocalReposScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4033,8 +3984,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S065",
-   "n": 65,
+   "id": "S064",
+   "n": 64,
    "name": "GitGitHubScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4089,8 +4040,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S066",
-   "n": 66,
+   "id": "S065",
+   "n": 65,
    "name": "GitChangesScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4153,8 +4104,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S067",
-   "n": 67,
+   "id": "S066",
+   "n": 66,
    "name": "GitCommitsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4209,8 +4160,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S068",
-   "n": 68,
+   "id": "S067",
+   "n": 67,
    "name": "GitBranchesScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4265,8 +4216,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S069",
-   "n": 69,
+   "id": "S068",
+   "n": 68,
    "name": "GitHistoryScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4329,8 +4280,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S070",
-   "n": 70,
+   "id": "S069",
+   "n": 69,
    "name": "GitSyncScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4409,8 +4360,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S071",
-   "n": 71,
+   "id": "S070",
+   "n": 70,
    "name": "GitBackupsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4465,8 +4416,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S072",
-   "n": 72,
+   "id": "S071",
+   "n": 71,
    "name": "GitMigrationScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4529,8 +4480,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S073",
-   "n": 73,
+   "id": "S072",
+   "n": 72,
    "name": "GitQualityScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4577,8 +4528,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S074",
-   "n": 74,
+   "id": "S073",
+   "n": 73,
    "name": "GitTagsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4657,8 +4608,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S075",
-   "n": 75,
+   "id": "S074",
+   "n": 74,
    "name": "GitSettingsScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4713,8 +4664,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S076",
-   "n": 76,
+   "id": "S075",
+   "n": 75,
    "name": "GitRepoDetailScreen",
    "kind": "screen",
    "device": "mobile",
@@ -4761,8 +4712,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S077",
-   "n": 77,
+   "id": "S076",
+   "n": 76,
    "name": "PanelHomePage",
    "kind": "panel",
    "device": "desktop",
@@ -4963,8 +4914,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S078",
-   "n": 78,
+   "id": "S077",
+   "n": 77,
    "name": "PanelAppsPage",
    "kind": "panel",
    "device": "desktop",
@@ -5165,8 +5116,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S079",
-   "n": 79,
+   "id": "S078",
+   "n": 78,
    "name": "PanelUsersPage",
    "kind": "panel",
    "device": "desktop",
@@ -5359,8 +5310,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S080",
-   "n": 80,
+   "id": "S079",
+   "n": 79,
    "name": "PanelReleasesPage",
    "kind": "panel",
    "device": "desktop",
@@ -5561,8 +5512,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S081",
-   "n": 81,
+   "id": "S080",
+   "n": 80,
    "name": "PanelDevicesPage",
    "kind": "panel",
    "device": "desktop",
@@ -5755,8 +5706,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S082",
-   "n": 82,
+   "id": "S081",
+   "n": 81,
    "name": "PanelLicensesPage",
    "kind": "panel",
    "device": "desktop",
@@ -5941,8 +5892,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S083",
-   "n": 83,
+   "id": "S082",
+   "n": 82,
    "name": "PanelApiPage",
    "kind": "panel",
    "device": "desktop",
@@ -6119,8 +6070,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S084",
-   "n": 84,
+   "id": "S083",
+   "n": 83,
    "name": "PanelFieldsPage",
    "kind": "panel",
    "device": "desktop",
@@ -6297,8 +6248,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S085",
-   "n": 85,
+   "id": "S084",
+   "n": 84,
    "name": "PanelCommandsPage",
    "kind": "panel",
    "device": "desktop",
@@ -6491,8 +6442,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S086",
-   "n": 86,
+   "id": "S085",
+   "n": 85,
    "name": "PanelRequirementsPage",
    "kind": "panel",
    "device": "desktop",
@@ -6669,8 +6620,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S087",
-   "n": 87,
+   "id": "S086",
+   "n": 86,
    "name": "PanelContentPage",
    "kind": "panel",
    "device": "desktop",
@@ -6847,8 +6798,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S088",
-   "n": 88,
+   "id": "S087",
+   "n": 87,
    "name": "PanelOpinionsPage",
    "kind": "panel",
    "device": "desktop",
@@ -7033,8 +6984,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S089",
-   "n": 89,
+   "id": "S088",
+   "n": 88,
    "name": "PanelLearningPage",
    "kind": "panel",
    "device": "desktop",
@@ -7235,8 +7186,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S090",
-   "n": 90,
+   "id": "S089",
+   "n": 89,
    "name": "PanelDevtestsPage",
    "kind": "panel",
    "device": "desktop",
@@ -7421,8 +7372,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S091",
-   "n": 91,
+   "id": "S090",
+   "n": 90,
    "name": "PanelDevelopersPage",
    "kind": "panel",
    "device": "desktop",
@@ -7607,8 +7558,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S092",
-   "n": 92,
+   "id": "S091",
+   "n": 91,
    "name": "PanelBooksPage",
    "kind": "panel",
    "device": "desktop",
@@ -7793,8 +7744,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S093",
-   "n": 93,
+   "id": "S092",
+   "n": 92,
    "name": "PanelToolsPage",
    "kind": "panel",
    "device": "desktop",
@@ -7979,8 +7930,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S094",
-   "n": 94,
+   "id": "S093",
+   "n": 93,
    "name": "PanelDiagnosticsPage",
    "kind": "panel",
    "device": "desktop",
@@ -8173,8 +8124,8 @@ window.YD_DATA = {
    ]
   },
   {
-   "id": "S095",
-   "n": 95,
+   "id": "S094",
+   "n": 94,
    "name": "AgeCalculatorScreen",
    "kind": "screen",
    "device": "mobile",
@@ -8498,6 +8449,50 @@ window.YD_DATA = {
    "role": "حوارات تأكيد داخلية: مسح ذاكرة التخزين المؤقت، مسح سجل الظل، حذف كل المهام، تفريغ محفظة.",
    "testGuide": [
     "افتح كل حوار تأكيد وألغِ مرة ثم أعد ونفّذ؛ يجب ألا يبقى أثر للعملية الملغاة."
+   ]
+  },
+  {
+   "id": "P27",
+   "n": 27,
+   "name": "Tasks month calendar",
+   "file": "feature/tasks/TasksScreen.kt (CalendarDialog)",
+   "host": "tasks",
+   "role": "تقويم شهر كامل داخل نافذة: نقاط على الأيام ذات المهام، واليوم مميز، وتحته مهام اليوم المحدد مع إكمال مباشر.",
+   "testGuide": [
+    "افتح المهام ← (⋮) ← تقويم الشهر؛ تنقّل بين الشهرين، اضغط يوماً فيه مهام وتحقق من ظهورها أسفل التقويم مع نقاط على الخلايا."
+   ]
+  },
+  {
+   "id": "P28",
+   "n": 28,
+   "name": "Tasks pomodoro dialog",
+   "file": "feature/tasks/TasksScreen.kt (PomodoroDialog)",
+   "host": "tasks",
+   "role": "مؤقت بومودورو (عمل/راحة + جولات) يعمل باستمرار حتى بعد إغلاق النافذة (الحالة مرفوعة لشاشة المهام).",
+   "testGuide": [
+    "ابدأ المؤقت وأغلق النافذة ثم أعد فتحها؛ يجب أن يستمر العدّ. اختبر +5/-5 دقائق والتصفير وتبدّل العمل/الراحة تلقائياً."
+   ]
+  },
+  {
+   "id": "P29",
+   "n": 29,
+   "name": "Tasks filter dialog",
+   "file": "feature/tasks/TasksScreen.kt (FilterDialog)",
+   "host": "tasks",
+   "role": "تصفية المهام: تصنيف (كل التصنيفات + القيم المستعملة) وتاريخ (الكل/اليوم/أمس/الأسبوع/مخصص بمنتقي تاريخين).",
+   "testGuide": [
+    "طبّق تصنيفاً وتاريخاً مخصصاً؛ يجب أن تتغير القائمة فوراً وتظهر شرائح مفعّلة قابلة للإزالة بضغطة."
+   ]
+  },
+  {
+   "id": "P30",
+   "n": 30,
+   "name": "Tasks multi-select bar",
+   "file": "feature/tasks/TasksScreen.kt (selection mode)",
+   "host": "tasks",
+   "role": "وضع التحديد المتعدد: عدّاد + تحديد الكل + إكمال المحددة + حذف المحددة + إغلاق.",
+   "testGuide": [
+    "فعّل «تحديد متعدد» من (⋮)، حدد 3 مهام، اضغط إكمال ثم أعد مع حذف؛ يجب أن يعملا جماعياً مع بقاء التراجع عند الحذف الفردي فقط."
    ]
   }
  ],
