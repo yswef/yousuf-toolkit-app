@@ -182,7 +182,7 @@ fun SettingsScreen(
                         enabled = !ui.followsSystem,
                         onChange = { ui.dark = it }
                     )
-                    core.design.V3Row(
+                    V3Row(
                         title = stringResource(R.string.settings_language),
                         subtitle = stringResource(R.string.settings_language_hint),
                         icon = Icons.Filled.Settings,
