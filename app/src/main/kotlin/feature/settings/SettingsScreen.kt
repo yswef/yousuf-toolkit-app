@@ -180,8 +180,31 @@ fun SettingsScreen(
                         subtitle = "",
                         checked = ui.dark,
                         enabled = !ui.followsSystem,
-                        divider = true,
                         onChange = { ui.dark = it }
+                    )
+                    V3Row(
+                        title = stringResource(R.string.settings_language),
+                        subtitle = stringResource(R.string.settings_language_hint),
+                        icon = Icons.Filled.Settings,
+                        divider = true,
+                        onClick = {
+                            runCatching {
+                                val intent = android.content.Intent(
+                                    android.provider.Settings.ACTION_APP_LOCALE_SETTINGS,
+                                    android.net.Uri.parse("package:" + context.packageName)
+                                )
+                                context.startActivity(intent)
+                            }.onFailure {
+                                runCatching {
+                                    context.startActivity(
+                                        android.content.Intent(
+                                            android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            android.net.Uri.parse("package:" + context.packageName)
+                                        )
+                                    )
+                                }
+                            }
+                        }
                     )
                     V3SwitchRow(
                         title = stringResource(R.string.sound_title),
@@ -243,22 +266,7 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                Text(stringResource(R.string.v3_motion), style = MaterialTheme.typography.labelLarge)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    V3Chip(stringResource(R.string.v3_motion_full), ui.motion == MotionLevel.FULL, { ui.motion = MotionLevel.FULL }, Modifier.weight(1f))
-                    V3Chip(stringResource(R.string.v3_motion_light), ui.motion == MotionLevel.LIGHT, { ui.motion = MotionLevel.LIGHT }, Modifier.weight(1f))
-                    V3Chip(stringResource(R.string.v3_motion_none), ui.motion == MotionLevel.NONE, { ui.motion = MotionLevel.NONE }, Modifier.weight(1f))
-                }
-                Text(stringResource(R.string.v3_accent), style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Accent.entries.forEach { accent ->
-                        V3ColorSwatch(
-                            brush = accent.gradient(ui.dark),
-                            selected = store.accent == accent.key,
-                            onClick = { store.saveSkin(accent.key) }
-                        )
-                    }
-                }
+                androidx.compose.runtime.LaunchedEffect(Unit) { ui.motion = MotionLevel.FULL }
 
                 V3SectionHeader(title = stringResource(R.string.settings_tabs_title))
                 Text(

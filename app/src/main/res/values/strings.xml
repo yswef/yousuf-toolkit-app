@@ -1344,6 +1344,17 @@
     <string name="register_nat_auto">تحديد تلقائي (الموقع)</string>
     <string name="register_nat_found">تم تحديد جنسيتك: %1$s</string>
     <string name="register_nat_failed">تعذّر التحديد التلقائي — اختر يدوياً</string>
+    <string name="auth_support">الدعم الفني</string>
+    <string name="auth_box_login">دخول</string>
+    <string name="auth_box_register">حساب جديد</string>
+    <string name="auth_box_switch">تبديل الحساب</string>
+    <string name="auth_pin_prompt">أدخل رمز القفل أو استخدم البصمة للدخول بالحساب المحفوظ</string>
+    <string name="auth_pin_label">رمز القفل</string>
+    <string name="auth_pin_enter">دخول</string>
+    <string name="auth_pin_wrong">الرمز غير صحيح</string>
+    <string name="quick_close">إغلاق</string>
+    <string name="settings_language">اللغة</string>
+    <string name="settings_language_hint">اللغة تتبع إعداد التطبيق في النظام — اضغط لفتح صفحة لغة التطبيق</string>
     <plurals name="morning_summary_tasks">
         <item quantity="zero">لا مهام متبقية</item>
         <item quantity="one">مهمة متبقية واحدة</item>
@@ -1352,5 +1363,7 @@
         <item quantity="many">%d مهمة متبقية</item>
         <item quantity="other">%d مهمة متبقية</item>
     </plurals>
+    <string name="applock_biometric_title">أدخل رمز القفل لتفعيل البصمة.</string>
+    <string name="accounts_switch_failed">تعذّر تبديل الحساب.</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
