@@ -80,6 +80,10 @@ class Store(context: Context) {
         private set
     var energy by mutableStateOf(config.energyMax)
         private set
+    var energyTankBonus by mutableStateOf(0)
+        private set
+    var energyUpdatedAt by mutableStateOf(0L)
+        private set
     var tasks by mutableStateOf<List<Task>>(emptyList())
         private set
     var ledger by mutableStateOf<List<Ledger>>(emptyList())
@@ -116,6 +120,22 @@ class Store(context: Context) {
     var profileGoal by mutableStateOf("")
         private set
     var profileTeam by mutableStateOf("")
+        private set
+    var profileGender by mutableStateOf("")
+        private set
+    var profileBirthDay by mutableStateOf(0)
+        private set
+    var profileBirthMonth by mutableStateOf(0)
+        private set
+    var profileBirthYear by mutableStateOf(0)
+        private set
+    var profileNationality by mutableStateOf("")
+        private set
+    var profileHeight by mutableStateOf(0)
+        private set
+    var profileWeight by mutableStateOf(0)
+        private set
+    var profilePhotoPath by mutableStateOf("")
         private set
     var joinedAt by mutableStateOf(0L)
         private set
@@ -393,10 +413,85 @@ class Store(context: Context) {
         save()
     }
 
+    fun saveProfileDetails(
+        gender: String, birthDay: Int, birthMonth: Int, birthYear: Int,
+        nationality: String, height: Int, weight: Int
+    ) {
+        profileGender = gender
+        profileBirthDay = birthDay
+        profileBirthMonth = birthMonth
+        profileBirthYear = birthYear
+        profileNationality = nationality
+        profileHeight = height
+        profileWeight = weight
+        if (birthYear > 0) {
+            val birth = java.time.LocalDate.of(birthYear, birthMonth.coerceIn(1, 12), birthDay.coerceIn(1, 31))
+            val today = LocalDate.now()
+            var age = today.year - birth.year
+            if (today.monthValue < birth.monthValue || (today.monthValue == birth.monthValue && today.dayOfMonth < birth.dayOfMonth)) age--
+            if (age in 0..120) profileAge = age
+        }
+        if (joinedAt == 0L) joinedAt = System.currentTimeMillis()
+        save()
+    }
+
+    fun saveProfilePhoto(path: String) {
+        profilePhotoPath = path
+        save()
+    }
+
     fun rest() {
         ensureDay()
-        energy = (energy + config.restGain).coerceAtMost(config.energyMax)
+        energy = (energy + config.restGain).coerceAtMost(energyMax())
         save()
+    }
+
+    /** أقصى طاقة = الأساس + الترقيات المشتراة لخزان الحيوية. */
+    fun energyMax(): Int = config.energyMax + energyTankBonus
+
+    /** تعبئة تلقائية: +20 حيوية كل 30 دقيقة حتى السعة القصوى. */
+    fun refillEnergyTick() {
+        val now = System.currentTimeMillis()
+        if (energyUpdatedAt == 0L) {
+            energyUpdatedAt = now
+            return
+        }
+        val steps = (now - energyUpdatedAt) / 1_800_000L
+        if (steps > 0) {
+            val before = energy
+            energy = (energy + steps.toInt() * 20).coerceAtMost(energyMax())
+            energyUpdatedAt += steps * 1_800_000L
+            if (energy != before) save()
+        }
+    }
+
+    val level: Int get() = 1 + xp / 100
+    val xpInLevel: Int get() = xp % 100
+
+    fun grantPoints(value: Int) {
+        if (value > 0) addPoints(value)
+    }
+
+    fun spendPoints(value: Int): Boolean {
+        if (value <= 0 || points < value) return false
+        takePoints(value)
+        return true
+    }
+
+    /** تعبئة كاملة بالنقاط. */
+    fun buyEnergyPack(): Boolean {
+        if (!spendPoints(50)) return false
+        energy = energyMax()
+        save()
+        return true
+    }
+
+    /** توسعة خزان الحيوية الدائمة +10 مقابل نقاط. */
+    fun upgradeEnergyTank(): Boolean {
+        if (!spendPoints(300)) return false
+        energyTankBonus += 10
+        save()
+        return true
     }
 
     fun addWallet(name: String, initial: Double = 0.0, currency: String = "YER") {
@@ -1261,7 +1356,7 @@ class Store(context: Context) {
                 }
             }
         } else {
-            energy = (energy + config.energyCost).coerceAtMost(config.energyMax)
+            energy = (energy + config.energyCost).coerceAtMost(energyMax())
             takePoints(config.pointsTask)
             tasks = tasks.map { if (it.id == id) it.copy(done = false, completedAt = 0L) else it }
             tasks = tasks.filterNot { it.repeatParentId == id && !it.done }
@@ -1964,7 +2059,7 @@ class Store(context: Context) {
         val day = LocalDate.now().toString()
         if (day != energyDay) {
             energyDay = day
-            energy = config.energyMax
+            energy = energyMax()
             val startOfToday = LocalDate.now().atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val archiveCutoff = System.currentTimeMillis() - ARCHIVE_DONE_AFTER_MS
             val (keep, closed) = tasks.partition { task ->
@@ -1995,6 +2090,14 @@ class Store(context: Context) {
         root.put("seq", seq)
         root.put("profileName", profileName)
         root.put("profileAge", profileAge)
+        root.put("profileGender", profileGender)
+        root.put("profileBirthDay", profileBirthDay)
+        root.put("profileBirthMonth", profileBirthMonth)
+        root.put("profileBirthYear", profileBirthYear)
+        root.put("profileNationality", profileNationality)
+        root.put("profileHeight", profileHeight)
+        root.put("profileWeight", profileWeight)
+        root.put("profilePhotoPath", profilePhotoPath)
         root.put("profileGoal", profileGoal)
         root.put("profileTeam", profileTeam)
         root.put("joinedAt", joinedAt)
@@ -2015,6 +2118,8 @@ class Store(context: Context) {
         root.put("mainTabOrder", JSONArray(mainTabOrder))
         root.put("privacyMode", privacyMode)
         root.put("budgetRolloverMonth", budgetRolloverMonth)
+        root.put("energyTankBonus", energyTankBonus)
+        root.put("energyUpdatedAt", energyUpdatedAt)
         root.put("budgetCarry", JSONObject().apply { budgetCarry.forEach { (k, v) -> put(k, v) } })
         root.put("setupDismissed", setupDismissed)
         root.put("auditLog", JSONArray().apply {
@@ -2419,11 +2524,19 @@ class Store(context: Context) {
             onboarded = root.optBoolean("onboarded", false)
             points = root.optInt("points", 0)
             xp = root.optInt("xp", 0)
-            energy = root.optInt("energy", config.energyMax).coerceIn(0, config.energyMax)
+            energy = root.optInt("energy", config.energyMax).coerceIn(0, energyMax())
             energyDay = root.optString("energyDay", energyDay)
             seq = root.optLong("seq", 1L).coerceAtLeast(1L)
             profileName = root.optString("profileName", "")
             profileAge = root.optInt("profileAge", 0)
+            profileGender = root.optString("profileGender", "")
+            profileBirthDay = root.optInt("profileBirthDay", 0)
+            profileBirthMonth = root.optInt("profileBirthMonth", 0)
+            profileBirthYear = root.optInt("profileBirthYear", 0)
+            profileNationality = root.optString("profileNationality", "")
+            profileHeight = root.optInt("profileHeight", 0)
+            profileWeight = root.optInt("profileWeight", 0)
+            profilePhotoPath = root.optString("profilePhotoPath", "")
             profileGoal = root.optString("profileGoal", "")
             profileTeam = root.optString("profileTeam", "")
             joinedAt = root.optLong("joinedAt", 0L)
@@ -2444,6 +2557,8 @@ class Store(context: Context) {
             mainTabOrder = root.optJSONArray("mainTabOrder").strings().filter { it in MAIN_TAB_KEYS }
             privacyMode = root.optBoolean("privacyMode", false)
             budgetRolloverMonth = root.optString("budgetRolloverMonth", "")
+            energyTankBonus = root.optInt("energyTankBonus", 0)
+            energyUpdatedAt = root.optLong("energyUpdatedAt", 0L)
             budgetCarry = root.optJSONObject("budgetCarry")?.let { obj ->
                 val out = mutableMapOf<String, Double>()
                 for (key in obj.keys()) out[key] = obj.optDouble(key, 0.0)

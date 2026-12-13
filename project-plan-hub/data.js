@@ -95,7 +95,7 @@ window.YD_DATA = {
    "name": "HomeScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "الرئيسية بأربعة تبويبات قابلة لإعادة الترتيب من الإعدادات (اليوم/المهام/المال/الأدوات — الرئيسية ثابتة أولاً). تبويب «اليوم» قائمة مهام مركّزة: زر تنفيذ دائري لكل مهمة، سحب للتأجيل إلى الغد، سحب للحذف مع تراجع، بحث فوري، بطاقة «ماذا اليوم؟» صباحاً، بطاقة إعداد الحساب الأول، واحتفال مصغّر عند اكتمال هدف اليوم. — الحاوية الأم: 4 تبويبات سفلية قابلة لإعادة الترتيب من الإعدادات (اليوم/المهام/المال/الأدوات — الرئيسية ثابتة أولاً) + زر + للإضافة السريعة + شريط علوي بالحساب والإعدادات. الكود: feature/home/HomeScreen.kt.",
+   "role": "الرئيسية بالهيدر الموحّد الجديد (أفاتار→البروفايل، المستوى وXP، الحيوية ⚡ بالتعبئة التلقائية +20/نصف ساعة، النقاط ◆ مع زر شراء، شارة PRO/FREE، المتجر، الإعدادات). جسم الصفحة: بطاقة المؤشرات (دوائر لجوانب الحياة المالية/التنظيمية/الصحية/الإيمان/التطوير + كلمة جودة الحياة + عبارة تحفيزية يومية) + بطاقة «ماذا اليوم؟» + قائمة اليوم المركّزة + بلاطة الإحصائيات. الأربعة تبويبات قابلة لإعادة الترتيب. — الحاوية الأم: 4 تبويبات سفلية قابلة لإعادة الترتيب من الإعدادات (اليوم/المهام/المال/الأدوات — الرئيسية ثابتة أولاً) + زر + للإضافة السريعة + شريط علوي بالحساب والإعدادات. الكود: feature/home/HomeScreen.kt.",
    "elements": [
     {
      "name": "V3Avatar",
@@ -337,7 +337,7 @@ window.YD_DATA = {
    "name": "RegisterScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "شاشة إنشاء الملف الشخصي بعد الحوار: صورة المعلمة، حقول (الاسم، العمر الرقمي)، شرائح الهدف وشرائح الفريق بصفّين، ملاحظة أن البيانات محلية، زر «حفظ والبدء» المعطّل حتى تصبح البيانات صحيحة، ورسالة خطأ حمراء عند إدخال عمر خارج 10..99. تُستخدم ProfileFields المشتركة.",
+   "role": "تسجيل بثلاث خطوات: 1) صورة + اسم 2) الجنس + تاريخ الميلاد بثلاثة حقول (عمر يُحسب تلقائياً) + الجنسية (تحديد تلقائي بالموقع أو يدوي) 3) طول/وزن اختياريان (بعلامة استفهام «لا أعرف») + هدف + ملاحظة + مفتاح تفعيل اختياري.",
    "elements": [
     {
      "name": "RegisterSaveButton",
@@ -2531,46 +2531,37 @@ window.YD_DATA = {
    "name": "ShopScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "المتجر — اشترِ سمات ومكافآت.",
+   "role": "المتجر: عناصر لوحة الأم (شراء بالنقاط عبر الخادم) + باقات نقاط (بالدولار/الريال عبر جيب/كريمي) + طرق الدفع الحقيقية + تعبئة الحيوية وتوسعة الخزان بالنقاط + حالة الاشتراك FREE/PRO.",
    "elements": [
     {
      "name": "BackButton",
      "type": "IconButton",
-     "note": "زر الرجوع في الشريط العلوي (popBackStack).",
+     "note": "زر الرجوع (popBackStack).",
      "goto": "",
      "x": 92,
      "y": 5
     },
     {
-     "name": "ShopActionFab",
-     "type": "FloatingActionButton",
-     "note": "إجراء الإضافة في المتجر.",
-     "goto": "RewardsScreen",
-     "x": 12,
-     "y": 84
-    },
-    {
-     "name": "QuickAddFab",
-     "type": "FloatingActionButton",
-     "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
-     "goto": "QuickAddSheet",
-     "x": 12,
-     "y": 84
-    },
-    {
-     "name": "ShopList",
-     "type": "V3Row",
-     "note": "قائمة عناصر المتجر.",
+     "name": "ServerItems",
+     "type": "LazyColumn",
+     "note": "عناصر لوحة الأم المشتراة بالنقاط.",
      "goto": "",
      "x": 50,
-     "y": 45
+     "y": 35
+    },
+    {
+     "name": "PointsPacks",
+     "type": "V3Group",
+     "note": "باقات النقاط وطرق الدفع والطاقة.",
+     "goto": "",
+     "x": 50,
+     "y": 60
     }
    ],
-   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>المتجر</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title h1:empty{display:none}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;cursor:pointer;background:transparent;border:0;width:100%;text-align:start;font:inherit;color:inherit}\n.row:hover{background:#EEE9F7}\n.row+.row{border-top:1px solid #DDD7EA}\n.row .ic{width:44px;height:44px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;flex:none;font-size:16px}\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:15px;font-weight:600}\n.row .txt span{display:block;font-size:12px;color:#5E5A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sec{font-size:13px;font-weight:700;color:#6C4CF1;margin:14px 4px 6px}\nh2.sec2{font-size:16px;margin:6px 2px 2px}\n.btn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#6C4CF1;color:#FFFFFF}\n.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}\n.btn.block{width:100%;display:block}\n.chip{border:1px solid #857F96;border-radius:999px;padding:8px 14px;background:transparent;color:#1B1A24;font:inherit;cursor:pointer;font-size:13px}\n.chip.on{background:#E9E3FF;border-color:#6C4CF1;color:#241A52;font-weight:700}\n.field{display:grid;gap:6px}\n.field label{font-size:12px;color:#5E5A6E}\n.field input,.field select,.field textarea{border:1px solid #857F96;border-radius:12px;padding:13px;font:inherit;background:transparent;color:inherit;width:100%}\n.note{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:12px;background:#EEE9F7;color:#1B1A24}\n.note.warn{background:#FFF3E6;color:#8A4B00}.note.err{background:#FBE0E2;color:#3F0008}\n.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.pill{display:inline-block;border-radius:999px;background:#D5F3EF;color:#00201D;padding:3px 10px;font-size:11px;font-weight:700}\n.bottomnav{position:fixed;bottom:0;left:0;right:0;max-width:412px;margin:0 auto;background:#F3EFFA;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #DDD7EA;padding:6px 0 10px;z-index:5}\n.bottomnav button{border:0;background:transparent;color:#5E5A6E;display:grid;justify-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;padding:6px 0}\n.bottomnav button.on{color:#6C4CF1;font-weight:700}\n.fab{position:fixed;bottom:92px;inset-inline-end:calc(50% - 206px + 16px);width:56px;height:56px;border-radius:18px;border:0;background:#6C4CF1;color:#FFFFFF;font-size:24px;box-shadow:0 12px 24px rgba(108,76,241,.35);cursor:pointer;z-index:6}\n.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}\n.tile{background:#F3EFFA;border-radius:16px;padding:14px;display:grid;gap:8px;text-align:center;cursor:pointer;border:0;font:inherit;color:inherit}\n.tile .sym{font-size:22px}.tile b{font-size:13px}\n.bar{height:8px;border-radius:99px;background:#E8E3F2;overflow:hidden}.bar i{display:block;height:100%;background:#6C4CF1}\n.mono{font-family:ui-monospace,'Courier New',monospace;font-size:12px;direction:ltr;text-align:left;background:#EEE9F7;border-radius:12px;padding:12px;white-space:pre-wrap}\n.book{border-radius:16px;padding:14px;min-height:112px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.16)}\n.book b{font-size:13px;line-height:1.35}.book .sym{font-size:18px}\n.progress{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}.progress i{display:block;height:100%;background:#6C4CF1}\n.backbtn{border:0;background:#EEE9F7;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:inherit}\n</style></head><body class=\"\"><div class=\"phone\"><div class=\"topbar\"><button class=\"backbtn\" data-goto=\"back\">→</button><div class=\"topbar-title\"><h1>المتجر</h1><p>اشترِ سمات ومكافآت.</p></div></div><div class=\"body\"><div class=\"card\"><b style=\"font-size:14px\">الدفع</b><p style=\"margin:6px 0 0;font-size:13px;color:#5E5A6E\">الشراء يُخصم من رصيد الذهب داخل التطبيق فقط.</p></div><p style=\"margin:0;font-size:13px;color:#5E5A6E\">اشترِ سمات ومكافآت.</p><div class=\"group\"><div class=\"row\"><span class=\"ic\">🌌</span><div class=\"txt\"><b>خلفية ليلية</b><span>300 ذهبة</span></div></div><div class=\"row\"><span class=\"ic\">🏅</span><div class=\"txt\"><b>لقب الحكيم</b><span>800 ذهبة</span></div></div><div class=\"row\"><span class=\"ic\">🔥</span><div class=\"txt\"><b>أفاتار ناري</b><span>500 ذهبة</span></div></div></div><button class=\"btn block\" style=\"margin-top:10px\" data-goto=\"RewardsScreen\">المكافآت</button></div><button class=\"fab\" data-goto=\"QuickAddSheet\" aria-label=\"إضافة\">+</button></div></body></html>",
+   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>المتجر والنقاط</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px}\n.row+.row{border-top:1px solid #E4DEEF}\n.row .ic{width:40px;height:40px;border-radius:50%;background:#E9E3FF;display:grid;place-items:center;flex:none}\n.row .t{flex:1}.row .t b{display:block;font-size:14px}.row .t span{font-size:11px;color:#5E5A6E}\n.hero{background:linear-gradient(135deg,#6C4CF1,#8B6CFF);border-radius:28px;padding:20px;color:#fff}\n.hero h2{margin:0 0 6px;font-size:17px}\n.hero p{margin:0;font-size:12px;opacity:.92}\n.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden}\n.bar i{display:block;height:100%;border-radius:99px;background:#FFD54F}\n.medal{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px}\n.pill{display:inline-block;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:700}\n</style></head><body><div class='phone'><div class='topbar'><button class='iconbtn'>›</button><div class='topbar-title'><h1>المتجر والنقاط</h1><p>◆ 1240 نقطة · ⚡ 80/100 · المستوى 7</p></div></div><div class='body'>\n<div class='group'>\n<div class='row'><div class='ic'>💎</div><div class='t'><b>550 نقطة</b><span>$5 ≈ 2650 ريال يمني · +10%</span></div><span class='pill' style='background:#EDE7FF;color:#4B2FAF'>شراء</span></div>\n<div class='row'><div class='ic'>⚡</div><div class='t'><b>تعبئة كاملة</b><span>50 نقطة — الحيوية للحد الأقصى</span></div><span class='pill' style='background:#EDE7FF;color:#4B2FAF'>شراء</span></div>\n<div class='row'><div class='ic'>🔋</div><div class='t'><b>توسعة الخزان +10</b><span>300 نقطة — دائمة</span></div><span class='pill' style='background:#EDE7FF;color:#4B2FAF'>ترقية</span></div>\n<div class='row'><div class='ic'>🏦</div><div class='t'><b>طرق الدفع</b><span>جيب 784609423 · كريمي يمني/دولار/سعودي</span></div></div>\n<div class='row'><div class='ic'>⭐</div><div class='t'><b>PRO / FREE</b><span>المزامنة السحابية والتصدير PDF مع PRO</span></div></div>\n</div></div></div></body></html>",
    "testGuide": [
     "خطوات الوصول: ShopScreen ← ToolsTab ← HomeScreen.",
-    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع في الشريط العلوي (popBackStack).؛ «ShopActionFab» (FloatingActionButton) — إجراء الإضافة في المتجر.؛ «QuickAddFab» (FloatingActionButton) — زر + العائم يفتح لوحة الإضافة السريعة.؛ «ShopList» (V3Row) — قائمة عناصر المتجر..",
-    "اختبار الترابط: اضغط «ShopActionFab» يجب أن يفتح RewardsScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «QuickAddFab» يجب أن يفتح QuickAddSheet ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
+    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع (popBackStack).؛ «ServerItems» (LazyColumn) — عناصر لوحة الأم المشتراة بالنقاط.؛ «PointsPacks» (V3Group) — باقات النقاط وطرق الدفع والطاقة..",
     "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
    ]
   },
@@ -8180,6 +8171,46 @@ window.YD_DATA = {
     "اللوحة: افتح بحالة YD_PANEL_PREVIEW=1 محلياً (قراءة فقط) ثم كرر الاختبار على الاستضافة الفعلية مع رمز مشرف.",
     "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
    ]
+  },
+  {
+   "id": "S095",
+   "n": 95,
+   "name": "AgeCalculatorScreen",
+   "kind": "screen",
+   "device": "mobile",
+   "role": "حاسبة العمر الكاملة: حقول يوم/شهر/سنة، العمر الدقيق (سنة/شهر/يوم) + إجماليات (شهور/أسابيع/أيام/ساعات)، يوم الولادة والبرج، العد التنازلي لعيد الميلاد، العمر على الكواكب، وحاسبة الفرق بين تاريخين.",
+   "elements": [
+    {
+     "name": "BackButton",
+     "type": "IconButton",
+     "note": "زر الرجوع (popBackStack).",
+     "goto": "",
+     "x": 92,
+     "y": 5
+    },
+    {
+     "name": "BirthFields",
+     "type": "OutlinedTextField",
+     "note": "ثلاثة حقول: يوم/شهر/سنة.",
+     "goto": "",
+     "x": 50,
+     "y": 25
+    },
+    {
+     "name": "AgeResults",
+     "type": "V3Group",
+     "note": "نتائج العمر والميلاد والكواكب.",
+     "goto": "",
+     "x": 50,
+     "y": 55
+    }
+   ],
+   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>حاسبة العمر 🎂</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px}\n.row+.row{border-top:1px solid #E4DEEF}\n.row .ic{width:40px;height:40px;border-radius:50%;background:#E9E3FF;display:grid;place-items:center;flex:none}\n.row .t{flex:1}.row .t b{display:block;font-size:14px}.row .t span{font-size:11px;color:#5E5A6E}\n.hero{background:linear-gradient(135deg,#6C4CF1,#8B6CFF);border-radius:28px;padding:20px;color:#fff}\n.hero h2{margin:0 0 6px;font-size:17px}\n.hero p{margin:0;font-size:12px;opacity:.92}\n.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden}\n.bar i{display:block;height:100%;border-radius:99px;background:#FFD54F}\n.medal{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px}\n.pill{display:inline-block;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:700}\n</style></head><body><div class='phone'><div class='topbar'><button class='iconbtn'>›</button><div class='topbar-title'><h1>حاسبة العمر 🎂</h1><p>عمرك الكامل، تاريخ ميلادك، وتواريخك المهمة</p></div></div><div class='body'>\n<div class='group'>\n<div class='row'><div class='ic'>📅</div><div class='t'><b>تاريخ الميلاد</b><span>يوم | شهر | سنة — بثلاثة حقول سهلة</span></div><span class='pill' style='background:#EDE7FF;color:#4B2FAF'>احسب</span></div>\n<div class='row'><div class='ic'>🎂</div><div class='t'><b>عمرك الآن</b><span>24 سنة و 3 شهور و 12 يوماً · وُلدت يوم السبت · برج الدلو</span></div></div>\n<div class='row'><div class='ic'>⏳</div><div class='t'><b>عيد ميلادك القادم</b><span>باقي 84 يوماً (2027-03-05)</span></div></div>\n<div class='row'><div class='ic'>🪐</div><div class='t'><b>عمرك على الكواكب</b><span>عطارد 100.2 · المريخ 12.8 · المشتري 2.0</span></div></div>\n<div class='row'><div class='ic'>↔️</div><div class='t'><b>الفرق بين تاريخين</b><span>أدخل تاريخاً آخر واحسب الفرق</span></div></div>\n</div></div></div></body></html>",
+   "testGuide": [
+    "هذه الواجهة غير موصولة في خريطة التنقل الحالية — تحقق أولاً من سبب عدم إمكانية الوصول إليها (انظر ملاحظات الفحص).",
+    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع (popBackStack).؛ «BirthFields» (OutlinedTextField) — ثلاثة حقول: يوم/شهر/سنة.؛ «AgeResults» (V3Group) — نتائج العمر والميلاد والكواكب..",
+    "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
+   ]
   }
  ],
  "popups": [
@@ -9022,6 +9053,88 @@ window.YD_DATA = {
    ]
   },
   {
+   "id": "R37",
+   "cat": "الواجهات",
+   "title": "جمل «نور» الصوتية بالحركات — برومبت توليد لكل جملة",
+   "why": "طلبك: كل جملة تُقال صوتياً (درجاً) تُكتب بالحركات في كتلة كود قابلة للنسخ لإرسالها لأي موديل توليد صوتي، حتى لا ينطق الذكاء الاصطناعي الحركات خاطئة. في التطبيق تُعرض الجمل عادية بلا حركات.",
+   "steps": [
+    {
+     "text": "الجملة الأولى — «مرحباً! أنا نور، رفيقتك في رحلتك اليومية.» (انسخها كما هي للنموذج الصوتي):",
+     "code": "مَرْحَباً! أَنَا نُور، رَفِيقَتُكَ فِي رِحْلَتِكَ الْيَوْمِيَّةِ."
+    },
+    {
+     "text": "الجملة الثانية — «هيا نخطط ليومك بخطوات صغيرة تدوم.»",
+     "code": "هَيَّا نُخَطِّطْ لِيَوْمِكَ بِخُطُوَاتٍ صَغِيرَةٍ تَدُوم."
+    },
+    {
+     "text": "الجملة الثالثة — «تذكر: الانتكاس ليس فشلاً، العودة هي النجاح.»",
+     "code": "تَذَكَّرْ: الِانْتِكَاسُ لَيْسَ فَشْلاً، الْعَوْدَةُ هِيَ النَّجَاح."
+    },
+    {
+     "text": "الجملة الرابعة — «كل مهمة صغيرة تكمل لوحة يومك الجميلة.»",
+     "code": "كُلُّ مُهِمَّةٍ صَغِيرَةٍ تُكَمِّلُ لَوْحَةَ يَوْمِكَ الْجَمِيلَة."
+    },
+    {
+     "text": "الجملة الخامسة — «اشرب كوب ماء الآن، جسدك يشكرك.»",
+     "code": "اشْرَبْ كَوْبَ مَاءٍ الآنَ، جَسَدُكَ يَشْكُرُك."
+    },
+    {
+     "text": "الجملة السادسة — «صلاة في وقتها تفتح لك أبواب البركة.»",
+     "code": "صَلَاةٌ فِي وَقْتِهَا تَفْتَحُ لَكَ أَبْوَابَ الْبَرَكَة."
+    },
+    {
+     "text": "الجملة السابعة — «أنا هنا كل صباح أذكّرك بأولويتك الأولى.»",
+     "code": "أَنَا هُنَا كُلَّ صَبَاحٍ أُذَكِّرُكَ بِأَوْلَوِيَّتِكَ الْأُولَى."
+    },
+    {
+     "text": "قاعدة الإنتاج: الجملة تُقرأ للنموذج كما هي مع طلب نبرة دافئة وإيقاع طبيعي، ولا تُحذف الحركات من النص المرسل."
+    }
+   ]
+  },
+  {
+   "id": "R38",
+   "cat": "الواجهات",
+   "title": "مراجعة الواجهات الثانية — الملاحظات المُلزمة (هيدر موحّد + إعادة تصميم الشاشات)",
+   "why": "ملاحظاتك المُلزمة: واجهات التطبيق يجب أن تشبه معاينات الموقع تماماً مع ملاحظاتك الجديدة. هذه خطة المراجعة الثانية بشاشة بشاشة.",
+   "steps": [
+    {
+     "text": "✅ الهيدر الموحّد (كل الصفحات): أفاتار→البروفايل، المستوى وXP، الحيوية (تعبئة +20 كل 30 دقيقة)، النقاط ◆ مع شراء، شارة PRO/FREE، المتجر، الإعدادات."
+    },
+    {
+     "text": "✅ الرئيسية: بطاقة بطل حُذفت → بطاقة المؤشرات (دوائر جوانب الحياة + كلمة الجودة + عبارة يومية)، وبلاطة الطاقة → بلاطة الإحصائيات."
+    },
+    {
+     "text": "✅ حاسبة العمر الكاملة (سنوات/شهور/أيام + إجماليات + عيد ميلاد + برج + كواكب + فرق تاريخين)."
+    },
+    {
+     "text": "✅ التسجيل: صورة + اسم + جنس + ميلاد بثلاثة حقول (عمر تلقائي) + جنسية (تلقائي/يدوي) + طول/وزن اختياري + هدف + تفعيل."
+    },
+    {
+     "text": "المتبقي حسب ملاحظاتك: شاشة الدخول ثلاثية الأبعاد + حسابات، المهام (قائمة/تقويم/عادات/بومودورو/ايزنهاور + تصفية + تحديد متعدد)، المال (تبويبان + إدماج MoneyPro)، الماء بالتر، الإعدادات (حذف الألوان/الحركة + إشعارات + تقارير)، المذكرات (قوالب + إحصاءات مزاج + تصدير)، الصلاة (منسية/متأخرة + أذان)، التمارين (خطة توليد)، النوم (قفل الشاشة)، الجدار (استهلاك التطبيقات)، الخزنة (تحذير + استرجاع الرمز)."
+    }
+   ]
+  },
+  {
+   "id": "R39",
+   "cat": "التطبيق",
+   "title": "حاسبة العمر الكاملة (كل ميزات التطبيقات المشابهة)",
+   "why": "طلبك: كل ميزات تطبيق حاسبة العمر. نُفِّذت في شاشة واحدة (feature/agecalc/AgeCalculatorScreen.kt) وتُربط ببيانات الميلاد من التسجيل.",
+   "steps": [
+    {
+     "text": "✅ العمر الدقيق (سنة/شهر/يوم) + إجماليات (شهور/أسابيع/أيام/ساعات)."
+    },
+    {
+     "text": "✅ يوم الولادة + البرج + العد التنازلي لعيد الميلاد القادم (مع مفاجأة في يومه)."
+    },
+    {
+     "text": "✅ العمر على الكواكب (عطارد/الزهرة/المريخ/المشتري/زحل) + حاسبة الفرق بين تاريخين."
+    },
+    {
+     "text": "✅ حقول يوم/شهر/سنة منفصلة (بطريقة سهلة) + القراءة من تاريخ ميلاد الملف الشخصي."
+    }
+   ]
+  },
+  {
    "id": "R29",
    "cat": "الكتب والقراءة",
    "title": "جلب كتب PDF للقراءة + نظام أرشفة وبحث متعدد المعايير",
@@ -9049,150 +9162,6 @@ window.YD_DATA = {
   }
  ],
  "questions": [
-  {
-   "id": "Q01",
-   "group": "التخيّل المستقبلي",
-   "text": "بعد سنة من اليوم، ما هي الميزة الواحدة التي تريد أن يقول عنها مستخدم «هذا التطبيق غيّر روتيني»؟",
-   "hint": "مثال: أن يحوّل رسائل المصاريف تلقائياً إلى ميزانية جاهزة."
-  },
-  {
-   "id": "Q02",
-   "group": "التخيّل المستقبلي",
-   "text": "هل ترى التطبيق أداة شخصية لك وحدك، أم منتجاً ستوزّعه على آخرين (متجر/اشتراكات)؟ وكيف يغيّر ذلك أولوياتك؟",
-   "hint": ""
-  },
-  {
-   "id": "Q03",
-   "group": "التخيّل المستقبلي",
-   "text": "أي «كتاب سحري» تتمنى أن يضاف للشبكة الحالية (32 كتاباً) ولماذا؟",
-   "hint": "فكر في فجوة حقيقية في يومك."
-  },
-  {
-   "id": "Q04",
-   "group": "التخيّل المستقبلي",
-   "text": "ما الذي تتمنى أن «يفكر فيه» التطبيق نيابة عنك دون أن تطلب (اقتراحات تلقائية ذكية)؟",
-   "hint": ""
-  },
-  {
-   "id": "Q05",
-   "group": "التخيّل المستقبلي",
-   "text": "هل تريد لوحة تحكم أم أقوى (تقارير/تنبيهات) أم تكتفي بها للمراقبة فقط؟",
-   "hint": ""
-  },
-  {
-   "id": "Q06",
-   "group": "التخيّل المستقبلي",
-   "text": "لو اضطررت لحذف نصف الشاشات الحالية (60+)، ما هي الـ5 شاشات التي ستنجو بالتأكيد؟",
-   "hint": "إجابة هذا السؤال تحدد جوهر المنتج."
-  },
-  {
-   "id": "Q07",
-   "group": "أدواتي وروتيني",
-   "text": "ما التطبيقات الخمسة التي تفتحها كل يوم قبل هذا التطبيق؟ (تقويم، بنك، مهام، تواصل...)",
-   "hint": ""
-  },
-  {
-   "id": "Q08",
-   "group": "أدواتي وروتيني",
-   "text": "كيف تبدأ يومك عادةً؟ ما أول 30 دقيقة؟ وكيف ينتهي يومك؟",
-   "hint": ""
-  },
-  {
-   "id": "Q09",
-   "group": "أدواتي وروتيني",
-   "text": "أين تسجّل مصاريفك اليومية حالياً؟ (تطبيق بنكي، ورقي، لا شيء) وما أكثر شيء يزعجك في طريقة التسجيل؟",
-   "hint": ""
-  },
-  {
-   "id": "Q10",
-   "group": "أدواتي وروتيني",
-   "text": "هل تستخدم قوائم مهام/تقويم مشتركة مع أشخاص آخرين (عائلة/عمل)؟ هل تريد مشاركة داخل التطبيق؟",
-   "hint": ""
-  },
-  {
-   "id": "Q11",
-   "group": "أدواتي وروتيني",
-   "text": "كم ساعة تقريباً تعمل على: الجوال، الحاسوب، الأجهزة الذكية الأخرى؟ وأيها يستحق مراقبة أفضل؟",
-   "hint": ""
-  },
-  {
-   "id": "Q12",
-   "group": "أدواتي وروتيني",
-   "text": "هل لديك عادات دينية/صحية (أذكار، ماء، نوم، رياضة) تتبعها بتطبيق آخر الآن؟ ما الذي ينقصك فيه؟",
-   "hint": ""
-  },
-  {
-   "id": "Q13",
-   "group": "تحدياتي اليومية",
-   "text": "ما أكثر مهمة يومية تؤجّلها باستمرار؟ ولماذا برأيك؟",
-   "hint": ""
-  },
-  {
-   "id": "Q14",
-   "group": "تحدياتي اليومية",
-   "text": "ما أكبر فوضى رقمية تواجهك؟ (ملفات مبعثرة، صور، إشعارات، كلمات مرور...)",
-   "hint": ""
-  },
-  {
-   "id": "Q15",
-   "group": "تحدياتي اليومية",
-   "text": "هل سبق وأن أوقعتك رسالة بنكية/فاتورة في حساب خاطئ؟ كيف تتعامل مع المال متعدد العملات عملياً؟",
-   "hint": ""
-  },
-  {
-   "id": "Q16",
-   "group": "تحدياتي اليومية",
-   "text": "ما أكثر شيء يستهلك وقتك على الجوال دون أن تشعر؟ (مقاطع قصيرة، تصفح...)",
-   "hint": "الميزة الحالية: shorts/blocker — هل تخدمك فعلاً؟"
-  },
-  {
-   "id": "Q17",
-   "group": "تحدياتي اليومية",
-   "text": "عند انشغالك، ما الذي «ينسى» تماماً من خطتك اليومية؟ (ماء، أذكار، دواء، اتصال...)",
-   "hint": ""
-  },
-  {
-   "id": "Q18",
-   "group": "تحدياتي اليومية",
-   "text": "هل تشعر أن التنبيهات تساعدك أم ترهقك؟ كم إشعاراً تصلك تقريباً يومياً؟",
-   "hint": ""
-  },
-  {
-   "id": "Q19",
-   "group": "تفاصيل تخصّني",
-   "text": "ما ساعات نشاطك الذروة؟ (صباحاً/مساءً/ليلاً) — لنضبط بها التذكيرات الذكية.",
-   "hint": ""
-  },
-  {
-   "id": "Q20",
-   "group": "تفاصيل تخصّني",
-   "text": "هل تفضل التقارير: يومية قصيرة، أسبوعية مركّزة، أم شهرية شاملة؟",
-   "hint": ""
-  },
-  {
-   "id": "Q21",
-   "group": "تفاصيل تخصّني",
-   "text": "ما اللغات التي تستخدمها يومياً؟ هل تحتاج واجهة ثنائية (عربي/إنجليزي) بتبديل سريع؟",
-   "hint": ""
-  },
-  {
-   "id": "Q22",
-   "group": "تفاصيل تخصّني",
-   "text": "هل لديك أجهزة ذكية أخرى (ساعة، مكبر صوت، تلفاز) تريد ربطها بالتطبيق؟",
-   "hint": ""
-  },
-  {
-   "id": "Q23",
-   "group": "تفاصيل تخصّني",
-   "text": "ما ميزانيتك الشهرية التقريبية للبرامج/الاشتراكات؟ وهل تقبل نموذج اشتراك لاحقاً؟",
-   "hint": ""
-  },
-  {
-   "id": "Q24",
-   "group": "تفاصيل تخصّني",
-   "text": "ما الشيء الذي يدفعك للتخلي عن تطبيق نهائياً؟ (إعلانات، بطء، تعقيد، خصوصية...)",
-   "hint": ""
-  },
   {
    "id": "Q25",
    "group": "التخيّل المستقبلي",
@@ -9228,56 +9197,134 @@ window.YD_DATA = {
    "group": "تفاصيل تخصّني",
    "text": "طرق الدفع (جيب/كريمي): هل تفضل روابط تبرع مباشرة داخل التطبيق، أم أكواد نقاط تُشحن يدوياً عبر الدعم، أم مشاهدة إعلانات اختيارية لنقاط؟",
    "hint": "بناءً على إجابتك عن نموذج الدعم دون إعلانات مزعجة."
+  },
+  {
+   "id": "Q31",
+   "group": "واجهات جديدة",
+   "text": "مصفوفة ايزنهاور: كيف تُصنَّف المهام تلقائياً؟ (يدوياً عند الإضافة، أم اقتراح تلقائي من تاريخ الاستحقاق والأولوية؟)",
+   "hint": "من ملاحظاتك: المربع ذا حق القائمة/المصفوفة."
+  },
+  {
+   "id": "Q32",
+   "group": "واجهات جديدة",
+   "text": "دمج التبويبات: ذكرت أنك ستحدد لاحقاً أي التبويبات تُدمج — اكتب هنا قائمة الدمج (مثال: «النوم مع الصحة»).",
+   "hint": ""
+  },
+  {
+   "id": "Q33",
+   "group": "واجهات جديدة",
+   "text": "مؤقت البومودورو: ما مدد العمل/الراحة المفضلة (25/5 كلاسيكي أم تختارها؟) وهل يحتسب ضمن وقت التركيز في الإحصاءات؟",
+   "hint": ""
+  },
+  {
+   "id": "Q34",
+   "group": "واجهات جديدة",
+   "text": "الماء بالتر: اذكر أحجام العبوات التي تستخدمها فعلاً (قارورة 330/500/750 مل، لتر، جالون…) لأضيفها كأنواع أساسية.",
+   "hint": "من ملاحظاتك: اضافة نوع جديد بعدد لترات محدد."
+  },
+  {
+   "id": "Q35",
+   "group": "واجهات جديدة",
+   "text": "أسباب التأخير الشرعية للصلاة: ما القائمة التي تريدها؟ (سفر، مرض، نوم، نسيان، عمل…).",
+   "hint": "من ملاحظاتك: مع اختيار السبب الشرعي وتسجيل ملاحظة."
+  },
+  {
+   "id": "Q36",
+   "group": "واجهات جديدة",
+   "text": "أيقونات المزاج (الإيموجي): هل نستخدم نفس أيقونات تطبيق المذكرة أم أقرب منها؟ وضّح التوزيع: مجاني/بالنقاط/مع PRO.",
+   "hint": "سألتَ صراحة: هل نضعهم نفسهم أم أجد غيرهم مشابهين؟"
+  },
+  {
+   "id": "Q37",
+   "group": "واجهات جديدة",
+   "text": "الخطة التدريبية: كم يوم تمرين في الأسبوع (3/4/5) وكم مدة الجلسة؟ وهل تريد أيام راحة ثابتة أم مرنة؟",
+   "hint": "من ملاحظاتك: يوم ظهر/صدر/أفخاذ/راحة."
+  },
+  {
+   "id": "Q38",
+   "group": "واجهات جديدة",
+   "text": "الكتب من لوحة الأم: هل يُحمَّل الكتاب عند فتحه فقط (توفير مساحة) أم تحميل مسبق للكتب المفضلة؟",
+   "hint": "من ملاحظتك: الكتب تنضاف للوحة الأم وتُنزَّل من التطبيق كي لا يكبر حجمه."
+  },
+  {
+   "id": "Q39",
+   "group": "واجهات جديدة",
+   "text": "قفل الشاشة وقت النوم: تأكيد آلية الإيقاف — «ضغط الزر 5 مرات = حالة طارئة تستوجب إيقاف المؤقت»؟ وهل القفل يمنع كل التطبيقات أم يذكّر فقط؟",
+   "hint": "من ملاحظاتك على شاشة النوم."
+  },
+  {
+   "id": "Q40",
+   "group": "واجهات جديدة",
+   "text": "جدار الحماية (منع التطبيقات عن النت): هل يعمل عبر VPN محلي (يطلب تفعيل مرة واحدة) — وهل تريد استثناءات للتطبيقات النسخ الاحتياطي؟",
+   "hint": "من ملاحظاتك: مثل GlassWire مع الاستهلاك والايقونات."
+  },
+  {
+   "id": "Q41",
+   "group": "إنجازات الميزات",
+   "text": "إنجازات «المال»: أضف هنا الأوسمة والإنجازات التي تريدها لهذه الميزة (نص كل سطر إنجاز).",
+   "hint": "صفحة إنجازات لكل ميزة — أنت تضيفها وأنا أبنيها."
+  },
+  {
+   "id": "Q42",
+   "group": "إنجازات الميزات",
+   "text": "إنجازات «المهام»: أضف هنا الأوسمة والإنجازات التي تريدها لهذه الميزة.",
+   "hint": ""
+  },
+  {
+   "id": "Q43",
+   "group": "إنجازات الميزات",
+   "text": "إنجازات «المذكرات»: أضف هنا الأوسمة والإنجازات التي تريدها لهذه الميزة.",
+   "hint": ""
+  },
+  {
+   "id": "Q44",
+   "group": "إنجازات الميزات",
+   "text": "إنجازات «الصحة» (ماء/نوم/رياضة): أضف هنا الأوسمة والإنجازات التي تريدها لهذه الميزة.",
+   "hint": ""
+  },
+  {
+   "id": "Q45",
+   "group": "إنجازات الميزات",
+   "text": "إنجازات «الإيمان» (صلاة/أذكار): أضف هنا الأوسمة والإنجازات التي تريدها لهذه الميزة.",
+   "hint": ""
   }
  ],
  "answerInsights": [
   {
    "id": "AI01",
-   "from": "Q04 + Q13",
-   "title": "مسار واقعي بمساحة للانتكاس",
-   "text": "طلبك مسار «غير مثالي كاذب» قابل للتوقف والعودة. التنفيذ المقترح: خطة أسبوعية بأهداف دنيا (30% من المستحيل) مع آليات «العودة» — مهمة فائتة لا تُصفّر السلسلة بل تُخفّضها، وبطاقة «عدنا» تظهر بعد أي يوم مفقود بدل شاشة إدانة."
+   "from": "ملاحظات الواجهات",
+   "title": "هيدر واحد يجمع كل شيء",
+   "text": "ملاحظتك للرئيسية أصبحت قانوناً لكل الصفحات: أفاتار→البروفايل، النقاط ◆ بزر شراء، شارة PRO/FREE بجانب الإعدادات، رمز المتجر، وXP/المستوى — الهيدر الموحّد AppHeader نُفِّذ ويُبنى عليه الباقي."
   },
   {
    "id": "AI02",
-   "from": "Q01",
-   "title": "التقرير التشخيصي الشامل بنسبة نجاح واحدة",
-   "text": "رؤيتك: تقرير يجمع النفسية (المزاج) والدينية (الصلاة/الأذكار) والمالية (الالتزام بالميزانية) والصحة (ماء/نوم/رياضة) في نسبة وصول واحدة للنجاح — مع شرح تفصيلي لكل مكوّن. الميزات المساعدة جاهزة (faithFullDays، سجل المزاج، money) ويحتاج دمجها في محرك تقرير واحد (R35)."
+   "from": "ملاحظات الواجهات",
+   "title": "اقتصاد الحيوية والنقاط",
+   "text": "الطاقة تتعبّى +20 كل نص ساعة مجاناً حتى السعة، والنقاط تشتري تعبئة كاملة (50) أو توسعة خزان دائمة (300) — وباقات نقاط بالدولار/الريال عبر جيب وكريمي مع تفعيل بالدعم (فلسفتك: بلا إعلانات مزعجة)."
   },
   {
    "id": "AI03",
-   "from": "Q09",
-   "title": "قائمة المشتريات المرتقبة (Wish List)",
-   "text": "أكثر ما يزعجك في تطبيق المال الحالي: لا تستطيع تسجيل الأشياء التي تخطط لشرائها «لما تجي فلوس». مقترح: قائمة مشتريات مرتقبة (اسم/سعر تقريبي/أولوية/محفظة الهدف) مرتبطة بمحفظة الادخار، وعند وصول دخل جديد يقترح التطبيق تمويل أقرب عنصر."
+   "from": "ملاحظات الواجهات",
+   "title": "الكتب تُحمَّل لا تُدمج",
+   "text": "استراتيجيتك للكتب: تُضاف إلى لوحة الأم ثم يُنزّلها التطبيق عند الحاجة — يحافظ على حجم APK صغيراً ويسمح بمكتبة ضخمة. الخطوة التالية: تدفق التحميل داخل التطبيق مع تخزين مؤقت وحذف ذكي."
   },
   {
    "id": "AI04",
-   "from": "Q19 + Q08",
-   "title": "إيقاع ليلي للتنبيهات",
-   "text": "ذروتك من 10 مساءً حتى الفجر. الإشعارات الذكية يجب أن تتجنب الصباح التقليدي: ملخص «ماذا اليوم؟» قبل بداية نشاطك مباشرةً، وتذكيرات الأذكار في فترات الراحة بين 10 مساءً والفاتح، والنوم يُذكَّر قبل الفجر لا عند منتصف الليل."
+   "from": "ملاحظات الواجهات",
+   "title": "الصلاة بواقعية",
+   "text": "تسجيل الصلاة يجب أن يفهم الوقت: ما فات وقته يُسجَّل «منسية»، والمتأخر يُسجَّل بتأخير مع سبب شرعي وملاحظة، ولا يُقبل تسجيل صلاة قبل دخول وقتها — مع أذان بصوتيات المؤذّنين وإشعار صامت للصلاة السابقة."
   },
   {
    "id": "AI05",
-   "from": "Q23 + ملاحظاتك",
-   "title": "دعم بلا اشتراكات مزعجة",
-   "text": "فلسفتك: الميزات المدفوعة لدعم المشروع لا للطمع. المقترح المبني على إجاباتك: روابط تبرع مباشرة (جيب 784609423 / كريمي يمني 3121735503 / دولار 3121731133 / سعودي 3121800348) + طلب ترخيص مجاني عبر التواصل مع المطور لمن لا يستطيع الدفع + نقاط اختيارية من إعلانات مطوّلة بإرادة المستخدم فقط."
+   "from": "ملاحظات الواجهات",
+   "title": "نور تتكلم بالحركات",
+   "text": "جمل نور الصوتية تُكتب بالحركات في كتلة كود قابلة للنسخ (المتطلب R37) لتُرسل لأي موديل توليد صوتي بنبرة دافئة — وفي التطبيق تظهر عادية."
   },
   {
    "id": "AI06",
-   "from": "Q21",
-   "title": "إنجليزي أثناء الاستخدام",
-   "text": "تستخدم العربية وتريد تعلم الإنجليزية: خيار «لغة الواجهة» عربي/إنجليزي مع بقاء قواميس المصطلحات ثنائية اللغة في التقارير — تدقيق R15 (استكمال values-en) هو الخطوة الأولى."
-  },
-  {
-   "id": "AI07",
-   "from": "Q02 + Q06",
-   "title": "جوهر المنتج: الإحصاءات والمال",
-   "text": "قلت إن الإحصاءات وصفحة الاستخدام أجمل ما لديك، وأهم ميزة إدارة المال والمحافظ. الأولوية القادمة: عمّق الإحصاءات المالية (اتجاهات، تصنيفات، مقارنة أشهر) واجعلها قلب التقرير الشهري."
-  },
-  {
-   "id": "AI08",
-   "from": "Q13",
-   "text": "المهام المؤجلة لديك سببها الكسل والهاتف والبرد. مقترح: مهمة مؤجلة مرتين تتحول تلقائياً إلى «مهمة صغيرة» (نسخة مصغّرة من المهمة الأصلية: 5 دقائق) مع اقتراح وقتها من نشاطك الفعلي — بدل التذكير الروتيني الممل.",
-   "title": "محرك التأجيل اللطيف"
+   "from": "ملاحظات الواجهات",
+   "title": "الإعدادات: نظافة وتخصيص",
+   "text": "حذف الألوان والحركة (كل ثيم له ألوانه والحركة كاملة)، إبقاء الوضع الداكن + اللغة بجانبه، الاختبارات والمقدمة للإدمن فقط، وقسم تقارير كامل — الإعدادات صفحة القرار وستُعاد جولتها بالكامل."
   }
  ],
  "ideas": [

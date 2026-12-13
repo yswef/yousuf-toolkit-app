@@ -46,6 +46,7 @@ object Routes {
     const val PROFILE = "profile"
     const val RAIDS = "raids"
     const val SHOP = "shop"
+    const val AGECALC = "agecalc"
     const val SKIN = "skin"
     const val SLEEP = "sleep"
     const val TASKS = "tasks"

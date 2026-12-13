@@ -72,7 +72,8 @@ private data class Tab(val label: Int, val icon: ImageVector, val iconOff: Image
 fun HomeScreen(
     onFeature: (String) -> Unit,
     onSettings: () -> Unit,
-    onAccount: () -> Unit
+    onAccount: () -> Unit,
+    onShop: () -> Unit = {}
 ) {
     val store = LocalStore.current
     val starterTasks = stringArrayResource(R.array.starter_tasks).toList()
@@ -120,46 +121,12 @@ fun HomeScreen(
             contentColor = MaterialTheme.colorScheme.onBackground,
             snackbarHost = { SnackbarHost(homeSnack) },
             topBar = {
-                TopAppBar(
-                    navigationIcon = {
-                        V3Avatar(
-                            name = store.profileName,
-                            fallback = stringResource(R.string.v3_avatar_guest),
-                            onClick = onAccount
-                        )
-                    },
-                    title = {
-                        if (tab == 0) {
-                            Column {
-                                Text(
-                                    if (store.profileName.isNotBlank()) {
-                                        stringResource(R.string.home_greeting, store.profileName)
-                                    } else {
-                                        stringResource(R.string.home_greeting_guest)
-                                    },
-                                    style = MaterialTheme.typography.titleLarge,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Text(
-                                    stringResource(title),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        } else {
-                            Text(
-                                stringResource(title),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = onSettings) {
-                            Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.feature_settings))
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                AppHeader(
+                    onProfile = onAccount,
+                    onSettings = onSettings,
+                    onStore = onShop,
+                    onBuyPoints = onShop,
+                    onSubscribe = onShop
                 )
             },
             bottomBar = {
