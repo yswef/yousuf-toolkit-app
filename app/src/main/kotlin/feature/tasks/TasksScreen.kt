@@ -749,7 +749,7 @@ private fun SettingsDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.tasks_settings)) },
         text = {
-            Column(verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 V3SwitchRow(
                     title = stringResource(R.string.tasks_setting_show_done),
                     subtitle = "",
