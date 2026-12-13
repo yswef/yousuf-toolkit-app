@@ -4,7 +4,7 @@
 package feature.tasks
 
 import android.os.SystemClock
-import android.widget.DatePickerDialog
+import android.app.DatePickerDialog
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,7 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -290,7 +290,7 @@ fun TasksScreen(onBack: () -> Unit = {}, embedded: Boolean = false) {
                             placeholder = { Text(stringResource(R.string.search_hint)) }
                         )
                         IconButton(onClick = { filterOpen = true }) {
-                            Icon(Icons.Filled.FilterList, contentDescription = stringResource(R.string.tasks_filter_title))
+                            Icon(Icons.Filled.DateRange, contentDescription = stringResource(R.string.tasks_filter_title))
                         }
                         IconButton(onClick = { menuOpen = true }) {
                             Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.tasks_pro))
