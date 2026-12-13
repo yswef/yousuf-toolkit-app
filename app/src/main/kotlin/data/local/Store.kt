@@ -1392,12 +1392,12 @@ class Store(context: Context) {
         save()
     }
 
-    fun setTaskShowDone(v: Boolean) {
+    fun updateTaskShowDone(v: Boolean) {
         taskShowDone = v
         save()
     }
 
-    fun setTaskSort(v: String) {
+    fun updateTaskSort(v: String) {
         taskSort = v
         save()
     }

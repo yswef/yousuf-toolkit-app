@@ -529,8 +529,8 @@ fun TasksScreen(onBack: () -> Unit = {}, embedded: Boolean = false) {
         TaskOverlay.SETTINGS -> SettingsDialog(
             showDone = store.taskShowDone,
             sort = store.taskSort,
-            onShowDone = { store.setTaskShowDone(it) },
-            onSort = { store.setTaskSort(it) },
+            onShowDone = { store.updateTaskShowDone(it) },
+            onSort = { store.updateTaskSort(it) },
             onClearDone = {
                 store.clearDoneTasks()
                 SoundFx.play(SoundFx.Fx.DELETE)
