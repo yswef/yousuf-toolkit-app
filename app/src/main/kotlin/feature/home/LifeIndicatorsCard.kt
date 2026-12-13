@@ -61,7 +61,7 @@ fun LifeIndicatorsCard(store: Store, onClick: () -> Unit) {
     val healthScore = listOfNotNull(waterScore, sleepScore).takeIf { it.isNotEmpty() }?.average()?.toFloat()
 
     val faithScore = store.prayersToday().size.toFloat() / prayerKeys.size.coerceAtLeast(1)
-    val growthScore = store.xpInLevel / 100f
+    val growthScore = store.levelProgress
 
     val aspects = listOf(
         stringResource(R.string.aspect_finance) to financeScore,

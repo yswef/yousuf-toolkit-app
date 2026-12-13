@@ -465,9 +465,6 @@ class Store(context: Context) {
         }
     }
 
-    val level: Int get() = 1 + xp / 100
-    val xpInLevel: Int get() = xp % 100
-
     fun grantPoints(value: Int) {
         if (value > 0) addPoints(value)
     }

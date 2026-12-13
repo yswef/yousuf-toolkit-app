@@ -72,7 +72,7 @@ fun AppHeader(
                     color = MaterialTheme.colorScheme.primary
                 )
                 LinearProgressIndicator(
-                    progress = { store.xpInLevel / 100f },
+                    progress = { store.levelProgress },
                     modifier = Modifier.weight(1f).height(4.dp).clip(CircleShape)
                 )
             }
