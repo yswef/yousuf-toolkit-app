@@ -1399,5 +1399,21 @@
     <string name="tasks_cleared">تم حذف المكتملة</string>
     <string name="tasks_cal_prev">الشهر السابق</string>
     <string name="tasks_cal_next">الشهر التالي</string>
+    <string name="money_tab_stats">الإحصاءات</string>
+    <string name="money_tab_manage">الإدارة</string>
+    <string name="money_period_day">يوم</string>
+    <string name="money_period_week">أسبوع</string>
+    <string name="money_period_month">شهر</string>
+    <string name="money_period_year">سنة</string>
+    <string name="money_stats_expenses">المصروفات</string>
+    <string name="money_stats_income">الإيرادات</string>
+    <string name="money_stats_none">لا حركات في هذه الفترة</string>
+    <string name="money_stats_count">%1$d عملية</string>
+    <string name="money_flip_hint">اضغط على البطاقة لعرض التصنيفات</string>
+    <string name="money_tools_title">أدوات المال</string>
+    <string name="money_settings_title">إعدادات المال</string>
+    <string name="money_scope_label">نطاق الأرصدة</string>
+    <string name="money_scope_all">كل المحافظ</string>
+    <string name="money_scope_default">الافتراضية فقط</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

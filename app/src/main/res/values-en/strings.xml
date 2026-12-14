@@ -647,5 +647,21 @@
     <string name="tasks_cleared">Completed tasks deleted</string>
     <string name="tasks_cal_prev">Previous month</string>
     <string name="tasks_cal_next">Next month</string>
+    <string name="money_tab_stats">Statistics</string>
+    <string name="money_tab_manage">Management</string>
+    <string name="money_period_day">Day</string>
+    <string name="money_period_week">Week</string>
+    <string name="money_period_month">Month</string>
+    <string name="money_period_year">Year</string>
+    <string name="money_stats_expenses">Expenses</string>
+    <string name="money_stats_income">Income</string>
+    <string name="money_stats_none">No transactions in this period</string>
+    <string name="money_stats_count">%1$d transactions</string>
+    <string name="money_flip_hint">Tap the card to see categories</string>
+    <string name="money_tools_title">Money tools</string>
+    <string name="money_settings_title">Money settings</string>
+    <string name="money_scope_label">Balances scope</string>
+    <string name="money_scope_all">All wallets</string>
+    <string name="money_scope_default">Default only</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

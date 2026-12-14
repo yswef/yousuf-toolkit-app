@@ -164,8 +164,7 @@ fun HomeScreen(
                     )
                     "money" -> MoneyScreen(
                         embedded = true,
-                        onWallets = { onFeature(Routes.WALLETS) },
-                        onMore = { onFeature(Routes.MONEYPRO) }
+                        onWallets = { onFeature(Routes.WALLETS) }
                     )
                     "tools" -> key(toolsRequest) {
                         ToolsTab(onFeature, Modifier.fillMaxSize(), initialQuery = toolsQuery)

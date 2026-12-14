@@ -149,7 +149,7 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
                         stringResource(R.string.v3_tools_money),
                         listOf(
                             ToolLink(R.string.feature_wallets, R.string.v3_tools_sub_wallets, Routes.WALLETS, Icons.Filled.ShoppingCart),
-                            ToolLink(R.string.feature_money, R.string.v3_tools_sub_advanced, Routes.MONEYPRO, Icons.Filled.CheckCircle)
+                            ToolLink(R.string.feature_money, R.string.v3_tools_sub_advanced, Routes.MONEY, Icons.Filled.CheckCircle)
                         ),
                         onFeature
                     )
