@@ -69,7 +69,6 @@ import feature.profile.DevicesScreen
 import feature.profile.ProfileScreen
 import feature.reader.FileManagerScreen
 import feature.reader.PdfReaderScreen
-import feature.raids.RaidsScreen
 import feature.rewards.RewardsScreen
 import feature.settings.SettingsScreen
 import feature.settings.VisibilityScreen
@@ -266,7 +265,6 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         }
         composable(Routes.PROFILE) { ProfileScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.PDFREADER) { PdfReaderScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.RAIDS) { RaidsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.REWARDS) { RewardsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.SHOP) { ShopScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.SKIN) { SkinScreen(onBack = { nav.popBackStack() }) }

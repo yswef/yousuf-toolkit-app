@@ -3,7 +3,7 @@
   "schema": "y-dimensions.book-catalog/1.0",
   "source": "app/src/main/kotlin/feature/home/Books.kt (استخراج تلقائي)",
   "app_id": "y-dimensions",
-  "count": 32,
+  "count": 31,
   "sections": [
     {
       "title": "الأساسيات",
@@ -110,25 +110,11 @@
           "to": "#7A1040"
         },
         {
-          "route": "REWARDS",
-          "key": "rewards_title",
-          "title": "المهام والمكافآت",
-          "from": "#3B82F6",
-          "to": "#172554"
-        },
-        {
           "route": "SHOP",
           "key": "feature_shop",
           "title": "المتجر",
           "from": "#F59E0B",
           "to": "#8A3D05"
-        },
-        {
-          "route": "RAIDS",
-          "key": "feature_raids",
-          "title": "الغارات",
-          "from": "#EF4444",
-          "to": "#6E1414"
         },
         {
           "route": "PROFILE",
@@ -244,6 +230,13 @@
           "title": "وضع المطور",
           "from": "#334155",
           "to": "#020617"
+        },
+        {
+          "route": "REWARDS",
+          "key": "rewards_title",
+          "title": "المهام والمكافآت",
+          "from": "#3B82F6",
+          "to": "#172554"
         },
         {
           "route": "TESTS",

@@ -843,5 +843,12 @@
     <string name="firewall_blocked_apps">Blocked apps</string>
     <string name="firewall_blocked_domains">Blocked domains</string>
     <string name="firewall_domain_hint">Add a domain (example.com)</string>
+<string name="tools_view_large">Large</string>
+    <string name="tools_view_medium">Medium</string>
+    <string name="tools_view_list">List</string>
+    <string name="tools_reorder">Reorder</string>
+    <string name="tools_my_tools">My tools</string>
+    <string name="tools_add_tool">Add tool</string>
+    <string name="tools_pinned_empty">No tools yet — tap + to pick your quick tools (long-press to reorder).</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

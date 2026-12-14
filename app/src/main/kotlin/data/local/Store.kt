@@ -112,6 +112,8 @@ class Store(context: Context) {
     var sleepSenseNoisePercent by mutableStateOf(0)
     var sleepBedtimeLock by mutableStateOf(false)
     var workoutGoal by mutableStateOf("")
+    var booksView by mutableStateOf("medium")
+    var toolsPinned by mutableStateOf<List<String>>(emptyList())
     var workoutGender by mutableStateOf("male")
     var workoutFreeMin by mutableStateOf(30)
     var workoutReminderHour by mutableStateOf(17)
@@ -1703,6 +1705,33 @@ class Store(context: Context) {
         return base
     }
 
+    fun updateBooksView(v: String) {
+        booksView = if (v in setOf("large", "medium", "list")) v else "medium"
+        save()
+    }
+
+    fun addToolPin(route: String) {
+        if (route.isBlank() || route in toolsPinned) return
+        toolsPinned = toolsPinned + route
+        save()
+    }
+
+    fun removeToolPin(route: String) {
+        toolsPinned = toolsPinned - route
+        save()
+    }
+
+    fun moveToolPin(route: String, up: Boolean) {
+        val list = toolsPinned.toMutableList()
+        val i = list.indexOf(route)
+        if (i < 0) return
+        val j = if (up) i - 1 else i + 1
+        if (j < 0 || j >= list.size) return
+        list[i] = list[j]; list[j] = route
+        toolsPinned = list
+        save()
+    }
+
     fun saveWorkoutIntake(goal: String, gender: String, freeMin: Int, reminderHour: Int) {
         workoutGoal = goal
         workoutGender = if (gender == "female") "female" else "male"
@@ -2440,6 +2469,8 @@ class Store(context: Context) {
         root.put("journalDefaultMood", journalDefaultMood)
         root.put("journalMemories", journalMemories)
         root.put("journalNoWatermark", journalNoWatermark)
+        root.put("booksView", booksView)
+        root.put("toolsPinned", org.json.JSONArray(toolsPinned).toString())
         root.put("workoutGoal", workoutGoal)
         root.put("workoutGender", workoutGender)
         root.put("workoutFreeMin", workoutFreeMin)
@@ -2921,6 +2952,10 @@ class Store(context: Context) {
             journalDefaultMood = root.optString("journalDefaultMood", "😊")
             journalMemories = root.optBoolean("journalMemories", true)
             journalNoWatermark = root.optBoolean("journalNoWatermark", false)
+            booksView = root.optString("booksView", "medium")
+            toolsPinned = org.json.JSONArray(root.optString("toolsPinned", "[]")).let { arr ->
+                (0 until arr.length()).map { arr.getString(it) }
+            }
             workoutGoal = root.optString("workoutGoal", "")
             workoutGender = root.optString("workoutGender", "male")
             workoutFreeMin = root.optInt("workoutFreeMin", 30)
