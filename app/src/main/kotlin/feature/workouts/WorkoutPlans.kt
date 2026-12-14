@@ -47,6 +47,56 @@ data class WorkoutPlan(
     val exercises: List<Exercise>
 )
 
+data class PlanMeta(
+    val goal: String,          // muscle | slim | pain
+    val gender: String,        // male | female | both
+    val benefits: List<String>,
+    val muscles: List<String>
+)
+
+val workoutPlanMeta: Map<String, PlanMeta> = mapOf(
+    "home-full" to PlanMeta("muscle", "both", listOf("قوة عامة", "ثبات الجذع"), listOf("أرجل", "صدر", "أرداف", "بطن")),
+    "abs10" to PlanMeta("slim", "both", listOf("جذع أقوى", "تحسين الوضعية"), listOf("بطن", "أسفل الظهر")),
+    "hiit20" to PlanMeta("slim", "both", listOf("حرق سعرات", "لياقة قلبية"), listOf("جسم كامل")),
+    "stretch-am" to PlanMeta("pain", "both", listOf("مرونة", "تقليل تيبس الصباح"), listOf("رقبة", "كتف", "أرجل")),
+    "desk" to PlanMeta("pain", "both", listOf("تخفيف آلام الجلوس", "وضعية أفضل"), listOf("رقبة", "ظهر", "كتف")),
+    "walk30" to PlanMeta("slim", "both", listOf("صحة القلب", "تحسن المزاج"), listOf("أرجل", "قلب")),
+    "upper-db" to PlanMeta("muscle", "male", listOf("كتلة عضلية", "قوة علوية"), listOf("كتف", "ظهر", "ذراع"))
+)
+
+/** تدوير يومي: يختار خطة تناسب الهدف والجنس مع تدوير نوع التمرين عبر أيام الأسبوع. */
+fun planForDay(day: Int, goal: String, gender: String): WorkoutPlan {
+    val suitable = workoutPlans.filter { p ->
+        val meta = workoutPlanMeta[p.id]
+        (meta == null || meta.goal == goal) && (meta == null || meta.gender == "both" || meta.gender == gender)
+    }.ifEmpty { workoutPlans }
+    return suitable[((day % suitable.size) + suitable.size) % suitable.size]
+}
+
+/** تصدير الخطة كملف Markdown نصي. */
+fun workoutPlanMarkdown(plan: WorkoutPlan): String = buildString {
+    appendLine("# ${plan.title}")
+    appendLine()
+    appendLine(plan.summary)
+    appendLine()
+    appendLine("- المستوى: ${plan.level} · المدة: ${plan.minutes} دقيقة")
+    val meta = workoutPlanMeta[plan.id]
+    if (meta != null) {
+        appendLine("- الفوائد: ${meta.benefits.joinToString("، ")}")
+        appendLine("- العضلات المستهدفة: ${meta.muscles.joinToString("، ")}")
+    }
+    appendLine()
+    appendLine("## التمارين")
+    plan.exercises.forEach { e ->
+        appendLine("- **${e.name}** — ${e.dose}: ${e.tip}")
+    }
+}
+
+/** موجّه مراجعة الذكاء الاصطناعي للخطة. */
+fun aiReviewPrompt(plan: WorkoutPlan): String =
+    "راجع لي خطة التمرين التالية واقترح تحسينات للأداء والسلامة، مع توزيع أسبوعي مقترح:\n" +
+        workoutPlanMarkdown(plan)
+
 private fun E(n: String, d: String, t: String) = Exercise(n, d, t)
 
 val workoutPlans: List<WorkoutPlan> = listOf(

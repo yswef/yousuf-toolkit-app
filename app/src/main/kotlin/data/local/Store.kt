@@ -111,6 +111,12 @@ class Store(context: Context) {
     var sleepSenseInterruptions by mutableStateOf(0)
     var sleepSenseNoisePercent by mutableStateOf(0)
     var sleepBedtimeLock by mutableStateOf(false)
+    var workoutGoal by mutableStateOf("")
+    var workoutGender by mutableStateOf("male")
+    var workoutFreeMin by mutableStateOf(30)
+    var workoutReminderHour by mutableStateOf(17)
+    var workoutStrainDays by mutableStateOf(0)
+    var workoutRestUntil by mutableStateOf(0L)
     var sleepBedtimeHour by mutableStateOf(22)
     var sleepUnlockUntil by mutableStateOf(0L)
     var sleepWakePresses by mutableStateOf(0)
@@ -1685,6 +1691,29 @@ class Store(context: Context) {
         return base
     }
 
+    fun saveWorkoutIntake(goal: String, gender: String, freeMin: Int, reminderHour: Int) {
+        workoutGoal = goal
+        workoutGender = if (gender == "female") "female" else "male"
+        workoutFreeMin = freeMin.coerceIn(5, 180)
+        workoutReminderHour = reminderHour.coerceIn(0, 23)
+        save()
+    }
+
+    /** تسجيل جلسة: يزيد أيام الجهد المتتالية، و5 أيام متتالية → مرحلة راحة يومين. */
+    fun markWorkoutDone() {
+        workoutStrainDays += 1
+        if (workoutStrainDays >= 5) {
+            workoutStrainDays = 0
+            workoutRestUntil = System.currentTimeMillis() + 2 * 86_400_000L
+        }
+        save()
+    }
+
+    fun updateWorkoutReminderHour(v: Int) {
+        workoutReminderHour = v.coerceIn(0, 23)
+        save()
+    }
+
     fun updateSleepBedtimeLock(v: Boolean) {
         sleepBedtimeLock = v
         save()
@@ -2399,6 +2428,12 @@ class Store(context: Context) {
         root.put("journalDefaultMood", journalDefaultMood)
         root.put("journalMemories", journalMemories)
         root.put("journalNoWatermark", journalNoWatermark)
+        root.put("workoutGoal", workoutGoal)
+        root.put("workoutGender", workoutGender)
+        root.put("workoutFreeMin", workoutFreeMin)
+        root.put("workoutReminderHour", workoutReminderHour)
+        root.put("workoutStrainDays", workoutStrainDays)
+        root.put("workoutRestUntil", workoutRestUntil)
         root.put("sleepBedtimeLock", sleepBedtimeLock)
         root.put("sleepBedtimeHour", sleepBedtimeHour)
         root.put("sleepUnlockUntil", sleepUnlockUntil)
@@ -2874,6 +2909,12 @@ class Store(context: Context) {
             journalDefaultMood = root.optString("journalDefaultMood", "😊")
             journalMemories = root.optBoolean("journalMemories", true)
             journalNoWatermark = root.optBoolean("journalNoWatermark", false)
+            workoutGoal = root.optString("workoutGoal", "")
+            workoutGender = root.optString("workoutGender", "male")
+            workoutFreeMin = root.optInt("workoutFreeMin", 30)
+            workoutReminderHour = root.optInt("workoutReminderHour", 17)
+            workoutStrainDays = root.optInt("workoutStrainDays", 0)
+            workoutRestUntil = root.optLong("workoutRestUntil", 0L)
             sleepBedtimeLock = root.optBoolean("sleepBedtimeLock", false)
             sleepBedtimeHour = root.optInt("sleepBedtimeHour", 22)
             sleepUnlockUntil = root.optLong("sleepUnlockUntil", 0L)

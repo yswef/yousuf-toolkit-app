@@ -1554,5 +1554,28 @@
     <string name="vault_recovery_send">إرسال الطلب</string>
     <string name="vault_delete_warn_title">تحذير قبل الإخفاء والحذف</string>
     <string name="vault_delete_warn_body">بعد إخفاء الوسائط وحذفها من المعرض ستعتمد على نسخ الخزنة المحلية فقط. عند إلغاء تثبيت التطبيق دون نسخ احتياطي ستفقد هذه الوسائط نهائياً. هل تريد المتابعة؟</string>
+<string name="workout_tab_today">اليوم</string>
+    <string name="workout_tab_plan">الخطة</string>
+    <string name="workout_today_title">تمرين اليوم</string>
+    <string name="workout_rest_phase">مرحلة راحة — جسمك يستحق استشفاءً بعد أيام جهد متتالية.</string>
+    <string name="workout_benefits">الفوائد</string>
+    <string name="workout_muscles">العضلات المستهدفة</string>
+    <string name="workout_open_plan">تفاصيل الخطة</string>
+    <string name="workout_done_btn">أنهيت التمرين</string>
+    <string name="workout_min">دقيقة</string>
+    <string name="workout_reminder_at">تذكير التمرين الساعة %1$d</string>
+    <string name="workout_plan30_title">خطة 30 يوماً</string>
+    <string name="workout_export_md">تصدير MD</string>
+    <string name="workout_ai_review">مراجعة ذكية</string>
+    <string name="workout_day_n">اليوم %1$d</string>
+    <string name="workout_intake_title">استبيان البدء</string>
+    <string name="workout_intake_goal">ما هدفك؟</string>
+    <string name="workout_intake_gender">الجنس (لأقسام الجسم)</string>
+    <string name="workout_intake_free">الوقت المتاح يومياً</string>
+    <string name="workout_goal_muscle">بناء عضل</string>
+    <string name="workout_goal_slim">تنحيف</string>
+    <string name="workout_goal_pain">تخفيف آلام</string>
+    <string name="workout_gender_male">ذكر</string>
+    <string name="workout_gender_female">أنثى</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
