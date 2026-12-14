@@ -58,6 +58,7 @@ import feature.journal.JournalEditorScreen
 import feature.journal.JournalScreen
 import feature.learn.LearnScreen
 import feature.legal.RightsScreen
+import feature.legal.LicensesScreen
 import feature.life.LifeScreen
 import feature.library.LibraryScreen
 import feature.license.LicenseScreen
@@ -240,6 +241,7 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.JOURNAL) { JournalScreen(onBack = { nav.popBackStack() }, onAdd = { nav.navigate(Routes.JOURNAL_EDITOR) }) }
         composable(Routes.JOURNAL_EDITOR) { JournalEditorScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.APPLOCK) { AppLockSettingsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.LICENSES) { LicensesScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.RIGHTS) {
             RightsScreen(onAccepted = {
                 val target = if (store.authToken.isBlank() || !store.onboarded) Routes.AUTH else Routes.HOME

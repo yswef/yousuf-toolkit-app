@@ -2,6 +2,12 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.28.7 — التراخيص والحقوق (2026-12-14) — نهاية طابور الدفعات
+- **feature/legal/LicensesScreen.kt** (جديد): ترخيص التطبيق + notices للمصادر المفتوحة (Kotlin/Jetpack/Material/JUnit) + حقوق المستخدم + توقيع المطوّر.
+- **Routes.LICENSES** + NavGraph composable + Settings SearchEntry (بجانب rights_title).
+- strings ×6 licenses_*.
+- **اكتمل الطابور**: المال ✔ النوم ✔ الخزنة ✔ التمارين ✔ جدار الحماية ✔ الأدوات ✔ الإحصاءات ✔ الصحة ✔ الإعدادات ✔ التراخيص ✔ — المتبقي = backlog (widgets/rules/recipes/FCM...) ومتطلبات R01–R36 غير المغلقة.
+
 ## v0.28.6 — الصحة: الوزن والتغذية المربوطة (2026-12-14)
 - **CareContent.kt**: WeightCard (kind "weight": title=كغ، detail=ملاحظة، addExtra 5-arg) + في NutritionCard قسم «خطط الوجبات والمنتجات» (kind mealplan/product من المال: planKcal من detail.substringBefore('|')، التكلفة من amount).
 - **LifeScreen.kt**: `item { WeightCard() }` بعد NutritionCard.

@@ -40,6 +40,7 @@ object Routes {
     const val LEARN = "learn"
     const val LIBRARY = "library"
     const val LICENSE = "license"
+    const val LICENSES = "licenses"
     const val MONEY = "money"
     const val NOTIFLOG = "notiflog"
     const val PDFREADER = "pdfreader"
