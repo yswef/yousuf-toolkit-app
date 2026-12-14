@@ -256,8 +256,8 @@ fun SettingsScreen(
                         ) {
                             Text(stringResource(res), style = MaterialTheme.typography.bodyMedium)
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                V3Chip(label = stringResource(R.string.settings_tone_app), selected = current == "app") { set("app") }
-                                V3Chip(label = stringResource(R.string.settings_tone_device), selected = current == "device") { set("device") }
+                                V3Chip(label = stringResource(R.string.settings_tone_app), selected = current == "app", onClick = { set("app") })
+                                V3Chip(label = stringResource(R.string.settings_tone_device), selected = current == "device", onClick = { set("device") })
                             }
                         }
                     }

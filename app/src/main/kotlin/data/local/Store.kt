@@ -1681,22 +1681,22 @@ class Store(context: Context) {
 
     fun updateNotifPersistent(v: Boolean) {
         notifPersistent = v
-        saveSoon()
+        save()
     }
 
     fun updateNotifTonePrayer(v: String) {
         notifTonePrayer = if (v == "device") "device" else "app"
-        saveSoon()
+        save()
     }
 
     fun updateNotifToneAlarm(v: String) {
         notifToneAlarm = if (v == "device") "device" else "app"
-        saveSoon()
+        save()
     }
 
     fun updateNotifToneRing(v: String) {
         notifToneRing = if (v == "device") "device" else "app"
-        saveSoon()
+        save()
     }
 
     fun setJournalAutoSyncEnabled(enabled: Boolean) {
