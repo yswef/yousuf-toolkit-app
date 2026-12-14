@@ -41,6 +41,7 @@ import domain.model.VaultNote
 import domain.model.Wallet
 import domain.model.Workout
 import domain.model.UsageLimitRule
+import domain.PrayerTimes
 import domain.model.prayerKeys
 import org.json.JSONArray
 import org.json.JSONObject
@@ -97,6 +98,10 @@ class Store(context: Context) {
     var water by mutableStateOf<Map<String, Int>>(emptyMap())
         private set
     var prayers by mutableStateOf<Map<String, Set<String>>>(emptyMap())
+    var prayerLate by mutableStateOf<Map<String, Map<String, List<String>>>>(emptyMap())
+    var prayerCity by mutableStateOf("صنعاء")
+    var prayerLat by mutableStateOf(15.3694)
+    var prayerLng by mutableStateOf(44.1910)
         private set
     var sleep by mutableStateOf<List<SleepLog>>(emptyList())
         private set
@@ -1791,6 +1796,69 @@ class Store(context: Context) {
     /** نمط ساعة 12/24 حسب إعداد المستخدم. */
     fun clockPattern(): String = if (use24h) "HH:mm" else "h:mm a"
 
+    /** نهاية نافذة الصلاة (الوقت المتاح للتسجيل): الفجر→الشروق، والعشاء→فجر الغد. */
+    fun prayerWindowEnd(key: String, date: LocalDate = LocalDate.now()): Long {
+        val t = PrayerTimes.compute(date, prayerLat, prayerLng)
+        return when (key) {
+            "fajr" -> t.sunrise
+            "dhuhr" -> t.asr
+            "asr" -> t.maghrib
+            "maghrib" -> t.isha
+            else -> PrayerTimes.compute(date.plusDays(1), prayerLat, prayerLng).fajr
+        }
+    }
+
+    /** بداية نافذة الصلاة (وقت الأذان). */
+    fun prayerWindowStart(key: String, date: LocalDate = LocalDate.now()): Long {
+        val t = PrayerTimes.compute(date, prayerLat, prayerLng)
+        return when (key) {
+            "fajr" -> t.fajr
+            "dhuhr" -> t.dhuhr
+            "asr" -> t.asr
+            "maghrib" -> t.maghrib
+            else -> t.isha
+        }
+    }
+
+    fun isPrayerRecordable(key: String): Boolean {
+        if (key !in prayerKeys) return false
+        val now = System.currentTimeMillis()
+        return now >= prayerWindowStart(key) && now < prayerWindowEnd(key) && key !in (prayers[today] ?: emptySet())
+    }
+
+    /** تسجيل صلاة في وقتها فقط (قبل الفوات). */
+    fun recordPrayerInTime(key: String): Boolean {
+        if (!isPrayerRecordable(key)) return false
+        togglePrayer(key)
+        return true
+    }
+
+    /** صلوات اليوم التي فاتت: انتهت نافذتها ولم تُسجَّل ولم يُدخل سبب فواتها. */
+    fun missedPrayers(date: LocalDate = LocalDate.now()): List<String> {
+        val now = System.currentTimeMillis()
+        val recorded = prayers[date.toString()] ?: emptySet()
+        val late = prayerLate[date.toString()] ?: emptyMap()
+        return prayerKeys.filter { key ->
+            key !in recorded && key !in late && now >= prayerWindowEnd(key, date)
+        }
+    }
+
+    fun savePrayerLate(day: String, key: String, kind: String, note: String) {
+        if (key !in prayerKeys || kind !in listOf("late", "delayed", "missed")) return
+        prayerLate = prayerLate + (day to ((prayerLate[day] ?: emptyMap()) + (key to listOf(kind, note.trim()))))
+        logAudit("faith", "late", "$day $key $kind")
+        save()
+    }
+
+    fun prayerLateEntry(day: String, key: String): List<String>? = prayerLate[day]?.get(key)
+
+    fun updatePrayerLocation(city: String, lat: Double, lng: Double) {
+        prayerCity = city.trim().ifBlank { prayerCity }
+        prayerLat = lat.coerceIn(-89.0, 89.0)
+        prayerLng = lng.coerceIn(-180.0, 180.0)
+        save()
+    }
+
     fun togglePrayer(id: String) {
         if (id !in prayerKeys) return
         ensureDay()
@@ -2453,6 +2521,16 @@ class Store(context: Context) {
                 })
             }
         })
+        root.put("prayerLate", JSONObject().apply {
+            prayerLate.forEach { (day, map) ->
+                put(day, JSONObject().apply {
+                    map.forEach { (key, v) -> put(key, JSONArray().apply { v.forEach { put(it) } }) }
+                })
+            }
+        })
+        root.put("prayerCity", prayerCity)
+        root.put("prayerLat", prayerLat)
+        root.put("prayerLng", prayerLng)
         root.put("faithDays", JSONArray().apply { faithDays.forEach { put(it) } })
         root.put("sleepDays", JSONArray().apply { sleepDays.forEach { put(it) } })
 
@@ -2806,6 +2884,23 @@ class Store(context: Context) {
             journal = root.optJSONArray("journal").mapObjects { it.toJournalEntry() }
             water = root.optJSONObject("water").toIntMap()
             prayers = root.optJSONObject("prayers").toSetMap()
+            run {
+                val lateObj = root.optJSONObject("prayerLate")
+                val out = mutableMapOf<String, Map<String, List<String>>>()
+                lateObj?.keys()?.forEach { day ->
+                    val inner = lateObj.optJSONObject(day) ?: return@forEach
+                    val m = mutableMapOf<String, List<String>>()
+                    inner.keys()?.forEach { key ->
+                        val arr = inner.optJSONArray(key) ?: return@forEach
+                        m[key] = (0 until arr.length()).map { arr.optString(it) }
+                    }
+                    out[day] = m
+                }
+                prayerLate = out
+            }
+            prayerCity = root.optString("prayerCity", prayerCity)
+            prayerLat = root.optDouble("prayerLat", prayerLat)
+            prayerLng = root.optDouble("prayerLng", prayerLng)
             sleep = root.optJSONArray("sleep").mapObjects {
                 SleepLog(
                     id = it.optLong("id"),

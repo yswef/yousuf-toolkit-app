@@ -1437,5 +1437,27 @@
     <string name="settings_use_24h_hint">يُطبَّق على أوقات المنبهات ومواقيت النظام</string>
     <string name="settings_reports_section">التقارير والتصدير</string>
     <string name="settings_reports_hint">تقرير شهري PDF: المهام والمال والصحة والإيمان والمذكرات</string>
+    <string name="faith_tab_late">الإدخال المتأخر</string>
+    <string name="faith_city">المدينة</string>
+    <string name="faith_change">تغيير</string>
+    <string name="faith_window_hint">التسجيل في وقته فقط: السابقة تُعلَّم فائتة تلقائياً والقادمة مغلقة — وللفائت سبب في تبويب الإدخال المتأخر</string>
+    <string name="faith_record">تسجيل</string>
+    <string name="faith_recorded">مُسجَّلة</string>
+    <string name="faith_upcoming">قادمة</string>
+    <string name="faith_missed">فاتت</string>
+    <string name="faith_late_reason">سبب الفوات</string>
+    <string name="faith_late_kind_late">متأخرة بعذر</string>
+    <string name="faith_late_kind_delayed">مؤجلة</string>
+    <string name="faith_late_kind_missed">فاتت</string>
+    <string name="faith_late_note">ملاحظة (العذر أو السبب)</string>
+    <string name="faith_late_saved">مُسجَّل: %1$s</string>
+    <string name="faith_custom_city">مدينة مخصصة (إحداثيات)</string>
+    <string name="faith_lat">خط العرض</string>
+    <string name="faith_lng">خط الطول</string>
+    <string name="prayer_notif_title">حان وقت الصلاة</string>
+    <string name="prayer_missed_channel">فحص فوات الصلاة</string>
+    <string name="prayer_missed_channel_desc">إشعار صامت عند فوات صلاة دون تسجيل</string>
+    <string name="prayer_missed_title">فاتت صلاة دون تسجيل</string>
+    <string name="prayer_missed_text">فاتت صلاة %1$s — اضغط لتسجيل السبب</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

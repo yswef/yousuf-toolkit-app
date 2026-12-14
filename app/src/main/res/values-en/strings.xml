@@ -685,5 +685,27 @@
     <string name="settings_use_24h_hint">Applies to alarm times and system schedules</string>
     <string name="settings_reports_section">Reports &amp; export</string>
     <string name="settings_reports_hint">Monthly PDF report: tasks, money, health, faith and journal</string>
+    <string name="faith_tab_late">Late entry</string>
+    <string name="faith_city">City</string>
+    <string name="faith_change">Change</string>
+    <string name="faith_window_hint">Record in time only: past prayers auto-miss and future ones are blocked — give a reason for missed ones in the late-entry tab</string>
+    <string name="faith_record">Record</string>
+    <string name="faith_recorded">Recorded</string>
+    <string name="faith_upcoming">Upcoming</string>
+    <string name="faith_missed">Missed</string>
+    <string name="faith_late_reason">Reason for missing</string>
+    <string name="faith_late_kind_late">Late with excuse</string>
+    <string name="faith_late_kind_delayed">Delayed</string>
+    <string name="faith_late_kind_missed">Missed</string>
+    <string name="faith_late_note">Note (excuse or reason)</string>
+    <string name="faith_late_saved">Saved: %1$s</string>
+    <string name="faith_custom_city">Custom city (coordinates)</string>
+    <string name="faith_lat">Latitude</string>
+    <string name="faith_lng">Longitude</string>
+    <string name="prayer_notif_title">It is prayer time</string>
+    <string name="prayer_missed_channel">Prayer missed check</string>
+    <string name="prayer_missed_channel_desc">Silent alert when a prayer passes unrecorded</string>
+    <string name="prayer_missed_title">A prayer passed unrecorded</string>
+    <string name="prayer_missed_text">%1$s passed — tap to record the reason</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

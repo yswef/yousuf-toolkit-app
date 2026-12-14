@@ -229,6 +229,7 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         }
         composable(Routes.DIAGNOSTICS) { DiagnosticsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.FAITH) { FaithScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.FAITH_LATE) { FaithScreen(onBack = { nav.popBackStack() }, initialTab = 1) }
         composable(Routes.HEALTHPRO) { LifeScreen(initialTab = 0, onBack = { nav.popBackStack() }) }
         composable(Routes.LEARNPRO) { LifeScreen(initialTab = 1, onBack = { nav.popBackStack() }) }
         composable(Routes.FAITHPRO) { LifeScreen(initialTab = 2, onBack = { nav.popBackStack() }) }
