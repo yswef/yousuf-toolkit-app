@@ -12,3 +12,9 @@ __pycache__/
 # Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 node_modules/
 package-lock.json
+
+# حساس: لا يُرفع أبداً (بيانات الموقع الحقيقية)
+ملفات-مؤقتة-للرفع/files/config.php
+ملفات-مؤقتة-للرفع/files/data/backups/
+ملفات-مؤقتة-للرفع/files/data/site.sqlite
+ملفات-مؤقتة-للرفع/files/data/update/*.zip
