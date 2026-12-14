@@ -53,7 +53,7 @@ function team_roles(): array {
 
 /** Module ids each role may open. '*all*' = every module. */
 function team_role_modules(): array {
-    $content  = ['posts', 'projects', 'docs', 'pages', 'messages', 'content', 'cvgen'];
+    $content  = ['posts', 'projects', 'docs', 'pages', 'messages', 'content', 'cvgen', 'books'];
     $apps     = ['boards', 'requirements', 'apps', 'appkeys', 'forum'];
     $readOnly = ['analytics', 'health', 'guide'];
     return [

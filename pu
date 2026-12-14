@@ -1,19 +1,17 @@
 #!/usr/bin/env bash
 # ============================================================
-# pu — رفع مجلد «ملفات-مؤقتة-للرفع» إلى GitHub
-# توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
+# pu — prepare & upload the temp folder to GitHub
+# Developer: Yousuf Alhamzi — Y-Dimensions — yswefalhmzy@gmail.com
 #
-# ماذا يفعل:
-#   1) يضغط كل أنواع الملفات ضغطاً لا يفقد الجودة (lossless) وبسرعة:
-#      - الصور (png/jpg/gif): تحسين بدون أي فقدان — والتحسين اختياري إن غابت الأدوات.
-#      - الصوتيات والفيديوهات: لا تُعاد ترميزتها إطلاقاً (أي إعادة ترميز = فقدان جودة)،
-#        وتُضغط داخل أرشيف المشروع بدلاً من ذلك.
-#   2) مجلد لوحة الأم الكبير (أو أي مجلد فوق 150MB): يُحوَّل إلى أرشيف بأقوى إعدادات
-#      الضغط المسموحة (zstd -19 ثم zip -9 ثم tar.gz -9) — البيانات تبقى كاملة داخله.
-#   3) يضيف التعديلات ويدفعها إلى GitHub حتى تراها.
+# What it does:
+#   1) Losslessly optimizes images (png/jpg/gif) and PDFs when tools exist
+#      (missing tools are skipped safely — never re-encodes audio/video).
+#   2) Any folder over 150MB (e.g. the Mother Panel) is archived with the
+#      strongest available compression (7z > zstd > zip > tar.gz).
+#      The original is kept inside .originals/ — data is never deleted.
+#   3) Commits and pushes so the other side can see the files.
 #
-# قاعدة ذهبية (من ملف القواعد): البيانات لا تُحذف إطلاقاً — الضغط والتحويل للأرشيف
-# لا يمسّان المحتوى الأصلي الداخلي.
+# Golden rule: data is never deleted — compression/archiving keeps content intact.
 # ============================================================
 set -euo pipefail
 
@@ -22,15 +20,15 @@ FOLDER="$ROOT/ملفات-مؤقتة-للرفع"
 cd "$ROOT"
 
 if [ ! -d "$FOLDER" ]; then
-  echo "❌ لا يوجد مجلد: ملفات-مؤقتة-للرفع"
+  echo "[X] Folder not found: files-temp-upload (Arabic-named temp folder)"
   exit 1
 fi
 
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "📤 pu — تجهيز الرفع المؤقت"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "----------------------------------------"
+echo "[>] pu — preparing temp upload"
+echo "----------------------------------------"
 
-# ---------- 1) تحسين الصور بدون فقدان جودة ----------
+# ---------- 1) lossless image/pdf optimization ----------
 optimize_lossless() {
   local f="$1" tmp
   case "${f,,}" in
@@ -55,15 +53,15 @@ optimize_lossless() {
   esac
 }
 
-echo "🖼️  تحسين الصور (بدون فقدان جودة)…"
+echo "[.] Optimizing images/PDFs (lossless)..."
 count=0
 while IFS= read -r -d '' f; do
   optimize_lossless "$f"
   count=$((count + 1))
 done < <(find "$FOLDER" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.pdf' \) -print0 2>/dev/null)
-echo "   انتهى التحسين لـ $count ملفاً (الأدوات غير المتوفرة تُتخطّى بلا ضرر)."
+echo "[.] Optimized $count files (missing tools are skipped safely)."
 
-# ---------- 2) أرشفة المجلدات الكبيرة (لوحة الأم) بأقوى ضغط ----------
+# ---------- 2) archive big folders (Mother Panel) ----------
 archive_big_folders() {
   local dir size_mb out
   while IFS= read -r -d '' dir; do
@@ -82,24 +80,24 @@ archive_big_folders() {
         out="$dir.tar.gz"
         tar -cz9 -cf "$out" "$dir"
       fi
-      # الأصل يُنقل إلى نسخة احتياطية داخل المجلد (لا حذف) ثم يستعيده الأرشيف
+      # original moves to a backup inside the folder (no deletion)
       mkdir -p "$FOLDER/.originals"
       mv "$dir" "$FOLDER/.originals/"
-      echo "🗜️  أُرشف: $(basename "$dir") (${size_mb}MB) ← $(basename "$out") — الأصل محفوظ في .originals/"
+      echo "[.] Archived: $(basename "$dir") (${size_mb}MB) -> $(basename "$out") — original kept in .originals/"
     fi
   done < <(find "$FOLDER" -mindepth 1 -maxdepth 1 -type d ! -name '.originals' -print0 2>/dev/null)
 }
 archive_big_folders
 
-# ---------- 3) إضافة ودفع ----------
+# ---------- 3) commit and push ----------
 cd "$ROOT"
 git add "ملفات-مؤقتة-للرفع"
 if git diff --cached --quiet; then
-  echo "ℹ️  لا توجد تغييرات جديدة للرفع."
+  echo "[i] No new changes to upload."
   exit 0
 fi
-git commit -m "رفع مؤقت: ملفات إلى مجلد التحميل المؤقت [skip-release]" >/dev/null
+git commit -m "temp upload: files into the temp download folder [skip-release]" >/dev/null
 git push origin "$(git rev-parse --abbrev-ref HEAD)" >/dev/null 2>&1 || git push origin HEAD >/dev/null
 
-echo "✅ رُفعت الملفات إلى GitHub — شاركني الآن بما تريد أن أعمله بها."
-echo "   عند الانتهاء شغّل: ملفات-مؤقتة-للرفع/done  ← للحذف النهائي من التاريخ."
+echo "[OK] Files pushed to GitHub — tell me what to do with them next."
+echo "     When finished run: files-temp/done  (Arabic-named folder) — for permanent history removal."

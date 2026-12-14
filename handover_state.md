@@ -2,6 +2,13 @@
 
 # حالة التسليم — Y- Dimensions
 
+## لوحة الأم + مرجع الكتب (2026-12-14)
+- **files/admin/modules/books/module.php** (جديد): وحدة مخصصة (view+actions، بلا crud_module لأن edit_extra لا يعمل عند الإنشاء) — جدول books_catalog + رفع PDF بفحص MIME حقيقي إلى assets/uploads/ (مسطح + اسم عشوائي) + حذف الملفات بعد_delete + widgets/badge. سجلت في core/team.php ($content).
+- **library-system/** («مكتبتي»): database/books_seed_data_batch2.php (6 كتب ببيانات حقيقية من الـPDFs) + scripts/seed_books_batch2.php (يملأ uploaded_pdf_path/pages/file_size من uploads/pdfs/) + الـPDFs الستة في uploads/pdfs/.
+- **سكربتات إنجليزية**: pu / pu.bat / ملفات-مؤقتة-للرفع/done / done.bat — كل النصوص Terminal-safe (Termux يحذف العربي).
+- **files/docs/DEPLOY-UPDATE.md**: نشر آمن = استبدال الكود وحفظ config.php + data/ + uploads/.
+- main أعيد بناؤه (purge التاريخ الأمني نُفِّذ) = commit واحد ad9d628 — الدمج مع origin/main يتطلب --allow-unrelated-histories من الفروع القديمة.
+
 ## v0.28.2 — جدار الحماية (2026-12-14)
 - **FirewallScreen.kt** (كان 11 سطر stub → كامل): تبويب استخدام (AppUsage.today + bar + تفاصيل 7 أيام عبر AppUsage.detail) + بطاقة ساعة الذروة (توزيع minutes على الساعات بين firstUseAt..lastUseAt) + تبويب حظر (setBlocker/toggleBlockedApp/addBlockedDomain/removeBlockedDomain + نافذة blockStart..blockEnd).
 - **Store.kt**: addBlockedDomain/removeBlockedDomain (normalizeDomain موجودة داخل Store).
