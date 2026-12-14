@@ -1,6 +1,9 @@
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.home
 
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -23,6 +26,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +42,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -348,6 +353,92 @@ fun StatsTab(store: Store, modifier: Modifier = Modifier) {
         item {
             GlassCard {
                 Text(
+                    stringResource(R.string.stats_all_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                val sleepWeek = store.sleep.filter { it.at >= java.time.LocalDate.now().minusDays(6).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() }
+                val sleepAvg = sleepWeek.map { it.hours }.average().takeIf { !it.isNaN() }
+                val workoutsWeek = store.workouts.filter { it.at >= java.time.LocalDate.now().minusDays(6).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() }
+                val prayersWeek = store.prayers.filterKeys { it >= java.time.LocalDate.now().minusDays(6).toString() }.values.sumOf { it.size }
+                Text(
+                    stringResource(R.string.stats_sleep_avg, sleepAvg?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "—"),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    stringResource(R.string.stats_workouts_week, workoutsWeek.sumOf { it.minutes }, workoutsWeek.size),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    stringResource(R.string.stats_journal_total, store.journal.size),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    stringResource(R.string.stats_prayers_week, prayersWeek, store.prayerLate.filterKeys { it >= java.time.LocalDate.now().minusDays(6).toString() }.size),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    stringResource(R.string.stats_habits, store.habits.size, store.habits.sumOf { it.streak }),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    stringResource(R.string.stats_tasks_rate, store.tasks.count { it.done }, store.tasks.size),
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Text(
+                    stringResource(R.string.stats_energy_xp, store.energy, store.energyMax(), store.xp),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+        item {
+            val ctx = LocalContext.current
+            var saved by remember { mutableStateOf("") }
+            val saveTxt = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
+                if (uri != null) {
+                    val ok = runCatching {
+                        ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                            statsReportLines(store).forEach { out.write((it + "\n").toByteArray()) }
+                        } != null
+                    }.getOrDefault(false)
+                    saved = ctx.getString(if (ok) R.string.stats_report_saved else R.string.stats_report_failed)
+                }
+            }
+            val savePdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+                if (uri != null) {
+                    val ok = runCatching {
+                        ctx.contentResolver.openOutputStream(uri)?.use { out ->
+                            feature.reports.MonthlyReport.writePdf(statsReportLines(store), out)
+                        } != null
+                    }.getOrDefault(false)
+                    saved = ctx.getString(if (ok) R.string.stats_report_saved else R.string.stats_report_failed)
+                }
+            }
+            GlassCard {
+                Text(
+                    stringResource(R.string.stats_report_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TextButton(onClick = {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, statsReportLines(store).joinToString("\n"))
+                        }
+                        ctx.startActivity(Intent.createChooser(send, "Y-Dimension"))
+                    }) { Text(stringResource(R.string.stats_report_share)) }
+                    TextButton(onClick = { saveTxt.launch("y-dimension-stats.txt") }) { Text(stringResource(R.string.stats_report_txt)) }
+                    TextButton(onClick = { savePdf.launch("y-dimension-stats.pdf") }) { Text(stringResource(R.string.stats_report_pdf)) }
+                }
+                if (saved.isNotBlank()) {
+                    Text(saved, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        item {
+            GlassCard {
+                Text(
                     stringResource(R.string.monthly_report),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold
@@ -356,6 +447,31 @@ fun StatsTab(store: Store, modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+/** تقرير الإحصاءات الشامل — كل المجالات في أسطر نصية جاهزة للمشاركة/الحفظ/PDF. */
+fun statsReportLines(store: Store): List<String> {
+    val today = java.time.LocalDate.now()
+    val weekStart = today.minusDays(6).atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val income = store.ledger.filter { it.income }.sumOf { it.amount }
+    val expense = store.ledger.filter { !it.income }.sumOf { it.amount }
+    val sleepWeek = store.sleep.filter { it.at >= weekStart }
+    val workoutsWeek = store.workouts.filter { it.at >= weekStart }
+    val prayersWeek = store.prayers.filterKeys { it >= today.minusDays(6).toString() }.values.sumOf { it.size }
+    return listOf(
+        "Y-Dimension — تقرير الإحصاءات الشامل",
+        "التاريخ: " + today,
+        "",
+        "■ المهام: " + store.tasks.count { it.done } + "/" + store.tasks.size + " مكتملة · سلسلة النشاط: " + streak(store),
+        "■ المال: دخل " + income + " · صرف " + expense,
+        "■ الماء: " + store.waterToday() + " مل اليوم · الهدف " + store.waterGoalMl() + " مل",
+        "■ النوم: متوسط أسبوع " + (sleepWeek.map { it.hours }.average().takeIf { !it.isNaN() }?.let { String.format(java.util.Locale.US, "%.1f", it) } ?: "—") + " ساعة",
+        "■ التمارين: " + workoutsWeek.sumOf { it.minutes } + " دقيقة في " + workoutsWeek.size + " جلسة هذا الأسبوع",
+        "■ المفكرة: " + store.journal.size + " يوماً مسجلاً",
+        "■ الصلاة: " + prayersWeek + " في وقتها هذا الأسبوع · متأخرات: " + store.prayerLate.filterKeys { it >= today.minusDays(6).toString() }.size,
+        "■ العادات: " + store.habits.size + " عادة · مجموع السلاسل: " + store.habits.sumOf { it.streak },
+        "■ الطاقة: " + store.energy + "/" + store.energyMax() + " · XP: " + store.xp,
+    )
 }
 
 @Composable

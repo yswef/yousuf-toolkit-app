@@ -98,7 +98,11 @@ fun SettingsScreen(
             SearchEntry(sectionSettings, context.getString(R.string.settings_replay_intro), "", Icons.Filled.PlayArrow) { onReplayIntro() },
         )
     }
+    val isAdmin = store.accountEmail.isNotBlank() &&
+        store.accountEmail.equals(store.config.developerEmail, ignoreCase = true)
     val filtered = entries.filter {
+        (isAdmin || (it.title != context.getString(R.string.settings_tests) &&
+            it.title != context.getString(R.string.settings_replay_intro))) &&
         (!simple || !it.advanced) && (
             query.isBlank() ||
                 it.title.contains(query.trim(), ignoreCase = true) ||

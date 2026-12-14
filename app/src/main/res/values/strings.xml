@@ -1600,5 +1600,19 @@
     <string name="tools_my_tools">أدواتي</string>
     <string name="tools_add_tool">إضافة أداة</string>
     <string name="tools_pinned_empty">لم تُضف أدوات بعد — اضغط + لاختيار أدواتك السريعة (اضغط مطولاً للترتيب).</string>
+<string name="stats_all_title">صورة شاملة — كل المجالات</string>
+    <string name="stats_sleep_avg">النوم: متوسط الأسبوع %1$s ساعة</string>
+    <string name="stats_workouts_week">التمارين: %1$d دقيقة في %2$d جلسة هذا الأسبوع</string>
+    <string name="stats_journal_total">المفكرة: %1$d يوماً مسجلاً</string>
+    <string name="stats_prayers_week">الصلاة: %1$d في وقتها هذا الأسبوع · متأخرات: %2$d</string>
+    <string name="stats_habits">العادات: %1$d عادة · مجموع السلاسل: %2$d</string>
+    <string name="stats_tasks_rate">المهام: %1$d/%2$d مكتملة</string>
+    <string name="stats_energy_xp">الطاقة: %1$d/%2$d · XP: %3$d</string>
+    <string name="stats_report_title">استخراج التقرير</string>
+    <string name="stats_report_share">مشاركة</string>
+    <string name="stats_report_txt">حفظ TXT</string>
+    <string name="stats_report_pdf">تصدير PDF</string>
+    <string name="stats_report_saved">تم حفظ التقرير.</string>
+    <string name="stats_report_failed">تعذّر حفظ التقرير.</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
