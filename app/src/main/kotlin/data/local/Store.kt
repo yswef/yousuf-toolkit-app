@@ -300,6 +300,8 @@ class Store(context: Context) {
         private set
     var habits by mutableStateOf<List<Habit>>(emptyList())
         private set
+    var taskShowDone by mutableStateOf(true)
+    var taskSort by mutableStateOf("due")
     var shields by mutableStateOf(0)
         private set
     var frozenDay by mutableStateOf("")
@@ -1380,6 +1382,26 @@ class Store(context: Context) {
         save()
     }
 
+    fun deleteTasks(ids: Set<Long>) {
+        tasks = tasks.filterNot { it.id in ids }
+        save()
+    }
+
+    fun clearDoneTasks() {
+        tasks = tasks.filterNot { it.done }
+        save()
+    }
+
+    fun updateTaskShowDone(v: Boolean) {
+        taskShowDone = v
+        save()
+    }
+
+    fun updateTaskSort(v: String) {
+        taskSort = v
+        save()
+    }
+
     fun addLedger(title: String, amount: Double, income: Boolean, category: String, at: Long = System.currentTimeMillis(), note: String = "", currency: String = "YER") {
         if (title.isBlank() || !amount.isFinite() || amount <= 0.0) return
         val code = normalizeCurrency(currency)
@@ -2146,6 +2168,8 @@ class Store(context: Context) {
         root.put("journalLastSync", journalLastSync)
         root.put("lockEnabled", lockEnabled)
         root.put("lockType", lockType)
+        root.put("taskShowDone", taskShowDone)
+        root.put("taskSort", taskSort)
         root.put("hidePattern", hidePattern)
         root.put("lockSecretHash", lockSecretHash)
         root.put("lockSalt", lockSalt)
@@ -2590,6 +2614,8 @@ class Store(context: Context) {
             journalLastSync = root.optLong("journalLastSync", 0L)
             lockEnabled = root.optBoolean("lockEnabled", false)
             lockType = root.optString("lockType", "pin")
+            taskShowDone = root.optBoolean("taskShowDone", true)
+            taskSort = root.optString("taskSort", "due")
             hidePattern = root.optBoolean("hidePattern", false)
             lockSecretHash = root.optString("lockSecretHash", "")
             lockSalt = root.optString("lockSalt", "")

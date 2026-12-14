@@ -160,8 +160,7 @@ fun HomeScreen(
                 ) { current ->
                 when (tabOrder.getOrNull(current)) {
                     "tasks" -> TasksScreen(
-                        embedded = true,
-                        onMore = { onFeature(Routes.TASKSPRO) }
+                        embedded = true
                     )
                     "money" -> MoneyScreen(
                         embedded = true,

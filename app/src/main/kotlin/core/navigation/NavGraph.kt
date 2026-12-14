@@ -78,7 +78,6 @@ import feature.shop.ShopScreen
 import feature.skin.SkinScreen
 import feature.sleep.SleepScreen
 import feature.tasks.TasksScreen
-import feature.taskspro.TasksProScreen
 import feature.tests.TestsScreen
 import feature.updater.UpdaterScreen
 import feature.vault.VaultScreen
@@ -273,8 +272,7 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         composable(Routes.SHOP) { ShopScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.SKIN) { SkinScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.SLEEP) { SleepScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.TASKS) { TasksScreen(onBack = { nav.popBackStack() }, onMore = { nav.navigate(Routes.TASKSPRO) }) }
-        composable(Routes.TASKSPRO) { TasksProScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.TASKS) { TasksScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.TESTS) {
             if (ui.mode == core.design.UiMode.SIMPLE) {
                 AdvancedLockedScreen(ui) { nav.popBackStack() }
