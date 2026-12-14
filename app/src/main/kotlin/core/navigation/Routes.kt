@@ -28,6 +28,7 @@ object Routes {
     const val DEVICEPRO = "devicepro"
     const val DEVMODE = "devmode"
     const val FAITH = "faith"
+    const val FAITH_LATE = "faith_late"
     const val FIREWALL = "firewall"
     const val FORUM = "forum"
     const val GAME = "game"

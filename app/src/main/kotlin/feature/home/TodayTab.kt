@@ -290,13 +290,12 @@ fun TodayTab(
                         progress = faith.toFloat() / prayerGoal,
                         symbol = BookSymbol.STAR,
                         color = scheme.tertiary,
-                        onAdd = if (faith < prayerGoal) {
+                        onAdd = prayerKeys.firstOrNull { store.isPrayerRecordable(it) }?.let { recordableKey ->
                             {
-                                val key = prayerKeys.firstOrNull { it !in store.prayersToday() } ?: prayerKeys.last()
-                                store.togglePrayer(key)
+                                store.recordPrayerInTime(recordableKey)
                                 Feedback.onAction(view)
                             }
-                        } else null,
+                        },
                         onOpen = onFaith,
                         modifier = tileModifier
                     )
