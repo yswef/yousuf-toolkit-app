@@ -736,6 +736,18 @@ class Store(context: Context) {
         save()
     }
 
+    fun addBlockedDomain(domain: String) {
+        val d = normalizeDomain(domain)
+        if (d.isBlank() || d in blockedDomains) return
+        blockedDomains = blockedDomains + d
+        save()
+    }
+
+    fun removeBlockedDomain(domain: String) {
+        blockedDomains = blockedDomains - domain
+        save()
+    }
+
     fun toggleBlockedApp(pkg: String) {
         if (pkg.isBlank()) return
         blockedApps = if (pkg in blockedApps) blockedApps - pkg else blockedApps + pkg
