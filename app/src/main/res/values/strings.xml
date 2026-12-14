@@ -1577,5 +1577,21 @@
     <string name="workout_goal_pain">تخفيف آلام</string>
     <string name="workout_gender_male">ذكر</string>
     <string name="workout_gender_female">أنثى</string>
+<string name="firewall_title">جدار الحماية</string>
+    <string name="firewall_tab_usage">الاستخدام</string>
+    <string name="firewall_tab_block">الحظر</string>
+    <string name="firewall_usage_permission">نحتاج إذن الوصول لاستخدام التطبيقات لعرض الإحصاءات الدقيقة.</string>
+    <string name="firewall_usage_grant">منح الإذن</string>
+    <string name="firewall_today_total">إجمالي اليوم: %1$d دقيقة</string>
+    <string name="firewall_peak_hour">ساعة الذروة: %1$d:00 (%2$d دقيقة مقدَّرة)</string>
+    <string name="firewall_peak_app">الأعلى في الذروة: %1$s</string>
+    <string name="firewall_no_usage">لا يوجد استخدام مسجل اليوم بعد.</string>
+    <string name="firewall_minutes">%1$d دقيقة</string>
+    <string name="firewall_launches">الإطلاقات: %1$d</string>
+    <string name="firewall_master_switch">تفعيل الحظر</string>
+    <string name="firewall_window_note">نافذة الحظر: %1$d:00 – %2$d:00</string>
+    <string name="firewall_blocked_apps">تطبيقات محظورة</string>
+    <string name="firewall_blocked_domains">نطاقات محظورة</string>
+    <string name="firewall_domain_hint">أضف نطاقاً (example.com)</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

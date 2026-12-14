@@ -827,5 +827,21 @@
     <string name="workout_goal_pain">Pain relief</string>
     <string name="workout_gender_male">Male</string>
     <string name="workout_gender_female">Female</string>
+<string name="firewall_title">Firewall</string>
+    <string name="firewall_tab_usage">Usage</string>
+    <string name="firewall_tab_block">Blocking</string>
+    <string name="firewall_usage_permission">Usage access permission is needed for accurate per-app stats.</string>
+    <string name="firewall_usage_grant">Grant permission</string>
+    <string name="firewall_today_total">Today: %1$d minutes</string>
+    <string name="firewall_peak_hour">Peak hour: %1$d:00 (~%2$d min)</string>
+    <string name="firewall_peak_app">Top at peak: %1$s</string>
+    <string name="firewall_no_usage">No usage recorded today yet.</string>
+    <string name="firewall_minutes">%1$d min</string>
+    <string name="firewall_launches">Launches: %1$d</string>
+    <string name="firewall_master_switch">Enable blocking</string>
+    <string name="firewall_window_note">Blocking window: %1$d:00 – %2$d:00</string>
+    <string name="firewall_blocked_apps">Blocked apps</string>
+    <string name="firewall_blocked_domains">Blocked domains</string>
+    <string name="firewall_domain_hint">Add a domain (example.com)</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

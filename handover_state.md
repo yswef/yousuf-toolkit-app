@@ -2,6 +2,11 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.28.2 — جدار الحماية (2026-12-14)
+- **FirewallScreen.kt** (كان 11 سطر stub → كامل): تبويب استخدام (AppUsage.today + bar + تفاصيل 7 أيام عبر AppUsage.detail) + بطاقة ساعة الذروة (توزيع minutes على الساعات بين firstUseAt..lastUseAt) + تبويب حظر (setBlocker/toggleBlockedApp/addBlockedDomain/removeBlockedDomain + نافذة blockStart..blockEnd).
+- **Store.kt**: addBlockedDomain/removeBlockedDomain (normalizeDomain موجودة داخل Store).
+- strings ×17 firewall_*.
+
 ## v0.28.1 — التمارين (2026-12-14)
 - **WorkoutPlans.kt**: PlanMeta(goal/gender/benefits/muscles) + workoutPlanMeta×7 + planForDay(دوّر حسب dayOfYear/هدف/جنس) + workoutPlanMarkdown() + aiReviewPrompt().
 - **WorkoutsScreen.kt**: تبويبان (اليوم/الخطة)؛ استبيان AlertDialog (goal 3/جنس/وقت) → saveWorkoutIntake؛ بطاقة تمرين اليوم (rest phase عند workoutRestUntil)؛ خطة 30 يوماً + تصدير MD + مراجعة عبر ACTION_SEND chooser.
