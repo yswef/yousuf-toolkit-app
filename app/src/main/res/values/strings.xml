@@ -1593,5 +1593,12 @@
     <string name="firewall_blocked_apps">تطبيقات محظورة</string>
     <string name="firewall_blocked_domains">نطاقات محظورة</string>
     <string name="firewall_domain_hint">أضف نطاقاً (example.com)</string>
+<string name="tools_view_large">كبير</string>
+    <string name="tools_view_medium">متوسط</string>
+    <string name="tools_view_list">قائمة</string>
+    <string name="tools_reorder">ترتيب</string>
+    <string name="tools_my_tools">أدواتي</string>
+    <string name="tools_add_tool">إضافة أداة</string>
+    <string name="tools_pinned_empty">لم تُضف أدوات بعد — اضغط + لاختيار أدواتك السريعة (اضغط مطولاً للترتيب).</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

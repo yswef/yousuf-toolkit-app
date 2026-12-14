@@ -2,6 +2,13 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.28.4 — تبويب الأدوات (2026-12-14)
+- **Store.kt**: booksView (large/medium/list) + updateBooksView؛ toolsPinned List<String> + addToolPin/removeToolPin/moveToolPin (JSON مصفوفة).
+- **ToolsTab.kt**: أعمدة الشبكة Fixed(2/3/1) حسب viewMode؛ شريط FilterChips (كبير/متوسط/قائمة/ترتيب)؛ أسهم ↑↓ فوق الكتب في وضع الترتيب (moveRoute)؛ «أدواتي» = availableTools (12 أداة) + toolsPinned + حوار إضافة + أسهم/حذف + ضغطة مطولة تفعّل الترتيب.
+- **Books.kt**: حُذف RAIDS؛ REWARDS نُقل لقسم «المزيد».
+- **حذف كامل للغارات**: feature/raids/ (RaidsScreen) + Routes.RAIDS + composable + MoodPresets×2.
+- **ملاحظة**: قائمة الأمنيات (wish) أداة مالية ضمن مواصفة المال — لم تُحذف (لا يوجد مدخل wishlist في تبويب الأدوات أصلاً).
+
 ## لوحة الأم + مرجع الكتب (2026-12-14)
 - **files/admin/modules/books/module.php** (جديد): وحدة مخصصة (view+actions، بلا crud_module لأن edit_extra لا يعمل عند الإنشاء) — جدول books_catalog + رفع PDF بفحص MIME حقيقي إلى assets/uploads/ (مسطح + اسم عشوائي) + حذف الملفات بعد_delete + widgets/badge. سجلت في core/team.php ($content).
 - **library-system/** («مكتبتي»): database/books_seed_data_batch2.php (6 كتب ببيانات حقيقية من الـPDFs) + scripts/seed_books_batch2.php (يملأ uploaded_pdf_path/pages/file_size من uploads/pdfs/) + الـPDFs الستة في uploads/pdfs/.

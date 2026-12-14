@@ -44,7 +44,6 @@ object Routes {
     const val NOTIFLOG = "notiflog"
     const val PDFREADER = "pdfreader"
     const val PROFILE = "profile"
-    const val RAIDS = "raids"
     const val SHOP = "shop"
     const val AGECALC = "agecalc"
     const val SKIN = "skin"

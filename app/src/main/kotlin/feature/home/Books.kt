@@ -43,9 +43,7 @@ val bookSections = listOf(
         R.string.section_game,
         listOf(
             MagicBook(Routes.GAME, R.string.feature_game, Color(0xFFEC4899), Color(0xFF7A1040), Color(0xFFFFD1E6), BookSymbol.STAR),
-            MagicBook(Routes.REWARDS, R.string.rewards_title, Color(0xFF3B82F6), Color(0xFF172554), Color(0xFFBFDBFE), BookSymbol.STAR),
             MagicBook(Routes.SHOP, R.string.feature_shop, Color(0xFFF59E0B), Color(0xFF8A3D05), Color(0xFFFFE8B8), BookSymbol.DIAMOND),
-            MagicBook(Routes.RAIDS, R.string.feature_raids, Color(0xFFEF4444), Color(0xFF6E1414), Color(0xFFFFC9C9), BookSymbol.FLAME),
             MagicBook(Routes.PROFILE, R.string.feature_profile, Color(0xFF8B5CF6), Color(0xFF43188C), Color(0xFFE3D4FF), BookSymbol.ORB),
             MagicBook(Routes.SKIN, R.string.feature_skin, Color(0xFFF472B6), Color(0xFF8C1145), Color(0xFFFFD6EA), BookSymbol.LEAF)
         )
@@ -71,6 +69,7 @@ val bookSections = listOf(
             MagicBook(Routes.ALARM, R.string.feature_alarm, Color(0xFFF59E0B), Color(0xFF7C2D12), Color(0xFFFFE8B8), BookSymbol.STAR),
             MagicBook(Routes.LICENSE, R.string.feature_license, Color(0xFFA8A29E), Color(0xFF44403C), Color(0xFFEDE9E4), BookSymbol.STAR),
             MagicBook(Routes.DEVMODE, R.string.feature_devmode, Color(0xFF334155), Color(0xFF020617), Color(0xFFC8D4E6), BookSymbol.RUNE),
+            MagicBook(Routes.REWARDS, R.string.rewards_title, Color(0xFF3B82F6), Color(0xFF172554), Color(0xFFBFDBFE), BookSymbol.STAR),
             MagicBook(Routes.TESTS, R.string.feature_tests, Color(0xFFA855F7), Color(0xFF581C87), Color(0xFFE9D0FF), BookSymbol.STAR)
         )
     )

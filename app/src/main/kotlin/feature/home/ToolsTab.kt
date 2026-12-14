@@ -27,7 +27,15 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.pointerInput
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.Alignment
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -68,6 +76,9 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
     val store = LocalStore.current
     val context = LocalContext.current
     var opening by remember { mutableStateOf<MagicBook?>(null) }
+    var viewMode by remember { mutableStateOf(store.booksView) }
+    var reorder by remember { mutableStateOf(false) }
+    var addingTool by remember { mutableStateOf(false) }
     var query by rememberSaveable(initialQuery) { mutableStateOf(initialQuery) }
     val hidden = store.hiddenRoutes + moodHiddenRoutes(store.mood)
     val advancedRoutes = setOf(Routes.GIT, Routes.DEVMODE, Routes.TESTS)
@@ -87,8 +98,26 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
         if (books.isEmpty()) null else section.copy(books = books)
     }
 
+    val availableTools = listOf(
+        ToolLink(R.string.feature_wallets, R.string.v3_tools_sub_wallets, Routes.WALLETS, Icons.Filled.ShoppingCart),
+        ToolLink(R.string.feature_money, R.string.v3_tools_sub_advanced, Routes.MONEY, Icons.Filled.CheckCircle),
+        ToolLink(R.string.feature_life, R.string.v3_tools_sub_life, Routes.HEALTHPRO, Icons.Filled.Person),
+        ToolLink(R.string.feature_workouts, R.string.v3_tools_sub_workouts, Routes.WORKOUTS, Icons.Filled.Info),
+        ToolLink(R.string.emergency_title, R.string.emergency_hint, Routes.EMERGENCY, Icons.Filled.Info),
+        ToolLink(R.string.agecalc_title, R.string.agecalc_hint, Routes.AGECALC, Icons.Filled.Person),
+        ToolLink(R.string.device_tools_hub, R.string.device_tools_hub_sub, Routes.DEVICE, Icons.Filled.Settings),
+        ToolLink(R.string.device_tab_usage, R.string.usage_hint, Routes.DEVICE_USAGE, Icons.Filled.Info),
+        ToolLink(R.string.feature_blocker, R.string.blocker_desc, Routes.BLOCKER, Icons.Filled.Settings),
+        ToolLink(R.string.device_tab_domains, R.string.domains_desc, Routes.FIREWALL, Icons.Filled.Search),
+        ToolLink(R.string.device_tab_notifications, R.string.device_tab_notifications, Routes.DEVICE_NOTIFICATIONS, Icons.Filled.CheckCircle),
+        ToolLink(R.string.feature_vault, R.string.v3_tools_sub_vault, Routes.VAULT, Icons.Filled.List)
+    )
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 112.dp),
+        columns = when (viewMode) {
+            "large" -> GridCells.Fixed(2)
+            "list" -> GridCells.Fixed(1)
+            else -> GridCells.Fixed(3)
+        },
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 132.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -117,6 +146,12 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FilterChip(selected = viewMode == "large", onClick = { viewMode = "large"; store.updateBooksView("large") }, label = { Text(stringResource(R.string.tools_view_large)) })
+                    FilterChip(selected = viewMode == "medium", onClick = { viewMode = "medium"; store.updateBooksView("medium") }, label = { Text(stringResource(R.string.tools_view_medium)) })
+                    FilterChip(selected = viewMode == "list", onClick = { viewMode = "list"; store.updateBooksView("list") }, label = { Text(stringResource(R.string.tools_view_list)) })
+                    FilterChip(selected = reorder, onClick = { reorder = !reorder }, label = { Text(stringResource(R.string.tools_reorder)) })
+                }
             }
         }
 
@@ -143,38 +178,46 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
             }
 
             item(span = { GridItemSpan(maxLineSpan) }, key = "tools-groups") {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    V3SectionHeader(title = stringResource(R.string.v3_tools_groups))
-                    ToolGroupCard(
-                        stringResource(R.string.v3_tools_money),
-                        listOf(
-                            ToolLink(R.string.feature_wallets, R.string.v3_tools_sub_wallets, Routes.WALLETS, Icons.Filled.ShoppingCart),
-                            ToolLink(R.string.feature_money, R.string.v3_tools_sub_advanced, Routes.MONEY, Icons.Filled.CheckCircle)
-                        ),
-                        onFeature
-                    )
-                    ToolGroupCard(
-                        stringResource(R.string.v3_tools_health),
-                        listOf(
-                            ToolLink(R.string.feature_life, R.string.v3_tools_sub_life, Routes.HEALTHPRO, Icons.Filled.Person),
-                            ToolLink(R.string.feature_workouts, R.string.v3_tools_sub_workouts, Routes.WORKOUTS, Icons.Filled.Info),
-                            ToolLink(R.string.emergency_title, R.string.emergency_hint, Routes.EMERGENCY, Icons.Filled.Info),
-                            ToolLink(R.string.agecalc_title, R.string.agecalc_hint, Routes.AGECALC, Icons.Filled.Person)
-                        ),
-                        onFeature
-                    )
-                    ToolGroupCard(
-                        stringResource(R.string.v3_tools_device),
-                        listOf(
-                            ToolLink(R.string.device_tools_hub, R.string.device_tools_hub_sub, Routes.DEVICE, Icons.Filled.Settings),
-                            ToolLink(R.string.device_tab_usage, R.string.usage_hint, Routes.DEVICE_USAGE, Icons.Filled.Info),
-                            ToolLink(R.string.feature_blocker, R.string.blocker_desc, Routes.BLOCKER, Icons.Filled.Settings),
-                            ToolLink(R.string.device_tab_domains, R.string.domains_desc, Routes.FIREWALL, Icons.Filled.Search),
-                            ToolLink(R.string.device_tab_notifications, R.string.device_tab_notifications, Routes.DEVICE_NOTIFICATIONS, Icons.Filled.CheckCircle),
-                            ToolLink(R.string.feature_vault, R.string.v3_tools_sub_vault, Routes.VAULT, Icons.Filled.List)
-                        ),
-                        onFeature
-                    )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { reorder = true }) }
+                ) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        V3SectionHeader(title = stringResource(R.string.tools_my_tools))
+                        IconButton(onClick = { addingTool = true }) {
+                            Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.tools_add_tool))
+                        }
+                    }
+                    val pinned = availableTools.filter { it.route in store.toolsPinned }
+                    if (pinned.isEmpty()) {
+                        InfoCard(text = stringResource(R.string.tools_pinned_empty))
+                    } else {
+                        V3Group {
+                            pinned.forEachIndexed { index, link ->
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(link.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                        Column(Modifier.padding(start = 10.dp)) {
+                                            Text(stringResource(link.title), style = MaterialTheme.typography.bodyMedium)
+                                            Text(stringResource(link.subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        }
+                                    }
+                                    if (reorder) {
+                                        IconButton(onClick = { store.moveToolPin(link.route, up = true) }) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.settings_move_up)) }
+                                        IconButton(onClick = { store.moveToolPin(link.route, up = false) }) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.settings_move_down)) }
+                                    }
+                                    IconButton(onClick = { store.removeToolPin(link.route) }) { Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.delete)) }
+                                }
+                                if (index < pinned.lastIndex) {
+                                    androidx.compose.material3.HorizontalDivider(modifier = Modifier.padding(horizontal = 12.dp))
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -190,9 +233,34 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
                 V3SectionHeader(title = stringResource(section.title))
             }
             items(items = section.books, key = { it.route }) { book ->
-                MagicBookCard(book = book, onClick = { opening = book })
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    if (reorder) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            IconButton(onClick = { store.moveRoute(book.route, up = true) }) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.settings_move_up)) }
+                            IconButton(onClick = { store.moveRoute(book.route, up = false) }) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.settings_move_down)) }
+                        }
+                    }
+                    MagicBookCard(book = book, onClick = { opening = book })
+                }
             }
         }
+    }
+
+    if (addingTool) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { addingTool = false },
+            title = { Text(stringResource(R.string.tools_add_tool)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    availableTools.filter { it.route !in store.toolsPinned }.forEach { link ->
+                        TextButton(onClick = { store.addToolPin(link.route); addingTool = false }, modifier = Modifier.fillMaxWidth()) {
+                            Text(stringResource(link.title), modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { addingTool = false }) { Text(stringResource(R.string.cancel)) } }
+        )
     }
 
     opening?.let { book ->
