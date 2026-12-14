@@ -263,6 +263,12 @@ class Store(context: Context) {
         private set
     var ownedEmojiPacks by mutableStateOf(setOf("free-1", "free-2"))
         private set
+    var journalAskWhy by mutableStateOf(false)
+    var journalLock by mutableStateOf(false)
+    var journalBackupEvery by mutableStateOf(0)
+    var journalDefaultMood by mutableStateOf("😊")
+    var journalMemories by mutableStateOf(true)
+    var journalNoWatermark by mutableStateOf(false)
     var journalAutoSync by mutableStateOf(false)
         private set
     var journalLastSync by mutableStateOf(0L)
@@ -1630,6 +1636,44 @@ class Store(context: Context) {
         save()
     }
 
+    fun updateJournalAskWhy(v: Boolean) {
+        journalAskWhy = v
+        save()
+    }
+
+    fun updateJournalLock(v: Boolean) {
+        journalLock = v
+        save()
+    }
+
+    fun updateJournalBackupEvery(days: Int) {
+        journalBackupEvery = days.coerceIn(0, 7)
+        save()
+    }
+
+    fun updateJournalDefaultMood(emoji: String) {
+        journalDefaultMood = emoji
+        save()
+    }
+
+    fun updateJournalMemories(v: Boolean) {
+        journalMemories = v
+        save()
+    }
+
+    fun updateJournalNoWatermark(v: Boolean) {
+        journalNoWatermark = v
+        save()
+    }
+
+    /** موعد التذكير القادم للنسخ الاحتياطي (0 = معطّل). */
+    fun nextJournalBackupAt(): Long {
+        if (journalBackupEvery <= 0) return 0L
+        val base = java.time.LocalDate.now().plusDays(journalBackupEvery.toLong()).atTime(9, 0)
+            .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return base
+    }
+
     fun setJournalAutoSyncEnabled(enabled: Boolean) {
         journalAutoSync = enabled && premium
         save()
@@ -2281,6 +2325,12 @@ class Store(context: Context) {
         root.put("ownedBackgrounds", JSONArray(ownedBackgrounds))
         root.put("ownedStickerPacks", JSONArray(ownedStickerPacks))
         root.put("ownedEmojiPacks", JSONArray(ownedEmojiPacks))
+        root.put("journalAskWhy", journalAskWhy)
+        root.put("journalLock", journalLock)
+        root.put("journalBackupEvery", journalBackupEvery)
+        root.put("journalDefaultMood", journalDefaultMood)
+        root.put("journalMemories", journalMemories)
+        root.put("journalNoWatermark", journalNoWatermark)
         root.put("journalAutoSync", journalAutoSync)
         root.put("journalLastSync", journalLastSync)
         root.put("lockEnabled", lockEnabled)
@@ -2741,6 +2791,12 @@ class Store(context: Context) {
             ownedBackgrounds = root.stringSet("ownedBackgrounds").ifEmpty { setOf("cream", "sky") }
             ownedStickerPacks = root.stringSet("ownedStickerPacks").ifEmpty { setOf("free-1", "free-2") }
             ownedEmojiPacks = root.stringSet("ownedEmojiPacks").ifEmpty { setOf("free-1", "free-2") }
+            journalAskWhy = root.optBoolean("journalAskWhy", false)
+            journalLock = root.optBoolean("journalLock", false)
+            journalBackupEvery = root.optInt("journalBackupEvery", 0)
+            journalDefaultMood = root.optString("journalDefaultMood", "😊")
+            journalMemories = root.optBoolean("journalMemories", true)
+            journalNoWatermark = root.optBoolean("journalNoWatermark", false)
             journalAutoSync = root.optBoolean("journalAutoSync", false) && premium
             journalLastSync = root.optLong("journalLastSync", 0L)
             lockEnabled = root.optBoolean("lockEnabled", false)

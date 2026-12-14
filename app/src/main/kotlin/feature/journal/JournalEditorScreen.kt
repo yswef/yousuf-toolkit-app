@@ -84,7 +84,8 @@ fun JournalEditorScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf(0) }
-    var mood by remember { mutableStateOf("") }
+    var mood by remember { mutableStateOf(store.journalDefaultMood) }
+    var why by remember { mutableStateOf("") }
     var emojiPackId by remember { mutableStateOf(JournalAssets.emojiPacks.first().id) }
     var title by remember { mutableStateOf("") }
     var date by remember { mutableStateOf(LocalDate.now()) }
@@ -182,7 +183,7 @@ fun JournalEditorScreen(onBack: () -> Unit) {
                 JournalEntry(
                     id = 0L,
                     title = title.trim(),
-                    body = plain,
+                    body = if (why.isNotBlank()) plain + "\n\n" + context.getString(R.string.journal_ask_why_q) + " " + why else plain,
                     at = at,
                     mood = mood,
                     background = backgroundId,
@@ -253,6 +254,13 @@ fun JournalEditorScreen(onBack: () -> Unit) {
                     itemsIndexed(pack.emojis) { _, emoji ->
                         FilterChip(selected = mood == emoji, onClick = { mood = emoji }, label = { Text(emoji) })
                     }
+                }
+                if (store.journalAskWhy) {
+                    OutlinedTextField(
+                        value = why, onValueChange = { why = it },
+                        label = { Text(stringResource(R.string.journal_ask_why_q)) },
+                        maxLines = 2, modifier = Modifier.fillMaxWidth()
+                    )
                 }
                 Button(onClick = { step = 1 }, enabled = mood.isNotBlank(), modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.journal_editor_start))

@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -62,6 +63,10 @@ fun JournalScreen(onBack: () -> Unit, onAdd: () -> Unit) {
     var adding by remember { mutableStateOf(false) }
     var syncStatus by remember { mutableStateOf("") }
     var query by rememberSaveable { mutableStateOf("") }
+    var tab by remember { mutableStateOf(0) }
+    var unlocked by remember { mutableStateOf(!(store.journalLock && store.lockEnabled)) }
+    var pin by remember { mutableStateOf("") }
+    var pinError by remember { mutableStateOf(false) }
     val entries = store.journal.sortedByDescending { it.at }
     val visibleEntries = entries.filter {
         query.isBlank() || it.title.contains(query.trim(), ignoreCase = true) ||
@@ -124,25 +129,55 @@ fun JournalScreen(onBack: () -> Unit, onAdd: () -> Unit) {
     ) { padding ->
         val undo = rememberUndoHost()
         Column(Modifier.fillMaxSize().padding(padding)) {
-            MoodInsight(entries)
-            if (syncStatus.isNotBlank()) Text(syncStatus, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
-            if (entries.isNotEmpty()) {
-                OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.journal_search)) },
-                    singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                core.design.V3Chip(label = stringResource(R.string.taskspro_lists), selected = tab == 0, onClick = { tab = 0 })
+                core.design.V3Chip(label = stringResource(R.string.journal_stats_tab), selected = tab == 1, onClick = { tab = 1 })
+                core.design.V3Chip(label = stringResource(R.string.journal_settings_tab), selected = tab == 2, onClick = { tab = 2 })
             }
-            if (entries.isEmpty()) {
-                EmptyIllustration(R.drawable.empty_journal, stringResource(R.string.journal_none), Modifier.padding(8.dp))
-            } else if (visibleEntries.isEmpty()) {
-                Text(stringResource(R.string.search_no_results), modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
-                LazyColumn(
-                    Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(visibleEntries, key = { it.id }) { entry ->
-                        val remove = { store.deleteEntry(entry.id); undo.deleted { store.restoreEntry(entry) } }
-                        SwipeActionRow(Modifier.animateItem(), onSwipeEnd = remove) { EntryRow(entry = entry, onDelete = remove) }
+            if (!unlocked) {
+                Card(Modifier.fillMaxWidth().padding(16.dp)) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.journal_lock_prompt), style = MaterialTheme.typography.titleMedium)
+                        OutlinedTextField(
+                            value = pin, onValueChange = { pin = it; pinError = false },
+                            label = { Text(stringResource(R.string.applock_secret)) },
+                            singleLine = true, isError = pinError
+                        )
+                        if (pinError) Text(stringResource(R.string.auth_pin_wrong), color = MaterialTheme.colorScheme.error)
+                        Button(onClick = {
+                            if (store.verifyAppLock(pin)) unlocked = true else pinError = true
+                        }) { Text(stringResource(R.string.auth_pin_enter)) }
+                    }
+                }
+            } else when (tab) {
+                1 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+                    item { JournalStatsTab(store) }
+                }
+                2 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp)) {
+                    item { JournalSettingsTab(store) }
+                }
+                else -> {
+                    MoodInsight(entries)
+                    if (syncStatus.isNotBlank()) Text(syncStatus, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
+                    if (entries.isNotEmpty()) {
+                        OutlinedTextField(value = query, onValueChange = { query = it }, label = { Text(stringResource(R.string.journal_search)) },
+                            singleLine = true, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+                    }
+                    if (entries.isEmpty()) {
+                        EmptyIllustration(R.drawable.empty_journal, stringResource(R.string.journal_none), Modifier.padding(8.dp))
+                    } else if (visibleEntries.isEmpty()) {
+                        Text(stringResource(R.string.search_no_results), modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    } else {
+                        LazyColumn(
+                            Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(visibleEntries, key = { it.id }) { entry ->
+                                val remove = { store.deleteEntry(entry.id); undo.deleted { store.restoreEntry(entry) } }
+                                SwipeActionRow(Modifier.animateItem(), onSwipeEnd = remove) { EntryRow(entry = entry, onDelete = remove) }
+                            }
+                        }
                     }
                 }
             }
@@ -175,12 +210,18 @@ private fun EntryRow(entry: JournalEntry, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (entry.mood.isNotBlank()) {
+                    Text(entry.mood, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(end = 12.dp))
+                }
                 Column(Modifier.weight(1f)) {
+                    Text(dateText(entry.at, entry.hasTime), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(heading, style = MaterialTheme.typography.titleMedium)
-                    Text(dateText(entry.at, entry.hasTime), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    if (entry.mood.isNotBlank()) Text(stringResource(R.string.journal_mood_value, entry.mood), style = MaterialTheme.typography.bodySmall)
-                    Text(stringResource(R.string.journal_background_value, names.getOrNull(backgroundIndex).orEmpty()), style = MaterialTheme.typography.bodySmall)
-                    if (entry.voicePath.isNotBlank()) Text(stringResource(R.string.journal_voice_attached), style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        body.take(90),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2
+                    )
                 }
                 IconButton(onClick = onDelete) {
                     Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.delete))
