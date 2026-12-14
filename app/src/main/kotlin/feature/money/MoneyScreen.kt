@@ -199,6 +199,26 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, embedded: Boolea
             ) {
                 item { MoneyTabRow(moneyTab) { moneyTab = it } }
                 item {
+                    val walletBal = if (store.moneyScopeAll) {
+                        store.wallets.sumOf { it.balance }
+                    } else {
+                        store.wallets.firstOrNull { store.isDefaultWallet(it) }?.balance ?: 0.0
+                    }
+                    Card(Modifier.fillMaxWidth()) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                stringResource(R.string.money_wallet_balance) + " · " + stringResource(if (store.moneyScopeAll) R.string.money_scope_all else R.string.money_scope_default),
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Text(money(walletBal), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                item {
                     MoneyStatsTab(
                         entries = store.ledger,
                         masked = masked,
@@ -516,7 +536,11 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, embedded: Boolea
                         "recurring" to stringResource(R.string.moneypro_recurring),
                         "saving" to stringResource(R.string.moneypro_savings),
                         "currency" to stringResource(R.string.moneypro_currency),
-                        "transfer" to stringResource(R.string.moneypro_transfer)
+                        "transfer" to stringResource(R.string.moneypro_transfer),
+                        "budget" to stringResource(R.string.moneypro_budget),
+                        "product" to stringResource(R.string.moneypro_products),
+                        "meal" to stringResource(R.string.moneypro_meals),
+                        "units" to stringResource(R.string.moneypro_units)
                     ).forEach { (key, label) ->
                         TextButton(onClick = { toolsOpen = false; moneyTool = key }, modifier = Modifier.fillMaxWidth()) {
                             Text(label, modifier = Modifier.weight(1f))

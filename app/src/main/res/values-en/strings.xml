@@ -767,5 +767,24 @@
     <string name="settings_switch_account_hint">Return to the login screen to pick another account.</string>
     <string name="settings_logout">Log out</string>
     <string name="settings_logout_hint">End this session and return to the login screen.</string>
+<string name="money_period_custom">Custom range</string>
+    <string name="money_wallet_balance">Wallets balance</string>
+    <string name="moneypro_budget">Category budgets</string>
+    <string name="moneypro_budget_spent">Spent %1$s of %2$s this month</string>
+    <string name="moneypro_category">Category</string>
+    <string name="moneypro_products">Product prices</string>
+    <string name="moneypro_calories">Calories</string>
+    <string name="moneypro_price">Price</string>
+    <string name="moneypro_meals">Meal plans</string>
+    <string name="moneypro_meal_cost">Cost</string>
+    <string name="moneypro_meal_items">Ingredients</string>
+    <string name="moneypro_units">Units converter</string>
+    <string name="moneypro_units_hint">Enter a value</string>
+    <string name="moneypro_units_length">Length</string>
+    <string name="moneypro_units_weight">Weight</string>
+    <string name="moneypro_units_temp">Temperature</string>
+    <string name="moneypro_direction">Direction</string>
+    <string name="moneypro_dir_in">Income</string>
+    <string name="moneypro_dir_out">Expense</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

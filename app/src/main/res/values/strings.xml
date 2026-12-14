@@ -1519,5 +1519,22 @@
     <string name="settings_switch_account_hint">العودة لشاشة الدخول لاختيار حساب آخر.</string>
     <string name="settings_logout">تسجيل الخروج</string>
     <string name="settings_logout_hint">إنهاء الجلسة الحالية والعودة لشاشة الدخول.</string>
+<string name="money_period_custom">فترة مخصصة</string>
+    <string name="money_wallet_balance">رصيد المحافظ</string>
+    <string name="moneypro_budget_spent">صُرف %1$s من %2$s هذا الشهر</string>
+    <string name="moneypro_products">أسعار المنتجات</string>
+    <string name="moneypro_calories">السعرات</string>
+    <string name="moneypro_price">السعر</string>
+    <string name="moneypro_meals">خطط الوجبات</string>
+    <string name="moneypro_meal_cost">التكلفة</string>
+    <string name="moneypro_meal_items">المكوّنات</string>
+    <string name="moneypro_units">محوّل الوحدات</string>
+    <string name="moneypro_units_hint">أدخل قيمة</string>
+    <string name="moneypro_units_length">الطول</string>
+    <string name="moneypro_units_weight">الوزن</string>
+    <string name="moneypro_units_temp">الحرارة</string>
+    <string name="moneypro_direction">الاتجاه</string>
+    <string name="moneypro_dir_in">دخل</string>
+    <string name="moneypro_dir_out">مصروف</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
