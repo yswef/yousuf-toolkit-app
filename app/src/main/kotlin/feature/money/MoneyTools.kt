@@ -391,7 +391,7 @@ private fun AddItemDialog(kind: String, onDismiss: () -> Unit) {
                         "saving" -> store.addExtra("saving", title, value.toString(), 0.0, 0L, currency)
                         "product" -> store.addExtra("product", title, detail, value, 0L, currency)
                         "budget" -> store.addExtra("budget", detail.ifBlank { title }, detail.ifBlank { title }, value, 0L, currency)
-                        "meal" -> store.addExtra("meal", title, "${kcal.ifBlank { "0" }}|$detail", value, 0L, currency)
+                        "meal" -> store.addExtra("mealplan", title, "${kcal.ifBlank { "0" }}|$detail", value, 0L, currency)
                     }
                     onDismiss()
                 }
@@ -488,7 +488,7 @@ private fun ProductsTool() {
 private fun MealsTool() {
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
-    val items = store.extras.filter { it.kind == "meal" }
+    val items = store.extras.filter { it.kind == "mealplan" }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {

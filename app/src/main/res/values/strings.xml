@@ -1614,5 +1614,12 @@
     <string name="stats_report_pdf">تصدير PDF</string>
     <string name="stats_report_saved">تم حفظ التقرير.</string>
     <string name="stats_report_failed">تعذّر حفظ التقرير.</string>
+<string name="care_plans_products">خطط الوجبات والمنتجات (من قسم المال)</string>
+    <string name="care_plans_total">خطط: %1$d سعرة · تكلفة %2$d | منتجات: %3$d سعرة · أسعار %4$d</string>
+    <string name="care_weight_title">الوزن</string>
+    <string name="care_weight_add">تسجيل وزن</string>
+    <string name="care_weight_none">لا توجد قياسات بعد — سجّل وزنك أول مرة.</string>
+    <string name="care_weight_trend">التغيير عن القياس السابق: %1$s كغ</string>
+    <string name="care_weight_unit">كغ</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
