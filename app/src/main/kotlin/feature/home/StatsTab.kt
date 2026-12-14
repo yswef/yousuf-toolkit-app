@@ -174,8 +174,8 @@ fun StatsTab(store: Store, modifier: Modifier = Modifier) {
                     Column(Modifier.weight(1f).padding(start = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         RingRow(
                             stringResource(R.string.stats_water),
-                            stringResource(R.string.home_water_value, store.waterToday(), store.config.waterGoal),
-                            if (store.config.waterGoal > 0) store.waterToday() / store.config.waterGoal.toFloat() else 0f,
+                            stringResource(R.string.home_water_value, String.format(java.util.Locale.US, "%.1f", store.waterToday() / 1000.0), String.format(java.util.Locale.US, "%.1f", store.waterGoalMl() / 1000.0)),
+                            if (store.waterGoalMl() > 0) store.waterToday() / store.waterGoalMl().toFloat() else 0f,
                             Color(0xFF22D3EE)
                         )
                         RingRow(
@@ -339,7 +339,7 @@ fun StatsTab(store: Store, modifier: Modifier = Modifier) {
                 )
                 Text(
                     stringResource(R.string.stats_best_tasks, doneTasks) + " · " +
-                        stringResource(R.string.stats_best_water, waterTotal),
+                        stringResource(R.string.stats_best_water, String.format(java.util.Locale.US, "%.1f", waterTotal / 1000.0)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -413,7 +413,7 @@ private fun MoneyRow(label: String, value: String, color: Color) {
 }
 
 private fun dailyProgress(store: Store): Float {
-    val water = if (store.config.waterGoal > 0) (store.waterToday().toFloat() / store.config.waterGoal).coerceAtMost(1f) else 0f
+    val water = if (store.waterGoalMl() > 0) (store.waterToday().toFloat() / store.waterGoalMl()).coerceAtMost(1f) else 0f
     val prayers = store.prayersToday().size / prayerKeys.size.toFloat()
     val sleep = if (store.config.sleepGoal > 0) (store.sleepToday() / store.config.sleepGoal).toFloat().coerceAtMost(1f) else 0f
     val today = store.today
@@ -429,7 +429,7 @@ private fun weekActivity(store: Store): List<Pair<LocalDate, Float>> {
     return (6 downTo 0).map { offset ->
         val day = today.minusDays(offset.toLong())
         val key = day.toString()
-        val water = (store.water[key] ?: 0) * 0.35f
+        val water = (store.water[key] ?: 0) * 0.0014f
         val prayers = (store.prayers[key]?.size ?: 0) * 0.9f
         val workouts = store.workouts.count { dayOf(it.at) == key } * 1.4f
         val journal = store.journal.count { dayOf(it.at) == key } * 0.8f

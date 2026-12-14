@@ -119,15 +119,17 @@ object MorningSummary {
     }
 }
 
+private fun fmtL(ml: Int): String = String.format(java.util.Locale.US, "%.1f", ml / 1000.0)
+
 class MorningSummaryReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val store = Store.of(context)
         val remaining = store.tasks.filterNot { it.done }
         val water = store.waterToday()
-        val goal = store.config.waterGoal
+        val goal = store.waterGoalMl()
         val parts = mutableListOf<String>()
         parts += context.resources.getQuantityString(R.plurals.morning_summary_tasks, remaining.size, remaining.size)
-        if (goal > 0) parts += context.getString(R.string.morning_summary_water, water, goal)
+        if (goal > 0) parts += context.getString(R.string.morning_summary_water, fmtL(water), fmtL(goal))
         remaining.maxByOrNull { it.priority }?.let { parts += context.getString(R.string.morning_summary_priority, it.title) }
         MorningSummary.post(context, 0x594D, context.getString(R.string.morning_summary_title), parts.joinToString(" · "))
         MorningSummary.scheduleMorning(context)
@@ -137,7 +139,7 @@ class MorningSummaryReceiver : BroadcastReceiver() {
 class WaterGapReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val store = Store.of(context)
-        val goal = store.config.waterGoal
+        val goal = store.waterGoalMl()
         val hour = java.time.LocalTime.now().hour
         if (store.waterReminderEnabled && goal > 0 && hour in 9..23) {
             // التقدّم المتوقع: نصف الهدف عند منتصف النافذة (9→23).
@@ -147,10 +149,10 @@ class WaterGapReceiver : BroadcastReceiver() {
                     context,
                     0x594E,
                     context.getString(R.string.water_reminder_title),
-                    context.getString(R.string.water_reminder_text, store.waterToday(), goal)
+                    context.getString(R.string.water_reminder_text, fmtL(store.waterToday()), fmtL(goal))
                 )
             }
         }
-        MorningSummary.scheduleWater(context, System.currentTimeMillis() + 60_000L)
+        MorningSummary.scheduleWater(context, System.currentTimeMillis() + store.waterReminderEvery * 60_000L)
     }
 }

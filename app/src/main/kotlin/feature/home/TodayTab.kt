@@ -100,7 +100,7 @@ fun TodayTab(
     val faith = store.prayersToday().size
     val water = store.waterToday()
     val sleep = store.sleepToday()
-    val waterGoal = store.config.waterGoal.coerceAtLeast(1)
+    val waterGoal = store.waterGoalMl().coerceAtLeast(1)
     val sleepGoal = store.config.sleepGoal.coerceAtLeast(1)
     val prayerGoal = prayerKeys.size.coerceAtLeast(1)
     val undo = core.design.rememberUndoHost()
@@ -274,12 +274,12 @@ fun TodayTab(
                     val tileModifier = if (compact) Modifier.width(142.dp) else Modifier.weight(1f)
                     V3HabitTile(
                         name = stringResource(R.string.feature_water),
-                        value = "$water / $waterGoal",
+                        value = String.format(java.util.Locale.US, "%.1f/%.1f", water / 1000.0, waterGoal / 1000.0),
                         addText = stringResource(R.string.v3_add_one),
                         progress = water.toFloat() / waterGoal,
                         symbol = BookSymbol.DROP,
                         color = scheme.secondary,
-                        onAdd = if (water < 100) { { store.addWater(1); Feedback.onAction(view) } } else null,
+                        onAdd = if (water < waterGoal) { { store.addWater(250); Feedback.onAction(view) } } else null,
                         onOpen = onWater,
                         modifier = tileModifier
                     )

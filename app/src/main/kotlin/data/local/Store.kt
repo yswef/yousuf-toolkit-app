@@ -150,6 +150,7 @@ class Store(context: Context) {
     var morningSummaryEnabled by mutableStateOf(devicePreferences.getBoolean("morningSummaryEnabled", true))
         private set
     var waterReminderEnabled by mutableStateOf(devicePreferences.getBoolean("waterReminderEnabled", true))
+    var waterReminderEvery by mutableStateOf(devicePreferences.getInt("waterReminderEvery", 90))
         private set
     var budgetCarry by mutableStateOf<Map<String, Double>>(emptyMap())
         private set
@@ -303,6 +304,7 @@ class Store(context: Context) {
     var taskShowDone by mutableStateOf(true)
     var taskSort by mutableStateOf("due")
     var moneyScopeAll by mutableStateOf(true)
+    var waterGoalMlOverride by mutableStateOf(0)
     var shields by mutableStateOf(0)
         private set
     var frozenDay by mutableStateOf("")
@@ -571,6 +573,12 @@ class Store(context: Context) {
     fun updateWaterReminderEnabled(enabled: Boolean) {
         waterReminderEnabled = enabled
         devicePreferences.edit().putBoolean("waterReminderEnabled", enabled).apply()
+        save()
+    }
+
+    fun updateWaterReminderEvery(minutes: Int) {
+        waterReminderEvery = minutes.coerceIn(15, 240)
+        devicePreferences.edit().putInt("waterReminderEvery", waterReminderEvery).apply()
         save()
     }
 
@@ -1738,13 +1746,33 @@ class Store(context: Context) {
         if (delta == 0) return
         val day = today
         val current = water[day] ?: 0
-        val next = (current.toLong() + delta.toLong()).coerceIn(0L, 100L).toInt()
+        val next = (current.toLong() + delta.toLong()).coerceIn(0L, 10_000L).toInt()
         if (next == current) return
         water = water + (day to next)
-        val rewardCap = if (config.waterGoal > 0) config.waterGoal.coerceAtMost(100) else 100
+        val rewardCap = waterGoalMl()
         val rewardedChange = next.coerceAtMost(rewardCap) - current.coerceAtMost(rewardCap)
-        if (rewardedChange > 0) addPoints(config.pointsWater * rewardedChange)
-        if (rewardedChange < 0) takePoints(config.pointsWater * -rewardedChange)
+        if (rewardedChange > 0) addPoints(config.pointsWater * ((rewardedChange + 249) / 250))
+        if (rewardedChange < 0) takePoints(config.pointsWater * ((-rewardedChange) / 250).coerceAtLeast(1))
+        save()
+    }
+
+    /** هدف الماء اليومي بالملّيلتر: يدوي إن وُجد، وإلا من العمر/الجنس، وإلا 2000. */
+    fun waterGoalMl(): Int {
+        if (waterGoalMlOverride >= 500) return waterGoalMlOverride
+        val age = profileAge
+        val child = age in 1..17
+        val elderly = age >= 65
+        return when {
+            child -> 1600
+            elderly -> 2000
+            profileGender.equals("female", true) -> 2000
+            profileGender.isNotBlank() -> 2500
+            else -> 2000
+        }
+    }
+
+    fun updateWaterGoalMl(v: Int) {
+        waterGoalMlOverride = v.coerceIn(0, 6000)
         save()
     }
 
@@ -2177,6 +2205,7 @@ class Store(context: Context) {
         root.put("taskShowDone", taskShowDone)
         root.put("taskSort", taskSort)
         root.put("moneyScopeAll", moneyScopeAll)
+        root.put("waterGoalMlOverride", waterGoalMlOverride)
         root.put("hidePattern", hidePattern)
         root.put("lockSecretHash", lockSecretHash)
         root.put("lockSalt", lockSalt)
@@ -2624,6 +2653,7 @@ class Store(context: Context) {
             taskShowDone = root.optBoolean("taskShowDone", true)
             taskSort = root.optString("taskSort", "due")
             moneyScopeAll = root.optBoolean("moneyScopeAll", true)
+            waterGoalMlOverride = root.optInt("waterGoalMlOverride", 0)
             hidePattern = root.optBoolean("hidePattern", false)
             lockSecretHash = root.optString("lockSecretHash", "")
             lockSalt = root.optString("lockSalt", "")

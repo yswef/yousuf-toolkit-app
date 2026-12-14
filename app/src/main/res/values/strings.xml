@@ -80,7 +80,7 @@
     <string name="home_today">ملخص اليوم</string>
     <string name="home_tasks_left">مهام</string>
     <string name="home_water">ماء</string>
-    <string name="home_water_value">%1$d/%2$d</string>
+    <string name="home_water_value">%1$s/%2$s</string>
     <string name="home_prayers">صلوات</string>
     <string name="home_prayers_value">%1$d/5</string>
     <string name="home_sleep">نوم</string>
@@ -145,7 +145,7 @@
 
     <string name="water_today">أكواب اليوم</string>
     <string name="water_cups">كوب</string>
-    <string name="water_goal">الهدف اليومي: %1$d أكواب</string>
+    <string name="water_goal">الهدف اليومي: %1$s لتر</string>
     <string name="water_add">أضف كوباً</string>
     <string name="water_remove">أنقص كوباً</string>
     <string name="water_week">آخر 7 أيام</string>
@@ -501,7 +501,7 @@
     <string name="stats_streak_days">%1$d يوم متتابع</string>
     <string name="stats_best">أفضل إنجاز</string>
     <string name="stats_best_tasks">أنجزت %1$d مهمة</string>
-    <string name="stats_best_water">شربت %1$d كوب</string>
+    <string name="stats_best_water">شربت %1$s لتر</string>
     <string name="stats_best_points">جمعت %1$d نقطة</string>
     <string name="stats_empty">ابدأ بتسجيل نشاطك اليوم.</string>
     <string name="stats_energy">الطاقة</string>
@@ -1191,10 +1191,10 @@
     <string name="daily_notif_channel">الملخص اليومي</string>
     <string name="daily_notif_channel_desc">الملخص الصباحي وتذكير الماء</string>
     <string name="morning_summary_title">ملخص يومك ☀️</string>
-    <string name="morning_summary_water">الماء %1$d من %2$d كوب</string>
+    <string name="morning_summary_water">الماء %1$s من %2$s لتر</string>
     <string name="morning_summary_priority">الأولوية: %1$s</string>
     <string name="water_reminder_title">تذكير الماء 💧</string>
-    <string name="water_reminder_text">الماء %1$d من %2$d كوب — اشرب كوباً الآن</string>
+    <string name="water_reminder_text">الماء %1$s من %2$s لتر — اشرب كوباً الآن</string>
     <string name="moneypro_envelope_title">ميزانيات الظرف 🎯</string>
     <string name="moneypro_envelope_total">إجمالي الظروف هذا الشهر</string>
     <string name="moneypro_envelope_percent">%1$d%%</string>
@@ -1415,5 +1415,18 @@
     <string name="money_scope_label">نطاق الأرصدة</string>
     <string name="money_scope_all">كل المحافظ</string>
     <string name="money_scope_default">الافتراضية فقط</string>
+    <string name="water_liters">لتر</string>
+    <string name="water_containers">الحاويات</string>
+    <string name="water_container_cup">كوب</string>
+    <string name="water_container_bottle">زجاجة</string>
+    <string name="water_container_gallon">جالون</string>
+    <string name="water_container_add">إضافة حاوية مخصصة</string>
+    <string name="water_container_name">اسم الحاوية</string>
+    <string name="water_container_ml">مل</string>
+    <string name="water_container_none">لا حاويات مخصصة بعد</string>
+    <string name="water_settings_title">إعدادات الماء</string>
+    <string name="water_goal_auto">تلقائي من عمرك</string>
+    <string name="water_goal_hint">الحد الأدنى الآمن 1000 مل — الهدف يُحتسب تلقائياً من عمرك وجنسك</string>
+    <string name="water_reminder_min">كل %1$d دقيقة</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

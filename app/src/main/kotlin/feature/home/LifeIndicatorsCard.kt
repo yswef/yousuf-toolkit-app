@@ -54,7 +54,7 @@ fun LifeIndicatorsCard(store: Store, onClick: () -> Unit) {
     val doneToday = store.tasks.count { it.done }
     val organizeScore = if (totalToday == 0) null else doneToday.toFloat() / totalToday
 
-    val waterScore = if (store.config.waterGoal > 0) (store.waterToday().toFloat() / store.config.waterGoal).coerceIn(0f, 1f) else null
+    val waterScore = if (store.waterGoalMl() > 0) (store.waterToday().toFloat() / store.waterGoalMl()).coerceIn(0f, 1f) else null
     val lastSleep = store.sleep.filter { it.at >= System.currentTimeMillis() - 7 * 86_400_000L }
     val sleepScore = if (lastSleep.isEmpty()) null
     else (lastSleep.map { it.hours }.average() / 8.0).coerceIn(0.0, 1.0).toFloat()
