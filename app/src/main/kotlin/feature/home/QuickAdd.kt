@@ -86,7 +86,7 @@ fun QuickAddSheet(store: Store, onDismiss: () -> Unit) {
                 val value = amount.toDoubleOrNull() ?: return
                 store.addLedger(title.ifBlank { defaultMoneyTitle }, value, income, "other")
             }
-            QuickType.WATER -> repeat(cups) { store.addWater(1) }
+            QuickType.WATER -> store.addWater(cups * 250)
             QuickType.WORKOUT -> store.addWorkout(workout, minutes.toIntOrNull() ?: 20)
             QuickType.JOURNAL -> store.addEntry(title, note)
             QuickType.CAMPAIGN -> store.addCampaign(title, target)
@@ -174,7 +174,7 @@ fun QuickAddSheet(store: Store, onDismiss: () -> Unit) {
                 }
                 QuickType.WATER -> {
                     Text(
-                        stringResource(R.string.stats_water) + ": " + store.waterToday(),
+                        stringResource(R.string.stats_water) + ": " + String.format(java.util.Locale.US, "%.1f", store.waterToday() / 1000.0),
                         style = MaterialTheme.typography.titleMedium
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -330,7 +330,7 @@ private fun SmartLine(store: Store, onDone: () -> Unit) {
         when (val p = parsed) {
             is Smart.TaskItem -> store.addTask(p.title, "", Priority.NORMAL)
             is Smart.Money -> store.addLedger(p.title.ifBlank { defaultTitle }, p.amount, p.income, "other")
-            is Smart.Water -> repeat(p.cups) { store.addWater(1) }
+            is Smart.Water -> store.addWater(p.cups * 250)
             null -> return
         }
         core.design.SoundFx.play(core.design.SoundFx.Fx.SUCCESS)

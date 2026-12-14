@@ -442,10 +442,10 @@
     <string name="daily_notif_channel">Daily summary</string>
     <string name="daily_notif_channel_desc">Morning summary and water reminders</string>
     <string name="morning_summary_title">Your day summary ☀️</string>
-    <string name="morning_summary_water">Water: %1$d of %2$d cups</string>
+    <string name="morning_summary_water">Water %1$s of %2$s L</string>
     <string name="morning_summary_priority">Priority: %1$s</string>
     <string name="water_reminder_title">Water reminder 💧</string>
-    <string name="water_reminder_text">Water: %1$d of %2$d cups — drink one now</string>
+    <string name="water_reminder_text">Water %1$s of %2$s L — drink a cup now</string>
     <string name="moneypro_envelope_title">Envelope budgets 🎯</string>
     <string name="moneypro_envelope_total">Total envelopes this month</string>
     <string name="moneypro_envelope_percent">%1$d%%</string>
@@ -663,5 +663,18 @@
     <string name="money_scope_label">Balances scope</string>
     <string name="money_scope_all">All wallets</string>
     <string name="money_scope_default">Default only</string>
+    <string name="water_liters">L</string>
+    <string name="water_containers">Containers</string>
+    <string name="water_container_cup">Cup</string>
+    <string name="water_container_bottle">Bottle</string>
+    <string name="water_container_gallon">Gallon</string>
+    <string name="water_container_add">Add custom container</string>
+    <string name="water_container_name">Container name</string>
+    <string name="water_container_ml">ml</string>
+    <string name="water_container_none">No custom containers yet</string>
+    <string name="water_settings_title">Water settings</string>
+    <string name="water_goal_auto">Auto from your age</string>
+    <string name="water_goal_hint">Safe minimum is 1000 ml — goal is computed from your age and gender</string>
+    <string name="water_reminder_min">Every %1$d min</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->
