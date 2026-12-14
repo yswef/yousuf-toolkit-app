@@ -864,5 +864,12 @@
     <string name="stats_report_pdf">Export PDF</string>
     <string name="stats_report_saved">Report saved.</string>
     <string name="stats_report_failed">Could not save the report.</string>
+<string name="care_plans_products">Meal plans &amp; products (from Money)</string>
+    <string name="care_plans_total">Plans: %1$d kcal · cost %2$d | Products: %3$d kcal · prices %4$d</string>
+    <string name="care_weight_title">Weight</string>
+    <string name="care_weight_add">Log weight</string>
+    <string name="care_weight_none">No measurements yet — log your weight once to start.</string>
+    <string name="care_weight_trend">Change vs previous: %1$s kg</string>
+    <string name="care_weight_unit">kg</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

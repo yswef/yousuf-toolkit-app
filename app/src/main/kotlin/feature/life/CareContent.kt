@@ -237,6 +237,30 @@ fun NutritionCard() {
                     }
                 }
             }
+            val plans = store.extras.filter { it.kind == "mealplan" }
+            val products = store.extras.filter { it.kind == "product" }
+            if (plans.isNotEmpty() || products.isNotEmpty()) {
+                Text(stringResource(R.string.care_plans_products), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                val planKcal = plans.sumOf { it.detail.substringBefore('|').toDoubleOrNull() ?: 0.0 }
+                val planCost = plans.sumOf { it.amount }
+                val productKcal = products.sumOf { it.detail.toDoubleOrNull() ?: 0.0 }
+                val productCost = products.sumOf { it.amount }
+                Text(
+                    stringResource(R.string.care_plans_total, planKcal.toInt(), planCost.toInt(), productKcal.toInt(), productCost.toInt()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                products.take(5).forEach { prod ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(prod.title, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            (prod.detail.toDoubleOrNull() ?: 0.0).toInt().toString() + " kcal · " + prod.amount.toInt(),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
             TextButton(onClick = { ideas = !ideas }) { Text(stringResource(if (ideas) R.string.care_hide_tips else R.string.care_food_ideas)) }
             if (ideas) {
                 mealIdeas.forEach { (type, list) ->
@@ -279,6 +303,72 @@ fun NutritionCard() {
                         adding = false
                     }
                 }, enabled = name.isNotBlank()) { Text(stringResource(R.string.add)) }
+            },
+            dismissButton = { TextButton(onClick = { adding = false }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+}
+
+@Composable
+fun WeightCard() {
+    val store = LocalStore.current
+    var adding by remember { mutableStateOf(false) }
+    val entries = store.extras.filter { it.kind == "weight" }.sortedByDescending { it.createdAt }
+
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.care_weight_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                TextButton(onClick = { adding = true }) { Text(stringResource(R.string.add)) }
+            }
+            if (entries.isEmpty()) {
+                Text(stringResource(R.string.care_weight_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                val latest = entries.first().title.toDoubleOrNull()
+                val previous = entries.getOrNull(1)?.title?.toDoubleOrNull()
+                if (latest != null && previous != null) {
+                    val diff = latest - previous
+                    Text(
+                        stringResource(R.string.care_weight_trend, String.format(java.util.Locale.US, "%+.1f", diff)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (diff <= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                    )
+                }
+                entries.take(6).forEach { e ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(e.title + " " + stringResource(R.string.care_weight_unit), style = MaterialTheme.typography.bodySmall)
+                        Text(Instant.ofEpochMilli(e.createdAt).atZone(ZoneId.systemDefault()).toLocalDate().toString(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+    }
+
+    if (adding) {
+        var value by remember { mutableStateOf("") }
+        var note by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { adding = false },
+            title = { Text(stringResource(R.string.care_weight_add)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = value,
+                        onValueChange = { value = it.filter { c -> c.isDigit() || c == '.' }.take(6) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        label = { Text(stringResource(R.string.care_weight_unit)) }
+                    )
+                    OutlinedTextField(value = note, onValueChange = { note = it }, singleLine = true, label = { Text(stringResource(R.string.care_meal_name)) })
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (store.addExtra("weight", value, note, 0.0, 0L)) {
+                        SoundFx.play(SoundFx.Fx.TAP)
+                        adding = false
+                    }
+                }, enabled = value.isNotBlank()) { Text(stringResource(R.string.add)) }
             },
             dismissButton = { TextButton(onClick = { adding = false }) { Text(stringResource(R.string.cancel)) } }
         )

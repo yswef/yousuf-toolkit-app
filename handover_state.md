@@ -2,6 +2,12 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.28.6 — الصحة: الوزن والتغذية المربوطة (2026-12-14)
+- **CareContent.kt**: WeightCard (kind "weight": title=كغ، detail=ملاحظة، addExtra 5-arg) + في NutritionCard قسم «خطط الوجبات والمنتجات» (kind mealplan/product من المال: planKcal من detail.substringBefore('|')، التكلفة من amount).
+- **LifeScreen.kt**: `item { WeightCard() }` بعد NutritionCard.
+- **MoneyTools.kt**: خطط الوجبات kind "meal"→**"mealplan"** (لتفادي التعارض مع سجل الوجبات اليومي meal amount=kcal في CareContent).
+- strings ×7 care_weight_*/care_plans_*.
+
 ## v0.28.5 — الإحصاءات الشاملة (2026-12-14)
 - **StatsTab.kt**: بطاقة «صورة شاملة» (sleep avg 7d, workouts week, journal total, prayers week من store.prayers + prayerLate, habits size+streak sum, tasks done/total, energy/energyMax/xp) + بطاقة «استخراج التقرير» (share ACTION_SEND + CreateDocument text/plain + application/pdf) + `statsReportLines(store)` عام (يُستخدم في التقرير).
 - **SettingsScreen.kt**: فلتر `isAdmin` (accountEmail == config.developerEmail) يخفي settings_tests + settings_replay_intro عن غير المطوّر.

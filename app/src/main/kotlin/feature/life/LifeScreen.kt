@@ -121,6 +121,7 @@ private fun HealthTab(onAdd: (String) -> Unit) {
     val today = LocalDate.now().toEpochDay()
     LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { NutritionCard() }
+        item { WeightCard() }
         item { SkinRoutineCard() }
         item {
             Card(Modifier.fillMaxWidth()) {
