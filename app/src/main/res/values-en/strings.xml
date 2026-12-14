@@ -850,5 +850,19 @@
     <string name="tools_my_tools">My tools</string>
     <string name="tools_add_tool">Add tool</string>
     <string name="tools_pinned_empty">No tools yet — tap + to pick your quick tools (long-press to reorder).</string>
+<string name="stats_all_title">Full picture — all areas</string>
+    <string name="stats_sleep_avg">Sleep: week average %1$s h</string>
+    <string name="stats_workouts_week">Workouts: %1$d min in %2$d sessions this week</string>
+    <string name="stats_journal_total">Journal: %1$d recorded days</string>
+    <string name="stats_prayers_week">Prayer: %1$d on time this week · late: %2$d</string>
+    <string name="stats_habits">Habits: %1$d habits · total streaks: %2$d</string>
+    <string name="stats_tasks_rate">Tasks: %1$d/%2$d done</string>
+    <string name="stats_energy_xp">Energy: %1$d/%2$d · XP: %3$d</string>
+    <string name="stats_report_title">Extract report</string>
+    <string name="stats_report_share">Share</string>
+    <string name="stats_report_txt">Save TXT</string>
+    <string name="stats_report_pdf">Export PDF</string>
+    <string name="stats_report_saved">Report saved.</string>
+    <string name="stats_report_failed">Could not save the report.</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

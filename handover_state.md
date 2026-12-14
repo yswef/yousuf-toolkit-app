@@ -2,6 +2,11 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.28.5 — الإحصاءات الشاملة (2026-12-14)
+- **StatsTab.kt**: بطاقة «صورة شاملة» (sleep avg 7d, workouts week, journal total, prayers week من store.prayers + prayerLate, habits size+streak sum, tasks done/total, energy/energyMax/xp) + بطاقة «استخراج التقرير» (share ACTION_SEND + CreateDocument text/plain + application/pdf) + `statsReportLines(store)` عام (يُستخدم في التقرير).
+- **SettingsScreen.kt**: فلتر `isAdmin` (accountEmail == config.developerEmail) يخفي settings_tests + settings_replay_intro عن غير المطوّر.
+- strings ×14 (stats_all_*, stats_report_*, stats_sleep_avg...).
+
 ## v0.28.4 — تبويب الأدوات (2026-12-14)
 - **Store.kt**: booksView (large/medium/list) + updateBooksView؛ toolsPinned List<String> + addToolPin/removeToolPin/moveToolPin (JSON مصفوفة).
 - **ToolsTab.kt**: أعمدة الشبكة Fixed(2/3/1) حسب viewMode؛ شريط FilterChips (كبير/متوسط/قائمة/ترتيب)؛ أسهم ↑↓ فوق الكتب في وضع الترتيب (moveRoute)؛ «أدواتي» = availableTools (12 أداة) + toolsPinned + حوار إضافة + أسهم/حذف + ضغطة مطولة تفعّل الترتيب.
