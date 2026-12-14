@@ -676,5 +676,14 @@
     <string name="water_goal_auto">Auto from your age</string>
     <string name="water_goal_hint">Safe minimum is 1000 ml — goal is computed from your age and gender</string>
     <string name="water_reminder_min">Every %1$d min</string>
+    <string name="settings_time_section">Time &amp; date</string>
+    <string name="settings_week_start">Week starts on</string>
+    <string name="settings_week_sat">Saturday</string>
+    <string name="settings_week_sun">Sunday</string>
+    <string name="settings_week_mon">Monday</string>
+    <string name="settings_use_24h">24-hour clock</string>
+    <string name="settings_use_24h_hint">Applies to alarm times and system schedules</string>
+    <string name="settings_reports_section">Reports &amp; export</string>
+    <string name="settings_reports_hint">Monthly PDF report: tasks, money, health, faith and journal</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

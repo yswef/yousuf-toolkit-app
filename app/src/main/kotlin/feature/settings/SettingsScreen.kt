@@ -49,6 +49,7 @@ import core.design.SoundFx
 import core.design.UiMode
 import core.design.UiState
 import core.design.V3Chip
+import feature.reports.MonthlyReportButton
 import core.design.V3ColorSwatch
 import core.design.gradient
 import core.design.V3Group
@@ -341,6 +342,40 @@ fun SettingsScreen(
                         divider = true,
                         onChange = { store.setJournalAutoSyncEnabled(it) }
                     )
+                }
+
+                V3SectionHeader(title = stringResource(R.string.settings_time_section))
+                V3Group {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.settings_week_start), style = MaterialTheme.typography.labelLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(
+                                "sat" to stringResource(R.string.settings_week_sat),
+                                "sun" to stringResource(R.string.settings_week_sun),
+                                "mon" to stringResource(R.string.settings_week_mon)
+                            ).forEach { (key, label) ->
+                                V3Chip(
+                                    label = label,
+                                    selected = store.weekStart == key,
+                                    onClick = { store.updateWeekStart(key) }
+                                )
+                            }
+                        }
+                        V3SwitchRow(
+                            title = stringResource(R.string.settings_use_24h),
+                            subtitle = stringResource(R.string.settings_use_24h_hint),
+                            checked = store.use24h,
+                            onChange = { store.updateUse24h(it) }
+                        )
+                    }
+                }
+
+                V3SectionHeader(title = stringResource(R.string.settings_reports_section))
+                V3Group {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.settings_reports_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        MonthlyReportButton(store)
+                    }
                 }
 
                 PermissionsSection()

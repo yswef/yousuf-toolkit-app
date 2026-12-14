@@ -1428,5 +1428,14 @@
     <string name="water_goal_auto">تلقائي من عمرك</string>
     <string name="water_goal_hint">الحد الأدنى الآمن 1000 مل — الهدف يُحتسب تلقائياً من عمرك وجنسك</string>
     <string name="water_reminder_min">كل %1$d دقيقة</string>
+    <string name="settings_time_section">الوقت والتاريخ</string>
+    <string name="settings_week_start">بداية الأسبوع</string>
+    <string name="settings_week_sat">السبت</string>
+    <string name="settings_week_sun">الأحد</string>
+    <string name="settings_week_mon">الاثنين</string>
+    <string name="settings_use_24h">نظام 24 ساعة</string>
+    <string name="settings_use_24h_hint">يُطبَّق على أوقات المنبهات ومواقيت النظام</string>
+    <string name="settings_reports_section">التقارير والتصدير</string>
+    <string name="settings_reports_hint">تقرير شهري PDF: المهام والمال والصحة والإيمان والمذكرات</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
