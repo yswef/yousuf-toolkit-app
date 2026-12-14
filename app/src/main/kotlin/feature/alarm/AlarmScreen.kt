@@ -67,8 +67,8 @@ fun AlarmScreen(onBack: () -> Unit) {
                     OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.alarm_title)) }, singleLine = true)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = {
-                            TimePickerDialog(context, { _, hour, minute -> time = LocalTime.of(hour, minute) }, time.hour, time.minute, true).show()
-                        }) { Text(stringResource(R.string.alarm_time) + " " + time.format(DateTimeFormatter.ofPattern("HH:mm"))) }
+                            TimePickerDialog(context, { _, hour, minute -> time = LocalTime.of(hour, minute) }, time.hour, time.minute, store.use24h).show()
+                        }) { Text(stringResource(R.string.alarm_time) + " " + time.format(DateTimeFormatter.ofPattern(store.clockPattern()))) }
                     }
                     OutlinedButton(onClick = {
                         if (!ensurePermission()) return@OutlinedButton

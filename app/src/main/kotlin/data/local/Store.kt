@@ -305,6 +305,8 @@ class Store(context: Context) {
     var taskSort by mutableStateOf("due")
     var moneyScopeAll by mutableStateOf(true)
     var waterGoalMlOverride by mutableStateOf(0)
+    var weekStart by mutableStateOf("sat")
+    var use24h by mutableStateOf(true)
     var shields by mutableStateOf(0)
         private set
     var frozenDay by mutableStateOf("")
@@ -1776,6 +1778,19 @@ class Store(context: Context) {
         save()
     }
 
+    fun updateWeekStart(v: String) {
+        weekStart = if (v in listOf("sat", "sun", "mon")) v else "sat"
+        save()
+    }
+
+    fun updateUse24h(v: Boolean) {
+        use24h = v
+        save()
+    }
+
+    /** نمط ساعة 12/24 حسب إعداد المستخدم. */
+    fun clockPattern(): String = if (use24h) "HH:mm" else "h:mm a"
+
     fun togglePrayer(id: String) {
         if (id !in prayerKeys) return
         ensureDay()
@@ -2206,6 +2221,8 @@ class Store(context: Context) {
         root.put("taskSort", taskSort)
         root.put("moneyScopeAll", moneyScopeAll)
         root.put("waterGoalMlOverride", waterGoalMlOverride)
+        root.put("weekStart", weekStart)
+        root.put("use24h", use24h)
         root.put("hidePattern", hidePattern)
         root.put("lockSecretHash", lockSecretHash)
         root.put("lockSalt", lockSalt)
@@ -2654,6 +2671,8 @@ class Store(context: Context) {
             taskSort = root.optString("taskSort", "due")
             moneyScopeAll = root.optBoolean("moneyScopeAll", true)
             waterGoalMlOverride = root.optInt("waterGoalMlOverride", 0)
+            weekStart = root.optString("weekStart", "sat")
+            use24h = root.optBoolean("use24h", true)
             hidePattern = root.optBoolean("hidePattern", false)
             lockSecretHash = root.optString("lockSecretHash", "")
             lockSalt = root.optString("lockSalt", "")

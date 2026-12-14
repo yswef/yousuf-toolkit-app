@@ -832,13 +832,22 @@ private fun CalendarDialog(onToggle: (Task) -> Unit, onDismiss: () -> Unit) {
                     Text(stringResource(R.string.tasks_cal_next))
                 }
             }
+            val weekHeader = when (store.weekStart) {
+                "sat" -> listOf("س", "ح", "ن", "ث", "ر", "خ", "ج")
+                "mon" -> listOf("ن", "ث", "ر", "خ", "ج", "س", "ح")
+                else -> listOf("ح", "ن", "ث", "ر", "خ", "ج", "س")
+            }
             Row(Modifier.fillMaxWidth()) {
-                listOf("ح", "ن", "ث", "ر", "خ", "ج", "س").forEach { d ->
+                weekHeader.forEach { d ->
                     Text(d, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
                 }
             }
             val daysInMonth = monthStart.lengthOfMonth()
-            val offset = (monthStart.dayOfWeek.value % 7)
+            val offset = when (store.weekStart) {
+                "sat" -> (monthStart.dayOfWeek.value + 1) % 7
+                "mon" -> (monthStart.dayOfWeek.value - 1)
+                else -> (monthStart.dayOfWeek.value % 7)
+            }
             val cells = offset + daysInMonth
             val rows = (cells + 6) / 7
             for (r in 0 until rows) {
