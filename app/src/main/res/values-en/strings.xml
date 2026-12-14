@@ -871,5 +871,11 @@
     <string name="care_weight_none">No measurements yet — log your weight once to start.</string>
     <string name="care_weight_trend">Change vs previous: %1$s kg</string>
     <string name="care_weight_unit">kg</string>
+<string name="licenses_title">Licenses &amp; rights</string>
+    <string name="licenses_app_title">App license</string>
+    <string name="licenses_app_terms">Y-Dimensions is free for personal distribution — payment is optional to sustain development, donations welcome. No annoying ads and no forced subscriptions. All rights reserved to the developer Yousuf Alhamzi (Y-Dimensions).</string>
+    <string name="licenses_oss_title">Open-source notices</string>
+    <string name="licenses_rights_title">Your rights</string>
+    <string name="licenses_rights_body">Your data is yours: it stays on your device, you can export or delete it any time, and it is never shared with third parties. Contact the developer directly for support or questions.</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

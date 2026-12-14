@@ -92,6 +92,7 @@ fun SettingsScreen(
             SearchEntry(sectionSettings, context.getString(R.string.settings_skin), "", Icons.Filled.Settings) { onSkin() },
             SearchEntry(sectionSettings, context.getString(R.string.settings_license), "", Icons.Filled.CheckCircle) { onLicense() },
             SearchEntry(sectionSettings, context.getString(R.string.rights_title), "", Icons.Filled.Info) { onFeature(core.navigation.Routes.RIGHTS) },
+            SearchEntry(sectionSettings, context.getString(R.string.licenses_title), "", Icons.Filled.Info) { onFeature(core.navigation.Routes.LICENSES) },
             SearchEntry(sectionSettings, context.getString(R.string.applock_settings), "", Icons.Filled.Settings) { onFeature(core.navigation.Routes.APPLOCK) },
             SearchEntry(sectionSettings, context.getString(R.string.settings_audit_log), context.getString(R.string.audit_title), Icons.Filled.List) { onFeature(core.navigation.Routes.AUDIT) },
             SearchEntry(sectionSettings, context.getString(R.string.settings_tests), "", Icons.Filled.List, advanced = true) { onTests() },

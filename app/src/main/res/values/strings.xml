@@ -1621,5 +1621,11 @@
     <string name="care_weight_none">لا توجد قياسات بعد — سجّل وزنك أول مرة.</string>
     <string name="care_weight_trend">التغيير عن القياس السابق: %1$s كغ</string>
     <string name="care_weight_unit">كغ</string>
+<string name="licenses_title">التراخيص والحقوق</string>
+    <string name="licenses_app_title">ترخيص التطبيق</string>
+    <string name="licenses_app_terms">Y-Dimensions تطبيق مجاني للتوزيع الشخصي — الدفع اختياري لدعم الاستمرار، والتبرع مقبول. لا إعلانات مزعجة ولا اشتراكات إجبارية. جميع الحقوق محفوظة للمطوّر يوسف الحمزي (Y-Dimensions).</string>
+    <string name="licenses_oss_title">إشعارات المصادر المفتوحة</string>
+    <string name="licenses_rights_title">حقوق المستخدم</string>
+    <string name="licenses_rights_body">بياناتك ملكك: تُحفظ محلياً على جهازك، يمكنك تصديرها أو حذفها في أي وقت، ولا تُشارك مع أطراف ثالثة. للدعم أو الاستفسارات تواصل مع المطوّر مباشرة.</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
