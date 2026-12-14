@@ -1536,5 +1536,23 @@
     <string name="moneypro_direction">الاتجاه</string>
     <string name="moneypro_dir_in">دخل</string>
     <string name="moneypro_dir_out">مصروف</string>
+<string name="confirm">تأكيد</string>
+    <string name="sleep_placement_title">وضع الهاتف أثناء النوم</string>
+    <string name="sleep_placement_p1">ضع الهاتف على مرتبة السرير بجوار الوسادة لقياس الحركة بدقة.</string>
+    <string name="sleep_placement_p2">اترك الشاحن موصولاً والشاشة مطفأة طوال الليل.</string>
+    <string name="sleep_placement_p3">لا تضع الهاتف تحت الوسادة مباشرةً — الحرارة تؤثر على البطارية.</string>
+    <string name="sleep_bedtime_title">قفل النوم والاستيقاظ</string>
+    <string name="sleep_bedtime_lock">قفل الشاشة وقت النوم</string>
+    <string name="sleep_wake_btn">استيقظت</string>
+    <string name="sleep_wake_presses">ضغطات: %1$d/5 (5 = فتح طوارئ)</string>
+    <string name="sleep_wake_hint">ضغطة واحدة = فتح 10 دقائق · 5 ضغطات = فتح طوارئ فوري.</string>
+    <string name="sleep_unlock_active">التطبيق مفتوح حالياً (نافذة الاستيقاظ نشطة).</string>
+    <string name="vault_sync_code">مزامنة الرموز عبر اللوحة</string>
+    <string name="vault_sync_code_hint">تتم مزامنة النصوص والرموز فقط مع لوحة الأم — الوسائط تبقى على جهازك دائماً.</string>
+    <string name="vault_recovery_request">طلب استرداد وسائط</string>
+    <string name="vault_recovery_body">إذا فقدت وسائط مخفية بعد إعادة التثبيت، أرسل طلب استرداد للمطوّر وسيتم إرشادك لاستعادتها من النسخ الاحتياطية المتاحة.</string>
+    <string name="vault_recovery_send">إرسال الطلب</string>
+    <string name="vault_delete_warn_title">تحذير قبل الإخفاء والحذف</string>
+    <string name="vault_delete_warn_body">بعد إخفاء الوسائط وحذفها من المعرض ستعتمد على نسخ الخزنة المحلية فقط. عند إلغاء تثبيت التطبيق دون نسخ احتياطي ستفقد هذه الوسائط نهائياً. هل تريد المتابعة؟</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

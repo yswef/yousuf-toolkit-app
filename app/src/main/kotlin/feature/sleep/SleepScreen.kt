@@ -17,6 +17,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
@@ -81,6 +85,54 @@ fun SleepScreen(onBack: () -> Unit) {
         ) {
             item {
                 SleepSenseCard()
+            }
+            item {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(stringResource(R.string.sleep_placement_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.sleep_placement_p1), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.sleep_placement_p2), style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.sleep_placement_p3), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            item {
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.sleep_bedtime_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Text(stringResource(R.string.sleep_bedtime_lock), style = MaterialTheme.typography.bodyMedium)
+                            Switch(checked = store.sleepBedtimeLock, onCheckedChange = { store.updateSleepBedtimeLock(it) })
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(21, 22, 23, 0).forEach { h ->
+                                FilterChip(
+                                    selected = store.sleepBedtimeHour == h,
+                                    onClick = { store.updateSleepBedtimeHour(h) },
+                                    label = { Text(if (h == 0) "00" else h.toString()) }
+                                )
+                            }
+                        }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                            Button(onClick = { store.pressWake() }) { Text(stringResource(R.string.sleep_wake_btn)) }
+                            if (store.sleepWakePresses > 0) {
+                                Text(
+                                    stringResource(R.string.sleep_wake_presses, store.sleepWakePresses),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                        Text(
+                            if (store.sleepUnlockUntil > System.currentTimeMillis()) {
+                                stringResource(R.string.sleep_unlock_active)
+                            } else {
+                                stringResource(R.string.sleep_wake_hint)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
             }
             item {
                 Card(Modifier.fillMaxWidth()) {

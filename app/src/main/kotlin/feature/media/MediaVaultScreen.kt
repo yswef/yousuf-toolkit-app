@@ -24,7 +24,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import android.content.Intent
 import androidx.compose.material3.Button
+import androidx.compose.material3.Switch
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -44,6 +47,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.yousuf.toolkit.R
+import data.local.LocalStore
 import core.design.InfoCard
 import core.design.InfoTone
 import core.design.ScreenScaffold
@@ -62,6 +66,9 @@ fun MediaVaultScreen(onBack: () -> Unit) {
     var selected by remember { mutableStateOf<Set<String>>(emptySet()) }
     var status by remember { mutableStateOf("") }
     var viewer by remember { mutableStateOf<File?>(null) }
+    var warnDelete by remember { mutableStateOf(false) }
+    var recovery by remember { mutableStateOf(false) }
+    val store = LocalStore.current
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -90,6 +97,16 @@ fun MediaVaultScreen(onBack: () -> Unit) {
                 V3Chip(stringResource(R.string.media_gallery), tab == 0, { tab = 0 }, Modifier.weight(1f))
                 V3Chip(stringResource(R.string.media_vault), tab == 1, { tab = 1 }, Modifier.weight(1f))
             }
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.vault_sync_code), style = MaterialTheme.typography.bodyMedium)
+                        Switch(checked = store.vaultSyncCode, onCheckedChange = { store.updateVaultSyncCode(it) })
+                    }
+                    Text(stringResource(R.string.vault_sync_code_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = { recovery = true }) { Text(stringResource(R.string.vault_recovery_request)) }
+                }
+            }
             if (!granted) {
                 InfoCard(text = stringResource(R.string.media_permission), tone = InfoTone.WARN)
                 Button(onClick = {
@@ -106,13 +123,17 @@ fun MediaVaultScreen(onBack: () -> Unit) {
                     }) { Text(stringResource(R.string.media_select_all)) }
                     Button(
                         onClick = {
-                            val chosen = gallery.filter { it.uri.toString() in selected }
-                            if (chosen.isEmpty()) return@Button
-                            MediaVault.hide(context, chosen)
-                            val pending = MediaStore.createDeleteRequest(
-                                context.contentResolver, chosen.map { it.uri }
-                            )
-                            deleteLauncher.launch(IntentSenderRequest.Builder(pending.intentSender).build())
+                            if (gallery.none { it.uri.toString() in selected }) return@Button
+                            if (store.vaultFirstDeleteWarned) {
+                                val chosen = gallery.filter { it.uri.toString() in selected }
+                                MediaVault.hide(context, chosen)
+                                val pending = MediaStore.createDeleteRequest(
+                                    context.contentResolver, chosen.map { it.uri }
+                                )
+                                deleteLauncher.launch(IntentSenderRequest.Builder(pending.intentSender).build())
+                            } else {
+                                warnDelete = true
+                            }
                         },
                         enabled = selected.isNotEmpty()
                     ) { Text(stringResource(R.string.media_hide)) }
@@ -151,6 +172,47 @@ fun MediaVaultScreen(onBack: () -> Unit) {
             }
             if (status.isNotBlank()) InfoCard(text = status, tone = InfoTone.INFO)
         }
+    }
+
+    if (warnDelete) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { warnDelete = false },
+            title = { Text(stringResource(R.string.vault_delete_warn_title)) },
+            text = { Text(stringResource(R.string.vault_delete_warn_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    warnDelete = false
+                    store.updateVaultFirstDeleteWarned(true)
+                    val chosen = gallery.filter { it.uri.toString() in selected }
+                    if (chosen.isNotEmpty()) {
+                        MediaVault.hide(context, chosen)
+                        val pending = MediaStore.createDeleteRequest(
+                            context.contentResolver, chosen.map { it.uri }
+                        )
+                        deleteLauncher.launch(IntentSenderRequest.Builder(pending.intentSender).build())
+                    }
+                }) { Text(stringResource(R.string.confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { warnDelete = false }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+    if (recovery) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { recovery = false },
+            title = { Text(stringResource(R.string.vault_recovery_request)) },
+            text = { Text(stringResource(R.string.vault_recovery_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    recovery = false
+                    val intent = Intent(Intent.ACTION_SENDTO).apply {
+                        data = android.net.Uri.parse("mailto:" + store.config.developerEmail)
+                        putExtra(Intent.EXTRA_SUBJECT, "Y-Dimension: طلب استرداد وسائط")
+                    }
+                    runCatching { context.startActivity(intent) }
+                }) { Text(stringResource(R.string.vault_recovery_send)) }
+            },
+            dismissButton = { TextButton(onClick = { recovery = false }) { Text(stringResource(R.string.cancel)) } }
+        )
     }
 
     viewer?.let { file ->
