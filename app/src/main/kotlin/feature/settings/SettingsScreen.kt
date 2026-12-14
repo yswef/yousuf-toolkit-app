@@ -85,9 +85,8 @@ fun SettingsScreen(
     var sound by remember { mutableStateOf(SoundFx.enabled) }
     var query by remember { mutableStateOf("") }
     val sectionSettings = stringResource(R.string.feature_settings)
-    val sectionTools = stringResource(R.string.tools_title)
     val simple = ui.mode == UiMode.SIMPLE
-    val entries = remember(sectionSettings, sectionTools) {
+    val entries = remember(sectionSettings) {
         listOf(
             SearchEntry(sectionSettings, context.getString(R.string.settings_profile), context.getString(R.string.settings_visuals), Icons.Filled.Person) { onProfile() },
             SearchEntry(sectionSettings, context.getString(R.string.settings_skin), "", Icons.Filled.Settings) { onSkin() },
@@ -97,12 +96,6 @@ fun SettingsScreen(
             SearchEntry(sectionSettings, context.getString(R.string.settings_audit_log), context.getString(R.string.audit_title), Icons.Filled.List) { onFeature(core.navigation.Routes.AUDIT) },
             SearchEntry(sectionSettings, context.getString(R.string.settings_tests), "", Icons.Filled.List, advanced = true) { onTests() },
             SearchEntry(sectionSettings, context.getString(R.string.settings_replay_intro), "", Icons.Filled.PlayArrow) { onReplayIntro() },
-            SearchEntry(sectionTools, context.getString(R.string.devices_title), "", Icons.Filled.Person) { onFeature(core.navigation.Routes.DEVICES) },
-            SearchEntry(sectionTools, context.getString(R.string.apps_title), "", Icons.Filled.Info) { onFeature(core.navigation.Routes.APPS) },
-            SearchEntry(sectionTools, context.getString(R.string.visibility_title), "", Icons.Filled.List) { onFeature(core.navigation.Routes.VISIBILITY) },
-            SearchEntry(sectionTools, context.getString(R.string.media_title), "", Icons.Filled.PlayArrow) { onFeature(core.navigation.Routes.MEDIA) },
-            SearchEntry(sectionTools, context.getString(R.string.files_title), "", Icons.Filled.List) { onFeature(core.navigation.Routes.FILES) },
-            SearchEntry(sectionTools, context.getString(R.string.diagnostics_title), "", Icons.Filled.Info) { onFeature(core.navigation.Routes.DIAGNOSTICS) }
         )
     }
     val filtered = entries.filter {
@@ -246,6 +239,38 @@ fun SettingsScreen(
                     )
                 }
 
+                V3SectionHeader(title = stringResource(R.string.settings_notif_section))
+                V3Group {
+                    V3SwitchRow(
+                        title = stringResource(R.string.settings_notif_persistent),
+                        subtitle = stringResource(R.string.settings_notif_persistent_hint),
+                        checked = store.notifPersistent,
+                        divider = true,
+                        onChange = { store.updateNotifPersistent(it) }
+                    )
+                    val toneRow: @Composable (Int, String, (String) -> Unit) -> Unit = { res, current, set ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(stringResource(res), style = MaterialTheme.typography.bodyMedium)
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                V3Chip(label = stringResource(R.string.settings_tone_app), selected = current == "app") { set("app") }
+                                V3Chip(label = stringResource(R.string.settings_tone_device), selected = current == "device") { set("device") }
+                            }
+                        }
+                    }
+                    Text(
+                        stringResource(R.string.settings_tone_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                    )
+                    toneRow(R.string.settings_tone_prayer, store.notifTonePrayer) { store.updateNotifTonePrayer(it) }
+                    toneRow(R.string.settings_tone_alarm, store.notifToneAlarm) { store.updateNotifToneAlarm(it) }
+                    toneRow(R.string.settings_tone_ring, store.notifToneRing) { store.updateNotifToneRing(it) }
+                }
+
                 Text(stringResource(R.string.settings_mode_title), style = MaterialTheme.typography.labelLarge)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     V3Chip(
@@ -315,20 +340,6 @@ fun SettingsScreen(
                         )
                     }
                 }
-                if (filtered.any { it.section == sectionTools }) {
-                    V3SectionHeader(title = sectionTools)
-                    V3Group {
-                        filtered.filter { it.section == sectionTools }.forEachIndexed { index, entry ->
-                            V3Row(
-                                title = entry.title,
-                                subtitle = entry.subtitle,
-                                icon = entry.icon,
-                                divider = index > 0,
-                                onClick = entry.onClick
-                            )
-                        }
-                    }
-                }
             }
 
             if (query.isBlank()) {
@@ -391,6 +402,41 @@ fun SettingsScreen(
                     ),
                     tone = InfoTone.INFO
                 )
+                V3SectionHeader(title = stringResource(R.string.settings_account_section))
+                V3Group {
+                    V3Row(
+                        title = store.accountName.ifBlank { stringResource(R.string.account_register) },
+                        subtitle = store.accountEmail.ifBlank { store.serverUrl },
+                        icon = Icons.Filled.Person,
+                        divider = true,
+                        onClick = {}
+                    )
+                    V3Row(
+                        title = stringResource(R.string.settings_license),
+                        subtitle = if (store.premium) stringResource(R.string.settings_sub_active) else stringResource(R.string.settings_sub_free),
+                        icon = Icons.Filled.CheckCircle,
+                        divider = true,
+                        onClick = onLicense
+                    )
+                    V3Row(
+                        title = stringResource(R.string.settings_switch_account),
+                        subtitle = stringResource(R.string.settings_switch_account_hint),
+                        icon = Icons.Filled.Person,
+                        divider = true,
+                        onClick = { onFeature(core.navigation.Routes.AUTH) }
+                    )
+                    V3Row(
+                        title = stringResource(R.string.settings_logout),
+                        subtitle = stringResource(R.string.settings_logout_hint),
+                        icon = Icons.Filled.Close,
+                        divider = false,
+                        onClick = {
+                            store.logout()
+                            onFeature(core.navigation.Routes.AUTH)
+                        }
+                    )
+                }
+
                 Text(
                     stringResource(R.string.account_hint),
                     style = MaterialTheme.typography.labelSmall,

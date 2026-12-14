@@ -2,6 +2,13 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.27.5 — الإعدادات المتبقية (إشعارات + حساب) — 2026-12-14
+- **SettingsScreen.kt**: حُذف قسم الأدوات (SearchEntry×6 + render block)؛ قسم «الإشعارات والتنبيهات» (notifPersistent + toneRow×3 تطبيق/جهاز عبر V3Chip(label,...))؛ قسم «الحساب والاشتراك» (accountName/Email + premium chip + switch→Routes.AUTH + logout()→AUTH).
+- **Store.kt**: notifPersistent/NotifTonePrayer/Alarm/Ring (app|device) + updateNotifXxx + JSON.
+- **NavGraph.kt**: startDestination أضيف `store.licenseCode.isNotBlank() -> Routes.HOME` (تخطي المقدمة للمشترك).
+- **تحذير**: عند حذف عناصر قائمة Kotlin انتبه لانتهاء العنصر الأخير بـ `}` وليس `},` — سبب خلل أقواس هذه الدفعة.
+- **strings** ×15 ar/en (settings_notif_*, settings_tone_*, settings_account_*, settings_sub_*, settings_switch_account*, settings_logout*).
+
 ## النسخة الحالية في المصدر
 
 - تطبيق Android: `0.25.8`، ورقم البناء `34`، ودفعة 2026-12-11 (واجهات/تنظيم) ستُنشر تلقائياً كـ`0.26.0` (2600) بقاعدة بعد-6 عند دمجها في main. راجع صفحة إصدارات GitHub للتأكد من النشر والأصول المتاحة؛ وجود رقم في المصدر لا يعني أن الإصدار نُشر.
