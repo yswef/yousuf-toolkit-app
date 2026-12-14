@@ -63,7 +63,6 @@ import feature.library.LibraryScreen
 import feature.license.LicenseScreen
 import feature.media.MediaVaultScreen
 import feature.money.MoneyScreen
-import feature.moneypro.MoneyProScreen
 import feature.onboarding.OnboardingScreen
 import feature.onboarding.RegisterScreen
 import feature.profile.DevicesScreen
@@ -259,12 +258,10 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
             MoneyScreen(
                 onBack = { nav.popBackStack() },
                 onWallets = { nav.navigate(Routes.WALLETS) },
-                onMore = { nav.navigate(Routes.MONEYPRO) },
                 editLedgerId = core.widget.WidgetRouter.pendingLedgerId.value,
                 onEditConsumed = { core.widget.WidgetRouter.pendingLedgerId.value = null }
             )
         }
-        composable(Routes.MONEYPRO) { MoneyProScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.PROFILE) { ProfileScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.PDFREADER) { PdfReaderScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.RAIDS) { RaidsScreen(onBack = { nav.popBackStack() }) }

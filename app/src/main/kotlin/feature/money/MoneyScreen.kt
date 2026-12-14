@@ -3,6 +3,7 @@ package feature.money
 
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.CardDefaults
+import core.design.V3SwitchRow
 import core.design.rememberUndoHost
 import core.design.SwipeActionRow
 import androidx.compose.foundation.Image
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
@@ -100,7 +102,7 @@ import java.time.LocalTime
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Unit = {}, embedded: Boolean = false, editLedgerId: Long? = null, onEditConsumed: () -> Unit = {}) {
+fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, embedded: Boolean = false, editLedgerId: Long? = null, onEditConsumed: () -> Unit = {}) {
     val store = LocalStore.current
     val context = LocalContext.current
     val view = LocalView.current
@@ -114,6 +116,10 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
     var summaryCurrency by rememberSaveable { mutableStateOf("YER") }
     var ledgerCurrency by rememberSaveable { mutableStateOf("all") }
     var query by rememberSaveable { mutableStateOf("") }
+    var moneyTab by rememberSaveable { mutableStateOf(0) }
+    var toolsOpen by remember { mutableStateOf(false) }
+    var moneyTool by remember { mutableStateOf<String?>(null) }
+    var moneySettings by remember { mutableStateOf(false) }
 
     LaunchedEffect(editLedgerId) {
         val id = editLedgerId ?: return@LaunchedEffect
@@ -185,11 +191,28 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
 
     val content: @Composable (PaddingValues) -> Unit = { padding ->
         val undo = rememberUndoHost()
+        if (moneyTab == 0) {
+            LazyColumn(
+                Modifier.fillMaxSize().padding(padding),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (embedded) 96.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item { MoneyTabRow(moneyTab) { moneyTab = it } }
+                item {
+                    MoneyStatsTab(
+                        entries = store.ledger,
+                        masked = masked,
+                        currencyLabel = currencyName(summaryCurrency)
+                    )
+                }
+            }
+        } else
         LazyColumn(
             Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = if (embedded) 96.dp else 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            item { MoneyTabRow(moneyTab) { moneyTab = it } }
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.money_summary_currency), style = MaterialTheme.typography.labelLarge)
@@ -249,7 +272,7 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
                             )
                             V3QuickAction(
                                 stringResource(R.string.v3_more), BookSymbol.STAR,
-                                onMore, Modifier.weight(1f),
+                                { toolsOpen = true }, Modifier.weight(1f),
                                 container = MaterialTheme.colorScheme.surface
                             )
                         }
@@ -422,8 +445,8 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
             title = stringResource(R.string.feature_money),
             onBack = onBack,
             actions = {
-                TextButton(onClick = onMore) {
-                    Text(stringResource(R.string.moneypro_budget))
+                IconButton(onClick = { toolsOpen = true }) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.money_tools_title))
                 }
                 TextButton(onClick = { importNotifications() }) {
                     Text(stringResource(R.string.money_notif_import))
@@ -478,6 +501,56 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, onMore: () -> Un
             onDismiss = { adding = false },
             onAdd = { title, amount, isIncome, category, at, currency ->
                 store.addLedger(title, amount, isIncome, category, at, currency = currency)
+            }
+        )
+    }
+
+    if (toolsOpen) {
+        AlertDialog(
+            onDismissRequest = { toolsOpen = false },
+            title = { Text(stringResource(R.string.money_tools_title)) },
+            text = {
+                Column {
+                    listOf(
+                        "wish" to stringResource(R.string.moneypro_wishlist),
+                        "recurring" to stringResource(R.string.moneypro_recurring),
+                        "saving" to stringResource(R.string.moneypro_savings),
+                        "currency" to stringResource(R.string.moneypro_currency),
+                        "transfer" to stringResource(R.string.moneypro_transfer)
+                    ).forEach { (key, label) ->
+                        TextButton(onClick = { toolsOpen = false; moneyTool = key }, modifier = Modifier.fillMaxWidth()) {
+                            Text(label, modifier = Modifier.weight(1f))
+                        }
+                    }
+                    TextButton(onClick = { toolsOpen = false; moneySettings = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.money_settings_title), modifier = Modifier.weight(1f))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { toolsOpen = false }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+
+    moneyTool?.let { tool -> MoneyToolsHost(tool) { moneyTool = null } }
+
+    if (moneySettings) {
+        AlertDialog(
+            onDismissRequest = { moneySettings = false },
+            title = { Text(stringResource(R.string.money_settings_title)) },
+            text = {
+                Column {
+                    V3SwitchRow(
+                        title = stringResource(R.string.money_scope_label),
+                        subtitle = stringResource(if (store.moneyScopeAll) R.string.money_scope_all else R.string.money_scope_default),
+                        checked = store.moneyScopeAll,
+                        onChange = { store.updateMoneyScopeAll(it) }
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { moneySettings = false }) { Text(stringResource(R.string.cancel)) }
             }
         )
     }

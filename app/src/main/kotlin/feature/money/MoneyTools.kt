@@ -1,13 +1,11 @@
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 @file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
-package feature.moneypro
+package feature.money
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,171 +13,93 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.Tab
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.yousuf.toolkit.R
 import core.design.InfoCard
-import core.design.ScreenScaffold
 import data.local.LocalStore
-import domain.model.ExtraRecord
 import domain.model.categoryKeys
-import domain.model.currencyName
-import domain.model.currencyAmount
-import domain.model.positiveMoneyAmount
 import domain.model.convertCurrency
-import domain.model.monthlyCategorySpending
+import domain.model.currencyAmount
+import domain.model.currencyName
+import domain.model.positiveMoneyAmount
 import java.time.Instant
-import java.time.YearMonth
 import java.time.ZoneId
 import java.util.Locale
 
+/** يعرض أداة المال المختارة داخل نافذة كاملة — يحل محل شاشة MoneyPro المحذوفة. */
 @Composable
-fun MoneyProScreen(onBack: () -> Unit) {
-    var tab by rememberSaveable { mutableStateOf(0) }
-    val tabs = listOf(
-        R.string.moneypro_budget,
-        R.string.moneypro_wishlist,
-        R.string.moneypro_recurring,
-        R.string.moneypro_savings,
-        R.string.moneypro_currency,
-        R.string.moneypro_transfer
-    )
-    ScreenScaffold(title = stringResource(R.string.feature_money_more), onBack = onBack) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
-                tabs.forEachIndexed { index, title ->
-                    Tab(selected = tab == index, onClick = { tab = index }, text = { Text(stringResource(title)) })
+fun MoneyToolsHost(tool: String?, onDismiss: () -> Unit) {
+    when (tool) {
+        "wish" -> MoneyToolDialog(stringResource(R.string.moneypro_wishlist), onDismiss) { WishlistTool() }
+        "recurring" -> MoneyToolDialog(stringResource(R.string.moneypro_recurring), onDismiss) { RecurringTool() }
+        "saving" -> MoneyToolDialog(stringResource(R.string.moneypro_savings), onDismiss) { SavingsTool() }
+        "currency" -> MoneyToolDialog(stringResource(R.string.moneypro_currency), onDismiss) { CurrencyTool() }
+        "transfer" -> MoneyToolDialog(stringResource(R.string.moneypro_transfer), onDismiss) { TransferTool() }
+        else -> Unit
+    }
+}
+
+@Composable
+private fun MoneyToolDialog(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(
+            Modifier
+                .fillMaxSize()
+                .padding(12.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.cancel))
+                    }
                 }
-            }
-            when (tab) {
-                0 -> BudgetTab()
-                1 -> WishlistTab()
-                2 -> RecurringTab()
-                3 -> SavingsTab()
-                4 -> CurrencyTab()
-                else -> TransferTab()
+                Box(Modifier.weight(1f)) {
+                    content()
+                }
             }
         }
     }
 }
 
 @Composable
-private fun BudgetTab() {
-    val store = LocalStore.current
-    var adding by remember { mutableStateOf(false) }
-    val now = YearMonth.now()
-    LaunchedEffect(Unit) { store.applyBudgetRolloverIfNeeded() }
-    fun spent(category: String, currency: String): Double =
-        monthlyCategorySpending(store.ledger, category, currency, now, ZoneId.systemDefault())
-    val budgets = store.extras.filter { it.kind == "budget" }
-    val currency = budgets.firstOrNull()?.currency ?: "YER"
-    val totalBudget = budgets.filter { it.currency == currency }.sumOf { it.amount + (store.budgetCarry[it.currency + "|" + it.detail] ?: 0.0) }
-    val totalSpent = budgets.filter { it.currency == currency }.sumOf { spent(it.detail, it.currency) }
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.moneypro_envelope_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                TextButton(onClick = { adding = true }) { Text(stringResource(R.string.add)) }
-            }
-        }
-        if (budgets.isNotEmpty()) item {
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.moneypro_envelope_total), fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.moneypro_spent, money(totalSpent, currency) + " / " + money(totalBudget, currency)))
-                    val ratio = if (totalBudget <= 0.0) 0f else (totalSpent / totalBudget).toFloat().coerceIn(0f, 1f)
-                    LinearProgressIndicator(
-                        progress = { ratio },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = when {
-                            ratio >= 1f -> MaterialTheme.colorScheme.error
-                            ratio >= 0.8f -> Color(0xFFE8912D)
-                            else -> Color(0xFF2E9E5B)
-                        }
-                    )
-                    Text(
-                        stringResource(R.string.moneypro_budget_left, money((totalBudget - totalSpent).coerceAtLeast(0.0), currency)),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-            }
-        }
-        if (budgets.isEmpty()) item { InfoCard(text = stringResource(R.string.moneypro_no_data)) }
-        items(budgets, key = { it.id }) { budget ->
-            val carry = store.budgetCarry[budget.currency + "|" + budget.detail] ?: 0.0
-            val envelope = budget.amount + carry
-            val used = spent(budget.detail, budget.currency)
-            val ratio = if (envelope <= 0.0) 0f else (used / envelope).toFloat().coerceIn(0f, 1f)
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(budget.title, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                        Text(
-                            stringResource(R.string.moneypro_envelope_percent, (ratio * 100).toInt()),
-                            fontWeight = FontWeight.Bold,
-                            color = when {
-                                ratio >= 1f -> MaterialTheme.colorScheme.error
-                                ratio >= 0.8f -> Color(0xFFE8912D)
-                                else -> Color(0xFF2E9E5B)
-                            }
-                        )
-                    }
-                    Text(categoryName(budget.detail), style = MaterialTheme.typography.bodySmall)
-                    if (carry > 0.0) {
-                        Text(stringResource(R.string.moneypro_envelope_carry, money(carry, budget.currency)), style = MaterialTheme.typography.bodySmall)
-                    }
-                    Text(stringResource(R.string.moneypro_spent, money(used, budget.currency)))
-                    Text(stringResource(R.string.moneypro_limit_value, money(envelope, budget.currency)))
-                    Text(stringResource(R.string.moneypro_budget_left, money((envelope - used).coerceAtLeast(0.0), budget.currency)))
-                    if (used > envelope) Text(stringResource(R.string.moneypro_over_budget, money(used - envelope, budget.currency)), color = MaterialTheme.colorScheme.error)
-                    else if (ratio >= 0.8f) Text(stringResource(R.string.moneypro_envelope_warn), color = Color(0xFFE8912D))
-                    LinearProgressIndicator(
-                        progress = { ratio },
-                        modifier = Modifier.fillMaxWidth(),
-                        color = when {
-                            ratio >= 1f -> MaterialTheme.colorScheme.error
-                            ratio >= 0.8f -> Color(0xFFE8912D)
-                            else -> Color(0xFF2E9E5B)
-                        }
-                    )
-                    TextButton(onClick = { store.deleteExtra(budget.id) }) { Text(stringResource(R.string.delete)) }
-                }
-            }
-        }
-    }
-    if (adding) AddItemDialog(kind = "budget", onDismiss = { adding = false })
-}
-
-@Composable
-private fun WishlistTab() {
+private fun WishlistTool() {
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
     val items = store.extras.filter { it.kind == "wish" }
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.moneypro_wishlist), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -210,11 +130,11 @@ private fun WishlistTab() {
 }
 
 @Composable
-private fun RecurringTab() {
+private fun RecurringTool() {
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
     val items = store.extras.filter { it.kind == "recurring" }
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.moneypro_recurring), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -248,12 +168,12 @@ private fun RecurringTab() {
 }
 
 @Composable
-private fun SavingsTab() {
+private fun SavingsTool() {
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
-    var saving by remember { mutableStateOf<ExtraRecord?>(null) }
+    var saving by remember { mutableStateOf<domain.model.ExtraRecord?>(null) }
     val items = store.extras.filter { it.kind == "saving" }
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.moneypro_savings), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -289,7 +209,7 @@ private fun SavingsTab() {
 }
 
 @Composable
-private fun CurrencyTab() {
+private fun CurrencyTool() {
     val store = LocalStore.current
     val rates = store.extras.filter { it.kind == "currency" }
     var code by remember { mutableStateOf("") }
@@ -299,7 +219,7 @@ private fun CurrencyTab() {
     var to by remember { mutableStateOf("USD") }
     fun rateOf(value: String): Double =
         if (value == "SAR") 1.0 else rates.firstOrNull { it.title == value }?.amount ?: 0.0
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -358,7 +278,7 @@ private fun CurrencyTab() {
 }
 
 @Composable
-private fun TransferTab() {
+private fun TransferTool() {
     val store = LocalStore.current
     var fromId by remember { mutableStateOf(store.wallets.firstOrNull()?.id ?: 0L) }
     var toId by remember { mutableStateOf(store.wallets.getOrNull(1)?.id ?: 0L) }
@@ -371,7 +291,7 @@ private fun TransferTab() {
     val doneText = stringResource(R.string.moneypro_transfer_done)
     val failText = stringResource(R.string.moneypro_insufficient)
     val history = store.extras.filter { it.kind == "transfer" }
-    LazyColumn(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -419,32 +339,15 @@ private fun AddItemDialog(kind: String, onDismiss: () -> Unit) {
     var title by remember { mutableStateOf("") }
     var detail by remember { mutableStateOf(if (kind == "recurring") "30" else "") }
     var amount by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("food") }
     var currency by remember { mutableStateOf("YER") }
-    val titleLabel = when (kind) {
-        "wish" -> R.string.moneypro_title
-        "recurring" -> R.string.moneypro_title
-        "saving" -> R.string.moneypro_title
-        else -> R.string.moneypro_title
-    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.add)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(titleLabel)) }, singleLine = true)
-                if (kind == "budget") {
-                    Text(stringResource(R.string.moneypro_category))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(categoryKeys) { key ->
-                            FilterChip(selected = category == key, onClick = { category = key }, label = { Text(categoryName(key)) })
-                        }
-                    }
-                    OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text(stringResource(R.string.moneypro_limit)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
-                } else {
-                    OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text(stringResource(if (kind == "saving") R.string.moneypro_target else R.string.moneypro_amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
-                    if (kind != "saving") OutlinedTextField(value = detail, onValueChange = { detail = it }, label = { Text(stringResource(if (kind == "recurring") R.string.moneypro_period else R.string.moneypro_detail)) }, keyboardOptions = KeyboardOptions(keyboardType = if (kind == "recurring") KeyboardType.Number else KeyboardType.Text), singleLine = true)
-                }
+                OutlinedTextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.moneypro_title)) }, singleLine = true)
+                OutlinedTextField(value = amount, onValueChange = { amount = it }, label = { Text(stringResource(if (kind == "saving") R.string.moneypro_target else R.string.moneypro_amount)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), singleLine = true)
+                if (kind != "saving") OutlinedTextField(value = detail, onValueChange = { detail = it }, label = { Text(stringResource(if (kind == "recurring") R.string.moneypro_period else R.string.moneypro_detail)) }, keyboardOptions = KeyboardOptions(keyboardType = if (kind == "recurring") KeyboardType.Number else KeyboardType.Text), singleLine = true)
                 Text(stringResource(R.string.moneypro_choose_currency))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(listOf("YER", "SAR")) { code ->
@@ -458,7 +361,6 @@ private fun AddItemDialog(kind: String, onDismiss: () -> Unit) {
                 val value = positiveMoneyAmount(amount) ?: return@TextButton
                 val periodDays = detail.toIntOrNull() ?: 30
                 when (kind) {
-                    "budget" -> store.addExtra("budget", title, category, value, 0L, currency)
                     "wish" -> store.addExtra("wish", title, detail, value, 0L, currency)
                     "recurring" -> store.addExtra("recurring", title, detail, value, System.currentTimeMillis() + periodDays * 86_400_000L, currency)
                     "saving" -> store.addExtra("saving", title, value.toString(), 0.0, 0L, currency)
@@ -485,18 +387,6 @@ private fun AmountDialog(title: String, onDismiss: () -> Unit, onSave: (Double) 
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } }
     )
 }
-
-@Composable
-private fun categoryName(key: String): String = stringResource(
-    when (key) {
-        "salary" -> R.string.cat_salary
-        "food" -> R.string.cat_food
-        "transport" -> R.string.cat_transport
-        "bills" -> R.string.cat_bills
-        "shopping" -> R.string.cat_shopping
-        else -> R.string.cat_other
-    }
-)
 
 private fun money(value: Double, currency: String = "YER"): String = currencyAmount(value, currency)
 
