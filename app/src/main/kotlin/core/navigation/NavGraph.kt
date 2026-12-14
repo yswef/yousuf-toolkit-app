@@ -123,6 +123,7 @@ fun AppNav(ui: UiState, nav: NavHostController = rememberNavController()) {
         startDestination = when {
             !store.rightsAccepted -> Routes.RIGHTS
             store.authToken.isBlank() || !store.onboarded -> Routes.AUTH
+            store.licenseCode.isNotBlank() -> Routes.HOME
             else -> Routes.INTRO
         },
         enterTransition = {

@@ -269,6 +269,11 @@ class Store(context: Context) {
     var journalDefaultMood by mutableStateOf("😊")
     var journalMemories by mutableStateOf(true)
     var journalNoWatermark by mutableStateOf(false)
+
+    var notifPersistent by mutableStateOf(false)
+    var notifTonePrayer by mutableStateOf("app")
+    var notifToneAlarm by mutableStateOf("app")
+    var notifToneRing by mutableStateOf("app")
     var journalAutoSync by mutableStateOf(false)
         private set
     var journalLastSync by mutableStateOf(0L)
@@ -1674,6 +1679,26 @@ class Store(context: Context) {
         return base
     }
 
+    fun updateNotifPersistent(v: Boolean) {
+        notifPersistent = v
+        save()
+    }
+
+    fun updateNotifTonePrayer(v: String) {
+        notifTonePrayer = if (v == "device") "device" else "app"
+        save()
+    }
+
+    fun updateNotifToneAlarm(v: String) {
+        notifToneAlarm = if (v == "device") "device" else "app"
+        save()
+    }
+
+    fun updateNotifToneRing(v: String) {
+        notifToneRing = if (v == "device") "device" else "app"
+        save()
+    }
+
     fun setJournalAutoSyncEnabled(enabled: Boolean) {
         journalAutoSync = enabled && premium
         save()
@@ -2331,6 +2356,10 @@ class Store(context: Context) {
         root.put("journalDefaultMood", journalDefaultMood)
         root.put("journalMemories", journalMemories)
         root.put("journalNoWatermark", journalNoWatermark)
+        root.put("notifPersistent", notifPersistent)
+        root.put("notifTonePrayer", notifTonePrayer)
+        root.put("notifToneAlarm", notifToneAlarm)
+        root.put("notifToneRing", notifToneRing)
         root.put("journalAutoSync", journalAutoSync)
         root.put("journalLastSync", journalLastSync)
         root.put("lockEnabled", lockEnabled)
@@ -2797,6 +2826,10 @@ class Store(context: Context) {
             journalDefaultMood = root.optString("journalDefaultMood", "😊")
             journalMemories = root.optBoolean("journalMemories", true)
             journalNoWatermark = root.optBoolean("journalNoWatermark", false)
+            notifPersistent = root.optBoolean("notifPersistent", false)
+            notifTonePrayer = root.optString("notifTonePrayer", "app")
+            notifToneAlarm = root.optString("notifToneAlarm", "app")
+            notifToneRing = root.optString("notifToneRing", "app")
             journalAutoSync = root.optBoolean("journalAutoSync", false) && premium
             journalLastSync = root.optLong("journalLastSync", 0L)
             lockEnabled = root.optBoolean("lockEnabled", false)

@@ -751,5 +751,21 @@
     <string name="journal_export_failed">Export failed</string>
     <string name="journal_export_hint">TXT is free with watermark · PDF, watermark removal and full package need premium</string>
     <string name="journal_ask_why_q">Why this feeling?</string>
+    <string name="settings_notif_section">Notifications &amp; alerts</string>
+    <string name="settings_notif_persistent">Persistent notification</string>
+    <string name="settings_notif_persistent_hint">A small ongoing notification keeping your next tasks visible.</string>
+    <string name="settings_tone_title">Tones (app or device)</string>
+    <string name="settings_tone_prayer">Adhan tone</string>
+    <string name="settings_tone_alarm">Alarm tone</string>
+    <string name="settings_tone_ring">Ringtone</string>
+    <string name="settings_tone_app">App</string>
+    <string name="settings_tone_device">Device</string>
+    <string name="settings_account_section">Account &amp; subscription</string>
+    <string name="settings_sub_active">Active subscription — intro will be skipped</string>
+    <string name="settings_sub_free">No subscription — enjoy the free tier</string>
+    <string name="settings_switch_account">Switch account</string>
+    <string name="settings_switch_account_hint">Return to the login screen to pick another account.</string>
+    <string name="settings_logout">Log out</string>
+    <string name="settings_logout_hint">End this session and return to the login screen.</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

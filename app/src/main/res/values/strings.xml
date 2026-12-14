@@ -1503,5 +1503,21 @@
     <string name="journal_export_failed">تعذّر التصدير</string>
     <string name="journal_export_hint">TXT مجاني بعلامة مائية · PDF وإزالة العلامة والباقة الكاملة للمشتركين</string>
     <string name="journal_ask_why_q">لماذا هذا الشعور؟</string>
+    <string name="settings_notif_section">الإشعارات والتنبيهات</string>
+    <string name="settings_notif_persistent">إشعار دائم</string>
+    <string name="settings_notif_persistent_hint">إشعار صغير ثابت يبقيك على اطلاع بالمهام القادمة.</string>
+    <string name="settings_tone_title">الأصوات (تطبيق أو الجهاز)</string>
+    <string name="settings_tone_prayer">نغمة الأذان</string>
+    <string name="settings_tone_alarm">نغمة المنبه</string>
+    <string name="settings_tone_ring">نغمة الرنين</string>
+    <string name="settings_tone_app">تطبيق</string>
+    <string name="settings_tone_device">جهاز</string>
+    <string name="settings_account_section">الحساب والاشتراك</string>
+    <string name="settings_sub_active">اشتراك فعّال — المقدمة ستُتخطى</string>
+    <string name="settings_sub_free">بدون اشتراك — استمتع بالمجاني</string>
+    <string name="settings_switch_account">تبديل الحساب</string>
+    <string name="settings_switch_account_hint">العودة لشاشة الدخول لاختيار حساب آخر.</string>
+    <string name="settings_logout">تسجيل الخروج</string>
+    <string name="settings_logout_hint">إنهاء الجلسة الحالية والعودة لشاشة الدخول.</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
