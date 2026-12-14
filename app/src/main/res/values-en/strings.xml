@@ -804,5 +804,28 @@
     <string name="vault_recovery_send">Send request</string>
     <string name="vault_delete_warn_title">Warning before hiding &amp; deleting</string>
     <string name="vault_delete_warn_body">After hiding and deleting media from the gallery, only local vault copies remain. Uninstalling the app without a backup means losing this media permanently. Continue?</string>
+<string name="workout_tab_today">Today</string>
+    <string name="workout_tab_plan">Plan</string>
+    <string name="workout_today_title">Today\'s workout</string>
+    <string name="workout_rest_phase">Rest phase — your body deserves recovery after consecutive training days.</string>
+    <string name="workout_benefits">Benefits</string>
+    <string name="workout_muscles">Target muscles</string>
+    <string name="workout_open_plan">Plan details</string>
+    <string name="workout_done_btn">Workout done</string>
+    <string name="workout_min">min</string>
+    <string name="workout_reminder_at">Workout reminder at %1$d</string>
+    <string name="workout_plan30_title">30-day plan</string>
+    <string name="workout_export_md">Export MD</string>
+    <string name="workout_ai_review">AI review</string>
+    <string name="workout_day_n">Day %1$d</string>
+    <string name="workout_intake_title">Getting started</string>
+    <string name="workout_intake_goal">What is your goal?</string>
+    <string name="workout_intake_gender">Gender (for body sections)</string>
+    <string name="workout_intake_free">Daily free time</string>
+    <string name="workout_goal_muscle">Build muscle</string>
+    <string name="workout_goal_slim">Slim down</string>
+    <string name="workout_goal_pain">Pain relief</string>
+    <string name="workout_gender_male">Male</string>
+    <string name="workout_gender_female">Female</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

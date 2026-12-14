@@ -2,6 +2,12 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.28.1 — التمارين (2026-12-14)
+- **WorkoutPlans.kt**: PlanMeta(goal/gender/benefits/muscles) + workoutPlanMeta×7 + planForDay(دوّر حسب dayOfYear/هدف/جنس) + workoutPlanMarkdown() + aiReviewPrompt().
+- **WorkoutsScreen.kt**: تبويبان (اليوم/الخطة)؛ استبيان AlertDialog (goal 3/جنس/وقت) → saveWorkoutIntake؛ بطاقة تمرين اليوم (rest phase عند workoutRestUntil)؛ خطة 30 يوماً + تصدير MD + مراجعة عبر ACTION_SEND chooser.
+- **Store.kt**: workoutGoal/Gender/FreeMin/ReminderHour/StrainDays/RestUntil + saveWorkoutIntake + markWorkoutDone (5 متتالية → راحة يومين) + JSON.
+- strings ×22 workout_*.
+
 ## v0.27.7 — النوم والخزنة (2026-12-14)
 - **Store.kt**: sleepBedtimeLock/sleepBedtimeHour/sleepUnlockUntil/sleepWakePresses + pressWake() (5 ضغطات → 8س، أقل → 10د) + vaultFirstDeleteWarned/vaultSyncCode + updateXxx + JSON.
 - **SleepScreen.kt**: بطاقتا «وضع الهاتف» + «قفل النوم والاستيقاظ» (Switch + FilterChip ساعات + Button استيقاظ + عداد ضغطات).
