@@ -2,6 +2,12 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.27.6 — بقايا المال (2026-12-14)
+- **MoneyStats.kt**: chip "custom" + DatePickerDialog (android.app!) من/إلى + فلترة `it.at in customFrom..customTo`.
+- **MoneyScreen.kt**: بطاقة رصيد المحافظ (moneyScopeAll → مجموع الكل، وإلا الافتراضية) + أزرار أدوات budget/product/meal/units.
+- **MoneyTools.kt**: RecurringTool اتجاه `detail="days|in/out"`؛ AddItemDialog kinds budget/product/meal؛ أداة BudgetTool (kind "budget": detail=فئة، amount=حد، صرف الشهر من ledger)؛ ProductsTool (kind "product": amount=سعر، detail=سعرات)؛ MealsTool (kind "meal": detail="kcal|مكونات")؛ UnitsTool محلي (m/ft/km/mi، kg/lb، °C/°F).
+- strings ×17 (money_period_custom, money_wallet_balance, moneypro_budget_spent/category موجودان مسبقاً، products/calories/price/meals/meal_cost/meal_items/units*/direction/dir_in/dir_out).
+
 ## v0.27.5 — الإعدادات المتبقية (إشعارات + حساب) — 2026-12-14
 - **SettingsScreen.kt**: حُذف قسم الأدوات (SearchEntry×6 + render block)؛ قسم «الإشعارات والتنبيهات» (notifPersistent + toneRow×3 تطبيق/جهاز عبر V3Chip(label,...))؛ قسم «الحساب والاشتراك» (accountName/Email + premium chip + switch→Routes.AUTH + logout()→AUTH).
 - **Store.kt**: notifPersistent/NotifTonePrayer/Alarm/Ring (app|device) + updateNotifXxx + JSON.

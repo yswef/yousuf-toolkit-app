@@ -1,6 +1,7 @@
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.money
 
+import android.app.DatePickerDialog
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -28,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -67,6 +69,8 @@ fun MoneyStatsTab(
     currencyLabel: String
 ) {
     var period by remember { mutableStateOf("month") }
+    var customStart by remember { mutableStateOf(LocalDate.now().withDayOfMonth(1)) }
+    var customEnd by remember { mutableStateOf(LocalDate.now()) }
     val today = LocalDate.now()
     val start = when (period) {
         "day" -> today.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -74,21 +78,43 @@ fun MoneyStatsTab(
         "year" -> today.withDayOfYear(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
         else -> today.withDayOfMonth(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
     }
-    val filtered = if (period == "custom") entries else entries.filter { it.at >= start }
+    val customFrom = customStart.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+    val customTo = customEnd.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1
+    val filtered = if (period == "custom") entries.filter { it.at in customFrom..customTo } else entries.filter { it.at >= start }
     val expenses = filtered.filter { !it.income }
     val incomes = filtered.filter { it.income }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
         Text(stringResource(R.string.money_tab_stats), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            items(listOf("day", "week", "month", "year")) { p ->
+            items(listOf("day", "week", "month", "year", "custom")) { p ->
                 val label = when (p) {
                     "day" -> stringResource(R.string.money_period_day)
                     "week" -> stringResource(R.string.money_period_week)
                     "year" -> stringResource(R.string.money_period_year)
+                    "custom" -> stringResource(R.string.money_period_custom)
                     else -> stringResource(R.string.money_period_month)
                 }
                 FilterChip(selected = period == p, onClick = { period = p }, label = { Text(label) })
+            }
+        }
+        if (period == "custom") {
+            val ctx = LocalContext.current
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = {
+                    DatePickerDialog(
+                        ctx,
+                        { _, y, m, d -> customStart = LocalDate.of(y, m + 1, d) },
+                        customStart.year, customStart.monthValue - 1, customStart.dayOfMonth
+                    ).show()
+                }) { Text(customStart.toString()) }
+                TextButton(onClick = {
+                    DatePickerDialog(
+                        ctx,
+                        { _, y, m, d -> customEnd = LocalDate.of(y, m + 1, d) },
+                        customEnd.year, customEnd.monthValue - 1, customEnd.dayOfMonth
+                    ).show()
+                }) { Text(customEnd.toString()) }
             }
         }
         FlipChartCard(
