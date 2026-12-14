@@ -47,9 +47,8 @@ object PrayerTimes {
         return SunPos(decl, eqt)
     }
 
-    /** مواقيت يوم معيّن (Unix millis) لإحداثيات معيّنة ضمن المنطقة الزمنية للجهاز. */
-    fun compute(date: LocalDate, lat: Double, lng: Double): DayTimes {
-        val zone = ZoneId.systemDefault()
+    /** مواقيت يوم معيّن (Unix millis) لإحداثيات معيّنة ضمن منطقة زمنية (افتراضياً منطقة الجهاز). */
+    fun compute(date: LocalDate, lat: Double, lng: Double, zone: ZoneId = ZoneId.systemDefault()): DayTimes {
         val zoneOffsetHours = zone.rules.getOffset(date.atTime(12, 0).atZone(zone).toInstant()).totalSeconds / 3600.0
         val jDate = date.toEpochDay() + 2440587.5 - lng / (15.0 * 24.0)
 
