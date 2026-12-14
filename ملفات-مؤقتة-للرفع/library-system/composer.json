@@ -1,0 +1,16 @@
+{
+    "name": "yswef/library-system",
+    "description": "Personal PDF library archive and curation system",
+    "type": "project",
+    "require": {
+        "php": ">=8.1"
+    },
+    "suggest": {
+        "setasign/fpdi": "optional, only if you want a 2nd page-count method on top of the built-in byte-scan fallback in includes/pdf-helpers.php — needs ext-gd via setasign/fpdf"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "includes/"
+        }
+    }
+}
