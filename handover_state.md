@@ -2,6 +2,12 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.27.7 — النوم والخزنة (2026-12-14)
+- **Store.kt**: sleepBedtimeLock/sleepBedtimeHour/sleepUnlockUntil/sleepWakePresses + pressWake() (5 ضغطات → 8س، أقل → 10د) + vaultFirstDeleteWarned/vaultSyncCode + updateXxx + JSON.
+- **SleepScreen.kt**: بطاقتا «وضع الهاتف» + «قفل النوم والاستيقاظ» (Switch + FilterChip ساعات + Button استيقاظ + عداد ضغطات).
+- **MediaVaultScreen.kt**: بطاقة مزامنة الرموز (Switch vaultSyncCode) + زر طلب الاسترداد (mailto Intent على developerEmail) + تحذير أول حذف (AlertDialog يؤكد مرة واحدة ثم يتذكر).
+- strings ×18 (confirm, sleep_placement_*, sleep_bedtime_*, sleep_wake_*, sleep_unlock_active, vault_sync_code*, vault_recovery_*, vault_delete_warn_*).
+
 ## v0.27.6 — بقايا المال (2026-12-14)
 - **MoneyStats.kt**: chip "custom" + DatePickerDialog (android.app!) من/إلى + فلترة `it.at in customFrom..customTo`.
 - **MoneyScreen.kt**: بطاقة رصيد المحافظ (moneyScopeAll → مجموع الكل، وإلا الافتراضية) + أزرار أدوات budget/product/meal/units.

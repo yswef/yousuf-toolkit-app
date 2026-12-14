@@ -110,6 +110,10 @@ class Store(context: Context) {
     var sleepSenseMovements by mutableStateOf(0)
     var sleepSenseInterruptions by mutableStateOf(0)
     var sleepSenseNoisePercent by mutableStateOf(0)
+    var sleepBedtimeLock by mutableStateOf(false)
+    var sleepBedtimeHour by mutableStateOf(22)
+    var sleepUnlockUntil by mutableStateOf(0L)
+    var sleepWakePresses by mutableStateOf(0)
     var sleepSenseHistory by mutableStateOf<List<SleepSenseRecord>>(emptyList())
         private set
     var learn by mutableStateOf<List<LearnItem>>(emptyList())
@@ -271,6 +275,8 @@ class Store(context: Context) {
     var journalNoWatermark by mutableStateOf(false)
 
     var notifPersistent by mutableStateOf(false)
+    var vaultFirstDeleteWarned by mutableStateOf(false)
+    var vaultSyncCode by mutableStateOf(false)
     var notifTonePrayer by mutableStateOf("app")
     var notifToneAlarm by mutableStateOf("app")
     var notifToneRing by mutableStateOf("app")
@@ -1679,6 +1685,43 @@ class Store(context: Context) {
         return base
     }
 
+    fun updateSleepBedtimeLock(v: Boolean) {
+        sleepBedtimeLock = v
+        save()
+    }
+
+    fun updateSleepBedtimeHour(v: Int) {
+        sleepBedtimeHour = v.coerceIn(0, 23)
+        save()
+    }
+
+    /** ضغطة استيقاظ: 5 ضغطات = فتح طوارئ فوري، وإلا فتح مؤقت 10 دقائق. */
+    fun pressWake() {
+        sleepWakePresses += 1
+        if (sleepWakePresses >= 5) {
+            sleepWakePresses = 0
+            sleepUnlockUntil = System.currentTimeMillis() + 8 * 3600_000L
+        } else {
+            sleepUnlockUntil = System.currentTimeMillis() + 10 * 60_000L
+        }
+        save()
+    }
+
+    fun resetWakePresses() {
+        sleepWakePresses = 0
+        save()
+    }
+
+    fun updateVaultFirstDeleteWarned(v: Boolean) {
+        vaultFirstDeleteWarned = v
+        save()
+    }
+
+    fun updateVaultSyncCode(v: Boolean) {
+        vaultSyncCode = v
+        save()
+    }
+
     fun updateNotifPersistent(v: Boolean) {
         notifPersistent = v
         save()
@@ -2356,6 +2399,11 @@ class Store(context: Context) {
         root.put("journalDefaultMood", journalDefaultMood)
         root.put("journalMemories", journalMemories)
         root.put("journalNoWatermark", journalNoWatermark)
+        root.put("sleepBedtimeLock", sleepBedtimeLock)
+        root.put("sleepBedtimeHour", sleepBedtimeHour)
+        root.put("sleepUnlockUntil", sleepUnlockUntil)
+        root.put("vaultFirstDeleteWarned", vaultFirstDeleteWarned)
+        root.put("vaultSyncCode", vaultSyncCode)
         root.put("notifPersistent", notifPersistent)
         root.put("notifTonePrayer", notifTonePrayer)
         root.put("notifToneAlarm", notifToneAlarm)
@@ -2826,6 +2874,11 @@ class Store(context: Context) {
             journalDefaultMood = root.optString("journalDefaultMood", "😊")
             journalMemories = root.optBoolean("journalMemories", true)
             journalNoWatermark = root.optBoolean("journalNoWatermark", false)
+            sleepBedtimeLock = root.optBoolean("sleepBedtimeLock", false)
+            sleepBedtimeHour = root.optInt("sleepBedtimeHour", 22)
+            sleepUnlockUntil = root.optLong("sleepUnlockUntil", 0L)
+            vaultFirstDeleteWarned = root.optBoolean("vaultFirstDeleteWarned", false)
+            vaultSyncCode = root.optBoolean("vaultSyncCode", false)
             notifPersistent = root.optBoolean("notifPersistent", false)
             notifTonePrayer = root.optString("notifTonePrayer", "app")
             notifToneAlarm = root.optString("notifToneAlarm", "app")

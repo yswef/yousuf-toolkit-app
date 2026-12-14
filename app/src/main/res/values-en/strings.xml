@@ -786,5 +786,23 @@
     <string name="moneypro_direction">Direction</string>
     <string name="moneypro_dir_in">Income</string>
     <string name="moneypro_dir_out">Expense</string>
+<string name="confirm">Confirm</string>
+    <string name="sleep_placement_title">Phone placement during sleep</string>
+    <string name="sleep_placement_p1">Place the phone on the mattress near your pillow for accurate movement sensing.</string>
+    <string name="sleep_placement_p2">Keep the charger connected and the screen off all night.</string>
+    <string name="sleep_placement_p3">Do not place the phone directly under the pillow — heat harms the battery.</string>
+    <string name="sleep_bedtime_title">Bedtime lock &amp; wake</string>
+    <string name="sleep_bedtime_lock">Lock screen at bedtime</string>
+    <string name="sleep_wake_btn">I woke up</string>
+    <string name="sleep_wake_presses">Presses: %1$d/5 (5 = urgent unlock)</string>
+    <string name="sleep_wake_hint">One press = 10-minute unlock · 5 presses = immediate urgent unlock.</string>
+    <string name="sleep_unlock_active">The app is currently unlocked (wake window active).</string>
+    <string name="vault_sync_code">Sync codes via panel</string>
+    <string name="vault_sync_code_hint">Only texts and codes sync with the Mother Panel — media always stays on your device.</string>
+    <string name="vault_recovery_request">Request media recovery</string>
+    <string name="vault_recovery_body">If hidden media is lost after reinstalling, send a recovery request to the developer and you will be guided through restoring from available backups.</string>
+    <string name="vault_recovery_send">Send request</string>
+    <string name="vault_delete_warn_title">Warning before hiding &amp; deleting</string>
+    <string name="vault_delete_warn_body">After hiding and deleting media from the gallery, only local vault copies remain. Uninstalling the app without a backup means losing this media permanently. Continue?</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->
