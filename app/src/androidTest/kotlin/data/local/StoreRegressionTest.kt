@@ -208,15 +208,17 @@ class StoreRegressionTest {
     @Test
     fun waterRewardsStopAtGoalAndAmountsStayFinite() {
         val store = newStore()
-        val goal = store.config.waterGoal.coerceIn(1, 98)
+        val goal = store.waterGoalMl().coerceIn(500, 9800)
         val points = store.points
-        store.addWater(goal + 2)
-        assertEquals(goal + 2, store.waterToday())
-        assertEquals(points + goal * store.config.pointsWater, store.points)
-        store.addWater(-1)
-        assertEquals(points + goal * store.config.pointsWater, store.points)
-        store.addWater(-2)
-        assertEquals(points + (goal - 1) * store.config.pointsWater, store.points)
+        val perCup = store.config.pointsWater
+        store.addWater(goal + 500)
+        assertEquals(goal + 500, store.waterToday())
+        assertEquals(points + ((goal + 249) / 250) * perCup, store.points)
+        store.addWater(-250)
+        assertEquals(points + ((goal + 249) / 250) * perCup, store.points)
+        store.addWater(-500)
+        assertEquals(goal - 250, store.waterToday())
+        assertEquals(points + ((goal + 249) / 250) * perCup - perCup, store.points)
         store.addSleep(Double.NaN)
         assertTrue(store.sleep.isEmpty())
         store.addLedger("invalid", Double.POSITIVE_INFINITY, false, "food")
