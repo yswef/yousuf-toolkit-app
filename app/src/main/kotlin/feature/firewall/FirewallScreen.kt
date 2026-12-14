@@ -108,7 +108,7 @@ fun FirewallScreen(onBack: () -> Unit) {
                 val top = today.maxOfOrNull { it.minutes }?.coerceAtLeast(1) ?: 1
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
                     items(today.sortedByDescending { it.minutes }, key = { it.pkg }) { e ->
-                        Card(Modifier.fillMaxWidth(), onClick = { detail = e }) {
+                        Card(onClick = { detail = e }, modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                     Text(e.label, fontWeight = FontWeight.Bold)
