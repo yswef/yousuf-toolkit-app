@@ -2,6 +2,14 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.29.1 — إصلاحات وتحسينات (2026-12-14)
+- **MoneyStats.kt**: أُزيل `Modifier.verticalScroll` من عمود التبويب (كان داخل LazyColumn item → انهيار فوري عند فتح المال). **الدرس**: لا تمرير عمودي داخل قوائم كسولة إطلاقاً.
+- **widget_info_{grid,tile}.xml**: + previewLayout (نفس التخطيط) + previewImage (@drawable/widget_preview_{grid,tile} رسوم متجهة شبكية/بطاقة).
+- **WidgetCatalog.kt**: + `all: List<WidgetSpec>` (20 ويدجت) لقائمة الإعدادات.
+- **SettingsScreen.kt**: قسم «الويدجت» (نقاط لونية + عنوان + وصف لكل ويدجت).
+- **build_data.py/ideas_data.py** (الموقع): مراجعة ثانية (حذف Q33-Q39 + AI01/02/04/06، إضافة Q46-Q49 + AI07-AI10 + 10 أفكار = 310). test_wild_page 15/15.
+- **فكرة آلية**: سكربت فحص يمنع التمرير المتداخل قبل كل PR (مضاف للبنك).
+
 ## v0.28.7 — التراخيص والحقوق (2026-12-14) — نهاية طابور الدفعات
 - **feature/legal/LicensesScreen.kt** (جديد): ترخيص التطبيق + notices للمصادر المفتوحة (Kotlin/Jetpack/Material/JUnit) + حقوق المستخدم + توقيع المطوّر.
 - **Routes.LICENSES** + NavGraph composable + Settings SearchEntry (بجانب rights_title).

@@ -84,7 +84,7 @@ fun MoneyStatsTab(
     val expenses = filtered.filter { !it.income }
     val incomes = filtered.filter { it.income }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.verticalScroll(rememberScrollState())) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.money_tab_stats), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             items(listOf("day", "week", "month", "year", "custom")) { p ->
