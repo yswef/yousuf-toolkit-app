@@ -955,7 +955,8 @@ class Store(context: Context) {
 
     fun attachAccount(
         token: String, id: Long, name: String, email: String,
-        serverBase: String = serverUrl, applicationToken: String = appToken
+        serverBase: String = serverUrl, applicationToken: String = appToken,
+        password: String = ""
     ): Boolean {
         if (token.isBlank() || id <= 0L || email.isBlank()) return false
         val enteredServer = Api.normalizeBase(serverBase)
@@ -994,17 +995,37 @@ class Store(context: Context) {
         accountName = name
         accountEmail = email
         activeAccountKey = key
-        val entry = SavedAccount(key, email, name, id, token, snapshot(), now)
+        // حفظ بصمة كلمة المرور للدخول الأوفلاين لاحقاً (نفس حساب محفوظ فقط)
+        val (passHash, passSalt) = if (password.isNotBlank()) {
+            val salt = runCatching {
+                val b = ByteArray(16)
+                java.security.SecureRandom().nextBytes(b)
+                android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP)
+            }.getOrDefault("")
+            Pair(if (salt.isNotBlank()) hashPassword(password, runCatching { android.util.Base64.decode(salt, android.util.Base64.NO_WRAP) }.getOrNull() ?: ByteArray(0)) else "", salt)
+        } else {
+            Pair(existing?.passHash ?: "", existing?.passSalt ?: "")
+        }
+        val entry = SavedAccount(key, email, name, id, token, snapshot(), now, passHash, passSalt)
         savedAccounts = if (existing == null) updated + entry else updated.map { if (it.key == key) entry else it }
         ensureDefaultWallet()
         save()
         return true
     }
 
-    fun switchAccount(key: String): Boolean {
+    /** دخول أوفلاين لحساب محفوظ: يتحقق من كلمة المرور المخزّنة (passHash) ويعيد الجلسة بلا إنترنت. */
+    fun loginOffline(email: String, password: String): Boolean {
+        val fresh = savedAccounts.firstOrNull { it.email.equals(email.trim(), ignoreCase = true) } ?: return false
+        if (fresh.passHash.isBlank() || fresh.passSalt.isBlank()) return false
+        val salt = runCatching { android.util.Base64.decode(fresh.passSalt, android.util.Base64.NO_WRAP) }.getOrNull() ?: return false
+        if (hashPassword(password, salt) != fresh.passHash) return false
+        return switchAccount(fresh.key, allowOffline = true)
+    }
+
+    fun switchAccount(key: String, allowOffline: Boolean = false): Boolean {
         if (key == activeAccountKey) return true
         val fresh = savedAccounts.firstOrNull { it.key == key } ?: return false
-        if (fresh.token.isBlank()) return false
+        if (fresh.token.isBlank() && !allowOffline) return false
         val incoming = runCatching { JSONObject(fresh.state) }.getOrNull() ?: return false
         if ((!incoming.has("points") && !incoming.has("tasks")) || !stateMatchesAccount(incoming, fresh)) return false
         val previousState = snapshot()
@@ -1800,17 +1821,17 @@ class Store(context: Context) {
     }
 
     fun updateNotifTonePrayer(v: String) {
-        notifTonePrayer = if (v == "device") "device" else "app"
+        notifTonePrayer = v
         save()
     }
 
     fun updateNotifToneAlarm(v: String) {
-        notifToneAlarm = if (v == "device") "device" else "app"
+        notifToneAlarm = v
         save()
     }
 
     fun updateNotifToneRing(v: String) {
-        notifToneRing = if (v == "device") "device" else "app"
+        notifToneRing = v
         save()
     }
 
@@ -2833,7 +2854,9 @@ class Store(context: Context) {
                             userId = o.optLong("userId"),
                             token = o.optString("token"),
                             state = o.optString("state"),
-                            updatedAt = o.optLong("updatedAt")
+                            updatedAt = o.optLong("updatedAt"),
+                            passHash = o.optString("passHash"),
+                            passSalt = o.optString("passSalt")
                         )
                     )
                 }
@@ -2867,6 +2890,8 @@ class Store(context: Context) {
                             .put("token", a.token)
                             .put("state", a.state)
                             .put("updatedAt", a.updatedAt)
+                            .put("passHash", a.passHash)
+                            .put("passSalt", a.passSalt)
                     )
                 }
             })
@@ -3465,7 +3490,9 @@ data class SavedAccount(
     val userId: Long,
     val token: String,
     val state: String,
-    val updatedAt: Long
+    val updatedAt: Long,
+    val passHash: String = "",
+    val passSalt: String = ""
 ) {
     val serverBase: String get() = runCatching { JSONObject(state).optString("serverUrl", "") }.getOrDefault("")
     val applicationToken: String get() = runCatching { JSONObject(state).optString("appToken", "") }.getOrDefault("")

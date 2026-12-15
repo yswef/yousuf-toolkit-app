@@ -1654,5 +1654,10 @@
     <string name="widget_tasks_today_title">مهام اليوم</string>
     <string name="widget_tasks_today_open">مهام مفتوحة</string>
     <string name="widget_tasks_today_none">كل المهام منجزة ✓</string>
+    <string name="tone_change">تغيير</string>
+    <string name="tone_pick_title">اختر النغمة</string>
+    <string name="tone_default">الافتراضي (من الجهاز)</string>
+    <string name="tone_adhan_n">أذان المرهبي %s</string>
+    <string name="tone_from_device">اختيار من الجهاز…</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

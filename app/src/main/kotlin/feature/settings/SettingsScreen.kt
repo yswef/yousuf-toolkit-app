@@ -31,6 +31,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -260,17 +261,43 @@ fun SettingsScreen(
                         divider = true,
                         onChange = { store.updateNotifPersistent(it) }
                     )
-                    val toneRow: @Composable (Int, String, (String) -> Unit) -> Unit = { res, current, set ->
+                    // منتقي النغمات: الافتراضي + تسجيلات الأذان + اختيار من الجهاز (منتقي النظام)
+                    var toneDialogKey by remember { mutableStateOf<String?>(null) }
+                    val devicePicker = androidx.activity.compose.rememberLauncherForActivityResult(
+                        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+                    ) { r ->
+                        val uri = r.data?.getParcelableExtra<android.net.Uri>(android.provider.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                        val v = uri?.toString() ?: ""
+                        when (toneDialogKey) {
+                            "prayer" -> store.updateNotifTonePrayer(v)
+                            "alarm" -> store.updateNotifToneAlarm(v)
+                            "ring" -> store.updateNotifToneRing(v)
+                        }
+                        toneDialogKey = null
+                    }
+                    fun launchDevicePicker() {
+                        val intent = android.content.Intent(android.provider.RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                            putExtra(android.provider.RingtoneManager.EXTRA_RINGTONE_TYPE, android.provider.RingtoneManager.TYPE_ALL)
+                            putExtra(android.provider.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+                            putExtra(android.provider.RingtoneManager.EXTRA_RINGTONE_TITLE, "Y-Dimension")
+                        }
+                        devicePicker.launch(intent)
+                    }
+                    val toneRow: @Composable (Int, String, String, (String) -> Unit) -> Unit = { res, key, current, set ->
                         Row(
                             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stringResource(res), style = MaterialTheme.typography.bodyMedium)
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                V3Chip(label = stringResource(R.string.settings_tone_app), selected = current == "app", onClick = { set("app") })
-                                V3Chip(label = stringResource(R.string.settings_tone_device), selected = current == "device", onClick = { set("device") })
+                            Column(Modifier.weight(1f)) {
+                                Text(stringResource(res), style = MaterialTheme.typography.bodyMedium)
+                                Text(
+                                    core.device.ToneResolver.label(LocalContext.current, current),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
+                            V3Chip(label = stringResource(R.string.tone_change), selected = toneDialogKey == key, onClick = { toneDialogKey = key })
                         }
                     }
                     Text(
@@ -278,9 +305,44 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.labelLarge,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                     )
-                    toneRow(R.string.settings_tone_prayer, store.notifTonePrayer) { store.updateNotifTonePrayer(it) }
-                    toneRow(R.string.settings_tone_alarm, store.notifToneAlarm) { store.updateNotifToneAlarm(it) }
-                    toneRow(R.string.settings_tone_ring, store.notifToneRing) { store.updateNotifToneRing(it) }
+                    toneRow(R.string.settings_tone_prayer, "prayer", store.notifTonePrayer) { store.updateNotifTonePrayer(it) }
+                    toneRow(R.string.settings_tone_alarm, "alarm", store.notifToneAlarm) { store.updateNotifToneAlarm(it) }
+                    toneRow(R.string.settings_tone_ring, "ring", store.notifToneRing) { store.updateNotifToneRing(it) }
+                    toneDialogKey?.let { key ->
+                        val set: (String) -> Unit = when (key) {
+                            "prayer" -> { { v: String -> store.updateNotifTonePrayer(v) } }
+                            "alarm" -> { { v: String -> store.updateNotifToneAlarm(v) } }
+                            else -> { { v: String -> store.updateNotifToneRing(v) } }
+                        }
+                        val current = when (key) {
+                            "prayer" -> store.notifTonePrayer
+                            "alarm" -> store.notifToneAlarm
+                            else -> store.notifToneRing
+                        }
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { toneDialogKey = null },
+                            title = { Text(stringResource(R.string.tone_pick_title)) },
+                            text = {
+                                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    TextButton(onClick = { set(""); toneDialogKey = null }, modifier = Modifier.fillMaxWidth()) {
+                                        Text(stringResource(R.string.tone_default) + if (current.isBlank() || current == "app" || current == "device") " ✓" else "")
+                                    }
+                                    if (key == "prayer") {
+                                        (1..12).forEach { n ->
+                                            val value = "raw:adhan_%02d".format(n)
+                                            TextButton(onClick = { set(value); toneDialogKey = null }, modifier = Modifier.fillMaxWidth()) {
+                                                Text(stringResource(R.string.tone_adhan_n, "%02d".format(n)) + if (current == value) " ✓" else "")
+                                            }
+                                        }
+                                    }
+                                    TextButton(onClick = { launchDevicePicker() }, modifier = Modifier.fillMaxWidth()) {
+                                        Text(stringResource(R.string.tone_from_device))
+                                    }
+                                }
+                            },
+                            confirmButton = { TextButton(onClick = { toneDialogKey = null }) { Text(stringResource(R.string.cancel)) } }
+                        )
+                    }
                 }
 
                 V3SectionHeader(title = stringResource(R.string.settings_widgets_section))

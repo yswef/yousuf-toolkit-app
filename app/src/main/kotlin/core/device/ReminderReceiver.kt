@@ -16,15 +16,26 @@ class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val title = intent.getStringExtra("title").orEmpty().ifBlank { "Y-Dimension" }
         val text = intent.getStringExtra("text").orEmpty()
+        val kind = intent.getStringExtra("kind").orEmpty().ifBlank { "reminders" }
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val channelId = "y-dimension-reminders"
+        // كل نوع له قناته وصوته: القناة تُعاد ترقيعها كل مرة لأن النظام يختم صوت القناة عند أول إنشاء
+        val store = data.local.Store.of(context)
+        val toneValue = when (kind) {
+            "adhan" -> store.notifTonePrayer
+            "alarm" -> store.notifToneAlarm
+            "ring" -> store.notifToneRing
+            else -> store.notifToneRing
+        }
+        val soundUri = ToneResolver.resolve(context, toneValue)
+        val channelId = if (kind == "adhan") "y-dimension-adhan" else "y-dimension-reminders"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.deleteNotificationChannel(channelId)
             val channel = NotificationChannel(channelId, context.getString(com.yousuf.toolkit.R.string.notif_channel), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = context.getString(com.yousuf.toolkit.R.string.notif_channel_desc)
                 enableVibration(true)
                 setSound(
-                    RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),
-                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+                    soundUri,
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
                 )
             }
             manager.createNotificationChannel(channel)

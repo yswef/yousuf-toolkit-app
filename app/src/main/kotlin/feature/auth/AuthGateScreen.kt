@@ -91,6 +91,14 @@ fun AuthGateScreen() {
         busy = true
         status = ""
         scope.launch {
+            // دخول أوفلاين أولاً لحساب محفوظ على الجهاز (بلا إنترنت) — التسجيل أو حساب جديد يتطلبان النت
+            if (!mode && store.loginOffline(email, password)) {
+                Feedback.onSaved(view)
+                status = savedText
+                password = ""
+                busy = false
+                return@launch
+            }
             val base = Api.normalizeBase(activeBase)
             val token = activeToken.trim()
             runCatching {
@@ -98,7 +106,8 @@ fun AuthGateScreen() {
                 else Api.login(base, email.trim(), password, label, label, token)
             }.onSuccess { result ->
                 val ok = store.attachAccount(
-                    result.token, result.user.id, result.user.name, result.user.email, base, token
+                    result.token, result.user.id, result.user.name, result.user.email, base, token,
+                    password = password
                 )
                 if (ok) Feedback.onSaved(view)
                 status = if (ok) savedText else fullText

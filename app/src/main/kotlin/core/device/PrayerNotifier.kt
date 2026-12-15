@@ -39,7 +39,8 @@ object PrayerNotifier {
                         ADHAN_BASE + offset * 10 + index,
                         at,
                         context.getString(R.string.prayer_notif_title),
-                        context.getString(prayerNameRes(key))
+                        context.getString(prayerNameRes(key)),
+                        kind = "adhan"
                     )
                 }
                 val endAt = store.prayerWindowEnd(key, date)
