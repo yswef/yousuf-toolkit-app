@@ -2,6 +2,13 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.29.3 — المتجر والإرشاد والويدجتات الحيّة (2026-12-15)
+- **ShopScreen**: + ThemeShopSection (قبل فحص الدخول — يعمل أوفلاين): بطاقات ThemeCatalog.all مع spec.preview(dark)، «تطبيق» (saveSkin) للحر/المملوك، «500◆ شراء» (buyJournalAsset("theme", key, 500)) ثم تطبيق.
+- **Store**: + ownedThemes/coachSeen (stringSet) + ownsTheme(key) (ملكي أو licenseCode) + markCoachSeen(key) + buyJournalAsset يدعم "theme".
+- **core/design/CoachMark.kt**: CoachMarkOnce(key,title,text) = Dialog تعتيم + بطاقة + «فهمت» → markCoachSeen. مدمج في TasksScreen/MoneyScreen/WaterScreen/JournalScreen (نصوص من strings كاملة ar/en).
+- **ويدجتات حيّة**: WidgetLayout.TILE_LIVE + live="phrase"|"tasks" → WidgetViews.tileLive() (عبارة dayOfYear%7 من R.array.daily_motivation؛ عدد tasks من state.json). PhraseWidget + TasksTodayWidget + Manifest (يعيدان استخدام widget_info_tile.xml).
+- WidgetUpdater يجدد الحيّة + المركّب أيضاً.
+
 ## v0.29.2 — دفعة الكتب والويدجت المركّب (2026-12-15)
 - **MagicBooks.kt**: MagicBookCard شفاف بالثيم (surfaceVariant + tint بشفافية) + إيموجي بدل drawBookSymbol في البطاقة.
 - **ToolsTab.kt**: سحب وإفلات للكتب (detectDragGesturesAfterLongPress + moveRoute بعتبة 48dp) — الأسهم باقية كخيار.

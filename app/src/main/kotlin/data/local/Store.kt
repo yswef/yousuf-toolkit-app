@@ -272,6 +272,8 @@ class Store(context: Context) {
     var ownedBackgrounds by mutableStateOf(setOf("cream", "sky"))
         private set
     var ownedStickerPacks by mutableStateOf(setOf("free-1", "free-2"))
+    var ownedThemes by mutableStateOf(setOf<String>())
+    var coachSeen by mutableStateOf(setOf<String>())
         private set
     var ownedEmojiPacks by mutableStateOf(setOf("free-1", "free-2"))
         private set
@@ -1848,10 +1850,21 @@ class Store(context: Context) {
             "background" -> ownedBackgrounds = ownedBackgrounds + id
             "sticker" -> ownedStickerPacks = ownedStickerPacks + id
             "emoji" -> ownedEmojiPacks = ownedEmojiPacks + id
+            "theme" -> ownedThemes = ownedThemes + id
             else -> return false
         }
         save()
         return true
+    }
+
+    /** امتلاك ثيم مميز: شراء بالنقاط أو تفعيل بالترخيص. */
+    fun ownsTheme(key: String): Boolean = key in ownedThemes || licenseCode.isNotBlank()
+
+    /** تسجيل رؤية إشارة إرشادية (مرة واحدة لكل مفتاح). */
+    fun markCoachSeen(key: String) {
+        if (key in coachSeen) return
+        coachSeen = coachSeen + key
+        save()
     }
 
     fun deleteEntry(id: Long) {
@@ -2463,6 +2476,8 @@ class Store(context: Context) {
         root.put("ownedBackgrounds", JSONArray(ownedBackgrounds))
         root.put("ownedStickerPacks", JSONArray(ownedStickerPacks))
         root.put("ownedEmojiPacks", JSONArray(ownedEmojiPacks))
+        root.put("ownedThemes", JSONArray(ownedThemes))
+        root.put("coachSeen", JSONArray(coachSeen))
         root.put("journalAskWhy", journalAskWhy)
         root.put("journalLock", journalLock)
         root.put("journalBackupEvery", journalBackupEvery)
@@ -2946,6 +2961,8 @@ class Store(context: Context) {
             ownedBackgrounds = root.stringSet("ownedBackgrounds").ifEmpty { setOf("cream", "sky") }
             ownedStickerPacks = root.stringSet("ownedStickerPacks").ifEmpty { setOf("free-1", "free-2") }
             ownedEmojiPacks = root.stringSet("ownedEmojiPacks").ifEmpty { setOf("free-1", "free-2") }
+            ownedThemes = root.stringSet("ownedThemes")
+            coachSeen = root.stringSet("coachSeen")
             journalAskWhy = root.optBoolean("journalAskWhy", false)
             journalLock = root.optBoolean("journalLock", false)
             journalBackupEvery = root.optInt("journalBackupEvery", 0)

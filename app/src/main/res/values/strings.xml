@@ -1636,5 +1636,23 @@
     <string name="settings_status_title">حالة النظام</string>
     <string name="settings_status_version">إصدار التطبيق</string>
     <string name="settings_status_data">حجم البيانات</string>
+    <string name="coach_got_it">فهمت</string>
+    <string name="coach_tasks_title">المهام — ابدأ هنا</string>
+    <string name="coach_tasks_text">زر التنفيذ ينجز المهمة فوراً، واسحب أي مهمة لليسار للحذف أو التأجيل. الفلاتر والتقويم ومصفوفة ايزنهاور من قائمة الثلاث نقاط.</string>
+    <string name="coach_money_title">المال — ابدأ هنا</string>
+    <string name="coach_money_text">تبويبان: الإحصاءات (بطاقات قابلة للقلب + فلترة بالفترة) والحسابات (القيد السريع + الديون + المحافظ).</string>
+    <string name="coach_water_title">الماء — ابدأ هنا</string>
+    <string name="coach_water_text">اضبط هدفك حسب عمرك، وأضف عبواتك المخصصة (الاسم + الحجم بالمليلتر). الهدف الافتراضي آمن لكل الأعمار.</string>
+    <string name="coach_journal_title">المذكرة — ابدأ هنا</string>
+    <string name="coach_journal_text">سجّل يومك بمشاعر + صورة + عنوان، وتابع حالتك: أيام السلسلة، أعمدة المزاج، أفضل يوم، ونسبة الاستقرار في صفحة الإحصاءات.</string>
+    <string name="shop_themes_title">متجر الثيمات</string>
+    <string name="shop_themes_sub">15 ثيم — المجاني يُطبَّق مباشرة، والمميز بالنقاط (500◆) أو بالترخيص</string>
+    <string name="shop_theme_active">مُفعَّل</string>
+    <string name="shop_theme_apply">تطبيق</string>
+    <string name="shop_theme_buy">500◆ شراء</string>
+    <string name="widget_phrase_title">العبارة اليومية</string>
+    <string name="widget_tasks_today_title">مهام اليوم</string>
+    <string name="widget_tasks_today_open">مهام مفتوحة</string>
+    <string name="widget_tasks_today_none">كل المهام منجزة ✓</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

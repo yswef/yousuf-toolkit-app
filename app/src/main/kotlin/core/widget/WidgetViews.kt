@@ -21,6 +21,7 @@ object WidgetViews {
         WidgetLayout.TILE -> tile(context, spec)
         WidgetLayout.GRID -> grid(context, spec)
         WidgetLayout.TODAY -> today(context, spec)
+        WidgetLayout.TILE_LIVE -> tileLive(context, spec)
     }
 
     /**
@@ -36,6 +37,29 @@ object WidgetViews {
             setOnClickPendingIntent(R.id.widget_quick_task, quickPending(context, "today_task", Routes.TASKS))
             setOnClickPendingIntent(R.id.widget_quick_money, quickPending(context, "today_money", Routes.MONEY))
             setOnClickPendingIntent(R.id.widget_quick_water, quickPending(context, "today_water", Routes.WATER))
+            setOnClickPendingIntent(R.id.widget_root, pending(context, spec))
+        }
+    }
+
+    /** ويدجت حيّ: العنوان من الكتالوج والسطر الثاني من البيانات الفعلية. */
+    private fun tileLive(context: Context, spec: WidgetSpec): RemoteViews {
+        val live = when (spec.live) {
+            "phrase" -> runCatching {
+                context.resources.getStringArray(com.yousuf.toolkit.R.array.daily_motivation)[java.time.LocalDate.now().dayOfYear % 7]
+            }.getOrNull() ?: ""
+            "tasks" -> runCatching {
+                val file = java.io.File(context.applicationContext.filesDir, "state.json")
+                if (!file.exists()) return@runCatching ""
+                val root = org.json.JSONObject(file.readText())
+                val tasks = root.optJSONArray("tasks")?.length() ?: 0
+                if (tasks > 0) "$tasks " + context.getString(R.string.widget_tasks_today_open) else context.getString(R.string.widget_tasks_today_none)
+            }.getOrNull() ?: ""
+            else -> ""
+        }
+        return RemoteViews(context.packageName, R.layout.widget_tile).apply {
+            setTextViewText(R.id.widget_title, context.getString(spec.title))
+            setTextViewText(R.id.widget_subtitle, live)
+            setInt(R.id.widget_accent, "setBackgroundColor", spec.color)
             setOnClickPendingIntent(R.id.widget_root, pending(context, spec))
         }
     }

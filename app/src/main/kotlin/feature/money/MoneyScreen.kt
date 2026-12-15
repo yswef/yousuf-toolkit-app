@@ -103,6 +103,12 @@ import java.time.LocalTime
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, embedded: Boolean = false, editLedgerId: Long? = null, onEditConsumed: () -> Unit = {}) {
+    core.design.CoachMarkOnce(
+        key = "money",
+        title = stringResource(R.string.coach_money_title),
+        text = stringResource(R.string.coach_money_text)
+    )
+
     val store = LocalStore.current
     val context = LocalContext.current
     val view = LocalView.current

@@ -5,7 +5,7 @@ import androidx.annotation.StringRes
 import com.yousuf.toolkit.R
 import core.navigation.Routes
 
-enum class WidgetLayout { TILE, GRID, TODAY }
+enum class WidgetLayout { TILE, GRID, TODAY, TILE_LIVE }
 
 /**
  * وصف ويدجت واحد. كل ويدجت له مسار واحد:
@@ -19,6 +19,7 @@ data class WidgetSpec(
     val color: Int,
     val layout: WidgetLayout = WidgetLayout.TILE,
     val route: String? = null,
+    val live: String? = null,
     val homeTab: Int = -1,
     @StringRes val toolsQuery: Int? = null,
     val quickAdd: Boolean = false,
@@ -61,6 +62,25 @@ object WidgetCatalog {
         layout = WidgetLayout.TODAY
     )
 
+    // ---- ويدجتات حيّة (نص/عدد يتغيران من البيانات الفعلية) ----
+    val PHRASE = WidgetSpec(
+        kind = "phrase",
+        title = R.string.widget_phrase_title,
+        subtitle = R.string.widget_open,
+        color = argb(0xFF84CC16),
+        layout = WidgetLayout.TILE_LIVE,
+        live = "phrase"
+    )
+    val TASKS_TODAY = WidgetSpec(
+        kind = "tasks_today",
+        title = R.string.widget_tasks_today_title,
+        subtitle = R.string.widget_open,
+        color = argb(0xFF7B2FF7),
+        layout = WidgetLayout.TILE_LIVE,
+        live = "tasks",
+        route = Routes.TASKS
+    )
+
     // ---- ويدجت لكل ميزة ----
     val TASKS = feature("feature_tasks", R.string.feature_tasks, Routes.TASKS, 0xFF7B2FF7)
     val MONEY = feature("feature_money", R.string.feature_money, Routes.MONEY, 0xFFF7B733)
@@ -101,6 +121,6 @@ object WidgetCatalog {
         TASKS, MONEY, WORKOUTS, JOURNAL, WATER, SLEEP, FAITH, ADHKAR, LEARN, LIBRARY,
         SECTION_CORE, SECTION_DAILY, SECTION_GAME, SECTION_DEVICE, SECTION_MORE,
         ALL, QUICK_TASK, QUICK_MONEY, QUICK_WATER, QUICK_JOURNAL
-    )
+    , PHRASE, TASKS_TODAY)
 }
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

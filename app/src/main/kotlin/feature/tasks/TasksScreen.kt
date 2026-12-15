@@ -104,6 +104,12 @@ private val dateModes = listOf("all", "today", "yesterday", "week", "custom")
 
 @Composable
 fun TasksScreen(onBack: () -> Unit = {}, embedded: Boolean = false) {
+    core.design.CoachMarkOnce(
+        key = "tasks",
+        title = stringResource(R.string.coach_tasks_title),
+        text = stringResource(R.string.coach_tasks_text)
+    )
+
     val store = LocalStore.current
     var adding by remember { mutableStateOf(false) }
     var denied by remember { mutableStateOf(false) }

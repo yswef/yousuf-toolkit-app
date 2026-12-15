@@ -1,5 +1,6 @@
 package feature.shop
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +75,7 @@ fun ShopScreen(onBack: () -> Unit) {
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
         ) {
+            ThemeShopSection(store)
             if (store.authToken.isBlank()) {
                 InfoCard(text = stringResource(R.string.shop_login_needed), tone = InfoTone.WARN)
                 return@Column
@@ -127,6 +130,57 @@ fun ShopScreen(onBack: () -> Unit) {
                 }
             }
             PointsShopSection(store)
+        }
+    }
+}
+
+/** متجر الثيمات: 15 ثيم (5 مجانية + 10 مميزة) — تطبيق فوري + شراء بالنقاط أو تفعيل بالترخيص. */
+@Composable
+private fun ThemeShopSection(store: data.local.Store) {
+    val dark = androidx.compose.foundation.isSystemInDarkTheme()
+    var refresh by remember { mutableIntStateOf(0) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(16.dp)) {
+        Text(stringResource(R.string.shop_themes_title), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.shop_themes_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        core.design.ThemeCatalog.all.forEach { spec ->
+            key(refresh) {
+                val owned = !spec.premium || store.ownsTheme(spec.key)
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.size(52.dp),
+                            color = androidx.compose.ui.graphics.Color.Transparent
+                        ) {
+                            androidx.compose.foundation.layout.Box(
+                                Modifier.fillMaxSize().background(spec.preview(dark), RoundedCornerShape(12.dp))
+                            )
+                        }
+                        Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                            Text(stringResource(spec.nameRes), style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                            Text(stringResource(spec.descRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                        }
+                        if (store.accent == spec.key) {
+                            Text(stringResource(R.string.shop_theme_active), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        } else if (owned) {
+                            Button(onClick = { store.saveSkin(spec.key); refresh++ }) {
+                                Text(stringResource(R.string.shop_theme_apply))
+                            }
+                        } else {
+                            Button(onClick = {
+                                if (store.buyJournalAsset("theme", spec.key, 500)) {
+                                    store.saveSkin(spec.key)
+                                    refresh++
+                                }
+                            }) { Text(stringResource(R.string.shop_theme_buy)) }
+                        }
+                    }
+                }
+            }
         }
     }
 }

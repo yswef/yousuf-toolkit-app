@@ -886,5 +886,23 @@
     <string name="settings_status_title">System status</string>
     <string name="settings_status_version">App version</string>
     <string name="settings_status_data">Data size</string>
+    <string name="coach_got_it">Got it</string>
+    <string name="coach_tasks_title">Tasks — start here</string>
+    <string name="coach_tasks_text">The execute button completes a task instantly; swipe any task left to delete or postpone. Filters, calendar and Eisenhower matrix live in the 3-dot menu.</string>
+    <string name="coach_money_title">Money — start here</string>
+    <string name="coach_money_text">Two tabs: Stats (flippable cards + period filters) and Accounts (quick entry + debts + wallets).</string>
+    <string name="coach_water_title">Water — start here</string>
+    <string name="coach_water_text">Set your goal by age, and add custom containers (name + size in ml). The default goal is safe for all ages.</string>
+    <string name="coach_journal_title">Journal — start here</string>
+    <string name="coach_journal_text">Log your day with mood + photo + title, and track your state: streak days, mood bars, best day and stability in the stats page.</string>
+    <string name="shop_themes_title">Theme store</string>
+    <string name="shop_themes_sub">15 themes — free applies instantly, premium via points (500◆) or license</string>
+    <string name="shop_theme_active">Active</string>
+    <string name="shop_theme_apply">Apply</string>
+    <string name="shop_theme_buy">Buy 500◆</string>
+    <string name="widget_phrase_title">Daily phrase</string>
+    <string name="widget_tasks_today_title">Today's tasks</string>
+    <string name="widget_tasks_today_open">open tasks</string>
+    <string name="widget_tasks_today_none">All tasks done ✓</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->
