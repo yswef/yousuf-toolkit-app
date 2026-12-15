@@ -299,6 +299,29 @@ fun SettingsScreen(
                     }
                 }
 
+                // حالة النظام — بيانات حقيقية فقط
+                run {
+                    val context = androidx.compose.ui.platform.LocalContext.current
+                    val info = runCatching {
+                        context.packageManager.getPackageInfo(context.packageName, 0).versionName
+                    }.getOrNull() ?: "?"
+                    val dataSize = runCatching {
+                        val f = java.io.File(context.filesDir, "state.json")
+                        if (f.exists()) "%.1f KB".format(f.length() / 1024.0) else "0 KB"
+                    }.getOrNull() ?: "?"
+                    V3SectionHeader(title = stringResource(R.string.settings_status_title))
+                    V3Group {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            Text(stringResource(R.string.settings_status_version), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            Text(info, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            Text(stringResource(R.string.settings_status_data), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            Text(dataSize, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+
                 Text(stringResource(R.string.settings_mode_title), style = MaterialTheme.typography.labelLarge)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     V3Chip(

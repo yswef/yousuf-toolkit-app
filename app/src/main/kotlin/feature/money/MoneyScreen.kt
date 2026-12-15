@@ -521,6 +521,7 @@ fun MoneyScreen(onBack: () -> Unit = {}, onWallets: () -> Unit, embedded: Boolea
             onDismiss = { adding = false },
             onAdd = { title, amount, isIncome, category, at, currency ->
                 store.addLedger(title, amount, isIncome, category, at, currency = currency)
+                core.widget.WidgetUpdater.refreshAll(context)
             }
         )
     }

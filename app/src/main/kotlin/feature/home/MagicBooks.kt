@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.yousuf.toolkit.R
+import core.design.BookSymbol
 import core.design.drawBookSymbol
 import kotlinx.coroutines.delay
 import kotlin.math.cos
@@ -71,6 +72,20 @@ private val goldDeep = Color(0xFFB9862B)
 @Composable
 fun MagicBookCard(book: MagicBook, onClick: () -> Unit) {
     val shape = RoundedCornerShape(16.dp)
+    // كتب شفافة تتلوّن بالثيم الحالي + رمز إيموجي (بدل التدرّجات الثابتة)
+    val themedTint = Brush.linearGradient(
+        listOf(book.start.copy(alpha = 0.20f), book.end.copy(alpha = 0.30f))
+    )
+    val emoji = when (book.symbol) {
+        BookSymbol.STAR -> "✨"
+        BookSymbol.MOON -> "🌙"
+        BookSymbol.DROP -> "💧"
+        BookSymbol.FLAME -> "🔥"
+        BookSymbol.LEAF -> "🌿"
+        BookSymbol.ORB -> "🔮"
+        BookSymbol.DIAMOND -> "💎"
+        BookSymbol.RUNE -> "✨"
+    }
     Box(
         Modifier
             .fillMaxWidth()
@@ -82,8 +97,9 @@ fun MagicBookCard(book: MagicBook, onClick: () -> Unit) {
             }
             .shadow(6.dp, shape)
             .clip(shape)
-            .background(Brush.linearGradient(listOf(book.start, book.end)))
-            .border(1.dp, Color.White.copy(alpha = 0.32f), shape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .background(themedTint)
+            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f), shape)
             .clickable(onClick = onClick)
     ) {
         Canvas(Modifier.matchParentSize()) {
@@ -124,16 +140,13 @@ fun MagicBookCard(book: MagicBook, onClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(40.dp)) {
-                    drawCircle(book.glow.copy(alpha = 0.18f), size.minDimension * 0.5f, center)
-                    drawBookSymbol(book.symbol, book.glow, center, size.minDimension * 0.34f)
-                }
+                Text(emoji, fontSize = 34.sp)
             }
             Text(
                 stringResource(book.title),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 textAlign = TextAlign.Center,
                 lineHeight = 14.sp

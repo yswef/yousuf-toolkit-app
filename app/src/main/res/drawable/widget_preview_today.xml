@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="110dp"
+    android:viewportWidth="180"
+    android:viewportHeight="110">
+    <path
+        android:fillColor="#F3EFFA"
+        android:pathData="M0,0h180v110h-180z" />
+    <path
+        android:fillColor="#6C4CF1"
+        android:pathData="M10,10h160v20h-160z" />
+    <path
+        android:fillColor="#DDD7EA"
+        android:pathData="M10,38h50v18h-50z" />
+    <path
+        android:fillColor="#DDD7EA"
+        android:pathData="M65,38h50v18h-50z" />
+    <path
+        android:fillColor="#DDD7EA"
+        android:pathData="M120,38h50v18h-50z" />
+    <path
+        android:fillColor="#22D3EE"
+        android:pathData="M10,66h50v16h-50z" />
+    <path
+        android:fillColor="#F7B733"
+        android:pathData="M65,66h50v16h-50z" />
+    <path
+        android:fillColor="#7B2FF7"
+        android:pathData="M120,66h50v16h-50z" />
+    <path
+        android:fillColor="#DDD7EA"
+        android:pathData="M10,90h160v12h-160z" />
+</vector>

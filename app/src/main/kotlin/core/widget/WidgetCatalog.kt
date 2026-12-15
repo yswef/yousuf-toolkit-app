@@ -5,7 +5,7 @@ import androidx.annotation.StringRes
 import com.yousuf.toolkit.R
 import core.navigation.Routes
 
-enum class WidgetLayout { TILE, GRID }
+enum class WidgetLayout { TILE, GRID, TODAY }
 
 /**
  * وصف ويدجت واحد. كل ويدجت له مسار واحد:
@@ -52,6 +52,15 @@ object WidgetCatalog {
             quickAdd = route == null
         )
 
+    // ---- ويدجت اليوم المركّب (نقاط + ماء + رصيد الشهر + إضافات سريعة) ----
+    val TODAY = WidgetSpec(
+        kind = "today",
+        title = R.string.widget_today_title,
+        subtitle = R.string.widget_today_sub,
+        color = argb(0xFF6C4CF1),
+        layout = WidgetLayout.TODAY
+    )
+
     // ---- ويدجت لكل ميزة ----
     val TASKS = feature("feature_tasks", R.string.feature_tasks, Routes.TASKS, 0xFF7B2FF7)
     val MONEY = feature("feature_money", R.string.feature_money, Routes.MONEY, 0xFFF7B733)
@@ -88,7 +97,7 @@ object WidgetCatalog {
     val QUICK_JOURNAL = quick("quick_journal", R.string.widget_quick_journal, 0xFF00C6FF, route = Routes.JOURNAL_EDITOR)
 
     /** كل الويدجت — للعرض في قائمة الإعدادات. */
-    val all: List<WidgetSpec> = listOf(
+    val all: List<WidgetSpec> = listOf(TODAY, 
         TASKS, MONEY, WORKOUTS, JOURNAL, WATER, SLEEP, FAITH, ADHKAR, LEARN, LIBRARY,
         SECTION_CORE, SECTION_DAILY, SECTION_GAME, SECTION_DEVICE, SECTION_MORE,
         ALL, QUICK_TASK, QUICK_MONEY, QUICK_WATER, QUICK_JOURNAL

@@ -87,6 +87,7 @@ fun TodayTab(
 ) {
     var denied by remember { mutableStateOf(false) }
     val view = LocalView.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val open = store.tasks.filterNot { it.done }
     var query by rememberSaveable { mutableStateOf("") }
@@ -190,6 +191,8 @@ fun TodayTab(
                                 FilledTonalButton(
                                     onClick = {
                                         if (store.toggleTask(top.id)) Feedback.onSaved(view) else denied = true
+
+                                            core.widget.WidgetUpdater.refreshAll(context)
                                         suggestDay = dayKey
                                     },
                                     modifier = Modifier.fillMaxWidth()
@@ -257,6 +260,8 @@ fun TodayTab(
                                     task = task,
                                     onExecute = {
                                         if (store.toggleTask(task.id)) Feedback.onSaved(view) else denied = true
+
+                                            core.widget.WidgetUpdater.refreshAll(context)
                                     }
                                 )
                             }

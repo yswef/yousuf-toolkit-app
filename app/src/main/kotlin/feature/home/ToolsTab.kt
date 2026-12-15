@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.verticalScroll
@@ -53,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -234,7 +236,25 @@ fun ToolsTab(onFeature: (String) -> Unit, modifier: Modifier = Modifier, initial
                 V3SectionHeader(title = stringResource(section.title))
             }
             items(items = section.books, key = { it.route }) { book ->
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                // سحب وإفلات: ضغطة طويلة ثم اسحب لفوق/أسفل لترتيب الكتاب مباشرة
+                val dragAccum = remember(book.route) { floatArrayOf(0f) }
+                val dragThreshold = with(LocalDensity.current) { 48.dp.toPx() }
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                    modifier = Modifier.pointerInput(book.route) {
+                        detectDragGesturesAfterLongPress(
+                            onDrag = { _, amount ->
+                                dragAccum[0] += amount.y
+                                if (kotlin.math.abs(dragAccum[0]) > dragThreshold) {
+                                    store.moveRoute(book.route, up = dragAccum[0] < 0)
+                                    dragAccum[0] = 0f
+                                }
+                            },
+                            onDragEnd = { dragAccum[0] = 0f },
+                            onDragCancel = { dragAccum[0] = 0f }
+                        )
+                    }
+                ) {
                     if (reorder) {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             IconButton(onClick = { store.moveRoute(book.route, up = true) }) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.settings_move_up)) }

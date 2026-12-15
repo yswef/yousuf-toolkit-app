@@ -878,5 +878,13 @@
     <string name="licenses_rights_title">Your rights</string>
     <string name="licenses_rights_body">Your data is yours: it stays on your device, you can export or delete it any time, and it is never shared with third parties. Contact the developer directly for support or questions.</string>
     <string name="settings_widgets_section">Widgets</string>
+    <string name="widget_today_title">Today</string>
+    <string name="widget_today_sub">Points + water + month balance</string>
+    <string name="widget_today_points">Points</string>
+    <string name="widget_today_water">Water</string>
+    <string name="widget_today_month">Balance</string>
+    <string name="settings_status_title">System status</string>
+    <string name="settings_status_version">App version</string>
+    <string name="settings_status_data">Data size</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

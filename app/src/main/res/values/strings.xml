@@ -1628,5 +1628,13 @@
     <string name="licenses_rights_title">حقوق المستخدم</string>
     <string name="licenses_rights_body">بياناتك ملكك: تُحفظ محلياً على جهازك، يمكنك تصديرها أو حذفها في أي وقت، ولا تُشارك مع أطراف ثالثة. للدعم أو الاستفسارات تواصل مع المطوّر مباشرة.</string>
     <string name="settings_widgets_section">الويدجت</string>
+    <string name="widget_today_title">اليوم</string>
+    <string name="widget_today_sub">نقاط + ماء + رصيد الشهر</string>
+    <string name="widget_today_points">النقاط</string>
+    <string name="widget_today_water">الماء</string>
+    <string name="widget_today_month">الرصيد</string>
+    <string name="settings_status_title">حالة النظام</string>
+    <string name="settings_status_version">إصدار التطبيق</string>
+    <string name="settings_status_data">حجم البيانات</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
