@@ -901,7 +901,7 @@
     <string name="shop_theme_apply">Apply</string>
     <string name="shop_theme_buy">Buy 500◆</string>
     <string name="widget_phrase_title">Daily phrase</string>
-    <string name="widget_tasks_today_title">Today's tasks</string>
+    <string name="widget_tasks_today_title">Today\'s tasks</string>
     <string name="widget_tasks_today_open">open tasks</string>
     <string name="widget_tasks_today_none">All tasks done ✓</string>
 </resources>
