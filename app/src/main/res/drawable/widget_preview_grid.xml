@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp" android:height="240dp" android:viewportWidth="240" android:viewportHeight="240">
+    <path android:fillColor="#7B2FF7" android:pathData="M24,24 h192 a24,24 0 0 1 24,24 v144 a24,24 0 0 1 -24,24 h-192 a24,24 0 0 1 -24,-24 v-144 a24,24 0 0 1 24,-24 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M40,40 h48 v48 h-48 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M96,40 h48 v48 h-48 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M152,40 h48 v48 h-48 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M40,96 h48 v48 h-48 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M96,96 h48 v48 h-48 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M152,96 h48 v48 h-48 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M40,152 h48 v48 h-48 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M96,152 h48 v48 h-48 z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M152,152 h48 v48 h-48 z"/>
+</vector>

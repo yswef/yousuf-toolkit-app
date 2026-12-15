@@ -1,13 +1,17 @@
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package feature.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -34,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -56,6 +62,7 @@ import core.design.V3Group
 import core.design.V3Row
 import core.design.V3SectionHeader
 import core.design.V3SwitchRow
+import core.widget.WidgetCatalog
 import data.local.LocalStore
 import feature.home.DataManagement
 
@@ -274,6 +281,22 @@ fun SettingsScreen(
                     toneRow(R.string.settings_tone_prayer, store.notifTonePrayer) { store.updateNotifTonePrayer(it) }
                     toneRow(R.string.settings_tone_alarm, store.notifToneAlarm) { store.updateNotifToneAlarm(it) }
                     toneRow(R.string.settings_tone_ring, store.notifToneRing) { store.updateNotifToneRing(it) }
+                }
+
+                V3SectionHeader(title = stringResource(R.string.settings_widgets_section))
+                V3Group {
+                    WidgetCatalog.all.forEachIndexed { index, w ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(Modifier.size(14.dp).clip(CircleShape).background(Color(w.color)))
+                            Column(Modifier.padding(start = 12.dp)) {
+                                Text(stringResource(w.title), style = MaterialTheme.typography.bodyMedium)
+                                Text(stringResource(w.subtitle), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
                 }
 
                 Text(stringResource(R.string.settings_mode_title), style = MaterialTheme.typography.labelLarge)

@@ -86,5 +86,12 @@ object WidgetCatalog {
     val QUICK_MONEY = quick("quick_money", R.string.widget_quick_money, 0xFFF7B733, tab = 2)
     val QUICK_WATER = quick("quick_water", R.string.widget_quick_water, 0xFF22D3EE, route = Routes.WATER)
     val QUICK_JOURNAL = quick("quick_journal", R.string.widget_quick_journal, 0xFF00C6FF, route = Routes.JOURNAL_EDITOR)
+
+    /** كل الويدجت — للعرض في قائمة الإعدادات. */
+    val all: List<WidgetSpec> = listOf(
+        TASKS, MONEY, WORKOUTS, JOURNAL, WATER, SLEEP, FAITH, ADHKAR, LEARN, LIBRARY,
+        SECTION_CORE, SECTION_DAILY, SECTION_GAME, SECTION_DEVICE, SECTION_MORE,
+        ALL, QUICK_TASK, QUICK_MONEY, QUICK_WATER, QUICK_JOURNAL
+    )
 }
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension

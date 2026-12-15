@@ -877,5 +877,6 @@
     <string name="licenses_oss_title">Open-source notices</string>
     <string name="licenses_rights_title">Your rights</string>
     <string name="licenses_rights_body">Your data is yours: it stays on your device, you can export or delete it any time, and it is never shared with third parties. Contact the developer directly for support or questions.</string>
+    <string name="settings_widgets_section">Widgets</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->
