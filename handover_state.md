@@ -2,6 +2,14 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.29.2 — دفعة الكتب والويدجت المركّب (2026-12-15)
+- **MagicBooks.kt**: MagicBookCard شفاف بالثيم (surfaceVariant + tint بشفافية) + إيموجي بدل drawBookSymbol في البطاقة.
+- **ToolsTab.kt**: سحب وإفلات للكتب (detectDragGesturesAfterLongPress + moveRoute بعتبة 48dp) — الأسهم باقية كخيار.
+- **ويدجت «اليوم»**: WidgetLayout.TODAY + WidgetViews.today() يقرأ state.json مباشرة (points/water[day]/extras الشهر) بأمان — «—» عند غياب أي حقل (بلا بيانات وهمية). widget_today.xml + widget_info_today.xml + preview + TodayWidget + Manifest.
+- **WidgetUpdater.refreshAll(context)**: بث APPWIDGET_UPDATE لكل المزوّدين — يُستدعى بعد addLedger/addWater/toggleTask.
+- **SettingsScreen**: بطاقة «حالة النظام» (versionName + حجم state.json).
+- **الدرس**: write_text يُفرغ الملف حتى لو فشل الترميز — بعد أي خطأ كتابة: `git checkout --` فوراً.
+
 ## v0.29.1 — إصلاحات وتحسينات (2026-12-14)
 - **MoneyStats.kt**: أُزيل `Modifier.verticalScroll` من عمود التبويب (كان داخل LazyColumn item → انهيار فوري عند فتح المال). **الدرس**: لا تمرير عمودي داخل قوائم كسولة إطلاقاً.
 - **widget_info_{grid,tile}.xml**: + previewLayout (نفس التخطيط) + previewImage (@drawable/widget_preview_{grid,tile} رسوم متجهة شبكية/بطاقة).

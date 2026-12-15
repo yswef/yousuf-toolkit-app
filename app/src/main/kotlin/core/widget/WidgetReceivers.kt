@@ -1,6 +1,9 @@
 // Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
 package core.widget
 
+// ---- ويدجت اليوم المركّب ----
+class TodayWidget : YdWidgetProvider(WidgetCatalog.TODAY)
+
 // ---- ويدجت لكل ميزة ----
 class FeatureTasksWidget : YdWidgetProvider(WidgetCatalog.TASKS)
 class FeatureMoneyWidget : YdWidgetProvider(WidgetCatalog.MONEY)

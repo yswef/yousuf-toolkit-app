@@ -160,13 +160,13 @@ fun WaterScreen(onBack: () -> Unit) {
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             OutlinedButton(
-                                onClick = { store.addWater(-250) },
+                                onClick = { store.addWater(-250); core.widget.WidgetUpdater.refreshAll(context) },
                                 enabled = todayMl > 0,
                                 shape = RoundedCornerShape(50),
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White)
                             ) { Text(stringResource(R.string.water_remove)) }
                             Button(
-                                onClick = { store.addWater(250) },
+                                onClick = { store.addWater(250); core.widget.WidgetUpdater.refreshAll(context) },
                                 enabled = todayMl < 10000,
                                 shape = RoundedCornerShape(50),
                                 colors = ButtonDefaults.buttonColors(
@@ -188,12 +188,12 @@ fun WaterScreen(onBack: () -> Unit) {
                         )
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             items(baseContainers) { c ->
-                                Button(onClick = { store.addWater(c.ml) }, shape = RoundedCornerShape(50)) {
+                                Button(onClick = { store.addWater(c.ml); core.widget.WidgetUpdater.refreshAll(context) }, shape = RoundedCornerShape(50)) {
                                     Text("${stringResource(c.nameRes)} · ${c.ml}")
                                 }
                             }
                             items(customs, key = { it.id }) { c ->
-                                OutlinedButton(onClick = { store.addWater(c.amount.toInt()) }, shape = RoundedCornerShape(50)) {
+                                OutlinedButton(onClick = { store.addWater(c.amount.toInt(); core.widget.WidgetUpdater.refreshAll(context)) }, shape = RoundedCornerShape(50)) {
                                     Text("${c.title} · ${c.amount.toInt()}")
                                 }
                             }

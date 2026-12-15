@@ -190,6 +190,8 @@ fun TodayTab(
                                 FilledTonalButton(
                                     onClick = {
                                         if (store.toggleTask(top.id)) Feedback.onSaved(view) else denied = true
+
+                                            core.widget.WidgetUpdater.refreshAll(context)
                                         suggestDay = dayKey
                                     },
                                     modifier = Modifier.fillMaxWidth()
@@ -257,6 +259,8 @@ fun TodayTab(
                                     task = task,
                                     onExecute = {
                                         if (store.toggleTask(task.id)) Feedback.onSaved(view) else denied = true
+
+                                            core.widget.WidgetUpdater.refreshAll(context)
                                     }
                                 )
                             }
