@@ -1633,9 +1633,6 @@
     <string name="widget_today_points">النقاط</string>
     <string name="widget_today_water">الماء</string>
     <string name="widget_today_month">الرصيد</string>
-    <string name="widget_quick_task">+مهمة</string>
-    <string name="widget_quick_money">+مال</string>
-    <string name="widget_quick_water">+ماء</string>
     <string name="settings_status_title">حالة النظام</string>
     <string name="settings_status_version">إصدار التطبيق</string>
     <string name="settings_status_data">حجم البيانات</string>

@@ -883,9 +883,6 @@
     <string name="widget_today_points">Points</string>
     <string name="widget_today_water">Water</string>
     <string name="widget_today_month">Balance</string>
-    <string name="widget_quick_task">+Task</string>
-    <string name="widget_quick_money">+Money</string>
-    <string name="widget_quick_water">+Water</string>
     <string name="settings_status_title">System status</string>
     <string name="settings_status_version">App version</string>
     <string name="settings_status_data">Data size</string>
