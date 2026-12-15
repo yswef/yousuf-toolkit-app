@@ -87,6 +87,7 @@ fun TodayTab(
 ) {
     var denied by remember { mutableStateOf(false) }
     val view = LocalView.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val scheme = MaterialTheme.colorScheme
     val open = store.tasks.filterNot { it.done }
     var query by rememberSaveable { mutableStateOf("") }

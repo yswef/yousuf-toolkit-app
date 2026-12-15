@@ -77,14 +77,14 @@ fun MagicBookCard(book: MagicBook, onClick: () -> Unit) {
         listOf(book.start.copy(alpha = 0.20f), book.end.copy(alpha = 0.30f))
     )
     val emoji = when (book.symbol) {
-        BookSymbol.STAR -> "\u2728"
-        BookSymbol.MOON -> "\U0001F319"
-        BookSymbol.DROP -> "\U0001F4A7"
-        BookSymbol.FLAME -> "\U0001F525"
-        BookSymbol.LEAF -> "\U0001F33F"
-        BookSymbol.ORB -> "\U0001F52E"
-        BookSymbol.DIAMOND -> "\U0001F48E"
-        BookSymbol.RUNE -> "\u2728"
+        BookSymbol.STAR -> "✨"
+        BookSymbol.MOON -> "🌙"
+        BookSymbol.DROP -> "💧"
+        BookSymbol.FLAME -> "🔥"
+        BookSymbol.LEAF -> "🌿"
+        BookSymbol.ORB -> "🔮"
+        BookSymbol.DIAMOND -> "💎"
+        BookSymbol.RUNE -> "✨"
     }
     Box(
         Modifier

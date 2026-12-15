@@ -84,6 +84,7 @@ private val baseContainers = listOf(
 @Composable
 fun WaterScreen(onBack: () -> Unit) {
     val store = LocalStore.current
+    val context = androidx.compose.ui.platform.LocalContext.current
     val todayMl = store.waterToday()
     val goalMl = store.waterGoalMl()
     val ratio = if (goalMl > 0) (todayMl.toFloat() / goalMl).coerceIn(0f, 1f) else 0f
