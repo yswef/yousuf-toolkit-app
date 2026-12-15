@@ -13,6 +13,8 @@ object WidgetUpdater {
             val manager = AppWidgetManager.getInstance(context)
             val providers = listOf(
                 TodayWidget::class.java,
+            PhraseWidget::class.java,
+            TasksTodayWidget::class.java,
                 FeatureTasksWidget::class.java,
                 FeatureMoneyWidget::class.java,
                 FeatureWaterWidget::class.java,

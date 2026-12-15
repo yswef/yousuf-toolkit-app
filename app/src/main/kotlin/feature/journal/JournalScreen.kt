@@ -57,6 +57,12 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JournalScreen(onBack: () -> Unit, onAdd: () -> Unit) {
+    core.design.CoachMarkOnce(
+        key = "journal",
+        title = stringResource(R.string.coach_journal_title),
+        text = stringResource(R.string.coach_journal_text)
+    )
+
     val store = LocalStore.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()

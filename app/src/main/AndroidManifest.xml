@@ -94,6 +94,30 @@
             android:exported="false" />
 
         <receiver
+            android:name="core.widget.PhraseWidget"
+            android:exported="false"
+            android:label="@string/widget_phrase_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_tile" />
+        </receiver>
+
+        <receiver
+            android:name="core.widget.TasksTodayWidget"
+            android:exported="false"
+            android:label="@string/widget_tasks_today_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_info_tile" />
+        </receiver>
+
+        <receiver
             android:name="core.widget.TodayWidget"
             android:exported="false"
             android:label="@string/widget_today_title">

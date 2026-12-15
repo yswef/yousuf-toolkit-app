@@ -83,6 +83,12 @@ private val baseContainers = listOf(
 /** شاشة الماء بالتر: حلقة عدّاد + حاويات (أساسية ومخصصة) + أسبوع + إعدادات (هدف آمن/تذكير متفاوت). */
 @Composable
 fun WaterScreen(onBack: () -> Unit) {
+    core.design.CoachMarkOnce(
+        key = "water",
+        title = stringResource(R.string.coach_water_title),
+        text = stringResource(R.string.coach_water_text)
+    )
+
     val store = LocalStore.current
     val context = androidx.compose.ui.platform.LocalContext.current
     val todayMl = store.waterToday()
