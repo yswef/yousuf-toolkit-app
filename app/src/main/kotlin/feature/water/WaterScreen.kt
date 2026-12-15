@@ -194,7 +194,7 @@ fun WaterScreen(onBack: () -> Unit) {
                                 }
                             }
                             items(customs, key = { it.id }) { c ->
-                                OutlinedButton(onClick = { store.addWater(c.amount.toInt(); core.widget.WidgetUpdater.refreshAll(context)) }, shape = RoundedCornerShape(50)) {
+                                OutlinedButton(onClick = { store.addWater(c.amount.toInt()); core.widget.WidgetUpdater.refreshAll(context) }, shape = RoundedCornerShape(50)) {
                                     Text("${c.title} · ${c.amount.toInt()}")
                                 }
                             }
