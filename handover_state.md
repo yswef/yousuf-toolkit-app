@@ -2,6 +2,15 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.30.0 — نظام ثيمات التجربة (المرحلة 1 من تجديد الواجهات) (2026-12-16)
+- **حُذف**: core/design/Skin.kt (enum Accent + accentOf + gradient) + core/design/ThemeCatalog.kt (ThemeSpec/ThemeStyle catalog القديم). **ThemeStyle بقي** كأسلوب أشكال داخلي (heroCorner/groupCorner).
+- **جديد**: `core/design/experience/ExperienceTheme.kt` (NavMode{BOTTOM_BAR,SIDE_RAIL,DROPDOWN,DASHBOARD} + ThemeTints + ThemeCharacter + ExperienceTheme + LocalExperience) + `ExperienceCatalog.kt` (8 ثيمات كاملة + migrateKey للترحيل).
+- **Theme.kt**: lightSchemeFor/darkSchemeFor ← ThemeTints؛ AppTheme(accent=key) ← ExperienceCatalog.of(migrateKey(accent)). نقطة الاستدعاء لم تتغير (MainActivity/LauncherActivity).
+- **core/shell/AppShell.kt**: ShellBottomBar (مؤشر spring + تضخّم أيقونة + label متحرك) + ShellSideRailOverlay (عمود يمين 84dp) + ShellDropdownBar + ShellDashboardOverlay (شبكة 2×2).
+- **HomeScreen**: topBar (AppHeader + شريط منسدل/لوحة حسب الثيم) + bottomBar (الشريط السفلي فقط) + محتوى بحشوة end=84dp + القائمة الجانبية overlay. 4 تبويبات (today/tasks/money/tools) كما هي.
+- **الاستهلاك**: SkinScreen (مُعاد بناؤه بالكامل) + ShopScreen ThemeShopSection + AccountTab (دوائر التجارب). Store: accent يُرحَّل عند التحميل.
+- **المرحلة 2+**: شخصيات/مجسمات مولَّدة لكل ثيم + مطابقة الشاشات + لغة + Lottie.
+
 ## v0.29.4 — الأذان والنغمات والدخول الأوفلاين (2026-12-15)
 - **res/raw/adhan_01..12.m4a** (محمد المرهبي، من assts/adhan — متجاهَل في git): +38MB للـAPK (طلب المستخدم).
 - **core/device/ToneResolver.kt**: resolve(context, value) — ""/"app"/"device"=افتراضي، "raw:adhan_N"=مدمج، غيره=Uri من الجهاز. label() للعرض.

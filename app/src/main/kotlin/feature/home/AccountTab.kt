@@ -46,7 +46,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
-import core.design.Accent
 import core.design.gradient
 import feature.auth.AccountSwitcher
 import core.design.BookSymbol
@@ -301,15 +300,15 @@ fun AccountTab(
                     fontWeight = FontWeight.Bold
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Accent.entries.forEach { accent ->
-                        val selected = store.accent == accent.key
+                    core.design.experience.ExperienceCatalog.all.forEach { exp ->
+                        val selected = store.accent == exp.key
                         Box(
                             Modifier
                                 .size(42.dp)
                                 .clip(CircleShape)
-                                .background(accent.gradient(ui.dark))
+                                .background(exp.gradient(ui.dark))
                                 .border(if (selected) 3.dp else 1.dp, if (selected) Color.White else Color.Transparent, CircleShape)
-                                .clickable { store.saveSkin(accent.key) }
+                                .clickable { store.saveSkin(exp.key) }
                         )
                     }
                 }
