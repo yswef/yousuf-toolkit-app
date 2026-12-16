@@ -26,6 +26,9 @@ enum class MotionLevel { FULL, LIGHT, NONE }
 
 val LocalMotionLevel = compositionLocalOf { MotionLevel.FULL }
 
+/** أسلوب العرض البصري (الزوايا والحركة) لكل تجربة — يُشتق منه Shapes وأركان البطاقات. */
+enum class ThemeStyle { GLOW, EMBER, OCEAN, SAKURA, COSMIC, STEEL, FLAME, FOREST, NEON }
+
 fun MotionLevel.ms(full: Int): Int = when (this) {
     MotionLevel.FULL -> full
     MotionLevel.LIGHT -> (full / 2).coerceAtLeast(80)
@@ -162,7 +165,7 @@ fun ThemeStyle.groupCorner(): Dp = when (this) {
 fun AppTheme(
     mode: UiMode,
     dark: Boolean,
-    accent: String = Accent.VIOLET.key,
+    accent: String = "neon",
     fontScale: Float = 1f,
     motion: MotionLevel = MotionLevel.FULL,
     content: @Composable () -> Unit
