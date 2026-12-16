@@ -114,7 +114,7 @@ fun ShellBottomBar(exp: ExperienceTheme, tabs: List<ShellTab>, selected: Int, on
     }
 }
 
-@@Composable
+@Composable
 fun ShellSideRailOverlay(
     exp: ExperienceTheme,
     tabs: List<ShellTab>,

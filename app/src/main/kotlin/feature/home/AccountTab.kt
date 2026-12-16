@@ -46,7 +46,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yousuf.toolkit.R
-import core.design.gradient
 import feature.auth.AccountSwitcher
 import core.design.BookSymbol
 import core.design.V3Group

@@ -46,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -98,7 +99,6 @@ fun HomeScreen(
     }
     val motionMs = LocalMotionLevel.current.ms(220)
     val exp = core.design.experience.ExperienceCatalog.of(store.accent)
-    val shellTabs = tabs.map { core.shell.ShellTab(it.label, it.icon, it.iconOff) }
     BackHandler(enabled = tab != 0 && !adding) { tab = 0 }
     val tabs = tabOrder.map { key ->
         when (key) {
@@ -108,6 +108,7 @@ fun HomeScreen(
             else -> Tab(R.string.tab_today, Icons.Filled.Home, Icons.Outlined.Home)
         }
     }
+    val shellTabs = tabs.map { core.shell.ShellTab(it.label, it.icon, it.iconOff) }
     val title = when (tabOrder.getOrNull(tab)) {
         "tasks" -> R.string.tab_tasks
         "money" -> R.string.tab_money
