@@ -17,6 +17,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -45,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -96,6 +98,7 @@ fun HomeScreen(
         WidgetRouter.homeRequest.value = null
     }
     val motionMs = LocalMotionLevel.current.ms(220)
+    val exp = core.design.experience.ExperienceCatalog.of(store.accent)
     BackHandler(enabled = tab != 0 && !adding) { tab = 0 }
     val tabs = tabOrder.map { key ->
         when (key) {
@@ -105,6 +108,7 @@ fun HomeScreen(
             else -> Tab(R.string.tab_today, Icons.Filled.Home, Icons.Outlined.Home)
         }
     }
+    val shellTabs = tabs.map { core.shell.ShellTab(it.label, it.icon, it.iconOff) }
     val title = when (tabOrder.getOrNull(tab)) {
         "tasks" -> R.string.tab_tasks
         "money" -> R.string.tab_money
@@ -115,30 +119,33 @@ fun HomeScreen(
     val homeSnack = remember { SnackbarHostState() }
     CompositionLocalProvider(LocalSnackbar provides homeSnack) {
     MagicBackground {
+        Box(Modifier.fillMaxSize()) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             containerColor = Color.Transparent,
             contentColor = MaterialTheme.colorScheme.onBackground,
             snackbarHost = { SnackbarHost(homeSnack) },
             topBar = {
-                AppHeader(
-                    onProfile = onAccount,
-                    onSettings = onSettings,
-                    onStore = onShop,
-                    onBuyPoints = onShop,
-                    onSubscribe = onShop
-                )
+                Column {
+                    AppHeader(
+                        onProfile = onAccount,
+                        onSettings = onSettings,
+                        onStore = onShop,
+                        onBuyPoints = onShop,
+                        onSubscribe = onShop
+                    )
+                    when (exp.nav) {
+                        core.design.experience.NavMode.DROPDOWN ->
+                            core.shell.ShellDropdownBar(exp, shellTabs, tab) { tab = it }
+                        core.design.experience.NavMode.DASHBOARD ->
+                            core.shell.ShellDashboardOverlay(exp, shellTabs, tab) { tab = it }
+                        else -> {}
+                    }
+                }
             },
             bottomBar = {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    tabs.forEachIndexed { index, item ->
-                        NavigationBarItem(
-                            selected = tab == index,
-                            onClick = { tab = index },
-                            icon = { Icon(if (tab == index) item.icon else item.iconOff, contentDescription = null) },
-                            label = { Text(stringResource(item.label), fontSize = 12.sp) }
-                        )
-                    }
+                if (exp.nav == core.design.experience.NavMode.BOTTOM_BAR) {
+                    core.shell.ShellBottomBar(exp, shellTabs, tab) { tab = it }
                 }
             },
             floatingActionButton = {
@@ -149,7 +156,12 @@ fun HomeScreen(
                 }
             }
         ) { padding ->
-            Box(Modifier.fillMaxSize().padding(padding)) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(end = if (exp.nav == core.design.experience.NavMode.SIDE_RAIL) 84.dp else 0.dp)
+            ) {
                 AnimatedContent(
                     targetState = tab,
                     transitionSpec = {
@@ -197,8 +209,18 @@ fun HomeScreen(
             }
         }
 
+        if (exp.nav == core.design.experience.NavMode.SIDE_RAIL) {
+            core.shell.ShellSideRailOverlay(
+                exp = exp,
+                tabs = shellTabs,
+                selected = tab,
+                onSelect = { tab = it },
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight()
+            )
+        }
         if (adding) {
             QuickAddSheet(store, onDismiss = { adding = false })
+        }
         }
     }
     }

@@ -143,9 +143,9 @@ private fun ThemeShopSection(store: data.local.Store) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(16.dp)) {
         Text(stringResource(R.string.shop_themes_title), style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.shop_themes_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        core.design.ThemeCatalog.all.forEach { spec ->
-            key(refresh) {
-                val owned = !spec.premium || store.ownsTheme(spec.key)
+        key(refresh) {
+            core.design.experience.ExperienceCatalog.all.forEach { exp ->
+                val owned = !exp.premium || store.ownsTheme(exp.key)
                 Surface(
                     shape = RoundedCornerShape(18.dp),
                     color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
@@ -158,26 +158,26 @@ private fun ThemeShopSection(store: data.local.Store) {
                             color = androidx.compose.ui.graphics.Color.Transparent
                         ) {
                             androidx.compose.foundation.layout.Box(
-                                Modifier.fillMaxSize().background(spec.preview(dark), RoundedCornerShape(12.dp))
+                                Modifier.fillMaxSize().background(exp.gradient(dark), RoundedCornerShape(12.dp))
                             )
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                            Text(stringResource(spec.nameRes), style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
-                            Text(stringResource(spec.descRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                            Text(stringResource(exp.nameRes), style = MaterialTheme.typography.bodyMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                            Text(stringResource(exp.descRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                         }
-                        if (store.accent == spec.key) {
+                        if (store.accent == exp.key) {
                             Text(stringResource(R.string.shop_theme_active), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                         } else if (owned) {
-                            Button(onClick = { store.saveSkin(spec.key); refresh++ }) {
+                            Button(onClick = { store.saveSkin(exp.key); refresh++ }) {
                                 Text(stringResource(R.string.shop_theme_apply))
                             }
                         } else {
                             Button(onClick = {
-                                if (store.buyJournalAsset("theme", spec.key, 500)) {
-                                    store.saveSkin(spec.key)
+                                if (store.buyJournalAsset("theme", exp.key, exp.pricePoints)) {
+                                    store.saveSkin(exp.key)
                                     refresh++
                                 }
-                            }) { Text(stringResource(R.string.shop_theme_buy)) }
+                            }) { Text(stringResource(R.string.shop_theme_buy_points, exp.pricePoints)) }
                         }
                     }
                 }

@@ -2979,7 +2979,7 @@ class Store(context: Context) {
             gitRepo = root.optString("gitRepo", "yousuf-toolkit-app")
             gitProjects = root.optJSONArray("gitProjects").strings()
             developerRole = root.optString("developerRole", "")
-            accent = root.optString("accent", "violet")
+            accent = core.design.experience.ExperienceCatalog.migrateKey(root.optString("accent", "violet"))
             avatar = root.optInt("avatar", 0).coerceIn(0, 7)
             premium = root.optBoolean("premium", false)
             licenseCode = root.optString("licenseCode", "")

@@ -26,6 +26,9 @@ enum class MotionLevel { FULL, LIGHT, NONE }
 
 val LocalMotionLevel = compositionLocalOf { MotionLevel.FULL }
 
+/** أسلوب العرض البصري (الزوايا والحركة) لكل تجربة — يُشتق منه Shapes وأركان البطاقات. */
+enum class ThemeStyle { GLOW, EMBER, OCEAN, SAKURA, COSMIC, STEEL, FLAME, FOREST, NEON }
+
 fun MotionLevel.ms(full: Int): Int = when (this) {
     MotionLevel.FULL -> full
     MotionLevel.LIGHT -> (full / 2).coerceAtLeast(80)
@@ -33,11 +36,11 @@ fun MotionLevel.ms(full: Int): Int = when (this) {
 }
 
 /**
- * مخططات الألوان تُشتق من الثيم المختار ([Accent]) — كل ثيم يغيّر كامل واجهة التطبيق،
+ * مخططات الألوان تُشتق من ثيم التجربة ([ExperienceTheme]) — كل ثيم يغيّر كامل واجهة التطبيق،
  * مع أسطح وحاويات مُشتقة (lerp) لتبقى قراءة النصوص واضحة في الفاتح والداكن.
  * القيم الأصلية للثيم البنفسجي كانت هذه بالضبط، فلا يتغير مظهره إطلاقاً.
  */
-private fun lightSchemeFor(a: Accent): ColorScheme = lightColorScheme(
+private fun lightSchemeFor(a: core.design.experience.ThemeTints): ColorScheme = lightColorScheme(
     primary = a.light,
     onPrimary = Color.White,
     primaryContainer = lerp(a.light, Color.White, 0.78f),
@@ -72,7 +75,7 @@ private fun lightSchemeFor(a: Accent): ColorScheme = lightColorScheme(
     surfaceContainerHighest = lerp(a.light, Color.White, 0.80f)
 )
 
-private fun darkSchemeFor(a: Accent): ColorScheme = darkColorScheme(
+private fun darkSchemeFor(a: core.design.experience.ThemeTints): ColorScheme = darkColorScheme(
     primary = a.dark,
     onPrimary = lerp(a.dark, Color.Black, 0.78f),
     primaryContainer = lerp(a.dark, Color.Black, 0.68f),
@@ -162,14 +165,14 @@ fun ThemeStyle.groupCorner(): Dp = when (this) {
 fun AppTheme(
     mode: UiMode,
     dark: Boolean,
-    accent: String = Accent.VIOLET.key,
+    accent: String = "neon",
     fontScale: Float = 1f,
     motion: MotionLevel = MotionLevel.FULL,
     content: @Composable () -> Unit
 ) {
-    val accentSpec = accentOf(accent)
-    val style = ThemeCatalog.of(accentSpec.key).style
-    val base = if (dark) darkSchemeFor(accentSpec) else lightSchemeFor(accentSpec)
+    val exp = core.design.experience.ExperienceCatalog.of(core.design.experience.ExperienceCatalog.migrateKey(accent))
+    val style = exp.style
+    val base = if (dark) darkSchemeFor(exp.tints) else lightSchemeFor(exp.tints)
     val type = if (mode == UiMode.SIMPLE) simpleType() else professionalType()
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * fontScale.coerceIn(1f, 1.3f))
