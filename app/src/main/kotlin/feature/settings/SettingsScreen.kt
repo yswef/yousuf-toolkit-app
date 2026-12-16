@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
+import android.provider.RingtoneManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -263,10 +266,10 @@ fun SettingsScreen(
                     )
                     // منتقي النغمات: الافتراضي + تسجيلات الأذان + اختيار من الجهاز (منتقي النظام)
                     var toneDialogKey by remember { mutableStateOf<String?>(null) }
-                    val devicePicker = androidx.activity.compose.rememberLauncherForActivityResult(
-                        androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+                    val devicePicker = rememberLauncherForActivityResult(
+                        ActivityResultContracts.StartActivityForResult()
                     ) { r ->
-                        val uri = r.data?.getParcelableExtra<android.net.Uri>(android.provider.RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+                        val uri = r.data?.getParcelableExtra<android.net.Uri>(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
                         val v = uri?.toString() ?: ""
                         when (toneDialogKey) {
                             "prayer" -> store.updateNotifTonePrayer(v)
@@ -276,10 +279,10 @@ fun SettingsScreen(
                         toneDialogKey = null
                     }
                     fun launchDevicePicker() {
-                        val intent = android.content.Intent(android.provider.RingtoneManager.ACTION_RINGTONE_PICKER).apply {
-                            putExtra(android.provider.RingtoneManager.EXTRA_RINGTONE_TYPE, android.provider.RingtoneManager.TYPE_ALL)
-                            putExtra(android.provider.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
-                            putExtra(android.provider.RingtoneManager.EXTRA_RINGTONE_TITLE, "Y-Dimension")
+                        val intent = android.content.Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Y-Dimension")
                         }
                         devicePicker.launch(intent)
                     }
