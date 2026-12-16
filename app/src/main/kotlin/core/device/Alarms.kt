@@ -9,7 +9,7 @@ import android.os.Build
 import android.provider.Settings
 
 object Alarms {
-    fun schedule(context: Context, id: Long, at: Long, title: String, text: String): Boolean {
+    fun schedule(context: Context, id: Long, at: Long, title: String, text: String, kind: String = "reminders"): Boolean {
         val alarm = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarm.canScheduleExactAlarms()) {
             runCatching {
@@ -23,6 +23,7 @@ object Alarms {
         val intent = Intent(context, ReminderReceiver::class.java).apply {
             putExtra("title", title)
             putExtra("text", text)
+            putExtra("kind", kind)
         }
         val pending = PendingIntent.getBroadcast(
             context,

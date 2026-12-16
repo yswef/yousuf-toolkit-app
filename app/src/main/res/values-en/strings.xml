@@ -904,5 +904,10 @@
     <string name="widget_tasks_today_title">Today\'s tasks</string>
     <string name="widget_tasks_today_open">open tasks</string>
     <string name="widget_tasks_today_none">All tasks done ✓</string>
+    <string name="tone_change">Change</string>
+    <string name="tone_pick_title">Choose tone</string>
+    <string name="tone_default">Default (device)</string>
+    <string name="tone_adhan_n">Al-Marhabi adhan %s</string>
+    <string name="tone_from_device">Choose from device…</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->

@@ -2,6 +2,15 @@
 
 # حالة التسليم — Y- Dimensions
 
+## v0.29.4 — الأذان والنغمات والدخول الأوفلاين (2026-12-15)
+- **res/raw/adhan_01..12.m4a** (محمد المرهبي، من assts/adhan — متجاهَل في git): +38MB للـAPK (طلب المستخدم).
+- **core/device/ToneResolver.kt**: resolve(context, value) — ""/"app"/"device"=افتراضي، "raw:adhan_N"=مدمج، غيره=Uri من الجهاز. label() للعرض.
+- **ReminderReceiver**: kind extra (adhan/alarm/ring/else) → notifTonePrayer/Alarm/Ring → ToneResolver → قناة "y-dimension-adhan"/"y-dimension-reminders" **تُحذف وتُعاد** قبل النشر (النظام يختم صوت القناة عند أول إنشاء). Alarms.schedule(+kind) + PrayerNotifier kind="adhan".
+- **Store**: notifTone* حرة (أي قيمة) + SavedAccount(+passHash/passSalt) + attachAccount(+password) يخزّن البصمة + loginOffline(email,password) + switchAccount(+allowOffline). AuthGateScreen submit(): loginOffline أولاً لغير mode.
+- **SettingsScreen**: toneRow = عنوان + الاسم الحالي (ToneResolver.label) + «تغيير» → AlertDialog (افتراضي/12 تسجيلاً للأذان/منتقي الجهاز RingtoneManager.ACTION_RINGTONE_PICKER).
+- **project-plan-hub/prompts.html**: 4 برومتسات (copy blocks) بنظام 20 نموذجاً مرقماً + اختيار بالأرقام + نسخة جديدة بالمختارين أولاً حتى «اكتفي» → PNG شفاف. مربوطة من index.html.
+- **ملاحظة**: «الاستخدام/التبويبات» — بانتظار تحديد المستخدم للتبويبات المحددة ذات المشاكل لمطابقة معاينات الخطة.
+
 ## v0.29.3 — المتجر والإرشاد والويدجتات الحيّة (2026-12-15)
 - **ShopScreen**: + ThemeShopSection (قبل فحص الدخول — يعمل أوفلاين): بطاقات ThemeCatalog.all مع spec.preview(dark)، «تطبيق» (saveSkin) للحر/المملوك، «500◆ شراء» (buyJournalAsset("theme", key, 500)) ثم تطبيق.
 - **Store**: + ownedThemes/coachSeen (stringSet) + ownsTheme(key) (ملكي أو licenseCode) + markCoachSeen(key) + buyJournalAsset يدعم "theme".
