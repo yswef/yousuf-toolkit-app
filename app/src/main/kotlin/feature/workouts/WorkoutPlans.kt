@@ -14,6 +14,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,7 +37,13 @@ import com.yousuf.toolkit.R
 import core.design.SoundFx
 import data.local.Store
 
-data class Exercise(val name: String, val dose: String, val tip: String)
+data class Exercise(
+    val name: String,
+    val dose: String,
+    val tip: String,
+    val animationId: String? = null,
+    val equipment: String = "body only"
+)
 
 data class WorkoutPlan(
     val id: String,
@@ -97,7 +105,8 @@ fun aiReviewPrompt(plan: WorkoutPlan): String =
     "راجع لي خطة التمرين التالية واقترح تحسينات للأداء والسلامة، مع توزيع أسبوعي مقترح:\n" +
         workoutPlanMarkdown(plan)
 
-private fun E(n: String, d: String, t: String) = Exercise(n, d, t)
+private fun E(n: String, d: String, t: String) =
+    Exercise(n, d, t, plannedExerciseAnimationId(n), plannedExerciseEquipment(n))
 
 val workoutPlans: List<WorkoutPlan> = listOf(
     WorkoutPlan(
@@ -203,6 +212,7 @@ fun LazyListScope.workoutPlansSection(onOpen: (WorkoutPlan) -> Unit) {
 fun WorkoutPlanSheet(plan: WorkoutPlan, store: Store, onDismiss: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val done = remember(plan.id) { plan.exercises.map { false }.toMutableStateList() }
+    var selectedMotionIndex by remember(plan.id) { mutableIntStateOf(0) }
     val count = done.count { it }
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         Column(
@@ -216,22 +226,44 @@ fun WorkoutPlanSheet(plan: WorkoutPlan, store: Store, onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth()
             )
             plan.exercises.forEachIndexed { i, ex ->
-                Row(
-                    Modifier.fillMaxWidth().clickable {
-                        done[i] = !done[i]
-                        SoundFx.play(if (done[i]) SoundFx.Fx.TAP else SoundFx.Fx.SWIPE)
-                    }.padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.Top
+                Column(
+                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Checkbox(checked = done[i], onCheckedChange = { done[i] = it })
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(
-                            ex.name,
-                            style = MaterialTheme.typography.titleSmall,
-                            textDecoration = if (done[i]) TextDecoration.LineThrough else TextDecoration.None
+                    Row(
+                        Modifier.fillMaxWidth().clickable {
+                            done[i] = !done[i]
+                            SoundFx.play(if (done[i]) SoundFx.Fx.TAP else SoundFx.Fx.SWIPE)
+                        },
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Checkbox(checked = done[i], onCheckedChange = { done[i] = it })
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                ex.name,
+                                style = MaterialTheme.typography.titleSmall,
+                                textDecoration = if (done[i]) TextDecoration.LineThrough else TextDecoration.None
+                            )
+                            Text(ex.dose, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                            Text(ex.tip, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            TextButton(onClick = { selectedMotionIndex = i }) {
+                                Text(
+                                    stringResource(
+                                        if (selectedMotionIndex == i) R.string.workout_motion_selected
+                                        else R.string.workout_motion_show
+                                    )
+                                )
+                            }
+                        }
+                    }
+                    if (selectedMotionIndex == i) {
+                        ExerciseMotionPreview(
+                            name = ex.name,
+                            animationId = ex.animationId,
+                            imageFrames = if (ex.animationId == null) 0 else 2,
+                            category = plan.kind,
+                            equipment = ex.equipment
                         )
-                        Text(ex.dose, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(ex.tip, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }

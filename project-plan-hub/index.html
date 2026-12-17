@@ -15,8 +15,10 @@
   <div class="sub" id="meta-line">…</div>
   <div class="top-actions">
     <a class="chip-btn accent" href="prompts.html" style="text-decoration:none">🎨 برومتات الأيقونات والإيموجي</a>
+    <button id="warning-alert" class="warning-alert" onclick="showWarnings()" aria-live="polite" hidden><span class="warning-dot"></span><span id="warning-count">0</span> تنبيه مفتوح</button>
     <button class="chip-btn accent" onclick="exportData()">⬇ تصدير JSON</button>
     <button class="chip-btn" onclick="document.getElementById('import-file').click()">⬆ استيراد</button>
+    <button class="chip-btn" onclick="copyReauditPrompt()">📋 نسخ برومت التدقيق الشامل</button>
     <button class="chip-btn" onclick="if(confirm('إعادة تعيين كل الملاحظات والاختيارات؟')) resetData()">♻ تصفير</button>
     <input id="import-file" type="file" accept="application/json" hidden onchange="importData(event)">
   </div>
@@ -72,18 +74,18 @@
 <!-- 5) بنك الأفكار -->
 <main id="page-ideas" class="page">
   <div class="card">
-    <h2>💡 بنك التحسينات — 300 فكرة</h2>
+    <h2>💡 بنك التحسينات — <span id="ideas-total-title">…</span> فكرة</h2>
     <div class="muted">كل اقتراح مبني على تحليل الكود الفعلي مع وصف موجز. وسّم ما توافق عليه (يختفي بعد 5 ثوانٍ) أو أجّله لقسم «مؤجل»؛ عدّله أو أضف ملاحظتك حول تطبيقه.</div>
     <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center">
-      <span class="count-pill">مُختار: <b id="ideas-picked">0</b> / 300</span>
+        <span class="count-pill">مُختار: <b id="ideas-picked">0</b> / <b id="ideas-total-count">0</b></span>
       <span class="count-pill">مخفي: <b id="ideas-hidden">0</b></span>
       <span class="count-pill">مؤجل: <b id="ideas-deferred">0</b></span>
-      <span class="count-pill">ظاهر: <b id="ideas-shown">300</b></span>
+        <span class="count-pill">ظاهر: <b id="ideas-shown">0</b> / <b id="ideas-visible-count">0</b></span>
       <button class="chip-btn" id="toggle-hidden-btn" onclick="toggleShowHidden()">👁 إظهار المخفي</button>
     </div>
   </div>
   <div class="search-bar">
-    <input id="idea-search" placeholder="🔍 ابحث في الـ300 فكرة…" oninput="renderIdeas()">
+    <input id="idea-search" placeholder="🔍 ابحث في الأفكار…" oninput="renderIdeas()">
   </div>
   <div class="filter-scroll" id="idea-filters"></div>
   <div id="ideas-list"></div>
@@ -94,7 +96,7 @@
   <div id="wild-list-view">
     <div class="card">
       <h2>🚀 أفكار شاطحة ومستقبلية</h2>
-      <div class="muted">أفكار كبيرة/غريبة/مستقبلية لا تناسب بنك التحسينات اليومي. اضغط أي فكرة لتفتح «طاولة عمل» كاملة: برومبت مبدئي جاهز لأي موديل، فوق 100 اقتراح تطوير تختار منهم ما تشاء، أسئلة واستفسارات، ومولّد برومبت جاهز لإضافة الميزة. وأضف ما تشاء من الأفكار فلا تُنسى أبداً.</div>
+      <div class="muted">أفكار كبيرة/مستقبلية لا تناسب بنك التحسينات اليومي. لكل فكرة طاولة عمل فيها مقترحات أولية وأسئلة، وبرومت يطلب من المساعد توليد 100+ اقتراح مخصّص قبل كتابة برومت التنفيذ. أضف أي فكرة جديدة من دون فقدها.</div>
       <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
         <span class="count-pill">الأفكار: <b id="wild-count">3</b></span>
         <span class="count-pill">مرشّحاتي: <b id="wild-picked-total">0</b> اقتراح</span>
@@ -137,8 +139,8 @@
     </div>
 
     <div class="card">
-      <h2>٢) اقتراحات تطوير الفكرة — اختر ما تشاء</h2>
-      <div class="muted">فوق 100 اقتراح مبني على تحليل الفكرة، بنفس أسلوب بنك الأفكار: وسّم ما توافق عليه، وستدخل تلقائياً في برومبت الإضافة.</div>
+      <h2>٢) المقترحات الأولية — اختر ما تشاء</h2>
+      <div class="muted">هذه بداية مختصرة قابلة للاختيار؛ للحصول على قائمة أوسع، انسخ البرومت المبدئي في القسم الأول واطلب 100+ اقتراح مبنيّاً على تحليل الفكرة، ثم أضف ما يناسبك هنا.</div>
       <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center">
         <span class="count-pill">مُختار: <b id="wild-picked">0</b> / <b id="wild-total">0</b></span>
         <button class="chip-btn" onclick="wildPickAll(true)">✓ تحديد الكل</button>
@@ -200,6 +202,7 @@
     <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap">
       <button class="chip-btn accent" onclick="document.getElementById('shots-file').click()">＋ إضافة صور</button>
       <button class="chip-btn" onclick="exportSiteZip()">⬇ استخراج البيانات (ZIP)</button>
+      <button class="chip-btn" onclick="copyReauditPrompt()">📋 نسخ برومت تدقيق الملفات والمراجع</button>
     </div>
     <input type="file" id="shots-file" accept="image/*" multiple hidden onchange="addShotFiles(this.files)">
   </div>
@@ -222,6 +225,31 @@
     <button class="ghost-btn" onclick="copyText(document.getElementById('master-out').value)">📋 نسخ البرومت</button>
     <textarea id="master-out" class="prompt-out" style="margin-top:10px" placeholder="اضغط «توليد البرومت الشامل»…"></textarea>
     <div class="small" id="master-stats" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="reaudit-card" style="margin-top:12px">
+    <h2>🔎 برومت إعادة تقييم صارمة للتطبيق</h2>
+    <div class="muted">يفحص المستودع ملفاً ملفاً وميزةً ميزةً، وينتقد فكرة المنتج والنواقص مع أدلة، ويطلب تحديث المتطلبات والواجهات والمراجع والملاحظات دون اختلاق مصادر أو ادعاء اختبارات لم تعمل.</div>
+    <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap">
+      <button class="big-btn" onclick="generateReauditPrompt()">✨ توليد برومت التدقيق</button>
+      <button class="ghost-btn" onclick="copyReauditPrompt()">📋 نسخ برومت التدقيق</button>
+    </div>
+    <textarea id="reaudit-prompt-out" class="prompt-out" style="margin-top:10px" placeholder="ولّد برومت التدقيق أو انسخه من الشريط العلوي…"></textarea>
+    <div class="small" id="reaudit-stats" style="margin-top:8px"></div>
+  </div>
+  <div class="card" id="warnings-card" style="margin-top:12px">
+    <h2>🔴 الملاحظات والتنبيهات</h2>
+    <div class="muted">التنبيه الأحمر يبقى ظاهراً حتى تسجيل دليل المعالجة. الملاحظات العادية لا تفعّل النقطة الحمراء. تُحفظ هذه العناصر محلياً مع بيانات الخطة.</div>
+    <div style="display:grid; gap:8px; margin-top:12px">
+      <select id="warning-kind" aria-label="نوع الملاحظة">
+        <option value="warning">تنبيه يحتاج متابعة</option>
+        <option value="note">ملاحظة فقط</option>
+      </select>
+      <input id="warning-title" placeholder="عنوان مختصر للتنبيه أو الملاحظة">
+      <textarea id="warning-detail" class="note" placeholder="ما الذي رُصد؟ اذكر الملف أو الدليل والخطوة التالية."></textarea>
+      <input id="warning-source" placeholder="المسار أو مصدر الدليل (اختياري)" dir="auto">
+      <button class="big-btn" onclick="addWarning()">＋ إضافة إلى سجل المراجعة</button>
+    </div>
+    <div id="warnings-list" style="margin-top:12px"></div>
   </div>
   <div class="card" style="margin-top:12px">
     <h2>📚 فئات كتب PDF — الاستخراج والقالب</h2>

@@ -6,12 +6,12 @@
   "channel": "beta",
   "releaseType": "beta",
   "description": "تطبيق Y- Dimensions — الإصدار يُقرأ من هذا الملف وقت البناء.",
-  "versionRule": "الرقم الثالث يصعد 0..6، وبعد 6 يرتفع الثاني ويصفّر الثالث: 0.25.6 ← 0.26.0",
+  "versionRule": "الرقم الثالث يصعد 0..9، وبعد 9 يرتفع الثاني ويصفّر الثالث: 0.25.9 ← 0.26.0",
   "autoRelease": {
     "enabled": true,
     "trigger": "push-to-main-with-app-changes",
     "bumpVersion": true,
     "deletePreviousRelease": true,
-    "note": "الإصدار يُرفع تلقائياً قبل النشر: versionName بقاعدة بعد-6 مع تخطي التاغات المستخدمة، وversionCode مشتق ومتزايد دائماً (major*10000+minor*100+patch) حتى يُثبَّت التحديث فوق القديم بلا حظر."
+    "note": "الإصدار يُرفع تلقائياً قبل النشر: versionName بقاعدة بعد-9 مع تخطي التاغات المستخدمة، وversionCode مشتق ومتزايد دائماً (major*10000+minor*100+patch) حتى يُثبَّت التحديث فوق القديم بلا حظر."
   }
 }

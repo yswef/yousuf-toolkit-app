@@ -1,6 +1,6 @@
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
 # إصدار تلقائي: أي push إلى main يغيّر كود التطبيق ← يُرفع رقم الإصدار تلقائياً
-# (tools/version_next.py: بعد الرقم 6 يرتفع الثاني ويصفّر الثالث) ثم يُنشر الإصدار الجديد
+# (tools/version_next.py: بعد الرقم 9 يرتفع الثاني ويصفّر الثالث) ثم يُنشر الإصدار الجديد
 # بتاغه vX.Y.Z — versionCode يزيد دائماً فيُثبَّت التحديث فوق القديم بلا حظر.
 # التغييرات في اللوحة/الخادم/الموقع فقط لا تُطلق أي إصدار.
 name: auto-release
@@ -37,7 +37,7 @@ jobs:
           test -z "$ICON" || test -f "$ICON" || { echo "::error::iconPath not found: $ICON"; exit 1; }
           git fetch --tags --force
           OLD="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
-          # القاعدة: بعد الرقم 6 يرتفع الثاني ويصفّر الثالث — مع تخطي التاغات المستخدمة،
+          # القاعدة: بعد الرقم 9 يرتفع الثاني ويصفّر الثالث — مع تخطي التاغات المستخدمة،
           # وversionCode مشتق ومتزايد دائماً (major*10000+minor*100+patch) فيُثبَّت فوق القديم.
           read -r VERSION CODE <<< "$(python3 tools/version_next.py --release)"
           CHANNEL="$(python3 -c "import json;print(json.load(open('build-config.json')).get('channel','stable'))")"

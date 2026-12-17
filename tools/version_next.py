@@ -2,8 +2,8 @@
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
 """قاعدة رفع رقم الإصدار (متفق عليها):
 
-    الرقم الثالث يصعد 0 ← 6، وبعد 6 يرتفع الثاني ويصفّر الثالث.
-    مثال: 0.25.6 ← الإصدار التالي 0.26.0
+    الرقم الثالث يصعد 0 ← 9، وبعد 9 يرتفع الثاني ويصفّر الثالث.
+    مثال: 0.25.9 ← الإصدار التالي 0.26.0
 
 الاستعمال:
     python3 tools/version_next.py            # يطبع الرقم التالي فقط
@@ -17,12 +17,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "build-config.json"
-MAX_PATCH = 6
-RULE = "الرقم الثالث يصعد 0..6، وبعد 6 يرتفع الثاني ويصفّر الثالث: 0.25.6 ← 0.26.0"
+MAX_PATCH = 9
+RULE = "الرقم الثالث يصعد 0..9، وبعد 9 يرتفع الثاني ويصفّر الثالث: 0.25.9 ← 0.26.0"
 
 
 def next_version(name: str) -> str:
-    """يطبّق القاعدة: x.y.z ← x.y.(z+1) إذا z<6 وإلا x.(y+1).0"""
+    """يطبّق القاعدة: x.y.z ← x.y.(z+1) إذا z<9 وإلا x.(y+1).0"""
     core = name.split("-")[0]
     parts = core.split(".")
     if len(parts) != 3:
@@ -41,7 +41,7 @@ def main() -> int:
     current = cfg["versionName"]
     if "--release" in sys.argv:
         # وضع الإصدار التلقائي: ارفع الرقم حتى أول تاغ غير مستخدم،
-        # واجعل versionCode مشتقاً ومتزايداً دائماً (التحديث يُثبَّت فوق القديم بلا حظر).
+        # مع ترحيل الرقم الثاني بعد patch=9 وversionCode متزايد دائماً.
         import subprocess
         v = current
         for _ in range(200):

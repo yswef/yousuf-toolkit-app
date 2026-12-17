@@ -3,7 +3,7 @@ window.YD_DATA = {
  "meta": {
   "app": "Y- Dimensions",
   "version": "0.26.0 (versionCode 2600) — مولَّد بعد 0.25.8 (34)",
-  "builtFrom": "ui-map.json (94 شاشة بمعاينات HTML حية) + تحليل الشيفرة الفعلي (38,000+ سطراً Kotlin)",
+  "builtFrom": "ui-map.json (95 شاشة بمعاينات HTML حية) + تحليل الشيفرة الفعلي (38,000+ سطراً Kotlin)",
   "generatedAt": "2026-12-11"
  },
  "evaluation": {
@@ -88,6 +88,36 @@ window.YD_DATA = {
    }
   ]
  },
+ "reviewAlerts": [
+  {
+   "id": "review-reference-assets",
+   "severity": "warning",
+   "title": "مرجعا الإيموجي ومواصفات الجهاز غير موجودين بعد",
+   "message": "فُحصت 35 صورة موجودة في المستودع، ومُسح النص القابل للاستخراج من 6 ملفات PDF فريدة (1,282 صفحة). لم يظهر مرجع بصري للتطبيقين؛ الكلمات العامة التي ظهرت كانت في سياقات غير مرتبطة بواجهة تطبيق. 921 صفحة في ثلاثة كتب ممسوحة/ضعيفة النص لم تُراجع بصرياً صفحةً صفحة، لذا تبقى المراجعة غير شاملة. لا تخمّن التصميم أو اسم التطبيق ولا تدمج تطبيق المواصفات حتى يظهر المرجع ويُحسم نطاقه.",
+   "source": "ملفات-مؤقتة-للرفع/05-websites-and-documentation/references/README.md"
+  },
+  {
+   "id": "review-budget-rollover",
+   "severity": "warning",
+   "title": "ترحيل ميزانيات الظرف والتحذير غير موصولين",
+   "message": "CHANGELOG.md يعلن ترحيلاً وتحذيراً عند 80%، لكن applyBudgetRolloverIfNeeded غير مستدعى، ويحسب مصروف الشهر الحالي لا السابق؛ BudgetTool/MoneyScreen لا يقرآن budgetCarry، ومورد moneypro_envelope_warn غير مستخدم. تكلفة خطة الوجبة محفوظة كـExtraRecord ولا تُضاف إلى ledger؛ هذه ملاحظة سلوك خارج نطاق R33. أُعيد R33 إلى المفتوح لنطاق الترحيل والتحذير فقط؛ أغلق التنبيه بعد إصلاح الحساب واختباره على شهرين، وإظهار التحذير عند 80% والتجاوز.",
+   "source": "CHANGELOG.md:172; app/src/main/kotlin/data/local/Store.kt:620-636; app/src/main/kotlin/feature/money/MoneyTools.kt:423-455; app/src/main/kotlin/feature/money/MoneyScreen.kt:191-196; app/src/main/res/values/strings.xml:1201-1202"
+  },
+  {
+   "id": "review-version-drift",
+   "severity": "warning",
+   "title": "تعارض مصادر الإصدار؛ لا دليل على إصدار مستقر محدد",
+   "message": "المصادر الحالية لا تتفق: build-config.json يحدد 0.26.0/versionCode 2600، ورأس CHANGELOG.md يذكر v0.27.4/versionCode 2600، وhandover_state.md يبدأ بـv0.30.0 بتاريخ 2026-12-16. فحص GitHub أظهر v0.29.5 كأحدث إصدار Pre-release وتاغاً بعيداً حتى v0.29.5، بلا v0.30.0؛ وتاريخ v0.29.5 الظاهر 2026-12-16 لاحق لتاريخ التدقيق 2026-12-11. لا تخمّن إصداراً مستقراً ولا تعدّل الأرقام قبل مطابقة مصدر البناء والتاغات وبيانات الإصدار.",
+   "source": "build-config.json:4-5; CHANGELOG.md:5; handover_state.md:13; gh release list --limit 30; git ls-remote --tags origin; docs/dev/RELEASE_VERSIONING.md"
+  },
+  {
+   "id": "review-android-build",
+   "severity": "warning",
+   "title": "بناء واختبارات Android غير متحققة محلياً",
+   "message": "لا يظهر Java/JDK في بيئة العمل الحالية، لذلك لم يبدأ Gradle ولم تُثبت نتيجة بناء Android أو unit tests لهذه الجولة. أعد التحقق عند توفر JDK أو راجع تشغيل CI.",
+   "source": "./gradlew testDebugUnitTest assembleDebug"
+  }
+ ],
  "screens": [
   {
    "id": "S001",
@@ -532,7 +562,7 @@ window.YD_DATA = {
    "name": "ToolsTab",
    "kind": "tab",
    "device": "mobile",
-   "role": "شبكة الكتب السحرية مع بحث فوري، ومجموعة «أدوات الجهاز» تبدأ بمدخل حقيقي «أدوات الجهاز» (Routes.DEVICE)، ووضع المبتدئ يخفي كتب Git/وضع المطور/الاختبارات عن المستخدم العادي. — شبكة الكتب السحرية مع بحث فوري وإخفاء حسب المزاج (moodHiddenRoutes)، ومجموعة «أدوات الجهاز» تبدأ بمدخل حقيقي «أدوات الجهاز» (Routes.DEVICE)، ووضع المبتدئ يخفي Git/Devmode/Tests. الكود: feature/home/ToolsTab.kt + Books.kt.",
+   "role": "شبكة الكتب السحرية مع بحث فوري، ومجموعة «أدوات الجهاز» تبدأ بمدخل حقيقي «أدوات الجهاز» (Routes.DEVICE)، ووضع المبتدئ يخفي كتب Git/وضع المطور/الاختبارات عن المستخدم العادي. مجموعة المال تفتح المحافظ؛ أدوات المال الإضافية تُفتح من قائمة (⋮) داخل MoneyScreen لا من مسار MoneyProScreen مستقل. — شبكة الكتب السحرية مع بحث فوري وإخفاء حسب المزاج (moodHiddenRoutes)، ومجموعة «أدوات الجهاز» تبدأ بمدخل حقيقي «أدوات الجهاز» (Routes.DEVICE)، ووضع المبتدئ يخفي Git/Devmode/Tests. الكود: feature/home/ToolsTab.kt + Books.kt.",
    "elements": [
     {
      "name": "ToolsQuickActions",
@@ -545,7 +575,7 @@ window.YD_DATA = {
     {
      "name": "ToolGroupCardMoney",
      "type": "ToolGroupCard",
-     "note": "مجموعة المال: المحافظ + المال المتقدّم.",
+     "note": "مجموعة المال: فتح المحافظ؛ للوصول إلى الأدوات الإضافية افتح MoneyScreen ثم قائمة (⋮) «أدوات المال».",
      "goto": "WalletsScreen",
      "x": 50,
      "y": 32
@@ -850,7 +880,7 @@ window.YD_DATA = {
    "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>الأدوات</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title h1:empty{display:none}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;cursor:pointer;background:transparent;border:0;width:100%;text-align:start;font:inherit;color:inherit}\n.row:hover{background:#EEE9F7}\n.row+.row{border-top:1px solid #DDD7EA}\n.row .ic{width:44px;height:44px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;flex:none;font-size:16px}\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:15px;font-weight:600}\n.row .txt span{display:block;font-size:12px;color:#5E5A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sec{font-size:13px;font-weight:700;color:#6C4CF1;margin:14px 4px 6px}\nh2.sec2{font-size:16px;margin:6px 2px 2px}\n.btn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#6C4CF1;color:#FFFFFF}\n.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}\n.btn.block{width:100%;display:block}\n.chip{border:1px solid #857F96;border-radius:999px;padding:8px 14px;background:transparent;color:#1B1A24;font:inherit;cursor:pointer;font-size:13px}\n.chip.on{background:#E9E3FF;border-color:#6C4CF1;color:#241A52;font-weight:700}\n.field{display:grid;gap:6px}\n.field label{font-size:12px;color:#5E5A6E}\n.field input,.field select,.field textarea{border:1px solid #857F96;border-radius:12px;padding:13px;font:inherit;background:transparent;color:inherit;width:100%}\n.note{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:12px;background:#EEE9F7;color:#1B1A24}\n.note.warn{background:#FFF3E6;color:#8A4B00}.note.err{background:#FBE0E2;color:#3F0008}\n.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.pill{display:inline-block;border-radius:999px;background:#D5F3EF;color:#00201D;padding:3px 10px;font-size:11px;font-weight:700}\n.bottomnav{position:fixed;bottom:0;left:0;right:0;max-width:412px;margin:0 auto;background:#F3EFFA;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #DDD7EA;padding:6px 0 10px;z-index:5}\n.bottomnav button{border:0;background:transparent;color:#5E5A6E;display:grid;justify-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;padding:6px 0}\n.bottomnav button.on{color:#6C4CF1;font-weight:700}\n.fab{position:fixed;bottom:92px;inset-inline-end:calc(50% - 206px + 16px);width:56px;height:56px;border-radius:18px;border:0;background:#6C4CF1;color:#FFFFFF;font-size:24px;box-shadow:0 12px 24px rgba(108,76,241,.35);cursor:pointer;z-index:6}\n.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}\n.tile{background:#F3EFFA;border-radius:16px;padding:14px;display:grid;gap:8px;text-align:center;cursor:pointer;border:0;font:inherit;color:inherit}\n.tile .sym{font-size:22px}.tile b{font-size:13px}\n.bar{height:8px;border-radius:99px;background:#E8E3F2;overflow:hidden}.bar i{display:block;height:100%;background:#6C4CF1}\n.mono{font-family:ui-monospace,'Courier New',monospace;font-size:12px;direction:ltr;text-align:left;background:#EEE9F7;border-radius:12px;padding:12px;white-space:pre-wrap}\n.book{border-radius:16px;padding:14px;min-height:112px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.16)}\n.book b{font-size:13px;line-height:1.35}.book .sym{font-size:18px}\n.progress{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}.progress i{display:block;height:100%;background:#6C4CF1}\n.backbtn{border:0;background:#EEE9F7;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:inherit}\n</style></head><body class=\"\"><div class=\"phone\"><div class=\"topbar\"><div class=\"topbar-title\"><h1>الأدوات</h1></div></div><div class=\"body\">\n<div style=\"display:grid;gap:8px\">\n  <div class=\"field\"><input placeholder=\"🔍 ابحث عن أداة...\" value=\"\"></div>\n  <p style=\"margin:0;font-size:12px;color:#5E5A6E\">كل أدواتك في مكان واحد — رتّبها كما تحب.</p>\n</div>\n<div style=\"display:flex;gap:8px;margin-top:2px\">\n  <button class=\"tile\" style=\"flex:1\" data-goto=\"WaterScreen\"><span class=\"sym\">💧</span><b>الماء</b></button>\n  <button class=\"tile\" style=\"flex:1\" data-goto=\"SleepScreen\"><span class=\"sym\">🌙</span><b>النوم</b></button>\n  <button class=\"tile\" style=\"flex:1\" data-goto=\"FaithScreen\"><span class=\"sym\">⭐</span><b>العبادات</b></button>\n  <button class=\"tile\" style=\"flex:1\" data-goto=\"LibraryScreen\"><span class=\"sym\">📚</span><b>المكتبة</b></button>\n</div>\n<div class=\"sec\">مجموعات الأدوات</div>\n<div class=\"group\">\n  <div class=\"row\" data-goto=\"WalletsScreen\"><span class=\"ic\">🛒</span><div class=\"txt\"><b>المال</b><span>المحافظ والميزانية</span></div></div>\n  <div class=\"row\" data-goto=\"WorkoutsScreen\"><span class=\"ic\">🏋️</span><div class=\"txt\"><b>الصحة</b><span>التمارين واللياقة</span></div></div>\n  <div class=\"row\" data-goto=\"DeviceUsageScreen\"><span class=\"ic\">📱</span><div class=\"txt\"><b>الجهاز</b><span>الاستخدام والحجب والأمان</span></div></div>\n</div>\n<div class=\"sec\">الأساسيات</div><div class=\"grid\" style=\"grid-template-columns:repeat(3,1fr);gap:10px\"><button class=\"book\" style=\"background:linear-gradient(135deg,#7B2FF7,#3B0F86)\" data-goto=\"TasksScreen\"><span class=\"sym\">✧</span><b>المهام</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#F7B733,#9C5C00)\" data-goto=\"MoneyScreen\"><span class=\"sym\">✧</span><b>المال</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#FF5F6D,#8E0F28)\" data-goto=\"WorkoutsScreen\"><span class=\"sym\">✧</span><b>التمارين</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#00C6FF,#005E9E)\" data-goto=\"JournalScreen\"><span class=\"sym\">✧</span><b>المذكرات</b></button></div><div class=\"sec\">اليومية</div><div class=\"grid\" style=\"grid-template-columns:repeat(3,1fr);gap:10px\"><button class=\"book\" style=\"background:linear-gradient(135deg,#22D3EE,#0B5C86)\" data-goto=\"WaterScreen\"><span class=\"sym\">✧</span><b>الماء</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#6A5CFF,#2A1B7A)\" data-goto=\"SleepScreen\"><span class=\"sym\">✧</span><b>النوم</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#10B981,#046B4A)\" data-goto=\"FaithScreen\"><span class=\"sym\">✧</span><b>العبادات</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#047857,#022C22)\" data-goto=\"AdhkarScreen\"><span class=\"sym\">✧</span><b>الأذكار</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#EC4899,#831843)\" data-goto=\"WatchScreen\"><span class=\"sym\">✧</span><b>مراقبة الشاشة</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#84CC16,#3F6212)\" data-goto=\"LearnScreen\"><span class=\"sym\">✧</span><b>التعلّم</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#D97706,#7C2D12)\" data-goto=\"LibraryScreen\"><span class=\"sym\">✧</span><b>المكتبة</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#0F766E,#042F2E)\" data-goto=\"LifeScreen\"><span class=\"sym\">✧</span><b>أبعاد الحياة</b></button></div><div class=\"sec\">اللعب</div><div class=\"grid\" style=\"grid-template-columns:repeat(3,1fr);gap:10px\"><button class=\"book\" style=\"background:linear-gradient(135deg,#EC4899,#7A1040)\" data-goto=\"GameScreen\"><span class=\"sym\">✧</span><b>اللعبة</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#3B82F6,#172554)\" data-goto=\"RewardsScreen\"><span class=\"sym\">✧</span><b>المكافآت</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#F59E0B,#8A3D05)\" data-goto=\"ShopScreen\"><span class=\"sym\">✧</span><b>المتجر</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#EF4444,#6E1414)\" data-goto=\"RaidsScreen\"><span class=\"sym\">✧</span><b>الغزوات</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#8B5CF6,#43188C)\" data-goto=\"ProfileScreen\"><span class=\"sym\">✧</span><b>الملف الشخصي</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#F472B6,#8C1145)\" data-goto=\"SkinScreen\"><span class=\"sym\">✧</span><b>المظهر</b></button></div><div class=\"sec\">الجهاز</div><div class=\"grid\" style=\"grid-template-columns:repeat(3,1fr);gap:10px\"><button class=\"book\" style=\"background:linear-gradient(135deg,#2563EB,#172554)\" data-goto=\"DeviceUsageScreen\"><span class=\"sym\">✧</span><b>استخدام الجهاز</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#DC2626,#7F1D1D)\" data-goto=\"BlockerScreen\"><span class=\"sym\">✧</span><b>حاجب التطبيقات</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#0D9488,#134E4A)\" data-goto=\"FirewallScreen\"><span class=\"sym\">✧</span><b>النطاقات</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#D97706,#78350F)\" data-goto=\"DeviceNotificationsScreen\"><span class=\"sym\">✧</span><b>إشعارات الجهاز</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#7C3AED,#3B0764)\" data-goto=\"VaultScreen\"><span class=\"sym\">✧</span><b>الخزنة</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#475569,#0F172A)\" data-goto=\"DeviceProScreen\"><span class=\"sym\">✧</span><b>أدوات الجهاز</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#EA6D2C,#5C1E04)\" data-goto=\"GitBookScreen\"><span class=\"sym\">✧</span><b>إدارة مستودعات Git</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#1D4ED8,#0B1F52)\" data-goto=\"AccountsScreen\"><span class=\"sym\">✧</span><b>الحسابات</b></button></div><div class=\"sec\">المزيد</div><div class=\"grid\" style=\"grid-template-columns:repeat(3,1fr);gap:10px\"><button class=\"book\" style=\"background:linear-gradient(135deg,#0EA5E9,#0C4A6E)\" data-goto=\"SiblingAppsScreen\"><span class=\"sym\">✧</span><b>تطبيقات أخرى</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#6366F1,#312E81)\" data-goto=\"ForumScreen\"><span class=\"sym\">✧</span><b>المنتدى</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#F59E0B,#7C2D12)\" data-goto=\"AlarmScreen\"><span class=\"sym\">✧</span><b>المنبّه</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#A8A29E,#44403C)\" data-goto=\"LicenseScreen\"><span class=\"sym\">✧</span><b>الترخيص</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#334155,#020617)\" data-goto=\"DevmodeScreen\"><span class=\"sym\">✧</span><b>وضع المطور</b></button><button class=\"book\" style=\"background:linear-gradient(135deg,#A855F7,#581C87)\" data-goto=\"TestsScreen\"><span class=\"sym\">✧</span><b>الاختبارات</b></button></div></div><nav class=\"bottomnav\"><button data-goto=\"HomeScreen\">اليوم</button><button data-goto=\"TasksScreen\">المهام</button><button data-goto=\"MoneyScreen\">المال</button><button class=\"on\" data-goto=\"ToolsTab\">الأدوات</button></nav></div></body></html>",
    "testGuide": [
     "خطوات الوصول: ToolsTab ← HomeScreen.",
-    "اختبر العناصر: «ToolsQuickActions» (Row) — أربعة أزرار سريعة للأدوات الأكثر استخداماً.؛ «ToolGroupCardMoney» (ToolGroupCard) — مجموعة المال: المحافظ + المال المتقدّم.؛ «ToolGroupCardHealth» (ToolGroupCard) — مجموعة الصحة: أبعاد الحياة + التمارين.؛ «ToolGroupCardDevice» (ToolGroupCard) — مجموعة الجهاز: الاستخدام والحجب والنطاقات والإشعارات والخزنة..",
+    "اختبر العناصر: «ToolsQuickActions» (Row) — أربعة أزرار سريعة للأدوات الأكثر استخداماً.؛ «ToolGroupCardMoney» (ToolGroupCard) — مجموعة المال: فتح المحافظ؛ للوصول إلى الأدوات الإضافية افتح MoneyScreen ثم قائمة (⋮) «أدوات المال».؛ «ToolGroupCardHealth» (ToolGroupCard) — مجموعة الصحة: أبعاد الحياة + التمارين.؛ «ToolGroupCardDevice» (ToolGroupCard) — مجموعة الجهاز: الاستخدام والحجب والنطاقات والإشعارات والخزنة..",
     "اختبار الترابط: اضغط «ToolsQuickActions» يجب أن يفتح WaterScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «ToolGroupCardMoney» يجب أن يفتح WalletsScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «ToolGroupCardHealth» يجب أن يفتح WorkoutsScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «ToolGroupCardDevice» يجب أن يفتح DeviceUsageScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
     "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
    ]
@@ -1015,94 +1045,78 @@ window.YD_DATA = {
    "name": "MoneyScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "المال مع الميزانية المتبقية لهذا الشهر مباشرة في الرأس (من ميزانيات MoneyPro)، ووضع الخصوصية (إخفاء المبالغ بنقاط) بزر سريع، وتحرير كامل للحركات المالية (المبلغ/النوع/الفئة/العملة/الملاحظة) مع سجل نشاط، ومشاركة الديون كنص، والوصول إلى الأدوات الاحترافية — قسم المال كله (MoneyScreen + MoneyProScreen) واجهة واحدة. — المال: الميزانية المتبقية للشهر في الرأس (من ميزانيات MoneyPro)، وضع الخصوصية (إخفاء المبالغ)، تحرير كامل للحركات مع سجل نشاط، ومشاركة الديون كنص — قسم المال (MoneyScreen + MoneyProScreen) واجهة واحدة.",
+   "role": "شاشة المال بملخص الرصيد والمتبقي من ميزانيات الفئات (إذا وُجدت)، وإحصاءات/إدارة للحركات والمحافظ والديون والخصوصية. قائمة (⋮) «أدوات المال» تفتح AlertDialog من MoneyScreen؛ اختيار المشتريات المرغوبة أو المصروفات المتكررة أو الادخار أو مصارفة العملة أو التحويل بين المحافظ أو الميزانية أو أسعار المنتجات أو خطط الوجبات أو محوّل الوحدات يفتح أداة داخل MoneyToolsHost كحوار يغطي الشاشة، وإعدادات نطاق الأرصدة خيار في القائمة. لا يوجد مسار مستقل باسم MoneyProScreen. الميزانية تعرض حد الفئة ومصروف الشهر الحالي فقط؛ ترحيل الرصيد والتحذير عند الاقتراب ما زالا غير متحققين (R33). تكلفة خطة الوجبة تحفظ حالياً في ExtraRecord ولا تُضاف إلى ledger؛ هذه ملاحظة سلوك خارج نطاق R33. — الكود: feature/money/MoneyScreen.kt. في الشاشة الكاملة يفتح زر (⋮) حوار قائمة الأدوات؛ بعد الاختيار يعرض MoneyToolsHost واجهة الأداة داخل Dialog يغطي الشاشة (feature/money/MoneyTools.kt)، لا عبر مسار MoneyProScreen مستقل.",
    "elements": [
     {
-     "name": "MoneyWalletsButton",
-     "type": "V3Chip",
-     "note": "يفتح إدارة المحافظ.",
-     "goto": "WalletsScreen",
-     "x": 12,
-     "y": 28
-    },
-    {
-     "name": "MoneyAddFab",
-     "type": "FloatingActionButton",
-     "note": "يفتح حوار إضافة عملية (مبلغ، عملة، فئة، ملاحظة).",
-     "goto": "MoneyScreen",
-     "x": 12,
-     "y": 84
-    },
-    {
-     "name": "MoneyMoreButton",
+     "name": "MoneyToolsMenuButton",
      "type": "IconButton",
-     "note": "ينقل إلى المال المتقدّم.",
-     "goto": "MoneyProScreen",
+     "note": "يفتح AlertDialog «أدوات المال»؛ اختيار أداة يفتح MoneyToolsHost داخل حوار يغطي الشاشة، ولا يوجد مسار MoneyProScreen منفصل.",
+     "goto": "MoneyToolsMenuDialog",
      "x": 7,
      "y": 5
     },
     {
-     "name": "NavBarToday",
-     "type": "NavigationBarItem",
-     "note": "تبويب «اليوم» في شريط التنقل السفلي.",
-     "goto": "HomeScreen",
-     "x": 87.5,
-     "y": 96
+     "name": "MoneyToolsHostDialog",
+     "type": "Dialog",
+     "note": "بعد اختيار إحدى الأدوات التسع من القائمة، يعرض MoneyToolsHost الواجهة المختارة داخل حوار ملء الشاشة.",
+     "goto": "MoneyToolDialog",
+     "x": 50,
+     "y": 52
     },
     {
-     "name": "NavBarTasks",
-     "type": "NavigationBarItem",
-     "note": "تبويب «المهام» في شريط التنقل السفلي.",
-     "goto": "TasksScreen",
-     "x": 62.5,
-     "y": 96
+     "name": "MoneySettingsDialog",
+     "type": "AlertDialog",
+     "note": "عنصر إعدادات نطاق الأرصدة في قائمة أدوات المال يفتح حواراً مستقلاً لاستخدام كل المحافظ أو الافتراضية فقط.",
+     "goto": "MoneySettingsDialog",
+     "x": 50,
+     "y": 70
     },
     {
-     "name": "NavBarTools",
-     "type": "NavigationBarItem",
-     "note": "تبويب «الأدوات» في شريط التنقل السفلي.",
-     "goto": "ToolsTab",
-     "x": 12.5,
-     "y": 96
+     "name": "MoneyWalletsButton",
+     "type": "V3QuickAction",
+     "note": "يفتح إدارة المحافظ.",
+     "goto": "WalletsScreen",
+     "x": 12,
+     "y": 34
     },
     {
      "name": "MoneyBalanceCard",
      "type": "Card",
-     "note": "الرصيد والإيراد والمصروف للفترة.",
+     "note": "ملخص الرصيد؛ يظهر المتبقي من حدود الميزانيات ومصروف الشهر الحالي إذا وُجدت ميزانيات.",
      "goto": "",
      "x": 50,
-     "y": 16
+     "y": 17
     },
     {
-     "name": "MoneyPeriodChips",
-     "type": "V3Chip",
-     "note": "اليوم/الأسبوع/الشهر.",
+     "name": "MoneyTabRow",
+     "type": "TabRow",
+     "note": "التبديل بين الإحصاءات والإدارة.",
      "goto": "",
      "x": 50,
      "y": 28
     },
     {
      "name": "MoneyLedgerList",
-     "type": "V3Row",
-     "note": "قائمة العمليات؛ الضغط يفتح التعديل.",
+     "type": "LazyColumn",
+     "note": "قائمة العمليات المالية؛ الضغط على عملية يتيح تعديلها.",
      "goto": "",
      "x": 50,
-     "y": 45
+     "y": 46
     },
     {
-     "name": "MoneyCategoryChart",
-     "type": "Row",
-     "note": "نسب المصروف حسب الفئة.",
+     "name": "MoneyBudgetSummary",
+     "type": "Card",
+     "note": "ميزانيات الفئات ومصروف الشهر الحالي؛ لا تعرض ترحيلاً أو تحذير اقتراب بعد.",
      "goto": "",
      "x": 50,
      "y": 66
     }
    ],
-   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>المال</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title h1:empty{display:none}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;cursor:pointer;background:transparent;border:0;width:100%;text-align:start;font:inherit;color:inherit}\n.row:hover{background:#EEE9F7}\n.row+.row{border-top:1px solid #DDD7EA}\n.row .ic{width:44px;height:44px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;flex:none;font-size:16px}\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:15px;font-weight:600}\n.row .txt span{display:block;font-size:12px;color:#5E5A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sec{font-size:13px;font-weight:700;color:#6C4CF1;margin:14px 4px 6px}\nh2.sec2{font-size:16px;margin:6px 2px 2px}\n.btn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#6C4CF1;color:#FFFFFF}\n.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}\n.btn.block{width:100%;display:block}\n.chip{border:1px solid #857F96;border-radius:999px;padding:8px 14px;background:transparent;color:#1B1A24;font:inherit;cursor:pointer;font-size:13px}\n.chip.on{background:#E9E3FF;border-color:#6C4CF1;color:#241A52;font-weight:700}\n.field{display:grid;gap:6px}\n.field label{font-size:12px;color:#5E5A6E}\n.field input,.field select,.field textarea{border:1px solid #857F96;border-radius:12px;padding:13px;font:inherit;background:transparent;color:inherit;width:100%}\n.note{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:12px;background:#EEE9F7;color:#1B1A24}\n.note.warn{background:#FFF3E6;color:#8A4B00}.note.err{background:#FBE0E2;color:#3F0008}\n.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.pill{display:inline-block;border-radius:999px;background:#D5F3EF;color:#00201D;padding:3px 10px;font-size:11px;font-weight:700}\n.bottomnav{position:fixed;bottom:0;left:0;right:0;max-width:412px;margin:0 auto;background:#F3EFFA;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #DDD7EA;padding:6px 0 10px;z-index:5}\n.bottomnav button{border:0;background:transparent;color:#5E5A6E;display:grid;justify-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;padding:6px 0}\n.bottomnav button.on{color:#6C4CF1;font-weight:700}\n.fab{position:fixed;bottom:92px;inset-inline-end:calc(50% - 206px + 16px);width:56px;height:56px;border-radius:18px;border:0;background:#6C4CF1;color:#FFFFFF;font-size:24px;box-shadow:0 12px 24px rgba(108,76,241,.35);cursor:pointer;z-index:6}\n.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}\n.tile{background:#F3EFFA;border-radius:16px;padding:14px;display:grid;gap:8px;text-align:center;cursor:pointer;border:0;font:inherit;color:inherit}\n.tile .sym{font-size:22px}.tile b{font-size:13px}\n.bar{height:8px;border-radius:99px;background:#E8E3F2;overflow:hidden}.bar i{display:block;height:100%;background:#6C4CF1}\n.mono{font-family:ui-monospace,'Courier New',monospace;font-size:12px;direction:ltr;text-align:left;background:#EEE9F7;border-radius:12px;padding:12px;white-space:pre-wrap}\n.book{border-radius:16px;padding:14px;min-height:112px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.16)}\n.book b{font-size:13px;line-height:1.35}.book .sym{font-size:18px}\n.progress{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}.progress i{display:block;height:100%;background:#6C4CF1}\n.backbtn{border:0;background:#EEE9F7;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:inherit}\n</style></head><body class=\"\"><div class=\"phone\"><div class=\"topbar\"><div class=\"topbar-title\"><h1>المال</h1></div></div><div class=\"body\"><div class=\"card\"><b style=\"font-size:14px\">الملخص</b><p style=\"margin:6px 0 0;font-size:13px;color:#5E5A6E\">المصروف يظهر إيجابياً والدخل أخضر، والرصيد يتحدث فوراً.</p></div>\n<div class=\"card\" style=\"background:linear-gradient(135deg,#F7B733,#9C5C00);color:#fff;border:0\">\n  <div style=\"font-size:12px;opacity:.9\">رصيد المحفظة (ريال يمني)</div>\n  <b style=\"font-size:26px\">128,400</b>\n  <div style=\"display:flex;gap:16px;margin-top:8px;font-size:12px;opacity:.95\"><span>إيراد +24,000</span><span>مصروف −9,800</span></div>\n</div>\n<div style=\"display:flex;gap:8px;align-items:center\">\n  <button class=\"chip on\">اليوم</button><button class=\"chip\">الأسبوع</button><button class=\"chip\">الشهر</button>\n  <span style=\"flex:1\"></span><button class=\"chip\" data-goto=\"WalletsScreen\">المحافظ</button>\n</div>\n<div class=\"group\">\n  <div class=\"row\"><span class=\"ic\">🍽</span><div class=\"txt\"><b>مطعم</b><span>طعام · اليوم 12:30</span></div><b style=\"color:#C03943\">−2,400</b></div>\n  <div class=\"row\"><span class=\"ic\">💼</span><div class=\"txt\"><b>راتب</b><span>دخل · أمس</span></div><b style=\"color:#126c52\">+24,000</b></div>\n  <div class=\"row\"><span class=\"ic\">🚕</span><div class=\"txt\"><b>مواصلات</b><span>نقل · أمس</span></div><b style=\"color:#C03943\">−800</b></div>\n</div>\n<div class=\"card\">\n  <b style=\"font-size:14px\">حسب الفئة</b>\n  <div style=\"display:grid;gap:8px;margin-top:10px\">\n    <div><div class=\"meta\"><span>الطعام</span><span>38%</span></div><div class=\"bar\"><i style=\"width:38%\"></i></div></div>\n    <div><div class=\"meta\"><span>المواصلات</span><span>22%</span></div><div class=\"bar\"><i style=\"width:22%\"></i></div></div>\n    <div><div class=\"meta\"><span>الفواتير</span><span>17%</span></div><div class=\"bar\"><i style=\"width:17%\"></i></div></div>\n  </div>\n</div>\n</div><a data-goto=\"MoneyProScreen\" style=\"display:block;margin:10px 0;padding:11px;border-radius:12px;background:#F3EFFA;color:#241A52;font-weight:700;text-decoration:none\">ينقل إلى المال المتقدّم.</a><nav class=\"bottomnav\"><button data-goto=\"HomeScreen\">اليوم</button><button data-goto=\"TasksScreen\">المهام</button><button class=\"on\" data-goto=\"MoneyScreen\">المال</button><button data-goto=\"ToolsTab\">الأدوات</button></nav></div></body></html>",
+   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>المال</title><style>\n*{box-sizing:border-box}body{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}.phone{max-width:412px;min-height:100vh;margin:auto;padding:0 16px 82px;background:#FBF9FF}.topbar{display:flex;align-items:center;gap:10px;padding:14px 0}.title{flex:1}.title h1{margin:0;font-size:20px}.title p{margin:3px 0 0;color:#5E5A6E;font-size:12px}.iconbtn{width:42px;height:42px;border:0;border-radius:50%;background:#EEE9F7;color:#241A52;font-size:23px;cursor:pointer}.body{display:grid;gap:12px}.card{padding:15px;border:1px solid #DDD7EA;border-radius:18px;background:#fff;box-shadow:0 8px 20px rgba(38,27,80,.05)}.summary{background:linear-gradient(135deg,#6C4CF1,#8B6CFF);color:#fff;border:0}.summary small{display:block;opacity:.85}.summary strong{display:block;font-size:26px;margin:5px 0}.summary span{font-size:12px}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button,.tool-grid button{border:1px solid #DDD7EA;border-radius:12px;padding:10px;background:#F3EFFA;color:#241A52;font:inherit;font-weight:650;cursor:pointer}.tabs button:first-child{background:#E9E3FF;border-color:#6C4CF1}.group{overflow:hidden;border-radius:16px;background:#F3EFFA}.row{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #DDD7EA}.row:last-child{border:0}.ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#E9E3FF}.txt{flex:1}.txt b{display:block;font-size:14px}.txt small{color:#5E5A6E}.amount{font-weight:700;color:#C03943}.tool-flow{border-color:#B8A8F3}.tool-flow h2{font-size:15px;margin:0 0 5px}.muted{color:#5E5A6E;font-size:12px;line-height:1.55;margin:5px 0 10px}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.tool-grid button{background:#fff;font-size:12px;padding:9px}.flow-note{margin-top:10px;padding:10px;border-radius:12px;background:#FFF3E6;color:#704100;font-size:11px;line-height:1.55}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(412px,100%);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 5px 10px;background:#F3EFFA;border-top:1px solid #DDD7EA}.nav span{text-align:center;color:#5E5A6E;font-size:11px}.nav span:nth-child(3){color:#6C4CF1;font-weight:700}\n</style></head><body><div class=\"phone\"><header class=\"topbar\"><div class=\"title\"><h1>المال</h1><p>الإحصاءات · الإدارة · المحافظ والدفتر</p></div><button class=\"iconbtn\" aria-label=\"أدوات المال\" data-goto=\"MoneyToolsMenuDialog\">⋮</button></header><main class=\"body\"><section class=\"card summary\"><small>ملخص الرصيد · أرقام معاينة</small><strong>128,400</strong><span>إيراد +24,000 · مصروف −9,800</span></section><div class=\"tabs\"><button>الإحصاءات</button><button>الإدارة</button></div><section class=\"card\"><b>حركات الدفتر</b><div class=\"group\" style=\"margin-top:10px\"><div class=\"row\"><span class=\"ic\">🍽</span><div class=\"txt\"><b>مطعم</b><small>طعام · اليوم 12:30</small></div><span class=\"amount\">−2,400</span></div><div class=\"row\"><span class=\"ic\">💼</span><div class=\"txt\"><b>راتب</b><small>دخل · أمس</small></div><b style=\"color:#126c52\">+24,000</b></div><div class=\"row\"><span class=\"ic\">🚕</span><div class=\"txt\"><b>مواصلات</b><small>نقل · أمس</small></div><span class=\"amount\">−800</span></div></div></section><section class=\"card\"><b>ملخص الميزانية</b><p class=\"muted\">المتبقي محسوب من حدود الفئات ومصروف الشهر الحالي عند وجود ميزانيات.</p><div class=\"group\"><div class=\"row\"><span class=\"ic\">🍜</span><div class=\"txt\"><b>الطعام</b><small>ميزانية فئة · استهلاك الشهر الحالي</small></div><span>38%</span></div></div></section><section class=\"card tool-flow\"><h2>مسار أدوات المال · قائمة (⋮)</h2><p class=\"muted\">من MoneyScreen افتح قائمة «أدوات المال»، ثم اختر أداة؛ يعرضها MoneyToolsHost في حوار يغطي الشاشة، وليس عبر مسار مستقل.</p><div class=\"tool-grid\"><button data-goto=\"MoneyToolDialog\">المشتريات المرغوبة</button><button data-goto=\"MoneyToolDialog\">المصروفات المتكررة</button><button data-goto=\"MoneyToolDialog\">أهداف الادخار</button><button data-goto=\"MoneyToolDialog\">مصارفة العملة</button><button data-goto=\"MoneyToolDialog\">تحويل بين المحافظ</button><button data-goto=\"MoneyToolDialog\">الميزانية</button><button data-goto=\"MoneyToolDialog\">أسعار المنتجات</button><button data-goto=\"MoneyToolDialog\">خطط الوجبات</button><button data-goto=\"MoneyToolDialog\">محوّل الوحدات</button><button data-goto=\"MoneySettingsDialog\">إعدادات نطاق الأرصدة</button></div><div class=\"flow-note\">تنبيه توثيقي: ترحيل ميزانية الظرف وتحذير الاقتراب غير متحققين بعد (R33). تكلفة خطة الوجبة تحفظ حالياً كـExtraRecord ولا تُسجّل في ledger؛ هذه الملاحظة خارج نطاق R33.</div></section></main><nav class=\"nav\"><span>اليوم</span><span>المهام</span><span>المال</span><span>الأدوات</span></nav></div></body></html>",
    "testGuide": [
     "خطوات الوصول: MoneyScreen ← HomeScreen.",
-    "اختبر العناصر: «MoneyWalletsButton» (V3Chip) — يفتح إدارة المحافظ.؛ «MoneyAddFab» (FloatingActionButton) — يفتح حوار إضافة عملية (مبلغ، عملة، فئة، ملاحظة).؛ «MoneyMoreButton» (IconButton) — ينقل إلى المال المتقدّم.؛ «NavBarToday» (NavigationBarItem) — تبويب «اليوم» في شريط التنقل السفلي..",
-    "اختبار الترابط: اضغط «MoneyWalletsButton» يجب أن يفتح WalletsScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «MoneyAddFab» يجب أن يفتح MoneyScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «MoneyMoreButton» يجب أن يفتح MoneyProScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «NavBarToday» يجب أن يفتح HomeScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
+    "اختبر العناصر: «MoneyToolsMenuButton» (IconButton) — يفتح AlertDialog «أدوات المال»؛ اختيار أداة يفتح MoneyToolsHost داخل حوار يغطي الشاشة، ولا يوجد مسار MoneyProScreen منفصل.؛ «MoneyToolsHostDialog» (Dialog) — بعد اختيار إحدى الأدوات التسع من القائمة، يعرض MoneyToolsHost الواجهة المختارة داخل حوار ملء الشاشة.؛ «MoneySettingsDialog» (AlertDialog) — عنصر إعدادات نطاق الأرصدة في قائمة أدوات المال يفتح حواراً مستقلاً لاستخدام كل المحافظ أو الافتراضية فقط.؛ «MoneyWalletsButton» (V3QuickAction) — يفتح إدارة المحافظ..",
+    "اختبار الترابط: اضغط «MoneyToolsMenuButton» يجب أن يفتح MoneyToolsMenuDialog ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «MoneyToolsHostDialog» يجب أن يفتح MoneyToolDialog ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «MoneySettingsDialog» يجب أن يفتح MoneySettingsDialog ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «MoneyWalletsButton» يجب أن يفتح WalletsScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
     "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
    ]
   },
@@ -1717,46 +1731,54 @@ window.YD_DATA = {
    "name": "WorkoutsScreen",
    "kind": "screen",
    "device": "mobile",
-   "role": "التمارين — برامج تمارين حسب المستوى.",
+   "role": "التمارين: تبويب اليوم + الخطط الجاهزة + مكتبة 876 تمريناً؛ فتح الخطة يعرض معاينة حركة خاصة بالتمرين المحدد (إطارات مكتبية عند توفر الصور، ورسم متجهي أوفلاين عند غيابها) مع تشغيل/إيقاف واختيار حركة من القائمة.",
    "elements": [
     {
      "name": "BackButton",
      "type": "IconButton",
-     "note": "زر الرجوع في الشريط العلوي (popBackStack).",
+     "note": "زر الرجوع إلى الشاشة السابقة.",
      "goto": "",
      "x": 92,
      "y": 5
     },
     {
-     "name": "WorkoutsActionFab",
-     "type": "FloatingActionButton",
-     "note": "إجراء الإضافة في التمارين.",
-     "goto": "WorkoutExerciseScreen",
-     "x": 12,
-     "y": 84
-    },
-    {
-     "name": "QuickAddFab",
-     "type": "FloatingActionButton",
-     "note": "زر + العائم يفتح لوحة الإضافة السريعة.",
-     "goto": "QuickAddSheet",
-     "x": 12,
-     "y": 84
-    },
-    {
-     "name": "WorkoutsList",
-     "type": "V3Row",
-     "note": "قائمة عناصر التمارين.",
+     "name": "AddWorkoutButton",
+     "type": "IconButton",
+     "note": "إضافة سجل تمرين يدوي.",
      "goto": "",
+     "x": 10,
+     "y": 5
+    },
+    {
+     "name": "WorkoutTodayCard",
+     "type": "Card",
+     "note": "خطة اليوم من التدوير حسب الهدف مع زر فتح تفاصيلها.",
+     "goto": "WorkoutPlanSheet",
      "x": 50,
-     "y": 45
+     "y": 22
+    },
+    {
+     "name": "WorkoutPlansList",
+     "type": "LazyColumn",
+     "note": "خطط التمارين الجاهزة؛ اختيار بطاقة يفتح ورقة التفاصيل ومعاينة الحركة.",
+     "goto": "WorkoutPlanSheet",
+     "x": 50,
+     "y": 55
+    },
+    {
+     "name": "ExerciseLibraryEntry",
+     "type": "Card",
+     "note": "فتح مكتبة الـ876 تمريناً.",
+     "goto": "ExerciseLibraryScreen",
+     "x": 50,
+     "y": 84
     }
    ],
-   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>التمارين</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title h1:empty{display:none}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;cursor:pointer;background:transparent;border:0;width:100%;text-align:start;font:inherit;color:inherit}\n.row:hover{background:#EEE9F7}\n.row+.row{border-top:1px solid #DDD7EA}\n.row .ic{width:44px;height:44px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;flex:none;font-size:16px}\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:15px;font-weight:600}\n.row .txt span{display:block;font-size:12px;color:#5E5A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sec{font-size:13px;font-weight:700;color:#6C4CF1;margin:14px 4px 6px}\nh2.sec2{font-size:16px;margin:6px 2px 2px}\n.btn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#6C4CF1;color:#FFFFFF}\n.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}\n.btn.block{width:100%;display:block}\n.chip{border:1px solid #857F96;border-radius:999px;padding:8px 14px;background:transparent;color:#1B1A24;font:inherit;cursor:pointer;font-size:13px}\n.chip.on{background:#E9E3FF;border-color:#6C4CF1;color:#241A52;font-weight:700}\n.field{display:grid;gap:6px}\n.field label{font-size:12px;color:#5E5A6E}\n.field input,.field select,.field textarea{border:1px solid #857F96;border-radius:12px;padding:13px;font:inherit;background:transparent;color:inherit;width:100%}\n.note{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:12px;background:#EEE9F7;color:#1B1A24}\n.note.warn{background:#FFF3E6;color:#8A4B00}.note.err{background:#FBE0E2;color:#3F0008}\n.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.pill{display:inline-block;border-radius:999px;background:#D5F3EF;color:#00201D;padding:3px 10px;font-size:11px;font-weight:700}\n.bottomnav{position:fixed;bottom:0;left:0;right:0;max-width:412px;margin:0 auto;background:#F3EFFA;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #DDD7EA;padding:6px 0 10px;z-index:5}\n.bottomnav button{border:0;background:transparent;color:#5E5A6E;display:grid;justify-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;padding:6px 0}\n.bottomnav button.on{color:#6C4CF1;font-weight:700}\n.fab{position:fixed;bottom:92px;inset-inline-end:calc(50% - 206px + 16px);width:56px;height:56px;border-radius:18px;border:0;background:#6C4CF1;color:#FFFFFF;font-size:24px;box-shadow:0 12px 24px rgba(108,76,241,.35);cursor:pointer;z-index:6}\n.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}\n.tile{background:#F3EFFA;border-radius:16px;padding:14px;display:grid;gap:8px;text-align:center;cursor:pointer;border:0;font:inherit;color:inherit}\n.tile .sym{font-size:22px}.tile b{font-size:13px}\n.bar{height:8px;border-radius:99px;background:#E8E3F2;overflow:hidden}.bar i{display:block;height:100%;background:#6C4CF1}\n.mono{font-family:ui-monospace,'Courier New',monospace;font-size:12px;direction:ltr;text-align:left;background:#EEE9F7;border-radius:12px;padding:12px;white-space:pre-wrap}\n.book{border-radius:16px;padding:14px;min-height:112px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.16)}\n.book b{font-size:13px;line-height:1.35}.book .sym{font-size:18px}\n.progress{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}.progress i{display:block;height:100%;background:#6C4CF1}\n.backbtn{border:0;background:#EEE9F7;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:inherit}\n</style></head><body class=\"\"><div class=\"phone\"><div class=\"topbar\"><button class=\"backbtn\" data-goto=\"back\">→</button><div class=\"topbar-title\"><h1>التمارين</h1><p>برامج تمارين حسب المستوى.</p></div></div><div class=\"body\"><div class=\"card\"><b style=\"font-size:14px\">الخطة</b><p style=\"margin:6px 0 0;font-size:13px;color:#5E5A6E\">اختر تمارينك حسب وقتك ومستواك، ويُحسب كل تكرار.</p></div><p style=\"margin:0;font-size:13px;color:#5E5A6E\">برامج تمارين حسب المستوى.</p><div class=\"group\"><div class=\"row\"><span class=\"ic\">🏃</span><div class=\"txt\"><b>تمرين الصباح</b><span>15 دقيقة · متوسط</span></div></div><div class=\"row\"><span class=\"ic\">🏋️</span><div class=\"txt\"><b>رفع أوزان</b><span>40 دقيقة · متقدّم</span></div></div><div class=\"row\"><span class=\"ic\">🧘</span><div class=\"txt\"><b>إطالة</b><span>10 دقائق · مبتدئ</span></div></div></div><button class=\"btn block\" style=\"margin-top:10px\" data-goto=\"WorkoutExerciseScreen\">ابدأ تمريناً</button></div><button class=\"fab\" data-goto=\"QuickAddSheet\" aria-label=\"إضافة\">+</button></div></body></html>",
+   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>التمارين</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px}\n.row+.row{border-top:1px solid #E4DEEF}\n.row .ic{width:40px;height:40px;border-radius:50%;background:#E9E3FF;display:grid;place-items:center;flex:none}\n.row .t{flex:1}.row .t b{display:block;font-size:14px}.row .t span{font-size:11px;color:#5E5A6E}\n.hero{background:linear-gradient(135deg,#6C4CF1,#8B6CFF);border-radius:28px;padding:20px;color:#fff}\n.hero h2{margin:0 0 6px;font-size:17px}\n.hero p{margin:0;font-size:12px;opacity:.92}\n.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden}\n.bar i{display:block;height:100%;border-radius:99px;background:#FFD54F}\n.medal{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px}\n.pill{display:inline-block;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:700}\n\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:14px}.row .txt span{display:block;font-size:11px;color:#5E5A6E}\n.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.btn{border:0;border-radius:14px;padding:10px 14px;background:#6C4CF1;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}\n.btn.block{width:100%;display:block}.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}.btn:disabled{opacity:.5;cursor:not-allowed}\n.field{display:grid;gap:6px}.field label{font-size:12px;color:#5E5A6E}.field input{border:1px solid #857F96;border-radius:12px;padding:12px;background:#fff;color:inherit;font:inherit}\n.card .bar{background:#E8E3F2;margin-top:6px}.card .bar i{background:#6C4CF1}\n.chip{border:1px solid #857F96;border-radius:999px;padding:7px 12px;background:transparent;color:#1B1A24;font:inherit;font-size:12px;white-space:nowrap}.chip.on{background:#E9E3FF;border-color:#6C4CF1}\n.motion-card{background:#fff;border:1px solid #DDD7EA;border-radius:18px;padding:12px;display:grid;gap:8px}\n.motion-stage{height:142px;border-radius:14px;background:linear-gradient(135deg,#E9E3FF,#D5F3EF);display:grid;place-items:center;position:relative;overflow:hidden}\n.motion-stage:before{content:'';position:absolute;width:130px;height:130px;border-radius:50%;background:rgba(108,76,241,.10)}\n.pose{position:absolute;width:210px;height:132px;color:#6C4CF1;opacity:0;animation-duration:1.8s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}\n.pose line{stroke:currentColor;stroke-width:7;stroke-linecap:round;fill:none}.pose circle{fill:currentColor}\n.pose--one{animation-name:poseOne}.pose--two{animation-name:poseTwo;color:#8B4BD1}\n@keyframes poseOne{0%,44%{opacity:1}50%,100%{opacity:0}}\n@keyframes poseTwo{0%,44%{opacity:0}50%,94%{opacity:1}100%{opacity:0}}\n.motion-caption{font-size:11px;color:#5E5A6E;line-height:1.5}\n.motion-control{border:0;border-radius:999px;padding:7px 12px;background:#E9E3FF;color:#241A52;font:inherit;font-size:12px;font-weight:700}\n.exercise-row{display:flex;align-items:flex-start;gap:10px;padding:12px;border-bottom:1px solid #E4DEEF;background:transparent}\n.exercise-row input{accent-color:#6C4CF1;width:18px;height:18px;margin-top:3px;flex:none}\n.exercise-copy{display:grid;gap:3px;flex:1;min-width:0}.exercise-copy b{font-size:13px}.exercise-copy span{font-size:11px;color:#5E5A6E;line-height:1.4}\n.motion-active{outline:2px solid #6C4CF1;background:#fff}\n</style></head><body><div class='phone'><div class='topbar'><button class='iconbtn'>›</button><div class='topbar-title'><h1>التمارين</h1><p>تمرين اليوم · الخطط الجاهزة · مكتبة التمارين</p></div></div><div class='body'>\n<div class='card'><div class='meta'><span>اليوم</span><span class='pill'>خطة مناسبة لهدفك</span></div><b>كامل الجسم في المنزل (بلا أدوات)</b><p style='margin:6px 0 0;font-size:12px;color:#5E5A6E'>ثلاث جولات سريعة تشغّل كل العضلات الكبيرة.</p><button class='btn block' style='margin-top:12px' data-goto='WorkoutPlanSheet'>عرض الخطة والحركات</button></div>\n<div class='card'><b style='font-size:14px'>خطط جاهزة</b><div class='group' style='margin-top:8px'>\n<div class='row' data-goto='WorkoutPlanSheet'><span class='ic'>🏠</span><div class='txt'><b>كامل الجسم في المنزل</b><span>7 تمارين · بلا أدوات · 25 دقيقة</span></div><span class='pill'>عرض</span></div>\n<div class='row' data-goto='WorkoutPlanSheet'><span class='ic'>🔥</span><div class='txt'><b>كارديو HIIT قصير</b><span>6 تمارين · 20 دقيقة</span></div><span class='pill'>عرض</span></div>\n<div class='row' data-goto='WorkoutPlanSheet'><span class='ic'>🧘</span><div class='txt'><b>تمدد الصباح</b><span>5 تمارين · 8 دقائق</span></div><span class='pill'>عرض</span></div>\n</div></div>\n<div class='card' data-goto='ExerciseLibraryScreen' style='cursor:pointer'><div class='meta'><span>📚 مكتبة التمارين</span><span class='pill'>876 تمريناً</span></div><p style='margin:6px 0 0;font-size:12px;color:#5E5A6E'>بحث وفلترة، وصورة حركة متحركة أو رسم متجهي يعمل دون اتصال.</p><button class='btn outline block' style='margin-top:10px' data-goto='ExerciseLibraryScreen'>فتح المكتبة</button></div>\n</div></div></body></html>",
    "testGuide": [
     "خطوات الوصول: WorkoutsScreen ← ToolsTab ← HomeScreen.",
-    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع في الشريط العلوي (popBackStack).؛ «WorkoutsActionFab» (FloatingActionButton) — إجراء الإضافة في التمارين.؛ «QuickAddFab» (FloatingActionButton) — زر + العائم يفتح لوحة الإضافة السريعة.؛ «WorkoutsList» (V3Row) — قائمة عناصر التمارين..",
-    "اختبار الترابط: اضغط «WorkoutsActionFab» يجب أن يفتح WorkoutExerciseScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «QuickAddFab» يجب أن يفتح QuickAddSheet ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
+    "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع إلى الشاشة السابقة.؛ «AddWorkoutButton» (IconButton) — إضافة سجل تمرين يدوي.؛ «WorkoutTodayCard» (Card) — خطة اليوم من التدوير حسب الهدف مع زر فتح تفاصيلها.؛ «WorkoutPlansList» (LazyColumn) — خطط التمارين الجاهزة؛ اختيار بطاقة يفتح ورقة التفاصيل ومعاينة الحركة..",
+    "اختبار الترابط: اضغط «WorkoutTodayCard» يجب أن يفتح WorkoutPlanSheet ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «WorkoutPlansList» يجب أن يفتح WorkoutPlanSheet ثم ارجع بزر الرجوع وتأكد من بقاء الحالة؛ اضغط «ExerciseLibraryEntry» يجب أن يفتح ExerciseLibraryScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
     "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
    ]
   },
@@ -3703,7 +3725,7 @@ window.YD_DATA = {
    ],
    "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title></title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title h1:empty{display:none}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:64px;cursor:pointer;background:transparent;border:0;width:100%;text-align:start;font:inherit;color:inherit}\n.row:hover{background:#EEE9F7}\n.row+.row{border-top:1px solid #DDD7EA}\n.row .ic{width:44px;height:44px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;flex:none;font-size:16px}\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:15px;font-weight:600}\n.row .txt span{display:block;font-size:12px;color:#5E5A6E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.sec{font-size:13px;font-weight:700;color:#6C4CF1;margin:14px 4px 6px}\nh2.sec2{font-size:16px;margin:6px 2px 2px}\n.btn{border:0;border-radius:14px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:#6C4CF1;color:#FFFFFF}\n.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}\n.btn.block{width:100%;display:block}\n.chip{border:1px solid #857F96;border-radius:999px;padding:8px 14px;background:transparent;color:#1B1A24;font:inherit;cursor:pointer;font-size:13px}\n.chip.on{background:#E9E3FF;border-color:#6C4CF1;color:#241A52;font-weight:700}\n.field{display:grid;gap:6px}\n.field label{font-size:12px;color:#5E5A6E}\n.field input,.field select,.field textarea{border:1px solid #857F96;border-radius:12px;padding:13px;font:inherit;background:transparent;color:inherit;width:100%}\n.note{font-size:12px;line-height:1.6;padding:11px 13px;border-radius:12px;background:#EEE9F7;color:#1B1A24}\n.note.warn{background:#FFF3E6;color:#8A4B00}.note.err{background:#FBE0E2;color:#3F0008}\n.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.pill{display:inline-block;border-radius:999px;background:#D5F3EF;color:#00201D;padding:3px 10px;font-size:11px;font-weight:700}\n.bottomnav{position:fixed;bottom:0;left:0;right:0;max-width:412px;margin:0 auto;background:#F3EFFA;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #DDD7EA;padding:6px 0 10px;z-index:5}\n.bottomnav button{border:0;background:transparent;color:#5E5A6E;display:grid;justify-items:center;gap:3px;font:inherit;font-size:11px;cursor:pointer;padding:6px 0}\n.bottomnav button.on{color:#6C4CF1;font-weight:700}\n.fab{position:fixed;bottom:92px;inset-inline-end:calc(50% - 206px + 16px);width:56px;height:56px;border-radius:18px;border:0;background:#6C4CF1;color:#FFFFFF;font-size:24px;box-shadow:0 12px 24px rgba(108,76,241,.35);cursor:pointer;z-index:6}\n.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}\n.tile{background:#F3EFFA;border-radius:16px;padding:14px;display:grid;gap:8px;text-align:center;cursor:pointer;border:0;font:inherit;color:inherit}\n.tile .sym{font-size:22px}.tile b{font-size:13px}\n.bar{height:8px;border-radius:99px;background:#E8E3F2;overflow:hidden}.bar i{display:block;height:100%;background:#6C4CF1}\n.mono{font-family:ui-monospace,'Courier New',monospace;font-size:12px;direction:ltr;text-align:left;background:#EEE9F7;border-radius:12px;padding:12px;white-space:pre-wrap}\n.book{border-radius:16px;padding:14px;min-height:112px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,.32);box-shadow:0 6px 16px rgba(0,0,0,.16)}\n.book b{font-size:13px;line-height:1.35}.book .sym{font-size:18px}\n.progress{height:6px;border-radius:99px;background:rgba(0,0,0,.12);overflow:hidden}.progress i{display:block;height:100%;background:#6C4CF1}\n.backbtn{border:0;background:#EEE9F7;width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:inherit}\n</style></head><body class=\"\"><div class=\"phone\"><div class=\"topbar\"><button class=\"backbtn\" data-goto=\"back\">→</button><div class=\"topbar-title\"><h1></h1></div></div><div class=\"body\">\n<div class=\"card\" style=\"display:grid;gap:8px;text-align:center\">\n  <b style=\"font-size:16px\">تمرين الصباح</b>\n  <span style=\"font-size:12px;color:#5E5A6E\">15 دقيقة · متوسط · 6 حركات</span>\n  <div style=\"width:100%;height:140px;border-radius:16px;background:linear-gradient(135deg,#FF5F6D,#8E0F28);display:grid;place-items:center;color:#fff;font-size:34px\">🏃</div>\n  <div class=\"bar\"><i style=\"width:25%\"></i></div>\n  <span style=\"font-size:12px;color:#5E5A6E\">الحركة 2 من 6</span>\n</div>\n<div class=\"group\">\n  <div class=\"row\"><div class=\"txt\"><b>القفز على المكان</b><span>30 ثانية</span></div><span class=\"pill\">تم</span></div>\n  <div class=\"row\"><div class=\"txt\"><b>سكوات</b><span>12 تكراراً</span></div><span class=\"pill\">جارٍ</span></div>\n  <div class=\"row\"><div class=\"txt\"><b>إطالة</b><span>20 ثانية</span></div></div>\n</div>\n<button class=\"btn block\" data-goto=\"WorkoutsScreen\">إنهاء التمرين</button>\n</div></div></body></html>",
    "testGuide": [
-    "خطوات الوصول: WorkoutExerciseScreen ← WorkoutsScreen ← ToolsTab ← HomeScreen.",
+    "هذه الواجهة غير موصولة في خريطة التنقل الحالية — تحقق أولاً من سبب عدم إمكانية الوصول إليها (انظر ملاحظات الفحص).",
     "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع في الشريط العلوي (popBackStack).؛ «WorkoutFinishButton» (Button) — إنهاء التمرين والعودة.؛ «WorkoutProgressHeader» (Card) — عنوان التمرين ومدّته ومستواه والحركة الحالية.؛ «WorkoutStepsList» (V3Row) — حركات التمرين وحالتها..",
     "اختبار الترابط: اضغط «WorkoutFinishButton» يجب أن يفتح WorkoutsScreen ثم ارجع بزر الرجوع وتأكد من بقاء الحالة.",
     "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
@@ -8097,6 +8119,102 @@ window.YD_DATA = {
     "اختبر العناصر: «BackButton» (IconButton) — زر الرجوع (popBackStack).؛ «BirthFields» (OutlinedTextField) — ثلاثة حقول: يوم/شهر/سنة.؛ «AgeResults» (V3Group) — نتائج العمر والميلاد والكواكب..",
     "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
    ]
+  },
+  {
+   "id": "S094",
+   "n": 94,
+   "name": "ExerciseLibraryScreen",
+   "kind": "screen",
+   "device": "mobile",
+   "role": "مكتبة محلية تضم 876 تمريناً مع بحث ومرشحات العضلة/الأداة/المستوى. لكل تمرين fallback متجهي غير عام يعمل دون اتصال؛ 873 تمريناً تملك إطارين أصليين متحركين عند توفر الشبكة، والثلاثة بلا صور لها رسوم مخصصة.",
+   "elements": [
+    {
+     "name": "ExerciseSearch",
+     "type": "OutlinedTextField",
+     "note": "بحث فوري باسم التمرين.",
+     "goto": "",
+     "x": 50,
+     "y": 18
+    },
+    {
+     "name": "ExerciseFilters",
+     "type": "LazyRow",
+     "note": "تصفية العضلة والمعدات والمستوى.",
+     "goto": "",
+     "x": 50,
+     "y": 31
+    },
+    {
+     "name": "ExerciseLibraryList",
+     "type": "LazyColumn",
+     "note": "القائمة الحقيقية من exercises.json (876 سجلاً).",
+     "goto": "",
+     "x": 50,
+     "y": 48
+    },
+    {
+     "name": "ExerciseDetailMotion",
+     "type": "AnimatedContent",
+     "note": "حركة خاصة بالتمرين: إطارات مصدرية أو fallback متجهي يعمل بلا شبكة.",
+     "goto": "",
+     "x": 50,
+     "y": 75
+    }
+   ],
+   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>مكتبة التمارين</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px}\n.row+.row{border-top:1px solid #E4DEEF}\n.row .ic{width:40px;height:40px;border-radius:50%;background:#E9E3FF;display:grid;place-items:center;flex:none}\n.row .t{flex:1}.row .t b{display:block;font-size:14px}.row .t span{font-size:11px;color:#5E5A6E}\n.hero{background:linear-gradient(135deg,#6C4CF1,#8B6CFF);border-radius:28px;padding:20px;color:#fff}\n.hero h2{margin:0 0 6px;font-size:17px}\n.hero p{margin:0;font-size:12px;opacity:.92}\n.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden}\n.bar i{display:block;height:100%;border-radius:99px;background:#FFD54F}\n.medal{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px}\n.pill{display:inline-block;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:700}\n\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:14px}.row .txt span{display:block;font-size:11px;color:#5E5A6E}\n.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.btn{border:0;border-radius:14px;padding:10px 14px;background:#6C4CF1;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}\n.btn.block{width:100%;display:block}.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}.btn:disabled{opacity:.5;cursor:not-allowed}\n.field{display:grid;gap:6px}.field label{font-size:12px;color:#5E5A6E}.field input{border:1px solid #857F96;border-radius:12px;padding:12px;background:#fff;color:inherit;font:inherit}\n.card .bar{background:#E8E3F2;margin-top:6px}.card .bar i{background:#6C4CF1}\n.chip{border:1px solid #857F96;border-radius:999px;padding:7px 12px;background:transparent;color:#1B1A24;font:inherit;font-size:12px;white-space:nowrap}.chip.on{background:#E9E3FF;border-color:#6C4CF1}\n.motion-card{background:#fff;border:1px solid #DDD7EA;border-radius:18px;padding:12px;display:grid;gap:8px}\n.motion-stage{height:142px;border-radius:14px;background:linear-gradient(135deg,#E9E3FF,#D5F3EF);display:grid;place-items:center;position:relative;overflow:hidden}\n.motion-stage:before{content:'';position:absolute;width:130px;height:130px;border-radius:50%;background:rgba(108,76,241,.10)}\n.pose{position:absolute;width:210px;height:132px;color:#6C4CF1;opacity:0;animation-duration:1.8s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}\n.pose line{stroke:currentColor;stroke-width:7;stroke-linecap:round;fill:none}.pose circle{fill:currentColor}\n.pose--one{animation-name:poseOne}.pose--two{animation-name:poseTwo;color:#8B4BD1}\n@keyframes poseOne{0%,44%{opacity:1}50%,100%{opacity:0}}\n@keyframes poseTwo{0%,44%{opacity:0}50%,94%{opacity:1}100%{opacity:0}}\n.motion-caption{font-size:11px;color:#5E5A6E;line-height:1.5}\n.motion-control{border:0;border-radius:999px;padding:7px 12px;background:#E9E3FF;color:#241A52;font:inherit;font-size:12px;font-weight:700}\n.exercise-row{display:flex;align-items:flex-start;gap:10px;padding:12px;border-bottom:1px solid #E4DEEF;background:transparent}\n.exercise-row input{accent-color:#6C4CF1;width:18px;height:18px;margin-top:3px;flex:none}\n.exercise-copy{display:grid;gap:3px;flex:1;min-width:0}.exercise-copy b{font-size:13px}.exercise-copy span{font-size:11px;color:#5E5A6E;line-height:1.4}\n.motion-active{outline:2px solid #6C4CF1;background:#fff}\n</style></head><body><div class='phone'><div class='topbar'><button class='iconbtn'>›</button><div class='topbar-title'><h1>مكتبة التمارين</h1><p>876 تمريناً · صور مصدرية أو رسوم متجهة محلية</p></div></div><div class='body'>\n<div class='field'><label>البحث</label><input value='kettlebell halo' aria-label='ابحث عن تمرين'></div>\n<div style='display:flex;gap:6px;overflow:auto'><button class='chip on'>كل العضلات</button><button class='chip'>الأداة</button><button class='chip'>المستوى</button></div>\n<div class='meta'><span>نتيجة مطابقة</span><span>1 من 876</span></div>\n<div class='card' style='padding:10px'><div class='row' style='padding:4px'><span class='ic'>🏋️</span><div class='txt'><b>Kettlebell Halo</b><span>الكتف · كيتل بيل · متوسط</span></div><span class='pill'>التفاصيل</span></div></div>\n<div class='card' style='border-radius:24px;border-bottom-left-radius:0;border-bottom-right-radius:0;margin-top:6px'>\n  <b style='font-size:16px'>Kettlebell Halo</b>\n  <div class='meta'><span>قوة · كيتل بيل</span><span>لا توجد صور مصدرية لهذا التمرين</span></div>\n  <div class='motion-card' style='margin-top:8px'>\n    <div class='meta'><b>حركة خاصة بالهالو</b><button class='motion-control' aria-label='إيقاف مؤقت'>Ⅱ إيقاف مؤقت</button></div>\n    <div class='motion-stage' role='img' aria-label='رسم متحرك محلي لحركة الكيتل بيل حول الرأس'>\n      <svg class='pose pose--one' viewBox='0 0 200 140' aria-hidden='true'><circle cx='100' cy='25' r='10'/><line x1='100' y1='36' x2='100' y2='78'/><line x1='100' y1='49' x2='75' y2='57'/><line x1='75' y1='57' x2='55' y2='40'/><line x1='100' y1='49' x2='125' y2='57'/><line x1='125' y1='57' x2='145' y2='40'/><line x1='100' y1='78' x2='85' y2='103'/><line x1='85' y1='103' x2='80' y2='130'/><line x1='100' y1='78' x2='115' y2='103'/><line x1='115' y1='103' x2='120' y2='130'/><circle cx='55' cy='40' r='5'/><circle cx='145' cy='40' r='5'/></svg>\n      <svg class='pose pose--two' viewBox='0 0 200 140' aria-hidden='true'><circle cx='100' cy='25' r='10'/><line x1='100' y1='36' x2='100' y2='78'/><line x1='100' y1='49' x2='75' y2='56'/><line x1='75' y1='56' x2='90' y2='15'/><line x1='100' y1='49' x2='125' y2='56'/><line x1='125' y1='56' x2='110' y2='15'/><line x1='100' y1='78' x2='85' y2='103'/><line x1='85' y1='103' x2='80' y2='130'/><line x1='100' y1='78' x2='115' y2='103'/><line x1='115' y1='103' x2='120' y2='130'/><circle cx='90' cy='15' r='5'/><circle cx='110' cy='15' r='5'/></svg>\n    </div>\n    <span class='motion-caption'>الرسم المتجهي يعمل دون إنترنت؛ الحركة تختلف حسب اسم التمرين ومعداته.</span>\n  </div>\n  <b style='display:block;margin-top:12px'>طريقة الأداء</b><p style='font-size:12px;line-height:1.6;color:#5E5A6E'>اتبع خطوات التمرين من مكتبة البيانات، وأوقف الحركة إذا شعرت بألم.</p>\n</div>\n</div></div></body></html>",
+   "testGuide": [
+    "خطوات الوصول: ExerciseLibraryScreen ← WorkoutsScreen ← ToolsTab ← HomeScreen.",
+    "اختبر العناصر: «ExerciseSearch» (OutlinedTextField) — بحث فوري باسم التمرين.؛ «ExerciseFilters» (LazyRow) — تصفية العضلة والمعدات والمستوى.؛ «ExerciseLibraryList» (LazyColumn) — القائمة الحقيقية من exercises.json (876 سجلاً).؛ «ExerciseDetailMotion» (AnimatedContent) — حركة خاصة بالتمرين: إطارات مصدرية أو fallback متجهي يعمل بلا شبكة..",
+    "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
+   ]
+  },
+  {
+   "id": "S095",
+   "n": 95,
+   "name": "WorkoutPlanSheet",
+   "kind": "screen",
+   "device": "mobile",
+   "role": "ورقة خطة التمرين (ModalBottomSheet): تقدم حقيقي حسب الحركات المؤشرة، معاينة متحركة خاصة بكل تمرين مع تحكم تشغيل/إيقاف، واختيار تمرين يعرض حركته داخل صفه. الصور الأصلية تُحمّل عند توفرها ويعمل الرسم المتجهي دون اتصال.",
+   "elements": [
+    {
+     "name": "WorkoutPlanHeader",
+     "type": "Card",
+     "note": "عنوان الخطة وملخصها وتقدم 0 من 7 في الحالة الأولية.",
+     "goto": "",
+     "x": 50,
+     "y": 16
+    },
+    {
+     "name": "ExerciseMotionPreview",
+     "type": "AnimatedContent",
+     "note": "صورتا الحركة المرتبطتان بالتمرين المحدد مع رسم متجهي احتياطي محلي.",
+     "goto": "",
+     "x": 50,
+     "y": 45
+    },
+    {
+     "name": "MotionPlaybackControl",
+     "type": "TextButton",
+     "note": "إيقاف/استئناف تبديل الوضعيتين في المعاينة.",
+     "goto": "",
+     "x": 17,
+     "y": 45
+    },
+    {
+     "name": "ExerciseSelection",
+     "type": "Column",
+     "note": "زر عرض الحركة لكل تمرين؛ تظهر المعاينة أسفل التمرين المختار.",
+     "goto": "",
+     "x": 50,
+     "y": 70
+    }
+   ],
+   "html": "<!doctype html><html lang=\"ar\" dir=\"rtl\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>خطة التمرين</title><style>\n*{box-sizing:border-box}\nbody{margin:0;background:#FBF9FF;color:#1B1A24;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;direction:rtl}\n*{ -webkit-font-smoothing:antialiased }\n.phone{max-width:412px;margin:0 auto;min-height:100vh;background:#FBF9FF;position:relative;padding-bottom:78px}\n.topbar{display:flex;align-items:center;gap:12px;padding:14px 16px 8px;background:transparent}\n.avatar{width:40px;height:40px;border-radius:50%;background:#E9E3FF;color:#241A52;display:grid;place-items:center;font-weight:700}\n.topbar-title{flex:1}.topbar-title h1{margin:0;font-size:19px;font-weight:700}\n.topbar-title p{margin:2px 0 0;font-size:11px;color:#5E5A6E}\n.iconbtn{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#1B1A24;font-size:18px;cursor:pointer}\n.body{padding:8px 16px 24px;display:grid;gap:14px}\n.card{background:#FFFFFF;border-radius:18px;padding:16px;box-shadow:0 10px 26px rgba(38,27,80,.06);border:1px solid #DDD7EA}\n.group{background:#F3EFFA;border-radius:24px;overflow:hidden}\n.row{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:60px}\n.row+.row{border-top:1px solid #E4DEEF}\n.row .ic{width:40px;height:40px;border-radius:50%;background:#E9E3FF;display:grid;place-items:center;flex:none}\n.row .t{flex:1}.row .t b{display:block;font-size:14px}.row .t span{font-size:11px;color:#5E5A6E}\n.hero{background:linear-gradient(135deg,#6C4CF1,#8B6CFF);border-radius:28px;padding:20px;color:#fff}\n.hero h2{margin:0 0 6px;font-size:17px}\n.hero p{margin:0;font-size:12px;opacity:.92}\n.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.28);margin-top:12px;overflow:hidden}\n.bar i{display:block;height:100%;border-radius:99px;background:#FFD54F}\n.medal{width:52px;height:52px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:22px}\n.pill{display:inline-block;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:700}\n\n.row .txt{flex:1;min-width:0}.row .txt b{display:block;font-size:14px}.row .txt span{display:block;font-size:11px;color:#5E5A6E}\n.meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#5E5A6E;padding:3px 0}\n.btn{border:0;border-radius:14px;padding:10px 14px;background:#6C4CF1;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}\n.btn.block{width:100%;display:block}.btn.outline{background:transparent;border:1px solid #857F96;color:#1B1A24}.btn:disabled{opacity:.5;cursor:not-allowed}\n.field{display:grid;gap:6px}.field label{font-size:12px;color:#5E5A6E}.field input{border:1px solid #857F96;border-radius:12px;padding:12px;background:#fff;color:inherit;font:inherit}\n.card .bar{background:#E8E3F2;margin-top:6px}.card .bar i{background:#6C4CF1}\n.chip{border:1px solid #857F96;border-radius:999px;padding:7px 12px;background:transparent;color:#1B1A24;font:inherit;font-size:12px;white-space:nowrap}.chip.on{background:#E9E3FF;border-color:#6C4CF1}\n.motion-card{background:#fff;border:1px solid #DDD7EA;border-radius:18px;padding:12px;display:grid;gap:8px}\n.motion-stage{height:142px;border-radius:14px;background:linear-gradient(135deg,#E9E3FF,#D5F3EF);display:grid;place-items:center;position:relative;overflow:hidden}\n.motion-stage:before{content:'';position:absolute;width:130px;height:130px;border-radius:50%;background:rgba(108,76,241,.10)}\n.pose{position:absolute;width:210px;height:132px;color:#6C4CF1;opacity:0;animation-duration:1.8s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}\n.pose line{stroke:currentColor;stroke-width:7;stroke-linecap:round;fill:none}.pose circle{fill:currentColor}\n.pose--one{animation-name:poseOne}.pose--two{animation-name:poseTwo;color:#8B4BD1}\n@keyframes poseOne{0%,44%{opacity:1}50%,100%{opacity:0}}\n@keyframes poseTwo{0%,44%{opacity:0}50%,94%{opacity:1}100%{opacity:0}}\n.motion-caption{font-size:11px;color:#5E5A6E;line-height:1.5}\n.motion-control{border:0;border-radius:999px;padding:7px 12px;background:#E9E3FF;color:#241A52;font:inherit;font-size:12px;font-weight:700}\n.exercise-row{display:flex;align-items:flex-start;gap:10px;padding:12px;border-bottom:1px solid #E4DEEF;background:transparent}\n.exercise-row input{accent-color:#6C4CF1;width:18px;height:18px;margin-top:3px;flex:none}\n.exercise-copy{display:grid;gap:3px;flex:1;min-width:0}.exercise-copy b{font-size:13px}.exercise-copy span{font-size:11px;color:#5E5A6E;line-height:1.4}\n.motion-active{outline:2px solid #6C4CF1;background:#fff}\n</style></head><body><div class='phone'><div class='topbar'><button class='iconbtn'>›</button><div class='topbar-title'><h1>خطة التمرين</h1><p>معاينة الحركة داخل تفاصيل الخطة</p></div></div><div class='body'>\n<div class='card'><b>كامل الجسم في المنزل (بلا أدوات)</b><p style='margin:5px 0 8px;font-size:12px;color:#5E5A6E'>ثلاث جولات سريعة تشغّل كل العضلات الكبيرة.</p><div class='bar'><i style='width:0%'></i></div><div class='meta'><span>الإنجاز</span><span>0 من 7</span></div></div>\n<div class='group'>\n<div class='exercise-row motion-active'><input type='checkbox' aria-label='إكمال الإحماء'><div class='exercise-copy'><b>إحماء: مشي في المكان + دوران الكتفين</b><span>3 دقائق · ابدأ ببطء ثم زد الإيقاع.</span><button class='motion-control'>المعاينة الحالية</button></div></div>\n<div class='motion-card'>\n  <div class='meta'><b>حركة التمرين · مشي</b><button class='motion-control' aria-label='إيقاف مؤقت'>Ⅱ إيقاف مؤقت</button></div>\n  <div class='motion-stage' role='img' aria-label='عرض متحرك لوضعيتي المشي'>\n    <svg class='pose pose--one' viewBox='0 0 200 140' aria-hidden='true'><circle cx='100' cy='20' r='10'/><line x1='100' y1='31' x2='100' y2='72'/><line x1='100' y1='43' x2='75' y2='57'/><line x1='75' y1='57' x2='70' y2='74'/><line x1='100' y1='43' x2='126' y2='56'/><line x1='126' y1='56' x2='131' y2='71'/><line x1='100' y1='72' x2='86' y2='100'/><line x1='86' y1='100' x2='78' y2='129'/><line x1='100' y1='72' x2='113' y2='100'/><line x1='113' y1='100' x2='123' y2='129'/></svg>\n    <svg class='pose pose--two' viewBox='0 0 200 140' aria-hidden='true'><circle cx='100' cy='20' r='10'/><line x1='100' y1='31' x2='100' y2='72'/><line x1='100' y1='43' x2='75' y2='56'/><line x1='75' y1='56' x2='72' y2='70'/><line x1='100' y1='43' x2='126' y2='58'/><line x1='126' y1='58' x2='132' y2='74'/><line x1='100' y1='72' x2='88' y2='101'/><line x1='88' y1='101' x2='98' y2='129'/><line x1='100' y1='72' x2='115' y2='98'/><line x1='115' y1='98' x2='107' y2='128'/></svg>\n  </div>\n  <div class='meta'><span class='motion-caption'>صورتا الحركة الأصليتان عند توفر الشبكة؛ رسم متجهي محلي عند غيابهما.</span><span class='pill'>الوضعية 1 من 2</span></div>\n</div>\n<div class='exercise-row'><input type='checkbox' aria-label='إكمال السكوات'><div class='exercise-copy'><b>سكوات (قرفصاء)</b><span>3 × 12 · الركبتان باتجاه القدمين والظهر مستقيم.</span><button class='motion-control'>عرض الحركة</button></div></div>\n<div class='exercise-row'><input type='checkbox' aria-label='إكمال الضغط'><div class='exercise-copy'><b>ضغط (على الركبتين للمبتدئ)</b><span>3 × 8 · الجسم خط مستقيم ونزول بتحكم.</span><button class='motion-control'>عرض الحركة</button></div></div>\n<div class='exercise-row'><input type='checkbox' aria-label='إكمال الطعنات'><div class='exercise-copy'><b>طعنات (لانج) بالتبادل</b><span>3 × 10 لكل رجل · الركبة الأمامية لا تتجاوز أصابع القدم.</span><button class='motion-control'>عرض الحركة</button></div></div>\n<div class='exercise-row'><input type='checkbox' aria-label='إكمال البلانك'><div class='exercise-copy'><b>بلانك</b><span>3 × 30 ثانية · شدّ البطن ولا ترفع الحوض.</span><button class='motion-control'>عرض الحركة</button></div></div>\n<div class='exercise-row'><input type='checkbox' aria-label='إكمال جسر الحوض'><div class='exercise-copy'><b>جسر الحوض</b><span>3 × 15 · اضغط بالكعبين وشدّ الأرداف أعلى الحركة.</span><button class='motion-control'>عرض الحركة</button></div></div>\n<div class='exercise-row'><input type='checkbox' aria-label='إكمال التمدد الختامي'><div class='exercise-copy'><b>تمدد ختامي</b><span>4 دقائق · تنفس بعمق وثبّت كل وضعية.</span><button class='motion-control'>عرض الحركة</button></div></div>\n</div>\n<button class='btn block' disabled aria-disabled='true'>إنهاء الخطة · أكمل الحركات أولاً</button>\n</div></div></body></html>",
+   "testGuide": [
+    "خطوات الوصول: WorkoutPlanSheet ← WorkoutsScreen ← ToolsTab ← HomeScreen.",
+    "اختبر العناصر: «WorkoutPlanHeader» (Card) — عنوان الخطة وملخصها وتقدم 0 من 7 في الحالة الأولية.؛ «ExerciseMotionPreview» (AnimatedContent) — صورتا الحركة المرتبطتان بالتمرين المحدد مع رسم متجهي احتياطي محلي.؛ «MotionPlaybackControl» (TextButton) — إيقاف/استئناف تبديل الوضعيتين في المعاينة.؛ «ExerciseSelection» (Column) — زر عرض الحركة لكل تمرين؛ تظهر المعاينة أسفل التمرين المختار..",
+    "سجّل النتيجة والملاحظات في الحقل أدناه — يُحفظ تلقائياً في المتصفح."
+   ]
   }
  ],
  "popups": [
@@ -8444,12 +8562,34 @@ window.YD_DATA = {
   {
    "id": "P32",
    "n": 32,
-   "name": "Money tools menu",
-   "file": "feature/money/MoneyScreen.kt + MoneyTools.kt",
-   "host": "money",
-   "role": "قائمة (⋮) «أدوات المال»: أمنيات، متكرر، ادخار، عملات، تحويل، وإعدادات المال (نطاق الأرصدة) — حل محل شاشة MoneyPro.",
+   "name": "MoneyToolsMenuDialog",
+   "file": "feature/money/MoneyScreen.kt",
+   "host": "MoneyScreen",
+   "role": "حوار AlertDialog يفتحه زر (⋮) في شاشة المال: المشتريات المرغوبة، المصروفات المتكررة، أهداف الادخار، مصارفة العملة، التحويل بين المحافظ، الميزانية، أسعار المنتجات، خطط الوجبات، محوّل الوحدات، وإعدادات نطاق الأرصدة. اختيار أداة يغلق القائمة ثم يمرر مفتاحها إلى MoneyToolsHost؛ لا يوجد مسار MoneyProScreen مستقل.",
    "testGuide": [
-    "افتح كل أداة وأضف عنصراً ثم احذفه؛ اختبر التحويل بين محافظتين بعملتين مختلفتين وتأكد من إظهار حالة النجاح/النقص."
+    "افتح MoneyScreen ثم (⋮) «أدوات المال»؛ تحقق من ظهور الأدوات التسع وإعدادات نطاق الأرصدة. اختر كل أداة وتأكد من إغلاق قائمة الخيارات وفتح نافذة الأداة؛ اختبر إعدادات النطاق منفصلة ثم أغلق الحوارات."
+   ]
+  },
+  {
+   "id": "P33",
+   "n": 33,
+   "name": "MoneyToolDialog",
+   "file": "feature/money/MoneyTools.kt",
+   "host": "MoneyScreen",
+   "role": "MoneyToolsHost يفتح حواراً يغطي الشاشة للأداة المختارة: wishlist/recurring/savings/currency/transfer/budget/products/meals/units. أداة الميزانية تعرض حد الفئة ومصروف الشهر الحالي وشريط الاستهلاك فقط؛ الترحيل والتحذير غير متحققين (R33). تكلفة خطة الوجبة تحفظ حالياً كـExtraRecord لا كقيد ledger؛ هذه حقيقة توثيقية خارج نطاق R33.",
+   "testGuide": [
+    "من MoneyScreen افتح قائمة (⋮)، اختر كل أداة وتحقق من عنوانها ومحتواها وزر الإغلاق. في الميزانية اختبر إضافة/حذف حد فئة، وسجّل أن الترحيل والتحذير ما زالا مفتوحين في R33؛ في خطة الوجبة تحقق من وصف التخزين فقط ولا تعتبر تسجيل ledger جزءاً من معيار القبول."
+   ]
+  },
+  {
+   "id": "P34",
+   "n": 34,
+   "name": "MoneySettingsDialog",
+   "file": "feature/money/MoneyScreen.kt",
+   "host": "MoneyScreen",
+   "role": "حوار AlertDialog «إعدادات المال» من قائمة أدوات المال؛ يبدّل نطاق الحساب بين كل المحافظ والمحفظة الافتراضية فقط، دون فتح شاشة مستقلة.",
+   "testGuide": [
+    "افتح MoneyScreen ← (⋮) ← إعدادات نطاق الأرصدة؛ بدّل النطاق، أغلق الحوار ثم تحقق من أن ملخص الرصيد والفلاتر يعكسان الاختيار. لا تخلط هذا الحوار بقائمة الأدوات أو MoneyToolsHost."
    ]
   }
  ],
@@ -8457,25 +8597,37 @@ window.YD_DATA = {
   {
    "id": "R01",
    "cat": "التوقيع والإصدار",
-   "title": "إنشاء أسرار GitHub Secrets للتوقيع الإنتاجي (4 أسرار)",
-   "done": true,
-   "why": "بدونها يُوقَّع APK بمفتاح الاختبار المضمّن ci/test-signing.p12 (عام وليس سرياً) — لا يصلح لتوزيع إنتاجي.",
+   "title": "التحقق من توقيع إنتاجي آمن لتحديثات APK",
+   "why": "قد يستخدم CI مفتاح الاختبار العام إذا كانت أسرار التوقيع غير موجودة؛ هذا لا يثبت ما إذا كان مفتاح الإنتاج قد أُعدّ بالفعل.",
    "steps": [
     {
-     "text": "أنشئ Keystore إنتاجي محلياً (مرة واحدة، واحتفظ به خارج المستودع):",
-     "code": "keytool -genkeypair -v -keystore yd-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias ydkey"
+     "text": "افحص إعداد GitHub Secrets دون طباعة القيم. إذا كانت الأسرار الأربعة موجودة، لا تغيّرها؛ وإن نقصت، أنشئ Keystore خارج المستودع."
     },
     {
-     "text": "حوّله إلى base64 سطر واحد:",
-     "code": "base64 -w0 yd-release.jks"
+     "text": "أضف KEYSTORE_B64 وKEYSTORE_PASSWORD وKEY_ALIAS وKEY_PASSWORD إلى GitHub Actions Secrets؛ لا تحفظ ملف المفتاح أو كلمة مروره في Git."
     },
     {
-     "text": "من GitHub → Settings → Secrets and variables → Actions → New repository secret أضف: KEYSTORE_B64 (الناتج base64)، KEYSTORE_PASSWORD، KEY_ALIAS (مثال: ydkey)، KEY_PASSWORD."
-    },
-    {
-     "text": "تحقق: ادفع وسم v0.25.7-test.1 ثم تأكد من عدم ظهور تحذير 'test key' في سجل release.yml."
+     "text": "شغّل بناء إصدار تجريبي، وتأكد من غياب تحذير مفتاح الاختبار ومن تطابق شهادة APK مع النسخة السابقة قبل اعتماد الإصدار."
     }
-   ]
+   ],
+   "benefit": "التأكد أن تحديث التطبيق يأتي من هوية موثوقة ويمكن تثبيته فوق النسخة السابقة دون استخدام مفتاح اختبار بالخطأ.",
+   "terms": [
+    {
+     "term": "توقيع APK",
+     "meaning": "بصمة رقمية تثبت هوية من بنى التطبيق وتكشف إن تغير الملف بعد التوقيع."
+    },
+    {
+     "term": "Keystore",
+     "meaning": "ملف سري يحفظ مفتاح توقيع التطبيق؛ يجب ألا يدخل Git أو سجل الأوامر."
+    },
+    {
+     "term": "GitHub Secrets",
+     "meaning": "خزنة إعدادات سرية يقرأها سير البناء دون عرض قيمها في السجل."
+    }
+   ],
+   "verify": "نزّل APK من تشغيل CI موثوق، وتحقق من شهادة التوقيع ورقم الحزمة ثم ثبّته فوق النسخة السابقة؛ يجب أن ينجح التحديث وألا يظهر توقيع الاختبار.",
+   "dependency": "يلزم فحص إعداد CI/الأصول من دون كشف قيم الأسرار، وصلاحية مالك المستودع للوصول إلى إعدادات التوقيع.",
+   "state": "needs-external-input"
   },
   {
    "id": "R02",
@@ -8492,7 +8644,21 @@ window.YD_DATA = {
     {
      "text": "اختبر end-to-end: POST /api/auth.php?action=forgot ببريد حقيقي ثم التحقق من وصول الرمز خلال دقيقة."
     }
-   ]
+   ],
+   "benefit": "وصول رمز استعادة كلمة المرور للمستخدم فعلاً، مع تقليل خطر سرقة الحساب أو استعمال رمز منتهي.",
+   "terms": [
+    {
+     "term": "SMTP",
+     "meaning": "بروتوكول يرسل البريد من التطبيق أو الخادم عبر مزوّد بريد."
+    },
+    {
+     "term": "outbox",
+     "meaning": "صندوق محلي يسجل رسالة صادرة ولا يعني أن الرسالة أُرسلت للمستخدم."
+    }
+   ],
+   "verify": "أرسل طلب استعادة إلى صندوق اختبار، وتحقق من وصول الرسالة والرمز الصحيح وانتهاء صلاحيته ومن رفض الرمز بعد استخدامه أو انتهاء مدته.",
+   "dependency": "يتطلب مزوّد بريد معتمداً وإعداد SMTP سرياً وبيئة اختبار؛ لا تُكتب بيانات الاعتماد في المستودع.",
+   "state": "needs-external-input"
   },
   {
    "id": "R03",
@@ -8513,7 +8679,21 @@ window.YD_DATA = {
     {
      "text": "تحقق: GET app_public_url/ → {\"ok\":true}، و panel_url?p=releases → جدول الإصدارات."
     }
-   ]
+   ],
+   "benefit": "تشغيل لوحة التطبيق على المسار الذي تخصصه لوحة الأم مع حماية الموقع وقاعدة البيانات الموجودة.",
+   "terms": [
+    {
+     "term": "ترحيل قاعدة البيانات",
+     "meaning": "تغيير منظم للجداول أو الحقول؛ يجب أخذ نسخة احتياطية قبل تشغيله."
+    },
+    {
+     "term": "المجلد المخصص",
+     "meaning": "مسار فرعي توافق عليه لوحة الأم، وليس جذر موقع قائم مثل public_html."
+    }
+   ],
+   "verify": "بعد نشر مصرح به، تحقق من استجابة API بصيغة JSON، وفتح لوحة الإدارة، وعدم استبدال ملفات الموقع أو إنشاء جدول users مكرر.",
+   "dependency": "بيانات النطاق والمجلد وقاعدة الإنتاج وصلاحية النشر غير موجودة هنا؛ لا تخمّنها ولا تنشر إلى الاستضافة دون تفويض.",
+   "state": "needs-external-input"
   },
   {
    "id": "R04",
@@ -8528,7 +8708,21 @@ window.YD_DATA = {
     {
      "text": "أعد بناء APK — الأجهزة المثبتة تُحدَّث عبر شاشة الحساب دون بناء."
     }
-   ]
+   ],
+   "benefit": "أن يتصل التثبيت الجديد بالخادم الصحيح تلقائياً، مع إمكان تغيير العنوان للمستخدم الحالي عند الحاجة.",
+   "terms": [
+    {
+     "term": "apiBaseUrl",
+     "meaning": "العنوان الأساسي الذي يرسل إليه التطبيق طلبات الخادم."
+    },
+    {
+     "term": "القيمة الافتراضية المدمجة",
+     "meaning": "العنوان الذي يأتي مع APK جديد؛ لا يغيّر إعداد النسخ المثبتة مسبقاً."
+    }
+   ],
+   "verify": "بعد اعتماد العنوان الحقيقي، ابنِ نسخة اختبار وتأكد أن طلب manifest/login يصل إلى المسار الصحيح ويرجع JSON عبر HTTPS.",
+   "dependency": "عنوان API النهائي وموافقة استخدامه غير متوفرين؛ لا تستبدله بعنوان مفترض أو تجريبي على أنه إنتاج.",
+   "state": "needs-external-input"
   },
   {
    "id": "R05",
@@ -8542,7 +8736,21 @@ window.YD_DATA = {
     {
      "text": "سجّل النتائج في صفحة «خريطة الواجهات» من موقع الخطة التفاعلي."
     }
-   ]
+   ],
+   "benefit": "كشف مشاكل الأذونات والصوت والبصمة والإشعارات والسلوك بعد التحديث التي لا يكشفها المحاكي وحده.",
+   "terms": [
+    {
+     "term": "API 34+",
+     "meaning": "جيل من واجهات Android يحدد سلوك النظام والأذونات؛ يلزم اختبار إصدار مدعوم فعلياً."
+    },
+    {
+     "term": "اختبار يدوي",
+     "meaning": "تنفيذ خطوات استخدام حقيقية وتسجيل النتيجة، وليس مراجعة الكود فقط."
+    }
+   ],
+   "verify": "أكمل قائمة اختبار موثقة على جهاز فعلي، بما فيها إذن الإشعارات، البصمة، الصوت، تشغيل التطبيق بعد تحديثه وتبديل الحساب؛ سجّل الجهاز وإصدار Android والنتيجة.",
+   "dependency": "يلزم جهاز Android فعلي متاح للاختبار؛ لا يوجد دليل على جهاز متصل في البيئة الحالية.",
+   "state": "needs-external-input"
   },
   {
    "id": "R06",
@@ -8556,51 +8764,82 @@ window.YD_DATA = {
     {
      "text": "فكّر في مسارين: نسخة Play بلا SMS/Accessibility (ميزات مقيدة) + نسخة مباشرة من الموقع بكامل الميزات."
     }
-   ]
+   ],
+   "benefit": "تقليل خطر رفض النشر أو طلب صلاحيات لا تتناسب مع الوظائف، مع توضيح استخدام البيانات للمستخدم.",
+   "terms": [
+    {
+     "term": "صلاحية حساسة",
+     "meaning": "إذن يتيح قراءة أو تغيير بيانات مهمة؛ يجب أن تكون ضرورياً ومشروحاً."
+    },
+    {
+     "term": "Data Safety",
+     "meaning": "إفصاح متجر Google Play عن البيانات التي يجمعها التطبيق ويشاركها."
+    }
+   ],
+   "verify": "طابق الأذونات في Manifest مع مسارات استخدامها وإفصاح المتجر، وجهّز التبرير لكل صلاحية مقيدة؛ لا تعتبر الموافقة مضمونة قبل قرار المتجر.",
+   "dependency": "يلزم قرار صاحب التطبيق بشأن قناة التوزيع والوصول إلى Play Console وسياسات النشر الحالية.",
+   "state": "needs-external-input"
   },
   {
    "id": "R07",
    "cat": "الجودة",
-   "title": "رفع تغطية الاختبارات إلى 30% على المنطق الحسابي والمزامنة",
-   "why": "الحالي ~4%؛ MoneyMath و Store هما أكثر نقطتي انفجار في المشروع.",
+   "title": "تغطية مسارات البيانات والمزامنة باختبارات قابلة للتشغيل",
+   "why": "توجد اختبارات وحدات للمال وبعض المسارات، لكن لا يوجد قياس تغطية موثق ولا تغطية كافية لترحيل الحالة وتدفق الحساب والمزامنة والتعارضات.",
    "steps": [
     {
-     "text": "ابدأ بـ MoneyMathTest/Store: كل دوال التحويل بين العملات والرصيد.",
-     "code": "./gradlew testDebugUnitTest"
+     "text": "أنشئ خريطة للمسارات الحساسة التي لا يغطيها اختبار حالي؛ لا تكرر اختبارات MoneyMathTest الموجودة."
     },
     {
-     "text": "أضف اختبارات تكامل مزامنة (mock server) لتدفّق login→sync→conflict."
-    }
-   ]
-  },
-  {
-   "id": "R08",
-   "cat": "الإصدار",
-   "title": "إطلاق v0.25.7 من التزام أخضر (والمتابعة v0.25.8/v0.26.0)",
-   "done": true,
-   "why": "✅ نُفِّذ: v0.25.7 ثم v0.25.8 نشرا من التزامات خضراء بنظام الترقية التلقائية (build-config + التاغ).",
-   "steps": [
-    {
-     "text": "✅ v0.25.7 نُشر من التزام أخضر، ثم v0.25.8 (versionCode 34) بنظام الإصدار التلقائي."
+     "text": "أضف اختبارات ترحيل وتكامل للمزامنة باستخدام بيانات اصطناعية وخادم اختبار، تشمل انقطاع الشبكة والتعارض وإعادة المحاولة."
     },
     {
-     "text": "تحقق من الأصول: APK موقّع + y-dimensions-mother-panel.zip مرفق تلقائياً."
+     "text": "شغّل الاختبارات وقياس التغطية، وسجّل خط الأساس الفعلي قبل اعتماد هدف نسبة جديد."
     }
-   ]
+   ],
+   "benefit": "اكتشاف فقد البيانات أو أخطاء المزامنة قبل أن تصل إلى مستخدم حقيقي، لا الاكتفاء باختبارات الشاشات.",
+   "terms": [
+    {
+     "term": "اختبار وحدة",
+     "meaning": "يفحص دالة أو منطقاً صغيراً بمعزل عن الجهاز والخادم."
+    },
+    {
+     "term": "اختبار تكامل",
+     "meaning": "يفحص تفاعل أجزاء متعددة، مثل التطبيق والخادم والمزامنة."
+    }
+   ],
+   "verify": "أظهر تقرير تغطية فعلياً بعد إضافة اختبارات للمسارات الناقصة؛ يجب أن تكشف الاختبارات تعارضاً أو انقطاعاً مزروعاً، مع بقاء المجموعة خضراء.",
+   "state": "open"
   },
   {
    "id": "R09",
    "cat": "الأصول",
-   "title": "صور المتجر: Feature Graphic + لقطات شاشة",
-   "why": "لا توجد أصول متجر إطلاقاً؛ ui-map.json يحتوي mockup HTML لكل الشاشة يمكن تحويلها للقطات.",
+   "title": "إعداد صور متجر مبنية على التطبيق الفعلي",
+   "why": "لا يظهر في الأصول المراجعة حتى الآن دليل على لقطات متجر ملتقطة من تطبيق Android مبني؛ معاينة HTML في ui-map تقريبية وليست لقطة شاشة فعلية.",
    "steps": [
     {
-     "text": "ولّد لقطات من mockups ui-map (1080×1920) لـ6 شاشات جوهرية."
+     "text": "التقط ست لقطات حقيقية من نسخة Android على جهاز/محاكي مدعوم، مع إخفاء أي بيانات شخصية أو حسابات تجريبية."
     },
     {
-     "text": "Feature graphic 1024×500 بأسلوب «الكتب السحرية»."
+     "text": "أنشئ Feature Graphic بمقاس المتجر بعد اعتماد الهوية، دون تقديم معاينات HTML كصور من التطبيق."
+    },
+    {
+     "text": "تحقق من أبعاد الأصول ووضوح النص وسياسات المتجر، وسجّل مصدر كل لقطة وإصدار التطبيق."
     }
-   ]
+   ],
+   "benefit": "عرض تجربة المنتج الفعلية بوضوح في صفحة المتجر وتجنب تضليل المستخدم بصور نموذجية غير حقيقية.",
+   "terms": [
+    {
+     "term": "لقطة شاشة فعلية",
+     "meaning": "صورة مأخوذة من نسخة Android مبنية على جهاز أو محاكي، وليست معاينة HTML."
+    },
+    {
+     "term": "Feature Graphic",
+     "meaning": "الصورة العريضة الرئيسية التي تعرض هوية التطبيق في صفحة المتجر."
+    }
+   ],
+   "verify": "افتح كل لقطة بجانب التطبيق على الإصدار المسجل، وتحقق من أبعاد المتجر وخلوها من بيانات شخصية؛ سمِّ مصدر كل صورة وإصدارها.",
+   "dependency": "يتطلب جهازاً/محاكياً قادراً على تشغيل التطبيق واعتماد الهوية البصرية؛ لا تُحوّل معاينات ui-map إلى لقطات مزعومة.",
+   "state": "needs-external-input"
   },
   {
    "id": "R10",
@@ -8614,7 +8853,21 @@ window.YD_DATA = {
     {
      "text": "حدّث allowed_origins في config.php بالدومين الفعلي."
     }
-   ]
+   ],
+   "benefit": "حماية بيانات الدخول والمزامنة أثناء انتقالها بين الجهاز والخادم.",
+   "terms": [
+    {
+     "term": "HTTPS/TLS",
+     "meaning": "قناة مشفرة بين التطبيق والخادم للتحقق من الخادم وحماية البيانات أثناء النقل."
+    },
+    {
+     "term": "HSTS",
+     "meaning": "تعليمات للمتصفح بإلزام استخدام HTTPS بعد تأكيد إعداد النطاق."
+    }
+   ],
+   "verify": "على النطاق المعتمد، افحص شهادة TLS وسلاسل التحويل ورؤوس HSTS ونقطة API؛ يجب ألا يعمل اتصال الإنتاج عبر HTTP.",
+   "dependency": "يتطلب نطاقاً وشهادة وإعداد استضافة حقيقيين وصلاحية إدارة؛ لم تُقدّم بيانات استضافة مؤكدة.",
+   "state": "needs-external-input"
   },
   {
    "id": "R11",
@@ -8629,7 +8882,21 @@ window.YD_DATA = {
     {
      "text": "إذا كانت الاستضافة تمنع opcache_invalidate فأعد تشغيل PHP workers بعد التدوير."
     }
-   ]
+   ],
+   "benefit": "منع استخدام رمز مشرف افتراضي أو مسرّب للسيطرة على اللوحة.",
+   "terms": [
+    {
+     "term": "admin_token",
+     "meaning": "سر يستخدم لإثبات صلاحية إدارة اللوحة؛ لا يُعرض في الواجهة العامة."
+    },
+    {
+     "term": "OPcache",
+     "meaning": "ذاكرة PHP قد تحتفظ بنسخة قديمة من ملف الإعداد بعد تغييره."
+    }
+   ],
+   "verify": "بعد تدوير مصرح به، جرّب الرمز الجديد في بيئة اختبار وارفض القديم، وافحص السجلات للتأكد من عدم طباعة الرمز.",
+   "dependency": "يتطلب وصولاً مصرحاً إلى إعداد الاستضافة الحية وخطة تدوير؛ لا تغيّر أي سر في هذه الجولة.",
+   "state": "needs-external-input"
   },
   {
    "id": "R12",
@@ -8641,7 +8908,21 @@ window.YD_DATA = {
      "text": "فعّل نسخ الاستضافة اليومي أو أضف cron mysqldump مع رفع إلى مساحة منفصلة.",
      "code": "mysqldump --single-transaction dbname | gzip > backup-$(date +%F).sql.gz"
     }
-   ]
+   ],
+   "benefit": "استعادة قاعدة اللوحة عند خطأ تحديث أو تلف الخادم دون فقد بيانات الحسابات.",
+   "terms": [
+    {
+     "term": "cron",
+     "meaning": "جدولة مهمة تعمل تلقائياً في وقت محدد على الخادم."
+    },
+    {
+     "term": "mysqldump",
+     "meaning": "أداة تصدير نسخة نصية من قاعدة MySQL؛ يجب حفظها خارج مجلد الموقع العام."
+    }
+   ],
+   "verify": "أنشئ نسخة دورية مشفرة/محمية، ثم جرّب استعادتها إلى قاعدة اختبار وتحقق من الجداول وعدد السجلات وصحة الدخول.",
+   "dependency": "يلزم اتفاق صاحب الاستضافة على مكان النسخ ومدة الاحتفاظ وصلاحيات قاعدة البيانات؛ لا تُنشئ نسخة من إنتاج غير مصرح به.",
+   "state": "needs-external-input"
   },
   {
    "id": "R13",
@@ -8655,21 +8936,52 @@ window.YD_DATA = {
     {
      "text": "الهدف: تقليل زمن أول إطار للرئيسية تحت 500ms على جهاز متوسط."
     }
-   ]
+   ],
+   "benefit": "تقليل زمن الإقلاع الأول للشاشات الأكثر استخداماً على أجهزة Android المدعومة.",
+   "terms": [
+    {
+     "term": "Baseline Profile",
+     "meaning": "قائمة مسارات شائعة يستخدمها Android لتحسين تشغيل الشيفرة مسبقاً."
+    },
+    {
+     "term": "زمن أول إطار",
+     "meaning": "الوقت من فتح الشاشة حتى ظهور أول صورة قابلة للرؤية."
+    }
+   ],
+   "verify": "ابنِ ملف baseline-prof.txt بأداة القياس، ثم قارن زمن التشغيل البارد على الجهاز نفسه قبل التحسين وبعده مع حفظ الأرقام.",
+   "dependency": "يتطلب JDK/Android SDK وبيئة قياس ثابتة، ويفضل جهازاً متوسط الأداء؛ هذه ليست نتيجة build عادية.",
+   "state": "needs-external-input"
   },
   {
    "id": "R14",
-   "cat": "المراقبة",
-   "title": "تقرير أعطال محترم للخصوصية (أو Sentry self-hosted)",
-   "why": "حالياً لا يُعرف سبب أي انهيار على الأجهزة الفعلية.",
+   "cat": "المراقبة والخصوصية",
+   "title": "قياس أعطال وأداء اختياري يحترم الخصوصية",
+   "why": "لا توجد قياسات موثوقة للأعطال على الأجهزة الفعلية، لكن بيانات التطبيق شديدة الحساسية ويجب ألا تُجمع دون اختيار واعٍ.",
+   "benefit": "تحديد الأعطال والأداء من أدلة قليلة مع بقاء مشاركة القياسات اختيارية وعدم إرسال المحتوى الخاص.",
    "steps": [
     {
-     "text": "الخيار المحافظ: Firebase Crashlytics (مع إفصاح Data Safety)، أو Sentry بخادم خاص."
+     "text": "حدّد الحقول المسموح بها (رمز خطأ، إصدار، مدة استجابة) والممنوعة (نصوص المذكرات والمال والخزنة والموقع)."
     },
     {
-     "text": "لا تجمع: نصوص المذكرات/المال/الخزنة — علّم الحقول الحساسة بـ@Redact."
+     "text": "قارن Crashlytics وSentry ذاتي الاستضافة من حيث الأمان وسياسة الخصوصية؛ لا تضف SDK حتى تكتمل موافقة اختيارية وإيقاف افتراضي."
+    },
+    {
+     "text": "أضف حجباً للبيانات واختباراً يثبت عدم إرسال أي محتوى حساس، ثم حدّث الإفصاح وسياسة الخصوصية."
     }
-   ]
+   ],
+   "terms": [
+    {
+     "term": "Telemetry",
+     "meaning": "بيانات تقنية يرسلها التطبيق للمراقبة، وقد تكشف معلومات خاصة إن لم تُحجب."
+    },
+    {
+     "term": "موافقة اختيارية",
+     "meaning": "لا يبدأ الإرسال قبل اختيار المستخدم، ويمكنه إيقافه لاحقاً."
+    }
+   ],
+   "verify": "باختبار شبكة محلي، أثبت أن الإيقاف الافتراضي يمنع الطلبات وأن التفعيل يرسل الحقول المسموح بها فقط، دون نصوص المذكرات أو المال أو الخزنة.",
+   "dependency": "يلزم قرار منتج/خصوصية بشأن الحاجة والمزوّد والاستضافة قبل إضافة SDK أو جمع بيانات.",
+   "state": "needs-external-input"
   },
   {
    "id": "R15",
@@ -8681,43 +8993,113 @@ window.YD_DATA = {
      "text": "قارن المفاتيح: أخرج الفارغ بين values وvalues-en وأكملها.",
      "code": "python3 - <<'EOF'\nimport xml.etree.ElementTree as ET\nar={i.get('name') for i in ET.parse('app/src/main/res/values/strings.xml').getroot()}\nen={i.get('name') for i in ET.parse('app/src/main/res/values-en/strings.xml').getroot()}\nprint(sorted(ar-en))\nEOF"
     }
-   ]
+   ],
+   "benefit": "إظهار واجهة مفهومة للمستخدم الإنجليزي بدلاً من مفاتيح موارد خام أو نص عربي غير مقصود.",
+   "terms": [
+    {
+     "term": "مفتاح مورد",
+     "meaning": "اسم ثابت مثل settings_title يربط الواجهة بترجمة خاصة بكل لغة."
+    },
+    {
+     "term": "values-en",
+     "meaning": "مجلد موارد Android الذي يحمل النصوص الإنجليزية."
+    }
+   ],
+   "verify": "قارن مفاتيح values وvalues-en آلياً، ثم افتح الشاشات المعدلة باللغة الإنجليزية وتأكد من عدم ظهور مفتاح خام أو نص مقطوع.",
+   "state": "open"
   },
   {
    "id": "R16",
    "cat": "الاختبار",
-   "title": "اختبار الاسترجاع من نسخة احتياطية (Backup/Restore drill)",
-   "why": "BackupManager موجود لكن لم يُختبر على بيانات حقيقية كبيرة.",
+   "title": "اختبار استعادة النسخة الاحتياطية ببيانات اصطناعية",
+   "why": "مسار النسخ الاحتياطي موجود، لكن لا يظهر سجل اختبار استعادة موثق يغطي ملفاً كبيراً أو تلفاً/كلمة مرور خاطئة؛ لا حاجة لاستخدام بيانات شخصية حقيقية لإثبات ذلك.",
    "steps": [
     {
-     "text": "خذ نسخة من مستودع حقيقي، أعد الاستعادة إلى مجلد جديد، وقارن الملفات بالـchecksums.sha256."
+     "text": "أنشئ عينة اختبار اصطناعية، صدّر نسخة، واستعدها إلى تثبيت أو مجلد اختبار نظيف."
+    },
+    {
+     "text": "قارن السجلات والملفات ببصمات checksums وتحقق من رفض النسخة التالفة أو كلمة المرور الخاطئة دون إفساد البيانات الحالية."
     }
-   ]
+   ],
+   "benefit": "التأكد من أن نسخة المستخدم المشفرة قابلة للفتح والاستعادة بعد فقد الجهاز أو تغيير التطبيق.",
+   "terms": [
+    {
+     "term": "Backup/Restore drill",
+     "meaning": "تجربة عملية لإنشاء نسخة ثم استعادتها إلى بيئة نظيفة."
+    },
+    {
+     "term": "Checksum",
+     "meaning": "بصمة ملف تساعد على اكتشاف تلف أو اختلاف البيانات بعد النسخ."
+    }
+   ],
+   "verify": "استخدم بيانات اختبار اصطناعية، واستعد نسخة إلى جهاز/مجلد نظيف، ثم قارن الحقول والملفات وبصماتها؛ يجب ألا تتسرب النسخة إلى Git.",
+   "dependency": "يلزم توفر JDK/جهاز أو مسار اختبار للنسخ المشفرة؛ لا تستخدم بيانات مستخدم حقيقية في الاختبار.",
+   "state": "needs-external-input"
   },
   {
    "id": "R17",
    "cat": "البنية",
-   "title": "تفكيك Store.kt إلى وحدات حسب النطاق",
-   "why": "2,668 سطراً = أعلى مخاطر صيانة في المشروع.",
+   "title": "تفكيك Store.kt تدريجياً مع حفظ التوافق",
+   "why": "Store.kt يجمع بيانات وسلوك نطاقات متعددة؛ حجمه الحالي وحده لا يثبت أين يقع الخطر، لكن التغييرات فيه واسعة الأثر وصعبة الاختبار كوحدة واحدة.",
    "steps": [
     {
-     "text": "أنشئ domain/usecase/: TasksRepo, MoneyRepo, HabitsRepo — كل وحدة مع interface قابل للاختبار."
+     "text": "ارسم حدود المهام والمال والمذكرات والحساب والمزامنة، وحدد عمليات القراءة والكتابة والاعتماديات قبل النقل."
     },
     {
-     "text": "انقل التخزين إلى مخزن مفتاح/قيمة مشفّر (EncryptedSharedPreferences) تدريجياً."
+     "text": "انقل نطاقاً واحداً إلى واجهة repository/use case قابلة للاختبار، مع إبقاء واجهات التوافق مؤقتاً."
+    },
+    {
+     "text": "أضف اختبار سلوك قبل وبعد النقل، ثم كرر للنطاق التالي فقط بعد نجاح الترحيل وعدم فقد البيانات."
     }
-   ]
+   ],
+   "benefit": "تقليل أثر تغيير واحد على بقية ميزات التطبيق وجعل منطق التخزين قابلاً للاختبار دون إعادة بناء الواجهة كلها.",
+   "terms": [
+    {
+     "term": "Repository",
+     "meaning": "طبقة وسيطة تخفي تفاصيل مكان حفظ البيانات عن الشاشة."
+    },
+    {
+     "term": "Use case",
+     "meaning": "عملية تطبيقية واحدة مثل إضافة مصروف أو إكمال مهمة."
+    }
+   ],
+   "verify": "بعد نقل نطاق واحد، شغّل اختباراته واختبر حفظه ثم إعادة فتح التطبيق؛ يجب أن تتطابق النتائج مع السلوك السابق ولا تضيع بيانات.",
+   "state": "open"
   },
   {
    "id": "R18",
-   "cat": "الأمان",
-   "title": "تشفير state.json (أو تقسيمه) على الجهاز",
-   "why": "كل بيانات المستخدم الحساسة نص صار في filesDir.",
+   "cat": "الأمان والبنية",
+   "title": "تنفيذ فصل الحالة وتشفير الحقول الحساسة بعد الجرد",
+   "why": "بعد جرد R30، تبقى الحاجة إلى تطبيق الخطة المتفق عليها دون فقد البيانات أو وضع مفتاح التشفير بجوارها. وجود خزنة مشفرة لا يحمي بقية حالة التطبيق تلقائياً.",
    "steps": [
     {
-     "text": "استخدم نفس مسار VaultCrypto (AES-GCM/Keystore) لملف الحالة أو EncryptedFile."
+     "text": "اعتمد مخطط الفصل والحماية الناتج من R30 وحدد ترتيب ترحيل النطاقات؛ لا تغيّر كل المخازن دفعة واحدة."
+    },
+    {
+     "text": "نفّذ ترحيلاً قابلاً للاستئناف لنطاق واحد مع إبقاء قراءة الصيغة القديمة حتى نجاح التحقق."
+    },
+    {
+     "text": "استخدم AES-GCM بمفتاح Android Keystore للحقول التي صنّفها الجرد حساسة، وأضف اختبارات فتح/فشل/استعادة."
     }
-   ]
+   ],
+   "benefit": "تقليل أثر قراءة البيانات الحساسة وتمكين ترقية/استعادة البيانات دون فقدها.",
+   "terms": [
+    {
+     "term": "AES-GCM",
+     "meaning": "تشفير مع كشف العبث بالبيانات قبل قبولها."
+    },
+    {
+     "term": "Android Keystore",
+     "meaning": "مخزن نظام محمي لحفظ مفاتيح التشفير، لا ملف نصي داخل التطبيق."
+    },
+    {
+     "term": "ترحيل المخطط",
+     "meaning": "تحويل البيانات القديمة إلى صيغة جديدة مع الحفاظ على محتواها."
+    }
+   ],
+   "verify": "اختبر فتح البيانات القديمة والجديدة، فشل/غياب المفتاح، انقطاع الترحيل واستعادته؛ يجب ألا تظهر البيانات المصنفة حساسة كنص واضح في مخزنها النهائي.",
+   "dependency": "يعتمد التنفيذ على جرد R30 وخطته؛ لا تبدأ التشفير أو النقل قبل فهم مسار الاستعادة.",
+   "state": "needs-external-input"
   },
   {
    "id": "R19",
@@ -8728,94 +9110,154 @@ window.YD_DATA = {
     {
      "text": "php -v على الاستضافة؛ يجب أن يكون 8.3+ ليطابق بيئة الاختبارات."
     }
-   ]
-  },
-  {
-   "id": "R20",
-   "cat": "التوثيق",
-   "title": "تحديث handover_state.md بعد كل إصدار",
-   "why": "الوثيقة هي عقد التسليم بين الجلسات — اتساقها يمنع فقدان السياق.",
-   "steps": [
+   ],
+   "benefit": "تشغيل PHP بإصدار مدعوم متوافق مع اختبارات المستودع وتقييد اتصال الموقع على HTTPS.",
+   "terms": [
     {
-     "text": "حدّث قسم «النسخة الحالية» و«التحقق والقيود» يدوياً ضمن قائمة الإصدار."
+     "term": "PHP 8.3",
+     "meaning": "نسخة من لغة PHP المستخدمة في الخادم؛ توافقها يجب اختباره على الاستضافة نفسها."
+    },
+    {
+     "term": "HSTS",
+     "meaning": "سياسة تمنع المتصفح من الرجوع إلى HTTP بعد تفعيل HTTPS."
     }
-   ]
+   ],
+   "verify": "تحقق على الاستضافة من نسخة PHP الفعلية، ثم افحص HTTPS وتحويل HTTP ورأس HSTS واختبارات PHP؛ لا يكفي إعداد CI.",
+   "dependency": "يتطلب صلاحية لوحة الاستضافة أو تأكيد مالكها؛ إعداد الخادم الحي غير متاح محلياً.",
+   "state": "needs-external-input"
   },
   {
    "id": "R21",
    "cat": "الأداء",
-   "title": "قياس حجم APK وضبط minify/R8",
-   "done": true,
-   "why": "✅ فُعِّل في 0.26.0: isMinifyEnabled + isShrinkResources مع proguard-rules.pro (حماية JavascriptInterface + أسماء ملفات الأعطال). المتبقي: قياس APK Analyzer قبل كل إصدار.",
-   "steps": [
+   "title": "قياس حجم APK النهائي وتسجيل خط أساس",
+   "why": "إعداد R8 وتقليص الموارد موجودان، لكن لا يوجد في بيانات المراجعة الحالية قياس موثق لحجم APK النهائي أو مقارنة بين نسخة debug وrelease.",
+   "benefit": "كشف الزيادة غير المتوقعة في حجم التطبيق ومعرفة إن كانت صور أو مكتبة أو مورد جديد هو السبب.",
+   "terms": [
     {
-     "text": "✅ فُعِّل R8 مع proguard-android-optimize.txt و proguard-rules.pro.",
-     "code": "./gradlew assembleRelease && ls -lh app/build/outputs/apk/release/"
+     "term": "R8",
+     "meaning": "تحسين من Android يقلل الشيفرة والموارد غير المستخدمة في نسخة الإصدار."
     },
     {
-     "text": "المتبقي: قِس الحجم قبل/بعد عبر APK Analyzer وسجّله في CHANGELOG."
+     "term": "APK Analyzer",
+     "meaning": "أداة تعرض أحجام ملفات ومكتبات داخل APK."
     }
-   ]
+   ],
+   "steps": [
+    {
+     "text": "بعد نجاح بناء release، سجّل حجم APK ورقم نسخته في جدول صغير داخل CHANGELOG."
+    },
+    {
+     "text": "قارن مع خط الأساس السابق، وحدد أكبر الموارد عند وجود قفزة غير متوقعة."
+    },
+    {
+     "text": "لا تعتبر القياس ناجحاً إذا لم يتوفر APK بناء فعلي؛ سجّل تعذر الاختبار وسببه."
+    }
+   ],
+   "verify": "بعد build release ناجح، احفظ حجم APK ورقم نسخته وقارن بمصدر أساس موثوق؛ لا تسجّل قيمة تقديرية على أنها قياس.",
+   "dependency": "يتطلب JDK وAndroid SDK وبناء Release فعلياً؛ لم يتوفر دليل بناء لهذه الجولة.",
+   "state": "needs-external-input"
   },
   {
    "id": "R22",
    "cat": "الاختبار",
-   "title": "اختبار بيئة الترقية (Upgrade path) من 0.25.4 → الأحدث",
-   "why": "تعدد ملفات الحالة (state.json/accounts.json/device_settings) يخاطر بتلف الترقية.",
+   "title": "اختبار ترقية بيانات المستخدم بين إصدارات التطبيق",
+   "why": "قد تتغير صيغة الحالة المحلية أو الحسابات والإعدادات بين الإصدارات؛ نجاح تثبيت APK وحده لا يثبت أن بيانات التطبيق سليمة بعد التحديث.",
+   "benefit": "منع فقد الحسابات والمحافظ والمذكرات والإعدادات عند تثبيت إصدار جديد فوق إصدار قديم.",
+   "terms": [
+    {
+     "term": "مسار الترقية",
+     "meaning": "تثبيت إصدار أحدث مع إبقاء بيانات التطبيق المخزنة من الإصدار الأقدم."
+    },
+    {
+     "term": "Fixture",
+     "meaning": "عينة بيانات اختبار ثابتة وغير حقيقية تستخدم لإعادة الاختبار."
+    }
+   ],
    "steps": [
     {
-     "text": "ثبّت 0.25.4، أدخل بيانات، ثم حدّث للأحدث وتحقق من: الحسابات، المحافظ، المذكرات، القفل."
+     "text": "جهّز مجموعة بيانات اختبار اصطناعية متوافقة مع إصدار أقدم، ولا تستخدم بيانات مستخدم حقيقية."
+    },
+    {
+     "text": "ثبّت الإصدار القديم وأدخل/استورد بيانات في المهام والمحافظ والمذكرات والحساب، ثم ثبّت الإصدار الحالي فوقه دون مسح بيانات التطبيق."
+    },
+    {
+     "text": "قارن السجلات والملفات قبل وبعد، واختبر أن الترحيل المتكرر آمن وأن نسخة احتياطية تعيد البيانات؛ سجّل أي فقد أو استثناء كخلل قابل لإعادة الإنتاج."
     }
-   ]
+   ],
+   "verify": "حدّث تثبيتاً قديماً بعينة اصطناعية دون مسح بياناته، وقارن السجلات قبل/بعد؛ يجب أن ينجح الترحيل مرة ثانية والاستعادة من نسخة.",
+   "dependency": "يلزم APK قديم متاح وعينة اختبار اصطناعية وجهاز/محاكي؛ لا تستخدم بيانات المستخدم الفعلية.",
+   "state": "needs-external-input"
   },
   {
    "id": "R23",
-   "cat": "الموارد والصوتيات",
-   "title": "أصوات مؤذنين (أذان) للمنبّه/الإنذار",
-   "why": "طلبك: إضافة أصوات مؤذنين كخيار للتنبيهات. ✅ رفعت 12 تسجيلاً للمؤذّن محمد المرهبي في assts/adhan/محمد المرهبي/ (الأسماء موحّدة أذان 01..12) — المتبقي ربطها بالتطبيق.",
+   "cat": "الصوتيات",
+   "title": "ربط تسجيلات الأذان باختيارات المنبّه واختبارها فعلياً",
+   "why": "ملفات الأذان موجودة في مساحة الأصول، لكن وجود الصوت لا يثبت أنه متاح في قائمة الاختيار أو يرنّ من الإشعار عند الموعد.",
+   "benefit": "ضمان سماع الصوت الذي اختاره المستخدم في الأذان والمنبّه حتى عند قفل الشاشة أو بعد إعادة التشغيل.",
+   "terms": [
+    {
+     "term": "ToneResolver",
+     "meaning": "طبقة تربط اختيار المستخدم بملف صوت أو نغمة نظام أو URI."
+    },
+    {
+     "term": "قناة إشعار",
+     "meaning": "إعداد Android يحتفظ بصوت وسلوك مجموعة من الإشعارات."
+    }
+   ],
    "steps": [
     {
-     "text": "✅ الملفات متوفرة ومفصولة عن الأذكار: assts/adhan/محمد المرهبي/أذان 01..12.m4a (انظر assts/README.md)."
+     "text": "تحقق من ملفات الصوت وحقوق استخدامها وحجمها قبل إدراجها في التطبيق."
     },
     {
-     "text": "انقل نسخة مضغوطة إلى app/src/main/res/raw/ أو حمّلها عند الطلب من مجلد assts — ووثّق المصدر في الملف."
+     "text": "اربط الأسماء بمنتقي الصوت، وتأكد أن اختيار المستخدم يُمرّر إلى الإشعار والمنبّه الحقيقي."
     },
     {
-     "text": "أضف أسماء الأصوات في strings.xml ومنتقي النغمة في AlarmScreen (بيانات SoundsCatalog)."
-    },
-    {
-     "text": "اختبر التشغيل: المنبّه → النغمة → معاينة الأذان، مع التأكد من عدم انقطاعه عند قفل الشاشة (WakeLock)."
+     "text": "اختبر على جهاز فعلي مع الشاشة مقفلة، والصوت الصامت، وإعادة التشغيل، وتغيير الصوت بعد ضبط المنبّه."
     }
-   ]
+   ],
+   "verify": "اختر كل نوع صوت في نسخة اختبار، واضبط المنبه/الأذان ثم اختبر الشاشة المقفلة وإعادة التشغيل وتغيير الاختيار؛ يجب تشغيل الصوت المقصود فقط.",
+   "dependency": "يتطلب جهاز Android فعلياً وتأكيد حقوق ملفات الصوت؛ سجل التنفيذ وحده لا يثبت السماع الفعلي.",
+   "state": "needs-external-input"
   },
   {
    "id": "R24",
-   "cat": "الموارد والصوتيات",
-   "title": "استبدال المؤثرات الصوتية المزعجة بأصوات مريحة (بديل اختياري)",
-   "why": "المؤثرات الحالية (sfx_tap/success/error...) كانت صاخبة ومزعجة — استُبدلت في هذه الجولة بأصوات هادئة من نفس الأسماء؛ يمكنك اعتمادها أو طلب بديل آخر.",
+   "cat": "الصوتيات",
+   "title": "اختبار توازن المؤثرات الهادئة على أجهزة فعلية",
+   "why": "استُبدلت بعض المؤثرات بنغمات أهدأ، لكن اختلاف مكبرات الأجهزة ومستوى الصوت قد يجعلها غير مسموعة أو مزعجة.",
+   "benefit": "جعل أصوات التأكيد مفهومة وغير مزعجة أو أعلى من اللازم على أكثر من نوع جهاز.",
+   "terms": [
+    {
+     "term": "مؤثر صوتي",
+     "meaning": "نغمة قصيرة للتأكيد أو الخطأ، وليست صوت المنبه أو الأذان."
+    },
+    {
+     "term": "مستوى الصوت المسموع",
+     "meaning": "ما يسمعه الشخص فعلياً؛ يختلف باختلاف مكبر الجهاز والسماعة والإعداد."
+    }
+   ],
    "steps": [
     {
-     "text": "المؤثرات التسعة الحالية مولّدة بترددات منخفضة وذروة صوتية ≤ 30% (نفس ملفات R.raw.sfx_*)."
+     "text": "استمع إلى كل مؤثر على سماعة هاتف ومكبره عند مستويات صوت منخفضة ومتوسطة."
     },
     {
-     "text": "إن رغبت أسلوباً آخر (أجراس/طبيعة) اذكر التفضيل في ملاحظاتك ويُعاد التوليد بنفس الأسماء بلا تغيير كود."
+     "text": "تحقق من أن النغمة اختيارية، قابلة للكتم، ولا تعمل فوق صوت الأذان أو الموسيقى بلا داعٍ."
     },
     {
-     "text": "اختبر على الجهاز: الأصوات في إعدادات الصوت (SoundFx) عند كل حدث حفظ/إنجاز."
+     "text": "سجّل الملف والجهاز والنتيجة؛ عدّل الموجة فقط بعد مقارنة موثقة."
     }
-   ]
+   ],
+   "verify": "استمع للمؤثرات عند مستوى منخفض ومتوسط على مكبر وسماعة، وتأكد من إمكان الكتم وعدم مقاطعة صوت آخر؛ سجّل الجهاز والملف والنتيجة.",
+   "dependency": "يتطلب جهازاً وسماعة متاحين؛ لا يمكن اعتماد التوازن من فحص الملف النصي وحده.",
+   "state": "needs-external-input"
   },
   {
    "id": "R25",
    "cat": "الموارد والصوتيات",
-   "title": "مكتبة الأذكار الكاملة (باقي الأذكار) — مفصولة عن الأذان",
-   "why": "طلبك: فصل الأذان عن الأذكار وإكمال باقي الأذكار. ✅ الصباح والمساء متوفران (مشاري العفاسي) في assts/adhkar/{الصباح,المساء}/ — المطلوب بقية الأقسام الصوتية.",
+   "title": "استكمال مكتبة الأذكار الصوتية — منفصلة عن الأذان",
+   "why": "أذكار الصباح والمساء موجودة كموارد منفصلة عن الأذان، لكن بقية الأقسام الصوتية المطلوبة لا تظهر في المصدر الحالي؛ النص العربي المتاح لا يعني أن التسجيلات الصوتية موجودة أو مرخّصة.",
    "steps": [
     {
-     "text": "✅ المتوفر: أذكار الصباح + أذكار المساء (assts/adhkar/ — منفصلة عن assts/adhan/)."
-    },
-    {
-     "text": "المطلوب إضافة: بعد الصلاة، النوم، الاستيقاظ، المنزل (دخول/خروج)، السفر، الطعام، الهم والحزن، المريض، المسجد، سيد الاستغفار والتكبيرات.",
+     "text": "أضف التسجيلات ذات الحقوق الواضحة للأقسام المطلوبة: بعد الصلاة، النوم، الاستيقاظ، المنزل، السفر، الطعام، الهم والحزن، المريض، المسجد، وسيد الاستغفار والتكبيرات.",
      "code": "assts/adhkar/بعد الصلاة/  assts/adhkar/النوم/  assts/adhkar/الاستيقاظ/\nassts/adhkar/المنزل/  assts/adhkar/السفر/  assts/adhkar/الطعام/ …"
     },
     {
@@ -8824,7 +9266,21 @@ window.YD_DATA = {
     {
      "text": "اختبر: التشغيل في الخلفية + الاستمرار عند قفل الشاشة + الحفظ بين الجلسات."
     }
-   ]
+   ],
+   "benefit": "إتاحة الأقسام المطلوبة دون خلطها بأذان الصلاة، مع احترام الحقوق وتوفير تشغيل موثوق.",
+   "terms": [
+    {
+     "term": "أذكار",
+     "meaning": "نصوص دعاء وتذكّر؛ تختلف عن تسجيل الأذان المستخدم للتنبيه للصلاة."
+    },
+    {
+     "term": "مورد صوتي",
+     "meaning": "ملف صوت مضمّن أو متاح للتشغيل مع بيان مصدره وترخيصه."
+    }
+   ],
+   "verify": "تحقق من حقوق كل تسجيل، وفصل مجلدات الأذكار عن الأذان، ثم اختبر قائمة التشغيل والخلفية وإعادة فتح التطبيق لكل قسم مضاف.",
+   "dependency": "يلزم توفير تسجيلات مرخصة للأقسام غير الموجودة؛ لا تُحمّل أو تُضمّن تسجيلاً مجهول الحقوق.",
+   "state": "needs-external-input"
   },
   {
    "id": "R26",
@@ -8845,272 +9301,431 @@ window.YD_DATA = {
     {
      "text": "اختبر في التطبيق: التبديل بين القرّاء أثناء التشغيل دون انقطاع."
     }
-   ]
-  },
-  {
-   "id": "R27",
-   "cat": "البيانات",
-   "title": "استرداد المذكرات من تصدير MyDiary",
-   "why": "طلبك: طريقة للاسترداد من تطبيق مذكراتك القديم. ✅ نُفّذ في هذه الجولة: MyDiaryImporter.kt يحلّل ملف التصدير النصي (تواريخ عربية/هندية + عنوان اختياري + نص) وزر «📥 استرداد» في شاشة المذكرات.",
-   "steps": [
+   ],
+   "benefit": "توفير الخيارات الصوتية التي طلبها المستخدم مع حفظ نسب المصدر وحقوق النشر.",
+   "terms": [
     {
-     "text": "✅ المحلل MyDiaryImporter يفصل العنوان عن النص ويستخرج المزاج من سؤال «شعورك اليوم» ويستورد الأقدم أولاً مع تخطّي المكرر."
+     "term": "قارئ",
+     "meaning": "شخص يتلو القرآن أو الذكر بصوته."
     },
     {
-     "text": "من المذكرات → 📥 استرداد → اختر ملف MyDiary_all_*.txt → تظهر رسالة بعدد المستورد والمكرر."
-    },
-    {
-     "text": "اختبر بملفك الحقيقي: MyDiary_all_1796683812768.txt (9 مذكرات من 2022 إلى 2027)."
+     "term": "ترخيص صوتي",
+     "meaning": "إذن واضح يحدد إمكان تضمين التسجيل وإعادة توزيعه داخل التطبيق."
     }
-   ]
+   ],
+   "verify": "لكل ملف جديد، سجّل المصدر والترخيص والحجم، ثم بدّل القارئ أثناء التشغيل وتحقق من عدم توقف التطبيق أو تشغيل ملف غير مطابق.",
+   "dependency": "يتطلب تسجيلات بالمصادر والحقوق المؤكدة؛ لا تفترض أن التسجيل المنشور على الإنترنت مجاني لإعادة التوزيع.",
+   "state": "needs-external-input"
   },
   {
    "id": "R28",
    "cat": "الواجهات",
-   "title": "توحيد واجهات التطبيق مع معاينات الخطة (نظام V3)",
-   "why": "اكتشافك: معاينات موقع الخطة أجمل بكثير من واجهات التطبيق الحقيقية. نظام V3 (core/design/V3.kt) مبني على نفس لغة المعاينات (V3Hero/V3Row/V3HabitTile/V3Group…) — المطلوب ترحيل بقية الشاشات إليه شاشة بشاشة. أُضيف في 0.26.0: كل ثيم يغيّر زوايا وأشكال الواجهات (ThemeStyle → Shapes) ليصبح كل ثيم تجربة مختلفة.",
+   "title": "مراجعة اتساق واجهات Android مع لغة V3 والمعاينات",
+   "why": "تضمّن التطبيق مكوّنات V3 وثيمات وتجارب تنقل متعددة، لكن وجود هذه المكوّنات لا يثبت أن كل شاشة متسقة بصرياً أو أن المعاينة تعكس السلوك الحالي. يجب تحديد الشاشات المتبقية بالمقارنة مع الكود الفعلي، لا بقائمة قديمة.",
    "steps": [
     {
-     "text": "✅ هذه الجولة: أُعيد بناء الأذكار بالكامل بأسلوب المعاينة + بطاقة الأذكار في الرئيسية (صباح/مساء)."
+     "text": "قارن الشاشات الأساسية واحدةً واحدةً مع مكوّنات V3 الحالية، وسجّل فقط الفروق الظاهرة والملفات التي تثبتها."
     },
     {
-     "text": "✅ متابعة: شاشة الماء بأسلوب V3 + شاشة اليوم (قائمة مركّزة + أشكال الثيم) + الإعدادات + المال + شاشتا الإنجازات وسجل النشاط بالأسلوب V3 مباشرة."
+     "text": "أصلح الشاشة التي يظهر فيها اختلاف مفيد للمستخدم؛ لا تستبدل عناصر أصلية بمكوّنات موحدة بلا سبب تصميمي."
     },
     {
-     "text": "المتبقي حسب الأولوية: TasksScreen، WalletsScreen، النوم، ثم شاشات الأدوات الثانوية."
+     "text": "اختبر العربية RTL والإنجليزية وحالات التحميل/الفراغ/الخطأ على كل مسار متغير."
     },
     {
-     "text": "القاعدة: كل شاشة مرحّلة تستبدل Card/Row الخام بمكوّنات V3 (V3Group/V3Row/V3SectionHeader) بنفس ألوان المعاينة (#6C4CF1 أساسي، خلفية فاتحة، بطاقات مستديرة 16-18dp)."
-    },
-    {
-     "text": "التحقق من كل شاشة: مقارنة معاينتها في هذا الموقع مع لقطة من التطبيق — الفارق البصري يجب أن يختفي."
+     "text": "تحقق من كل تغيير بلقطة فعلية إن توفرت؛ وإلا أبقِ معاينة HTML موسومة بأنها تقريبية ولا تدّع تطابقاً بصرياً."
     }
-   ]
-  },
-  {
-   "id": "R30",
-   "cat": "البنية",
-   "title": "تفكيك state.json إلى نطاقات + تشفير كامل (VaultCrypto لكل البيانات)",
-   "why": "طلبك: نسخة احتياطية كاملة مشفّرة بامتداد خاص بالتطبيق + تفكيك ملف الحالة (المال وحده قد يتجاوز مئات KB) + تشفير state.json كامل. البنية: ملف استخراج بصيغة خاصة (ydbackup) مشفّر AES-GCM مع استعادة كاملة.",
-   "steps": [
+   ],
+   "benefit": "توحيد الإحساس بالتطبيق حيث يحسن ذلك الوضوح، دون التضحية بسلوك الشاشة أو إضافة مكوّنات شكلية بلا داعٍ.",
+   "terms": [
     {
-     "text": "افصل state.json إلى state.money.json / state.tasks.json / state.journal.json مع تحميل جزئي لكل نطاق."
+     "term": "V3",
+     "meaning": "مجموعة مكوّنات تصميم مشتركة في المشروع، وليست ضماناً أن كل شاشة تستخدمها بشكل صحيح."
     },
     {
-     "text": "وسّع نمط VaultCrypto ليغطي كل ملفات الحالة (لا الخزنة فقط)."
-    },
-    {
-     "text": "صيغة النسخ الاحتياطي: ملف .ydbackup مشفّر بكلمة مرور (PBKDF2 + AES-GCM) + توقيع داخلي لكشف العبث."
+     "term": "معاينة",
+     "meaning": "نموذج يشرح الشكل تقريبياً؛ لا يثبت مظهر التطبيق الفعلي."
     }
-   ]
-  },
-  {
-   "id": "R31",
-   "cat": "المزامنة",
-   "title": "Offline-first حقيقي: طابور outbox + حل تعارضات ظاهر + شريط حالة اتصال",
-   "why": "sync.php ينتظر طابور عمليات مع إعادة محاولة عند العودة؛ التعارضات اليوم last-write-wins مخفية؛ ولا يوجد شريط حالة اتصال (متصل/آخر مزامنة/فشل).",
-   "steps": [
-    {
-     "text": "طابور outbox على الجهاز: كل تعديل يُسجَّل ويُرسل عند توفّر الشبكة مع إعادة محاولة."
-    },
-    {
-     "text": "اعرض التعارض للمستخدم بدل الحذف الصامت (Diff + اختيار النسخة)."
-    },
-    {
-     "text": "شريط حالة اتصال دائم في شاشة الحساب + ضغط gzip للمزامنة."
-    }
-   ]
-  },
-  {
-   "id": "R32",
-   "cat": "الأتمتة",
-   "title": "الإشعارات الذكية: ملخص صباحي + تذكير الماء + قواعد if-then للإشعارات",
-   "why": "طلبك: إشعار صباحي واحد (المهام المتبقية + الماء + أولوية اليوم) بدل الإشعارات المنفصلة، وتذكير ماء عند الانقطاع الطويل، وقواعد «إذا وصل إشعار بنك X فسجّل مصروفاً» (matchingNotificationRule موجود جزئياً).",
-   "steps": [
-    {
-     "text": "ملخص صباحي مجدول بـWorkManager في وقت نشاطك (بعد الفجر/الصباح)."
-    },
-    {
-     "text": "تذكير ماء تلقائي عند انقطاع العدّاد (ساعتان مثلاً)."
-    },
-    {
-     "text": "محرك قواعد if-then كامل فوق NotificationCollectorService + WalletTxParser."
-    }
-   ]
-  },
-  {
-   "id": "R33",
-   "cat": "المال",
-   "title": "ميزانيات بالظرف + تقارير PDF شهرية + دفتر وصفات مرتبط بالمال",
-   "why": "طلبك من قسم المال الأولوية القصوى: ميزانيات الظرف داخل MoneyPro، تقارير PDF شهرية للعادات والمال قابلة للمشاركة، ودفتر وصفات/وجبات مرتبط بسجل المال والسعرات.",
-   "steps": [
-    {
-     "text": "ميزانيات الظرف (envelope): ظرف لكل فئة بمبلغ ينتقل منه، وتنبيه عند الاقتراب."
-    },
-    {
-     "text": "تقرير PDF شهري (المال + العادات + النوم) قابل للمشاركة عبر SAF."
-    },
-    {
-     "text": "دفتر وصفات: وجبة بسعرات ومكوّنات تُسجَّل كمصروف اختيارياً."
-    }
-   ]
-  },
-  {
-   "id": "R34",
-   "cat": "الخصوصية",
-   "title": "Auto-lock مؤقّت + قفل بيومتري للنسخ + إشعار جهاز جديد + وضع ضيف",
-   "why": "طلبك أمان: AppLockGate موجود لكن بلا مؤقّت خلفية، والنسخ الاحتياطي غير محمي بيومترياً، ولا إشعار بجهاز جديد (بيانات DevicesScreen كافية).",
-   "steps": [
-    {
-     "text": "مؤقّت Auto-lock قابل للضبط (1/5/15 دقيقة خلفية)."
-    },
-    {
-     "text": "قفل بيومتري قبل تفعيل النسخ الاحتياطي + إعادة تشفير عند تغيير الرمز."
-    },
-    {
-     "text": "إشعار عند تسجيل دخول من جهاز جديد + وضع ضيف يخفي البيانات الحساسة."
-    }
-   ]
-  },
-  {
-   "id": "R35",
-   "cat": "البيانات",
-   "title": "تصدير المذكرات EPUB/Markdown/نص + تقارير تشخيصية شاملة",
-   "why": "طلبك: تصدير المذكرات بصيغ منظمة (EPUB/Markdown/نص)، والتقارير التشخيصية الكاملة (نفسية/دينية/مالية) بنسبة وصول للنجاح — بناء على بيانات المزاج والصلاة والمال.",
-   "steps": [
-    {
-     "text": "مصدّر EPUB/Markdown/نصي للمذكرات مع الصور والخلفيات."
-    },
-    {
-     "text": "تقرير تشخيصي شامل أسبوعي/شهري بنسبة موحّدة للنجاح."
-    },
-    {
-     "text": "بطاقات مشاركة (Share cards) للإنجازات بتصميم يحمل شعار التطبيق."
-    }
-   ]
-  },
-  {
-   "id": "R36",
-   "cat": "الاختبار",
-   "title": "اختبارات MoneyMath/Store + Baseline Profiles + قياس أول إطار",
-   "why": "خط النار المالي (MoneyMath) وStore بلا تغطية كافية، والشاشات الثقيلة (Home/Money/Git book) بلا Baseline Profiles.",
-   "steps": [
-    {
-     "text": "اختبارات MoneyMath (تحويلات العملات/الأرصدة) و Store (toggle/archive/audit).",
-     "code": "./gradlew testDebugUnitTest"
-    },
-    {
-     "text": "Baseline Profile module للشاشات الثقيلة + قياس أول إطار <500ms."
-    }
-   ]
-  },
-  {
-   "id": "R37",
-   "cat": "الواجهات",
-   "title": "جمل «نور» الصوتية بالحركات — برومبت توليد لكل جملة",
-   "why": "طلبك: كل جملة تُقال صوتياً (درجاً) تُكتب بالحركات في كتلة كود قابلة للنسخ لإرسالها لأي موديل توليد صوتي، حتى لا ينطق الذكاء الاصطناعي الحركات خاطئة. في التطبيق تُعرض الجمل عادية بلا حركات.",
-   "steps": [
-    {
-     "text": "الجملة الأولى — «مرحباً! أنا نور، رفيقتك في رحلتك اليومية.» (انسخها كما هي للنموذج الصوتي):",
-     "code": "مَرْحَباً! أَنَا نُور، رَفِيقَتُكَ فِي رِحْلَتِكَ الْيَوْمِيَّةِ."
-    },
-    {
-     "text": "الجملة الثانية — «هيا نخطط ليومك بخطوات صغيرة تدوم.»",
-     "code": "هَيَّا نُخَطِّطْ لِيَوْمِكَ بِخُطُوَاتٍ صَغِيرَةٍ تَدُوم."
-    },
-    {
-     "text": "الجملة الثالثة — «تذكر: الانتكاس ليس فشلاً، العودة هي النجاح.»",
-     "code": "تَذَكَّرْ: الِانْتِكَاسُ لَيْسَ فَشْلاً، الْعَوْدَةُ هِيَ النَّجَاح."
-    },
-    {
-     "text": "الجملة الرابعة — «كل مهمة صغيرة تكمل لوحة يومك الجميلة.»",
-     "code": "كُلُّ مُهِمَّةٍ صَغِيرَةٍ تُكَمِّلُ لَوْحَةَ يَوْمِكَ الْجَمِيلَة."
-    },
-    {
-     "text": "الجملة الخامسة — «اشرب كوب ماء الآن، جسدك يشكرك.»",
-     "code": "اشْرَبْ كَوْبَ مَاءٍ الآنَ، جَسَدُكَ يَشْكُرُك."
-    },
-    {
-     "text": "الجملة السادسة — «صلاة في وقتها تفتح لك أبواب البركة.»",
-     "code": "صَلَاةٌ فِي وَقْتِهَا تَفْتَحُ لَكَ أَبْوَابَ الْبَرَكَة."
-    },
-    {
-     "text": "الجملة السابعة — «أنا هنا كل صباح أذكّرك بأولويتك الأولى.»",
-     "code": "أَنَا هُنَا كُلَّ صَبَاحٍ أُذَكِّرُكَ بِأَوْلَوِيَّتِكَ الْأُولَى."
-    },
-    {
-     "text": "قاعدة الإنتاج: الجملة تُقرأ للنموذج كما هي مع طلب نبرة دافئة وإيقاع طبيعي، ولا تُحذف الحركات من النص المرسل."
-    }
-   ]
-  },
-  {
-   "id": "R38",
-   "cat": "الواجهات",
-   "title": "مراجعة الواجهات الثانية — الملاحظات المُلزمة (هيدر موحّد + إعادة تصميم الشاشات)",
-   "why": "ملاحظاتك المُلزمة: واجهات التطبيق يجب أن تشبه معاينات الموقع تماماً مع ملاحظاتك الجديدة. هذه خطة المراجعة الثانية بشاشة بشاشة.",
-   "steps": [
-    {
-     "text": "✅ الهيدر الموحّد (كل الصفحات): أفاتار→البروفايل، المستوى وXP، الحيوية (تعبئة +20 كل 30 دقيقة)، النقاط ◆ مع شراء، شارة PRO/FREE، المتجر، الإعدادات."
-    },
-    {
-     "text": "✅ الرئيسية: بطاقة بطل حُذفت → بطاقة المؤشرات (دوائر جوانب الحياة + كلمة الجودة + عبارة يومية)، وبلاطة الطاقة → بلاطة الإحصائيات."
-    },
-    {
-     "text": "✅ حاسبة العمر الكاملة (سنوات/شهور/أيام + إجماليات + عيد ميلاد + برج + كواكب + فرق تاريخين)."
-    },
-    {
-     "text": "✅ التسجيل: صورة + اسم + جنس + ميلاد بثلاثة حقول (عمر تلقائي) + جنسية (تلقائي/يدوي) + طول/وزن اختياري + هدف + تفعيل."
-    },
-    {
-     "text": "المتبقي حسب ملاحظاتك: شاشة الدخول ثلاثية الأبعاد + حسابات، المهام (قائمة/تقويم/عادات/بومودورو/ايزنهاور + تصفية + تحديد متعدد)، المال (تبويبان + إدماج MoneyPro)، الماء بالتر، الإعدادات (حذف الألوان/الحركة + إشعارات + تقارير)، المذكرات (قوالب + إحصاءات مزاج + تصدير)، الصلاة (منسية/متأخرة + أذان)، التمارين (خطة توليد)، النوم (قفل الشاشة)، الجدار (استهلاك التطبيقات)، الخزنة (تحذير + استرجاع الرمز)."
-    }
-   ]
-  },
-  {
-   "id": "R39",
-   "cat": "التطبيق",
-   "title": "حاسبة العمر الكاملة (كل ميزات التطبيقات المشابهة)",
-   "why": "طلبك: كل ميزات تطبيق حاسبة العمر. نُفِّذت في شاشة واحدة (feature/agecalc/AgeCalculatorScreen.kt) وتُربط ببيانات الميلاد من التسجيل.",
-   "steps": [
-    {
-     "text": "✅ العمر الدقيق (سنة/شهر/يوم) + إجماليات (شهور/أسابيع/أيام/ساعات)."
-    },
-    {
-     "text": "✅ يوم الولادة + البرج + العد التنازلي لعيد الميلاد القادم (مع مفاجأة في يومه)."
-    },
-    {
-     "text": "✅ العمر على الكواكب (عطارد/الزهرة/المريخ/المشتري/زحل) + حاسبة الفرق بين تاريخين."
-    },
-    {
-     "text": "✅ حقول يوم/شهر/سنة منفصلة (بطريقة سهلة) + القراءة من تاريخ ميلاد الملف الشخصي."
-    }
-   ]
+   ],
+   "verify": "لكل شاشة معدلة، قارن واجهة Android المبنية بمصدر المعاينة وجرّب RTL/الإنجليزية وحالات الفراغ؛ يجب أن يكون أي اختلاف مسجلاً ومقصوداً.",
+   "dependency": "يتطلب تشغيل التطبيق أو لقطة فعلية لقياس التطابق؛ البيئة الحالية لا تملك محاكي Android عاملاً.",
+   "state": "needs-external-input"
   },
   {
    "id": "R29",
    "cat": "الكتب والقراءة",
-   "title": "جلب كتب PDF للقراءة + نظام أرشفة وبحث متعدد المعايير",
-   "why": "طلبك: نظام كامل لكتب PDF — جلب وقراءة، قائمة فئات كبيرة شاملة (روايات، كتب دينية، علم نفس…) لكل فئة معناها وفئاتها الفرعية، زر في الإعدادات يستخرج ملف MD بالفئات كاملة، وتحت الزر قالب بيانات JSON لكل كتاب، ونظام بحث متعدد المعايير، وطلب الكتب الناقصة مع التوصيات.",
+   "title": "ربط مكتبة PDF بأرشفة وبحث مستمر",
+   "why": "شجرة التصنيف وقالب بيانات الكتب في موقع الخطة، وواجهة فتح PDF محلي أو برابط، ومكوّن رفع الكتب في لوحة الأم موجودة. ما لم يظهر بعد هو تدفق مكتبة متكامل يربط مصادر الكتب المرخّصة بالتطبيق، ويحفظ تقدم القراءة والبيانات والبحث والطلبات دون افتراض مصدر أو حقوق تنزيل.",
    "steps": [
     {
-     "text": "✅ هذه الجولة: شجرة الفئات الكاملة — 26 فئة رئيسية بمعانيها + 264 فئة فرعية (روايات ← حب/رعب/إثارة…، دينية ← تفسير/حديث/فقه…، علم نفس ← تطوير ذات/قلق…) + قالب بيانات JSON لكل كتاب (29 حقلاً رئيسياً مع حقول المؤلف المتداخلة) + زر «استخراج ملف فئات الكتب (MD)» في إعدادات موقع الخطة مع بطاقة القالب تحته (تصحيحك: المكان إعدادات الموقع لا التطبيق)."
+     "text": "حدّد عقد البيانات بين لوحة الأم والتطبيق: عنوان/مؤلف/فئة/تصنيفات/لغة/ناشر/ISBN/حقوق/رابط الملف، مع عدم إدراج حقل لا تتوفر له بيانات موثوقة."
     },
     {
-     "text": "زر إعدادات موقع الخطة: «📚 استخراج ملف فئات الكتب (MD)» يُنشئ ملفاً فيه كل الفئات الكبيرة وتحت كل واحدة فئاتها الفرعية، وفي نهايته قالب بيانات JSON — وتحت الزر مباشرة بطاقة «قالب بيانات الكتاب» مع زر نسخ."
+     "text": "اربط المكتبة بمصدر PDF مصرح به أو ملفات يرفعها المستخدم، واعرض المصدر والترخيص أو حالة الحقوق غير المعروفة قبل التنزيل."
     },
     {
-     "text": "جلب الكتب PDF من مصادر مفتوحة/مكتبات رقمية مع توثيق المصدر وحقوق النشر، وحفظها في مكتبة الكتب داخل الأدوات (قراءة PDF + استمرارية القراءة)."
+     "text": "احفظ تقدم القراءة لكل كتاب ومكان التخزين، ووفّر البحث والمرشحات التي لها حقول فعلية فقط."
     },
     {
-     "text": "نظام الأرشفة الكامل: كل كتاب يُسجَّل ببيانات القالب: اسم الكتاب، فئته، تصنيفاته، تاريخ الإصدار، اسم المؤلف، الوصف، التقييم، عدد النسخ المباعة، عدد الصفحات، توفر جزء ثاني، كتب المؤلف الأخرى، بيانات المؤلف، الكتب المشابهة، كلمات البحث المفتاحية (+ اللغة، الناشر، ISBN، حالة القراءة، تقييمي الشخصي، ملاحظاتي…)."
+     "text": "أضف طلب كتاب مفقود وحالة الطلب دون وعد بجلب كتاب غير متاح قانونياً."
     },
     {
-     "text": "بحث متعدد المعايير: فئة + أكثر من تصنيف معاً + تاريخ إصدار محدد + تقييم + مؤلف + عدد صفحات + حالة القراءة — معايير تُدمج بحرية (و/أو) وتُحفظ كعمليات بحث مفضلة."
-    },
-    {
-     "text": "ميزة طلب كتاب ناقص: قائمة طلبات بأولوية وحالة (مطلوب/تم جلبه) + توصيات واقتراحات كتب مشابهة بناءً على القراءات والتقييمات وكلمات البحث."
+     "text": "تحقق من التصدير/الاستعادة والتحميل والإلغاء والملفات الكبيرة، ومن أن سجل القراءة يستمر بعد إعادة فتح التطبيق."
     }
-   ]
+   ],
+   "benefit": "إيجاد الكتب وفتحها واستكمال قراءتها لاحقاً مع توثيق مصدر الملفات وحقوقها.",
+   "terms": [
+    {
+     "term": "ISBN",
+     "meaning": "رقم دولي يعرّف طبعة كتاب؛ لا يوضع إن لم يكن موثقاً."
+    },
+    {
+     "term": "تقدم القراءة",
+     "meaning": "آخر كتاب وصفحة وصل إليها المستخدم، محفوظة للعودة لاحقاً."
+    }
+   ],
+   "verify": "نزّل/افتح ملفاً مصرحاً به، أعد تشغيل التطبيق وتأكد من استمرار الصفحة والمرشحات، واختبر البحث وعرض مصدر وترخيص كل كتاب.",
+   "dependency": "يتطلب مصادر كتب أو ملفات يملكها المستخدم وواجهة لوحة أم/API متفقاً عليها؛ حقوق المراجع الحالية غير مثبتة لكل ملف.",
+   "state": "needs-external-input"
+  },
+  {
+   "id": "R30",
+   "cat": "البيانات والخصوصية",
+   "title": "جرد مخازن البيانات وتصنيف الحقول الحساسة",
+   "why": "بيانات المهام والمذكرات والمال والإعدادات تمر عبر أكثر من مخزن ومسار؛ لم يُوثق بعد جدول يحدد مكان كل حقل ومن يقرأه أو يكتبه وما الحماية الحالية.",
+   "steps": [
+    {
+     "text": "ارسم مخططاً لمخازن التطبيق والخادم والملفات المحلية، واربط كل حقل بعمليات القراءة والكتابة ومسارات المزامنة والنسخ الاحتياطي."
+    },
+    {
+     "text": "صنّف الحقول حسب حساسيتها وسبب الاحتفاظ بها، وسجل التشفير والصلاحيات الحالية دون نسخ قيم حقيقية إلى التقرير."
+    },
+    {
+     "text": "اكتب خطة مخطط وترحيل واختبار قابلة للمراجعة؛ لا تنفذ تغيير التخزين هنا، بل اجعله مدخلاً لمتطلب R18."
+    }
+   ],
+   "benefit": "فهم البيانات التي يخزنها التطبيق قبل تغييرها، وتقليل خطر فقدها أو حماية حقول غير مناسبة بطريقة تعطل الاستعادة.",
+   "terms": [
+    {
+     "term": "مخزن بيانات",
+     "meaning": "مكان تحفظ فيه البيانات مثل تفضيلات التطبيق أو ملف أو قاعدة بيانات."
+    },
+    {
+     "term": "حقل حساس",
+     "meaning": "معلومة قد يسبب كشفها ضرراً مثل نص المذكرة أو تفاصيل المال."
+    },
+    {
+     "term": "مسار القراءة/الكتابة",
+     "meaning": "المواضع التي تجلب قيمة من التخزين أو تحفظها فيه."
+    }
+   ],
+   "verify": "سلّم جدولاً يربط كل مجال بمكان تخزينه وقراءته وكتابته والنسخ/المزامنة وحمايته الحالية؛ يجب أن يغطي الحقول الحساسة دون تضمين قيم مستخدمين.",
+   "state": "open"
+  },
+  {
+   "id": "R31",
+   "cat": "المزامنة",
+   "title": "استكمال المزامنة دون اتصال مع معالجة التعارضات",
+   "why": "يجب فحص تدفق المزامنة الفعلي قبل وصفه بأنه offline-first؛ المهمة المفتوحة هي التأكد من حفظ التغييرات عند انقطاع الشبكة ومنع ضياع تعديل جهاز عند وصول تعديل آخر.",
+   "benefit": "استمرار العمل عند انقطاع الشبكة ومنع التغيير الصامت لنسخة أحدث على جهاز آخر.",
+   "terms": [
+    {
+     "term": "طابور مزامنة",
+     "meaning": "قائمة تغييرات تنتظر الإرسال أو إعادة المحاولة."
+    },
+    {
+     "term": "تعارض",
+     "meaning": "تعديلان على البيانات نفسها حدثا قبل أن يعرف أحدهما بالآخر."
+    },
+    {
+     "term": "Offline-first",
+     "meaning": "تصميم يسمح بالعمل محلياً أولاً ثم يزامن عند عودة الاتصال."
+    }
+   ],
+   "steps": [
+    {
+     "text": "ارسم تدفق قراءة/كتابة/مزامنة البيانات الحالي، وحدد ما يعمل فعلاً دون شبكة وما لا يعمل."
+    },
+    {
+     "text": "أضف طابوراً دائماً بمعرّف فريد وإعادة محاولة محدودة، مع ترتيب العمليات وتسجيل حالة الفشل."
+    },
+    {
+     "text": "أنشئ اختبار جهازين بتعديلات متزامنة، وواجهة تعرض النسختين وخيار الدمج قبل اعتماد حل التعارض."
+    }
+   ],
+   "verify": "اختبر قراءات وكتابات بلا شبكة ثم إعادة الاتصال على جهازين؛ يجب أن تبقى التغييرات وأن يظهر التعارض أو حل موثق بدلاً من الكتابة فوقها بصمت.",
+   "dependency": "يتطلب خادماً اختبارياً أو mock مضبوطاً وجهازين/عميلين للاختبار؛ لا تختبر على قاعدة الإنتاج.",
+   "state": "needs-external-input"
+  },
+  {
+   "id": "R32",
+   "cat": "الأتمتة",
+   "title": "التحقق من قواعد الإشعارات وأمان تنفيذها",
+   "why": "واجهة القواعد ومطابقة الحزمة/الكلمة وإجراءات الاحتفاظ أو التمييز أو الحذف أو الحفظ للتعلّم موجودة في DeviceScreen وNotificationCollectorService. ما لم يُثبت بعد هو السلوك على جهاز فعلي وحدود الموافقة والخصوصية، ولا تُعدّ ميزة الملخص الصباحي أو تذكير الماء جزءاً من هذا المتطلب لأنها منفّذة.",
+   "steps": [
+    {
+     "text": "أضف اختبارات للقواعد: تطابق الحزمة والكلمة، عدم التطابق، وأولوية أكثر من قاعدة دون تشغيل إجراء غير مقصود."
+    },
+    {
+     "text": "اختبر كل إجراء على جهاز تجريبي مع إذن Notification Access ومجموعة التطبيقات التي اختارها المستخدم فقط."
+    },
+    {
+     "text": "تحقق من أن حذف الإشعار أو حفظه للتعلّم واضح وقابل للإيقاف، وأن بيانات الإشعار لا تظهر في سجلات المطور."
+    },
+    {
+     "text": "افصل أي تسجيل مالي تلقائي عن قواعد الإشعارات ما لم يعرض مسودة وموافقة قابلة للإلغاء؛ وثّق نتيجة الاختبار والحدود."
+    }
+   ],
+   "benefit": "جعل قواعد الإشعارات متوقعة وآمنة، ومنع حذف أو حفظ أو تحويل إشعار غير مقصود.",
+   "terms": [
+    {
+     "term": "Notification Access",
+     "meaning": "إذن Android يسمح للتطبيق بقراءة الإشعارات التي اختار المستخدم متابعتها."
+    },
+    {
+     "term": "مشغّل/شرط/فعل",
+     "meaning": "الحدث الذي يبدأ القاعدة، ما يجب أن ينطبق، وما تفعله القاعدة بعد ذلك."
+    }
+   ],
+   "verify": "اختبر قواعد التطبيق والكلمة والإجراءات مع إشعارات اصطناعية؛ يجب ألا يعمل فعل على حزمة غير مختارة أو أن تُسجّل بيانات سرية في السجل.",
+   "dependency": "يتطلب جهاز اختبار وإذن الإشعارات ومجموعة تطبيقات تجريبية؛ يجب مراجعة حفظ معاملات المحفظة منفصلاً لأنه قد يعالج إشعاراً معروفاً خارج قائمة الالتقاط.",
+   "state": "needs-external-input"
+  },
+  {
+   "id": "R33",
+   "cat": "المال",
+   "title": "استكمال ترحيل ميزانيات الظرف وإظهار تحذير الحد",
+   "why": "تقرير PDF الشهري موجود في MonthlyReport.kt ولا يدخل في هذا المتطلب. توجد ميزانيات فئات وخطط وجبات، لكن التدقيق أثبت أن applyBudgetRolloverIfNeeded لا يُستدعى، ويحسب المصروفات من بداية الشهر الحالي بدلاً من الشهر السابق؛ ولا تعرض الواجهة budgetCarry أو تحذير moneypro_envelope_warn. تكلفة خطة الوجبة تحفظ كـExtraRecord ولا تنشئ حركة في ledger؛ هذه حقيقة عن التخزين الحالي وخارج نطاق R33. لذلك يقتصر المتطلب المفتوح على ترحيل الميزانية والتحذير.",
+   "steps": [
+    {
+     "text": "أعد حساب رصيد الظرف عند الانتقال للشهر اعتماداً على حد الشهر + الرصيد المرحّل السابق − مصروفات الشهر السابق، لكل فئة وعملة؛ لا تحتسب معاملات الشهر الحالي كمصروفات الشهر السابق."
+    },
+    {
+     "text": "اربط الحساب بمسار تشغيل موثوق واجعله آمناً عند تكرار الفتح، ثم اعرض الرصيد المرحّل والمتبقي في أداة الميزانية."
+    },
+    {
+     "text": "أظهر تحذيراً واضحاً عند الاقتراب من الحد (النسبة الموثقة حالياً 80%) وعند التجاوز، واستخدم مورد الترجمة moneypro_envelope_warn؛ لا ترسل إشعار نظام بلا إذن."
+    },
+    {
+     "text": "اكتب اختبارات شهرين متتاليين، عملتين وفئتين، تشغيل الترحيل أكثر من مرة، وحدود 80% و100% والتجاوز؛ تحقق من عدم تكرار الرصيد المرحّل."
+    }
+   ],
+   "benefit": "حساب الرصيد المرحّل لكل فئة وعملة بدقة، وتنبيه المستخدم قبل تجاوز حد الإنفاق.",
+   "terms": [
+    {
+     "term": "ميزانية الظرف",
+     "meaning": "حد إنفاق لفئة مثل الطعام، مع رصيد متبقٍ يمكن أن ينتقل للشهر التالي."
+    },
+    {
+     "term": "ledger",
+     "meaning": "سجل العمليات المالية الفعلية الذي يُحسب منه الدخل والمصروف؛ ليس ضمن قبول R33."
+    },
+    {
+     "term": "ExtraRecord",
+     "meaning": "سجل إضافي لأداة أو خطة؛ تكلفة خطة الوجبة فيه لا تعني أنها سُجلت كعملية مالية، وهذا السلوك خارج نطاق R33."
+    },
+    {
+     "term": "idempotent",
+     "meaning": "آمن عند تشغيل عملية الترحيل أكثر من مرة؛ لا يكرر ترحيل الرصيد."
+    }
+   ],
+   "verify": "باختبارات بيانات اصطناعية، أثبت أن حد الشهر السابق والرصيد المرحّل ومصروفاته ينتج عنها الرصيد الصحيح للشهر الجديد مرة واحدة، مع فصل الفئات والعملات؛ تحقق من ظهور التحذير عند 80% والتجاوز ومن عدم مضاعفة الترحيل عند تكرار التشغيل.",
+   "dependency": "يتطلب JDK 17+ وAndroid SDK لاختبارات Store والواجهة؛ لا يتوفر Java/JDK في البيئة الحالية، لذا لا يوجد إثبات Android لهذه التغييرات.",
+   "state": "needs-external-input"
+  },
+  {
+   "id": "R34",
+   "cat": "الخصوصية",
+   "title": "إكمال قفل التطبيق وإشعار الأجهزة الجديدة ووضع الضيف",
+   "why": "قفل PIN/النمط والبصمة وإدارة أجهزة الحساب موجودة، لكن لا يظهر مؤقّت خمول قابل للضبط أو تأكيد بيومتري قبل التصدير الاحتياطي أو تنبيه دخول جهاز جديد أو وضع ضيف يخفي البيانات الحساسة.",
+   "steps": [
+    {
+     "text": "أضف مهلة خمول قابلة للضبط (مثلاً 1/5/15 دقيقة) وأعد القفل عند عودة التطبيق من الخلفية بعد انقضائها."
+    },
+    {
+     "text": "اطلب مصادقة حديثة قبل إنشاء/تصدير نسخة احتياطية حساسة، مع مسار بديل واضح عند غياب القياسات الحيوية."
+    },
+    {
+     "text": "صمّم تنبيهاً عند تسجيل جهاز جديد ووضع ضيف محدوداً، ثم اختبر أن البيانات الخاصة لا تظهر في معاينة الإشعار أو سجل الدخول."
+    }
+   ],
+   "benefit": "تقليل فرصة رؤية بيانات خاصة بعد ترك الهاتف، وتوضيح حالة الحساب عند إضافة جهاز أو مشاركة الهاتف.",
+   "terms": [
+    {
+     "term": "مصادقة بيومترية",
+     "meaning": "تأكيد الهوية بالبصمة أو وسيلة حيوية يوفرها النظام."
+    },
+    {
+     "term": "وضع الضيف",
+     "meaning": "جلسة محدودة لا تعرض بيانات صاحب الحساب ولا تحفظ تغييرات باسمه."
+    }
+   ],
+   "verify": "اختبر انتهاء مهلة الخمول، استئناف التطبيق، تصدير نسخة، تسجيل جهاز جديد ووضع الضيف؛ يجب قفل الشاشة وإخفاء المحتوى الخاص في كل مسار محدد.",
+   "dependency": "يتطلب قرارات سياسة الخصوصية وجهازاً يوفّر المصادقة البيومترية؛ لا يوجد اختبار فعلي موثق حالياً.",
+   "state": "needs-external-input"
+  },
+  {
+   "id": "R35",
+   "cat": "البيانات",
+   "title": "إضافة تصدير EPUB/Markdown وتقارير وصفية مسؤولة",
+   "why": "تصدير TXT/PDF وتقارير شهرية موجودة، لكن لا يظهر مصدّر EPUB/Markdown كاملاً للمذكرات ولا تقرير يوضح مصدر وحساب المؤشرات. لا يجوز تسمية ملخص البيانات الخاصة تشخيصاً طبياً أو نفسياً.",
+   "steps": [
+    {
+     "text": "أضف تصدير Markdown و/أو EPUB يحافظ على التواريخ والعناوين والمزاج والنص العربي واتجاهه، مع خيار تضمين الصور والخلفيات."
+    },
+    {
+     "text": "اعرض في التقرير الوصفي تعريف كل مؤشر ومصدره وفترته، واجعل الحقول الحساسة اختيارية قبل المشاركة."
+    },
+    {
+     "text": "اختبر ملفاً كبيراً وصغيراً، العربية RTL، الصور المفقودة، إلغاء التصدير، وفتح الناتج في قارئ مستقل."
+    }
+   ],
+   "benefit": "تمكين المستخدم من نقل مذكراته وقراءة مؤشراته دون حبسها في تنسيق واحد أو الادعاء بتشخيص صحي.",
+   "terms": [
+    {
+     "term": "Markdown",
+     "meaning": "نص منظم بعناوين وقوائم يمكن قراءته وتحريره في محررات كثيرة."
+    },
+    {
+     "term": "EPUB",
+     "meaning": "صيغة كتاب إلكتروني قابلة لتغيير حجم الخط في قارئات الكتب."
+    },
+    {
+     "term": "مؤشر وصفي",
+     "meaning": "ملخص حسابي لبيانات التطبيق، وليس تشخيصاً طبياً أو نفسياً."
+    }
+   ],
+   "verify": "افتح الناتج في قارئ مستقل، وراجع العربية والتواريخ والصور، وأكد أن حقول المشاركة اختيرت بوضوح وأن التقرير يذكر حدود المؤشرات ومصادرها.",
+   "state": "open"
+  },
+  {
+   "id": "R36",
+   "cat": "الاختبار",
+   "title": "اختبارات Store والترحيل من مخطط بيانات أقدم",
+   "why": "توجد اختبارات منفصلة لبعض المنطق الحسابي، لكن لا يظهر اختبار قابل للتشغيل يثبت أن Store يعيد قراءة حالته أو يرحّل بيانات المخطط القديم دون فقد.",
+   "steps": [
+    {
+     "text": "اكتب اختبارات Store ببيانات اصطناعية تغطي الحفظ ثم إعادة التحميل، الحقول الافتراضية، والقيم القديمة أو التالفة."
+    },
+    {
+     "text": "اختبر ترحيلاً من عينة إصدار أقدم، وتحقق من عدم فقد المهام والمحافظ والمذكرات والإعدادات المحفوظة."
+    },
+    {
+     "text": "اختبر الترحيل المكرر وفشل الكتابة أو انقطاعها، ثم شغّل testDebugUnitTest بعد توفر JDK."
+    }
+   ],
+   "benefit": "منع فساد البيانات عند إعادة تحميل الحالة القديمة أو ترحيلها إلى مخطط أحدث.",
+   "terms": [
+    {
+     "term": "اختبار Store",
+     "meaning": "اختبار لتخزين بيانات التطبيق وإعادتها أو تحديثها."
+    },
+    {
+     "term": "ترحيل",
+     "meaning": "تحويل بيانات إصدار أقدم إلى الشكل الذي يفهمه الإصدار الحالي."
+    }
+   ],
+   "verify": "شغّل اختبارات تحميل/حفظ/ترحيل Store ببيانات اصطناعية؛ يجب أن تحفظ الحقول المتفق عليها وأن تبقى إعادة الترحيل آمنة.",
+   "dependency": "يتطلب JDK 17+ وسياقاً اختبارياً؛ Gradle لم يبدأ في البيئة الحالية لغياب Java/JDK.",
+   "state": "needs-external-input"
+  },
+  {
+   "id": "R38",
+   "cat": "الواجهات",
+   "title": "مزامنة خريطة المعاينات مع شاشات التطبيق الفعلية",
+   "why": "خريطة الواجهات تحتوي معاينات HTML ومراجع ملفات؛ تغيّر Compose أو المسارات قد يجعل وصف الشاشة أو اختبارها قديماً. لا تُعدّ المعاينة مطابقة للتطبيق من دون مقارنة بدليل حقيقي.",
+   "benefit": "تسهيل اكتشاف الشاشة ومسارها الحقيقي، ومنع تنفيذ تغيير استناداً إلى معاينة أو وصف قديم.",
+   "terms": [
+    {
+     "term": "ui-map.json",
+     "meaning": "جرد شاشات وعناصر ومسارات ومعاينات الموقع."
+    },
+    {
+     "term": "معاينة HTML",
+     "meaning": "نموذج مرئي تفاعلي لا يعمل كواجهة Compose ولا يعد لقطة فعلية."
+    }
+   ],
+   "steps": [
+    {
+     "text": "قارن كل عنصر في ui-map.json مع route وملف Compose الحالي، وتحقق من الوصول للشاشة من مسار واضح."
+    },
+    {
+     "text": "علّم مصدر كل معاينة: HTML تقريبية، لقطة فعلية، أو غير متحقق؛ لا تخلط بينها."
+    },
+    {
+     "text": "حدّث دور الشاشة وعناصرها ودليل اختبارها عند تغيّر الكود، والتقط لقطة فعلية عندما تتوفر بيئة اختبار."
+    },
+    {
+     "text": "شغّل اختبار روابط ومحتوى الموقع بعد توليد البيانات؛ سجّل أي شاشة لا يمكن فحصها كغير متحقق مع السبب."
+    }
+   ],
+   "verify": "أعد توليد الخريطة والبيانات، ثم افحص كل رابط انتقال وملف شاشة ودليل الاختبار؛ يجب أن تطابق الأعداد والمراجع المصدر الحالي ولا توحي بلقطة غير موجودة.",
+   "state": "open"
+  },
+  {
+   "id": "R40",
+   "cat": "التمارين",
+   "title": "التحقق البنائي لحركات مكتبة التمارين والخطط",
+   "why": "التنفيذ والاختبارات ومعاينات الموقع موجودة، بما فيها تغطية 876 سجلاً و37 تمريناً في الخطط؛ لكن اختبار Android وGradle لم يُشغّلا في هذه البيئة لغياب Java/JDK، لذلك لا يوجد دليل بناء نهائي بعد.",
+   "steps": [
+    {
+     "text": "وفّر JDK 17+ وAndroid SDK ثم شغّل `./gradlew testDebugUnitTest assembleDebug` أو تحقق من CI على نفس التغيير."
+    },
+    {
+     "text": "سجّل نتيجة ExerciseAnimationTest واسم تشغيل CI؛ لا تعتبر التحليل النحوي أو معاينة HTML بديلاً عن نجاح Gradle."
+    },
+    {
+     "text": "عند توفر جهاز/محاكي، اختبر صورة التمرين عند توفر الشبكة وfallback دونها واختيار حركة داخل صفها وإيقاف/استئناف العرض."
+    }
+   ],
+   "benefit": "التأكد أن الحركة المخصصة لا تكسر بناء التطبيق وأن معاينة التمرين تعمل في النسخة الفعلية لا في الموقع فقط.",
+   "terms": [
+    {
+     "term": "fallback متجهي",
+     "meaning": "رسم يولّده التطبيق محلياً عندما لا تتوفر صور الحركة الأصلية."
+    },
+    {
+     "term": "اختبار وحدات Android",
+     "meaning": "اختبار Kotlin/Gradle للمنطق؛ لا يكافئ لقطة شاشة أو تحليل صياغة."
+    }
+   ],
+   "verify": "يجب أن ينجح ExerciseAnimationTest وassembleDebug في JDK 17+، ثم يثبت اختبار جهاز/محاكي الإطارات الأصلية والبديل المحلي واختيار الحركة.",
+   "dependency": "يتطلب JDK 17+ وAndroid SDK؛ لا يتوفر Java/JDK في بيئة العمل الحالية.",
+   "state": "needs-external-input"
+  },
+  {
+   "id": "R41",
+   "cat": "المراجع وتحديد النطاق",
+   "title": "مراجعة مرجع إيموجي المذكرات ومرجع تطبيق مواصفات الجهاز",
+   "why": "رُوجعت كل 35 صورة متاحة في المستودع، ومُسح النص القابل للاستخراج من 6 ملفات PDF فريدة مجموعها 1,282 صفحة؛ النسخ الست داخل مشروع المكتبة مطابقة بايتاً ببايت للملفات المرجعية. لم يظهر مرجع بصري واضح للتطبيقين. ظهرت كلمات عامة فقط في صفحات عن نصائح نفسية وأدوات إنقاذ؛ 921 صفحة في ثلاثة كتب لا تملك نصاً قابلاً للبحث تقريباً ولم تُفحص بصرياً صفحةً صفحة، لذا ليست هذه مراجعة شاملة.",
+   "benefit": "تجنّب تقليد تطبيق أو تصميم خاطئ، وإنتاج مواصفات دقيقة مبنية على المرجع الفعلي قبل اختيار مكان التطبيق أو دمجه.",
+   "terms": [
+    {
+     "term": "مرجع بصري",
+     "meaning": "لقطة أصلية يُقارن بها التخطيط والألوان والعناصر."
+    },
+    {
+     "term": "نطاق الاستضافة",
+     "meaning": "قرار هل تطبيق المواصفات مستقل أم جزء من التطبيق الحالي أو مشروع آخر."
+    }
+   ],
+   "steps": [
+    {
+     "text": "ارفع صور/لقطات مرجع الإيموجي وصور تطبيق المواصفات في `ملفات-مؤقتة-للرفع/05-websites-and-documentation/references/`، واذكر اسم التطبيق أو رابط متجره إن عُرف."
+    },
+    {
+     "text": "راجع كل شاشة فعلية على حدة: المعلومات، ترتيب الأقسام، السلوك، الأذونات، الحالات الفارغة، ولا تستنتج تفاصيل غير ظاهرة."
+    },
+    {
+     "text": "اكتب تقرير مقارنة قصيراً مع الصور وأسماء الملفات ودرجة الثقة، ثم أضف التطبيق المرجعي إلى قائمة المراجع فقط بعد التحقق من هويته."
+    },
+    {
+     "text": "حدّد صراحةً مكان تطبيق مواصفات الجهاز (مستقل/داخل Y-Dimensions/مشروع منفصل) قبل تنفيذ الدمج أو إنشاء بنية بناء."
+    }
+   ],
+   "verify": "يجب أن يسجل التقرير أسماء ملفات المرجع الفعلية ومقارنة شاشة بشاشة. أكمل الصفحات الممسوحة بمرور بصري/OCR موثق قبل وصف الكتب بأنها راجعت بالكامل؛ وإلى أن تصل المراجع تبقى هوية التصميم ومكان التطبيق غير محسومين.",
+   "dependency": "صور مرجعي الإيموجي ومواصفات الجهاز غير موجودة في مساحة الرفع المفحوصة، و921 صفحة في ثلاثة كتب بلا نص قابل للبحث تقريباً لم تُراجع بصرياً صفحةً صفحة؛ كما لم يُحسم مكان استضافة تطبيق المواصفات.",
+   "state": "needs-external-input"
   }
  ],
  "questions": [
@@ -9233,8 +9848,8 @@ window.YD_DATA = {
   {
    "id": "AI05",
    "from": "ملاحظات الواجهات",
-   "title": "نور تتكلم بالحركات",
-   "text": "جمل نور الصوتية تُكتب بالحركات في كتلة كود قابلة للنسخ (المتطلب R37) لتُرسل لأي موديل توليد صوتي بنبرة دافئة — وفي التطبيق تظهر عادية."
+   "title": "نصوص نور المشكلة جاهزة للنسخ",
+   "text": "أُضيفت عبارات نور المشكولة إلى مكتبة الصوتيات في صفحة المتطلبات مع زر نسخ؛ هذه نصوص جاهزة للإرسال إلى مولّد صوت وليست تسجيلاً صوتياً مدمجاً في التطبيق."
   },
   {
    "id": "AI07",
@@ -9271,1856 +9886,2018 @@ window.YD_DATA = {
   {
    "id": "I002",
    "cat": "تحسينات فنية من فحص 2026-12-14",
-   "text": "قاعدة معاينة لكل ويدجت: previewLayout + previewImage إلزاميان في appwidget-provider.",
-   "desc": "مُطبَّق على الويدجتين الحاليتين؛ يُضاف لقائمة المراجعة عند أي ويدجت جديد."
-  },
-  {
-   "id": "I003",
-   "cat": "تحسينات فنية من فحص 2026-12-14",
    "text": "إحصاءات المال: فلترة بعملة المحافظ تلقائياً حسب النطاق (كل/افتراضية) بدل مبلغ مجمّع فقط.",
    "desc": "الربط قائم بين moneyScopeAll وبطاقة الرصيد؛ التعميم يشمل الرسوم البيانية أيضاً."
   },
   {
-   "id": "I004",
+   "id": "I003",
    "cat": "تحسينات فنية من فحص 2026-12-14",
    "text": "تصدير الإحصاءات كصورة مشاركة (Share Image) بدل النص فقط.",
    "desc": "Canvas يرسم البطاقات كصورة PNG للمشاركة في الحالات — يشابه ميزة مشاركة أيام المفكرة."
   },
   {
-   "id": "I005",
+   "id": "I004",
    "cat": "تحسينات فنية من فحص 2026-12-14",
    "text": "وحدة الكتب باللوحة: حقل ISBN ورابط تحميل اختياري بجانب رفع PDF.",
    "desc": "يُكمل بيانات الكتاب من مرجع «مكتبتي» (ISBN متوفر لبعض الكتب) ويسهّل التحديث لاحقاً."
   },
   {
-   "id": "I006",
+   "id": "I005",
    "cat": "تحسينات فنية من فحص 2026-12-14",
    "text": "إشعارات الويدجت: تحديث فوري بعد إضافة قيد مالي أو مهمة من ويدجت سريع.",
    "desc": "البنية التحتية (WidgetReceivers) موجودة؛ يُنقص بث تحديث بعد عمليات الكتابة."
   },
   {
-   "id": "I007",
+   "id": "I006",
    "cat": "تحسينات فنية من فحص 2026-12-14",
    "text": "وضع اختبار واجهة (Screenshot tests) لأشهر 10 شاشات لمنع انهيارات التركيب.",
    "desc": "screenshot testing عبر instrumentation يلتقط أخطاء القياس اللانهائي قبل المستخدم."
   },
   {
-   "id": "I008",
+   "id": "I007",
    "cat": "تحسينات فنية من فحص 2026-12-14",
    "text": "تحسين البحث في الإعدادات ليشمل أسماء الأقسام لا العناصر فقط.",
    "desc": "موجود جزئياً (يبحث في القسم)؛ التعميم على كل النصوص الفرعية يكمل التجربة."
   },
   {
-   "id": "I009",
+   "id": "I008",
    "cat": "تحسينات فنية من فحص 2026-12-14",
    "text": "نسخة احتياطية تلقائية مجدولة (أسبوعية) مع تنبيه للمستخدم.",
    "desc": "reminder intervals جاهزة في المفكرة (0/1/2/4/5/6/7) — نفس الآلية تُعمَّم على النسخ الاحتياطي الكامل."
   },
   {
-   "id": "I010",
+   "id": "I009",
    "cat": "تحسينات فنية من فحص 2026-12-14",
    "text": "إضافة «حالة النظام» في الإعدادات: حجم البيانات، آخر نسخة، حالة المزامنة.",
    "desc": "لوحة صغيرة تبني الثقة وتقلل أسئلة الدعم — أغلب البيانات محسوبة أصلاً في StatsTab."
   },
   {
-   "id": "I011",
+   "id": "I010",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "شريط بحث عام في الإعدادات (SettingsScreen بلا بحث اليوم — يصعب الوصول لـ20+ خيار).",
    "desc": "حقل بحث أعلى الإعدادات يفلتر العناصر فوراً؛ يوفر عشرات النقرات في شاشة مزدحمة."
   },
   {
-   "id": "I012",
+   "id": "I011",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "مسار إعداد أول (Setup checklist) بعد التسجيل: أذونات → هدف يومي → أول مهمة → أول محفظة.",
    "desc": "قائمة تحقق من 4 خطوات تظهر مرة واحدة بعد التسجيل؛ ترفع اكتمال التفعيل وتقلل التخلي المبكر."
   },
   {
-   "id": "I013",
+   "id": "I012",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "دمج الشاشتين الميتتين: نقل «سجل الإشعارات» كتبويب داخل DeviceNotificationsScreen بدل شاشة منفصلة ميتة.",
    "desc": "الشاشة مسجّلة في NavGraph ولا يفتحها أحد؛ دمجها كتبويب يجعل الميزة مستخدمة فعلاً."
   },
   {
-   "id": "I014",
+   "id": "I013",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "تحويل Routes.DEVICE الميت إلى مدخل «أدوات الجهاز» حقيقي من ToolsTab أو إزالة تسجيله من NavGraph.",
    "desc": "مسار ميت يربك الصيانة؛ إما تفعيله كمدخل حقيقي أو حذف تسجيله نهائياً لتنظيف الخريطة."
   },
   {
-   "id": "I015",
+   "id": "I014",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "وضع «المبتدئ/المحترف» يخفي الشاشات المتقدمة (Git/Devmode/Tests) عن المستخدم العادي.",
    "desc": "مفتاح واحد في الإعدادات يبسط القوائم للمستخدم العادي ويُبقي أدوات المطور للمحترف."
   },
   {
-   "id": "I016",
+   "id": "I015",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "إشعارات ذكية بملخص الصباح (المهام المتبقية + الماء + أولوية اليوم) بدل الإشعارات المنفصلة.",
    "desc": "إشعار واحد مركّز عند الصباح بدل عدة إشعارات متناثرة؛ يقلل المقاطعة ويرفع الاستجابة."
   },
   {
-   "id": "I017",
+   "id": "I016",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "شاشة «اليوم» (TodayTab) كقائمة مهام مركّزة بزر واحد لكل إجراء (أقل نقرات).",
    "desc": "كل مهمة بزر إجراء واحد مباشر (تم/تأجيل)؛ تصميم يد واحدة وقرارات أقل."
   },
   {
-   "id": "I018",
-   "cat": "واجهة المستخدم وتجربة الاستخدام",
-   "text": "Widgets أكبر للشاشة الرئيسية: بطاقة مهام اليوم + بطاقة رصيد المحفظة معاً (WidgetCatalog يدعم ذلك).",
-   "desc": "ودجت مركّب يعرض أهم رقمين يومياً دون فتح التطبيق؛ البنية التحتية موجودة في WidgetCatalog."
-  },
-  {
-   "id": "I019",
+   "id": "I017",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "تحسين اكتشاف الكتب السحرية: فهرس أبجدي + تمييز آخر استخدام + ترتيب ذكي (الأكثر استخداماً أولاً).",
    "desc": "الشبكة الحالية ثابتة؛ الترتيب حسب الاستخدام + فهرس أبجدي يسرّع الوصول للكتاب المطلوب."
   },
   {
-   "id": "I020",
+   "id": "I018",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "بحث داخل TodayTab/StatsTab (البحث موجود في ToolsTab فقط).",
    "desc": "توحيد شريط بحث في كل التبويبات الرئيسية؛ نفس السلوك المتوقع من كل قوائم التطبيق."
   },
   {
-   "id": "I021",
+   "id": "I019",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "Dark/Light حقيقي مستقل عن مزج الألوان الحالي (Theme.kt/Skin.kt) مع معاينة فورية.",
    "desc": "مخطط ألوان فاتح/داكن مستقل لكل ثيم؛ المعاينة الفورية تجعل الاختيار ممتعاً."
   },
   {
-   "id": "I022",
+   "id": "I020",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "دعم Material You (Dynamic Color) على Android 12+ مع بقاء السِكنز المخصصة.",
    "desc": "استخراج الألوان من خلفية الجهاز على Android 12+ مع زر رجوع للثيمات المخصصة."
   },
   {
-   "id": "I023",
+   "id": "I021",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "شاشة إنجازات/شارات للسلسلات (streaks) — البنية موجودة (faithFullDays) لكن بلا تمثيل بصري.",
    "desc": "البيانات موجودة في Store؛ تحتاج فقط شاشة شارات ورسوم متحركة للمكافأة المعنوية."
   },
   {
-   "id": "I024",
+   "id": "I022",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "شريط تقدّم عام «اكتمال الملف الشخصي» يحفّز إدخال البيانات الناقصة.",
    "desc": "نسبة اكتمال بسيطة (أهداف/عادات/محفظات) مع اقتراح الخطوة التالية مباشرة."
   },
   {
-   "id": "I025",
+   "id": "I023",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "لقطات توضيحية داخل التطبيق (coach marks) لأول استخدام كل كتاب سحري.",
    "desc": "طلاء شفاف مع بقعة إضاءة على العنصر المستهدف؛ يُعرض مرة واحدة لكل كتاب."
   },
   {
-   "id": "I026",
+   "id": "I024",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "استبدال أشرطة التبويب السفلية بتبويب «أنا» موحد (الحساب/المسار/الإحصاءات مبعثرة اليوم بين ACCOUNT/PATH/STATS).",
    "desc": "دمج ثلاث شاشات متجاورة تحت تبويب واحد؛ خريطة تنقّل أقصر وأوضح."
   },
   {
-   "id": "I027",
+   "id": "I025",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "عرض «الميزانية المتبقية لهذا الشهر» مباشرة في رأس MoneyScreen (الموجود حالياً في MoneyPro).",
    "desc": "الرقم الأهم للمستخدم اليوم مدفون في النسخة الاحترافية؛ نقله للرأس يخدم الجميع."
   },
   {
-   "id": "I028",
+   "id": "I026",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "إعادة تصميم AuthGateScreen كصفحة خطوات (wizard) بدل نموذج واحد مزدحم.",
    "desc": "خطوة لكل إجراء (عنوان API → رمز → دخول)؛ يقلل الأخطاء على الجوال."
   },
   {
-   "id": "I029",
+   "id": "I027",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "دعم اللقطات السريعة: ضغط مطوّل على أيقونة التطبيق → إضافة مهمة/مصروف (App Shortcuts).",
    "desc": "إضافة مهمة أو مصروف من خارج التطبيق بنقرتين؛ App Shortcuts API جاهزة للربط."
   },
   {
-   "id": "I030",
+   "id": "I028",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "تقليل الحشوة البصرية في V3Hero/StatTile (الكثافة العالية ترفع الإجهاد المعرفي).",
    "desc": "تقليل عدد الأرقام المعروضة دفعة واحدة مع زر «المزيد»؛ التركيز أهم من الاحتواء."
   },
   {
-   "id": "I031",
+   "id": "I029",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "«وضع القراءة» للمذكرات والكتب (مسافة أسطر/خط أوسع) في JournalEditorScreen.",
    "desc": "مفتاح يغيّر line-height وحجم الخط في WebView؛ مريح للقراءات الطويلة."
   },
   {
-   "id": "I032",
+   "id": "I030",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "تأكيد بصري فوري (haptic + sound) عند كل حفظ ناجح — SoundFx موجود لكن غير موصول بكل الأحداث.",
    "desc": "ربط SoundFx + HapticFeedback بأحداث الحفظ/الحذف في كل الشاشات؛ تجربة مرضية بتكلفة بسيطة."
   },
   {
-   "id": "I033",
+   "id": "I031",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "شريط أدوات سفلي ثابت في محرر المذكرات (الأدوات الحالية مبعثرة فوق المحرر).",
    "desc": "نقل كل أدوات التنسيق/الرسم/الصور إلى شريط سفلي بأوراق منبثقة؛ الوصول بيد واحدة كما في التطبيقات الحديثة."
   },
   {
-   "id": "I034",
+   "id": "I032",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "خلفيات بيئات أنمي جاهزة للمذكرات (صور مولّدة بشخصيات داخل البيئة).",
    "desc": "5 خلفيات بيئة + شخصية أضيفت في هذه الجولة؛ التوسعة: حزم خلفيات قابلة للشراء بالنقاط."
   },
   {
-   "id": "I035",
+   "id": "I033",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "ترتيب قابل للتخصيص للتبويبات الأربعة الرئيسية.",
    "desc": "السماح بإعادة ترتيب التبويبات السفلية حسب الأكثر استخداماً؛ تجربة شخصية بامتياز."
   },
   {
-   "id": "I036",
+   "id": "I034",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "وضع «التركيز الليلي» يخفف السطوع والألوان بعد المغرب تلقائياً.",
    "desc": "جدولة دافئة للألوان ليلاً؛ مريح للعين والنوم."
   },
   {
-   "id": "I037",
+   "id": "I035",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "بطاقة «ماذا اليوم؟» اقتراحية عند فتح التطبيق صباحاً.",
    "desc": "اقتراح إجراء واحد ذكي عند أول فتح؛ يحوّل التطبيق من سجل إلى مساعد."
   },
   {
-   "id": "I038",
+   "id": "I036",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "قفز سريع (quick jump) بين الشاشات من شريط علوي قابل للسحب.",
    "desc": "شريط أفقي بآخر 4 شاشات مفتوحة؛ رجوع أسرع من التنقل الكامل."
   },
   {
-   "id": "I039",
+   "id": "I037",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "معاينة مباشرة داخل بطاقات الأدوات (رصيد المحفظة/الماء) قبل الفتح.",
    "desc": "أرقام حية داخل بطاقة الكتاب في ToolsTab؛ نظرة سريعة بلا فتح."
   },
   {
-   "id": "I040",
+   "id": "I038",
    "cat": "واجهة المستخدم وتجربة الاستخدام",
    "text": "رسوم متحركة احتفالية صغيرة عند بلوغ الهدف اليومي.",
    "desc": "لحظة فرح صغيرة عند إتمام هدف الماء/النوم؛ تعزيز إيجابي موثّق."
   },
   {
-   "id": "I041",
+   "id": "I039",
    "cat": "ميزات جديدة",
    "text": "استيراد تلقائي للمعاملات من إشعارات البنك (NotificationCollectorService موجود — يُبنى عليه تدفّق تلقائي للمال).",
    "desc": "تحليل إشعارات المحافظ والبنوك فور وصولها وتسجيل الحركة تلقائياً؛ نُفِّذ جزئياً لجيب في هذه الجولة."
   },
   {
-   "id": "I042",
+   "id": "I040",
    "cat": "ميزات جديدة",
-   "text": "ميزانيات بالظرف (envelope budgeting) داخل MoneyProScreen.",
-   "desc": "توزيع الرصيد على ظروف (طعام/مواصلات) مع تنبيه عند تجاوز كل ظرف."
+   "text": "استكمال ميزانية الظرف والتحذير من داخل أداة الميزانية في قائمة أدوات MoneyScreen.",
+   "desc": "أداة الميزانية الحالية تعرض حد الفئة ومصروف الشهر الجاري؛ تبقى آلية الترحيل بين الأشهر وتحذيرات الاقتراب/التجاوز ضمن R33 المفتوح."
   },
   {
-   "id": "I043",
+   "id": "I041",
    "cat": "ميزات جديدة",
    "text": "تكرار المهام الذكي (كل يوم عمل، كل يومين بعد الإنجاز...) — التكرار الحالي بسيط.",
    "desc": "قواعد تكرار مرنة تُحسب من وقت الإنجاز الفعلي لا من التقويم فقط."
   },
   {
-   "id": "I044",
+   "id": "I042",
    "cat": "ميزات جديدة",
    "text": "وضع «تخطيط الأسبوع» (weekly planning session) يجمع المهام والعادات في شاشة واحدة.",
    "desc": "جلسة أسبوعية موجهة: مراجعة الماضي + ترتيب القادم؛ ترفع الالتزام بشكل موثّق."
   },
   {
-   "id": "I045",
+   "id": "I043",
    "cat": "ميزات جديدة",
    "text": "دفتر ديون تشاركي (مشاركة دين مع جهة اتصال عبر رابط).",
    "desc": "رابط موقّع يعرض حالة الدين للطرفين دون كشف باقي البيانات."
   },
   {
-   "id": "I046",
+   "id": "I044",
    "cat": "ميزات جديدة",
    "text": "تقارير PDF شهرية للمال/العادات (قابلة للمشاركة).",
    "desc": "توليد PDF من بيانات StatsScreen؛ مشاركة احترافية مع محاسب/شريك."
   },
   {
-   "id": "I047",
+   "id": "I045",
    "cat": "ميزات جديدة",
    "text": "أرشفة تلقائية للمهام المكتملة بعد 30 يوماً (تقليل الازدحام).",
    "desc": "نقل المكتمل القديم لقسم مؤرشف قابل للاسترجاع؛ القائمة تبقى نظيفة."
   },
   {
-   "id": "I048",
+   "id": "I046",
    "cat": "ميزات جديدة",
    "text": "محرك قواعد إشعارات متقدم (if-then): «إذا وصل إشعار بنك X فسجّل مصروفاً تلقائياً» — القواعد موجودة جزئياً (matchingNotificationRule).",
    "desc": "واجهة لبناء القواعد بنفسك (شرط → إجراء) فوق البنية الموجودة."
   },
   {
-   "id": "I049",
+   "id": "I047",
    "cat": "ميزات جديدة",
    "text": "تكامل التقويم (Calendar Provider) لعرض المواعيد في TodayTab.",
    "desc": "قراءة مواعيد اليوم من تقويم الجهاز (بصلاحية) وعرضها بين المهام."
   },
   {
-   "id": "I050",
+   "id": "I048",
    "cat": "ميزات جديدة",
    "text": "وضع الطوارئ: بطاقة معلومات طبية/اتصالات مهمة على الشاشة القفل.",
    "desc": "زمرة دم/حساسية/جهة اتصال طوارئ تظهر من ودجت دون فتح التطبيق."
   },
   {
-   "id": "I051",
+   "id": "I049",
    "cat": "ميزات جديدة",
    "text": "سلاسل عادات مرئية (habit chains) تربط الماء+النوم+الرياضة في شريط واحد.",
    "desc": "شريط واحد يعرض تقدّم كل العادات اليومية كحلقات مترابطة؛ دافع بصري قوي."
   },
   {
-   "id": "I052",
+   "id": "I050",
    "cat": "ميزات جديدة",
    "text": "لعبة «الغزوات» مع أصدقاء حقيقيين (Raids موجودة لكن بلا دعوات/محادثة).",
    "desc": "دعوات عبر رابط + غرفة حالة مشتركة للغزوة؛ يحول اللعبة الفردية إلى تجربة جماعية."
   },
   {
-   "id": "I053",
+   "id": "I051",
    "cat": "ميزات جديدة",
-   "text": "متجر سمات حقيقية (SkinScreen حالياً اختيار لون فقط).",
-   "desc": "تم تنفيذ النواة: 15 ثيم (5 مجانية + 10 مميزة) في هذه الجولة؛ التوسعة: حزم ثيمات موسمية."
+   "text": "حزم ثيمات موسمية تتغير بصرياً مع المناسبات دون تبديل تجربة التنقل.",
+   "desc": "المتجر الحالي يحتوي 15 ثيماً؛ صمّم حزماً محدودة المدة مع تاريخ توفر واضح، وسعر/معاينة قبل الشراء، وإمكانية الرجوع للثيم السابق."
   },
   {
-   "id": "I054",
+   "id": "I052",
    "cat": "ميزات جديدة",
    "text": "مساعد صوتي بسيط: «سجّل مصروف 5 ريال» عبر RecognizerIntent.",
    "desc": "تحويل أمر صوتي إلى عملية مالية فورية؛ RecognizerIntent بلا نماذج معقدة."
   },
   {
-   "id": "I055",
+   "id": "I053",
    "cat": "ميزات جديدة",
    "text": "قراءة الفواتير (OCR) من الكاميرا إلى عملية مالية.",
    "desc": "التقاط الفاتورة → نص → مبالغ → عملية مسودة للمراجعة."
   },
   {
-   "id": "I056",
+   "id": "I054",
    "cat": "ميزات جديدة",
    "text": "وضع السيارة/السفر: تعليق التذكيرات تلقائياً حسب الموقع/الاتصال.",
    "desc": "كشف الحركة/السفر تلقائياً وكتم التنبيهات حتى العودة؛ يمنع إزعاج القيادة."
   },
   {
-   "id": "I057",
+   "id": "I055",
    "cat": "ميزات جديدة",
    "text": "نسخ احتياطي كامل مشفّر لجميع بيانات التطبيق (لا Git فقط) مع استعادة كاملة.",
    "desc": "Zip مشفّر AES بكلمة مرور يشمل كل ملفات الحسابات؛ استعادة بمعالج خطوات."
   },
   {
-   "id": "I058",
+   "id": "I056",
    "cat": "ميزات جديدة",
    "text": "سجل نشاط كامل (audit log) لكل تعديل مالي/مذكرة للرجوع.",
    "desc": "من غيّر ماذا ومتى؛ ضروري للثقة في البيانات المالية طويلة الأمد."
   },
   {
-   "id": "I059",
+   "id": "I057",
    "cat": "ميزات جديدة",
    "text": "وضع «إنجاز جماعي» للعائلة: أهداف ماء/رياضة مشتركة.",
    "desc": "هدف عائلي مشترك يجمع إنجازات كل الأعضاء في عدّاد واحد."
   },
   {
-   "id": "I060",
+   "id": "I058",
    "cat": "ميزات جديدة",
    "text": "تصدير المذكرات كـ EPUB/Markdown منظم.",
    "desc": "تحويل richBody إلى فصل EPUB لكل مذكرة؛ أرشفة شخصية أنيقة."
   },
   {
-   "id": "I061",
+   "id": "I059",
    "cat": "ميزات جديدة",
    "text": "محرك اقتراحات أهداف أسبوعية بناءً على تاريخ الإنجاز (StatsScreen يملك البيانات).",
    "desc": "اقتراح هدف الأسبوع القادم من متوسط الأسابيع السابقة؛ أهداف واقعية لا مثالية."
   },
   {
-   "id": "I062",
+   "id": "I060",
    "cat": "ميزات جديدة",
    "text": "شاشة «خلاصة السنة» (Year in Review) مع رسوم بيانية.",
    "desc": "إحصاءات السنة كاملة في شاشة مشاركة جميلة؛ ولاء ودافع في نهاية كل عام."
   },
   {
-   "id": "I063",
+   "id": "I061",
    "cat": "ميزات جديدة",
    "text": "دعم Samsung Watch/Wear OS حقيقي (WatchScreen موجود للساعة المخصصة فقط).",
    "desc": "تطبيق مرافق خفيف لـWear OS يعرض مهام اليوم ويردّ على الماء بنقرة."
   },
   {
-   "id": "I064",
+   "id": "I062",
    "cat": "ميزات جديدة",
    "text": "بطاقات مشاركة (Share cards) للإنجازات على شبكات التواصل.",
    "desc": "توليد صورة بطاقة إنجاز (سلسلة/هدف) بقالب جميل قابل للمشاركة."
   },
   {
-   "id": "I065",
-   "cat": "ميزات جديدة",
-   "text": "استشعار جودة النوم التلقائي (وضع نوم يقيس الحركة والمقاطعات والضجيج).",
-   "desc": "نُفِّذ في هذه الجولة: SleepSenseService + تقرير جودة 0-100 وتسجيل الساعات تلقائياً."
-  },
-  {
-   "id": "I066",
+   "id": "I063",
    "cat": "ميزات جديدة",
    "text": "أصوات مؤذنين للمنبّه (أذان الفجر/الإقامة) كمورد صوتي جديد.",
    "desc": "طلب مورد أصوات أذان مرخّصة يُضاف لشاشة المنبّه؛ مطلوب في صفحة المتطلبات."
   },
   {
-   "id": "I067",
+   "id": "I064",
    "cat": "ميزات جديدة",
    "text": "دفتر وصفات/وجبات مرتبط بسجل المال والسعرات.",
    "desc": "وجبة مرتبطة بمصروفها وسعراتها؛ دفتر حياة متكامل."
   },
   {
-   "id": "I068",
+   "id": "I065",
    "cat": "ميزات جديدة",
    "text": "تذكيرات الدواء الدورية مع سجل الالتزام.",
    "desc": "جدول دواء بتنبيهات وتقرير التزام أسبوعي."
   },
   {
-   "id": "I069",
+   "id": "I066",
    "cat": "ميزات جديدة",
    "text": "مقياس المزاج اليومي الممتد (مزاج + طاقة + إجهاد).",
    "desc": "ثلاثة أرقام يومية تكشف الأنماط عبر StatsScreen."
   },
   {
-   "id": "I070",
+   "id": "I067",
    "cat": "ميزات جديدة",
    "text": "محفظة ادخار أهداف (هدف: حاسوب — 40% مكتمل).",
    "desc": "هدف ادخار بصري مع إسهامات متكررة؛ تحفيز ملموس."
   },
   {
-   "id": "I071",
+   "id": "I068",
    "cat": "الأداء",
    "text": "تفكيك state.json: قراءة/كتابة جزئية لكل نطاق (المال وحده قد يتجاوز مئات KB).",
    "desc": "ملفات منفصلة لكل نطاق (money/tasks/journal)؛ يقلل زمن الإقلاع والكتابة."
   },
   {
-   "id": "I072",
+   "id": "I069",
    "cat": "الأداء",
    "text": "تأجيل تحميل عناصر Git book (lazy) — الصفحات الـ13 تُبنى كلها في gitState.",
    "desc": "بناء كل صفحة عند فتحها فقط؛ توفير ذاكرة وبدء أسرع."
   },
   {
-   "id": "I073",
+   "id": "I070",
    "cat": "الأداء",
    "text": "Baseline Profiles للشاشات الثقلية (Home/Money/Git book) — قياس أول إطار <500ms.",
    "desc": "ملف baseline profile يسرّع الترجمة المسبقة للمسارات الأكثر استخداماً."
   },
   {
-   "id": "I074",
+   "id": "I071",
    "cat": "الأداء",
    "text": "استبدال القوائم غير المحدودة بـpagination (سجل الإشعارات/المعاملات).",
    "desc": "تحميل 50 عنصراً كل مرة مع زر «المزيد»؛ القوائم الطويلة توقف التمرير."
   },
   {
-   "id": "I075",
+   "id": "I072",
    "cat": "الأداء",
    "text": "ضغط الصور المدخلة (MediaVault) وإنشاء thumbnails بدل فتح الأصول الأصلية.",
    "desc": "صور مصغّرة للمعاينة؛ فتح الأصل فقط عند الطلب."
   },
   {
-   "id": "I076",
+   "id": "I073",
    "cat": "الأداء",
    "text": "Memoization لحسابات الرصيد اليومية (moneyToday تُحسب في كل إعادة تركيب).",
    "desc": "تخزين النتيجة اليومية وinvalidate عند أي تعديل مالي."
   },
   {
-   "id": "I077",
+   "id": "I074",
    "cat": "الأداء",
    "text": "نقل تحليل JSON من主线 إلى Dispatchers.IO بشكل موحد (Api.kt يفعلها جزئياً).",
    "desc": "كل تحليل JSON خارج الخيط الرئيسي؛ يمنع التهنيج عند ردود كبيرة."
   },
   {
-   "id": "I078",
+   "id": "I075",
    "cat": "الأداء",
    "text": "تقليل recomposition: تحويل Store fields إلى StateFlow مجزّأة بدل mutableStateOf عملاقة.",
    "desc": "تدفقات مجزّأة لكل مجال؛ إعادة التركيب تصيب المكوّن المتغير فقط."
   },
   {
-   "id": "I079",
+   "id": "I076",
    "cat": "الأداء",
    "text": "تفعيل R8 minify + resource shrinking (معطّل حالياً).",
    "desc": "تقليص حجم APK بنسبة ملحوظة مع قواعد ProGuard مختبرة."
   },
   {
-   "id": "I080",
+   "id": "I077",
    "cat": "الأداء",
    "text": "ProGuard rules + measurement عبر APK Analyzer قبل كل إصدار.",
    "desc": "فحص حجم الحزم ضمن سلسلة الإصدار لمنع التضخم الصامت."
   },
   {
-   "id": "I081",
+   "id": "I078",
    "cat": "الأداء",
    "text": "Cache محلي لبيانات اللوحة (forum/shop/rewards) مع invalidation ذكي.",
    "desc": "عرض فوري من الكاش ثم تحديث في الخلفية؛ تجربة أسرع على الشبكات الضعيفة."
   },
   {
-   "id": "I082",
+   "id": "I079",
    "cat": "الأداء",
    "text": "إعادة استخدام الاتصالات (HttpURLConnection جديد لكل طلب — استخدم connection pooling عبر OkHttp).",
    "desc": "اتصالات مُعاد استخدامها تقلل زمن الطلب الأول والثاني."
   },
   {
-   "id": "I083",
+   "id": "I080",
    "cat": "الأداء",
    "text": "قياس startup time في DevmodeScreen كأداة داخلية دائمة.",
    "desc": "رقم زمن الإقلاع معروض للمطور دائماً؛ يكشف التراجعات مبكراً."
   },
   {
-   "id": "I084",
+   "id": "I081",
    "cat": "الأداء",
    "text": "WebP تلقائي لكل الصور المستقبلية (بعض الأصول PNG).",
    "desc": "تحويل المصغّرات إلى WebP عند الحفظ؛ توفير مساحة وعرض أسرع."
   },
   {
-   "id": "I085",
+   "id": "I082",
    "cat": "الأداء",
    "text": "تحميل كسول لخلفيات المذكرات (الصور الكبيرة تُرمّز عند أول اختيار فقط).",
    "desc": "ترميز base64 عند الطلب بدل التحميل المسبق؛ فتح المحرر أسرع."
   },
   {
-   "id": "I086",
+   "id": "I083",
    "cat": "الأداء",
    "text": "ضغط ملفات الصوت (sfx) بصيغة opus عند توفرها — نفس الأسماء والجودة بحجم أقل.",
    "desc": "إذا كان الحجم حرجاً؛ الحفاظ على الأسماء يعني بلا تغيير كود."
   },
   {
-   "id": "I087",
+   "id": "I084",
    "cat": "الأداء",
    "text": "استخدام DataStore بدل SharedPreferences للإعدادات الصغيرة.",
    "desc": "قراءة غير محجوبة للإعدادات؛ إقلاع أنعم."
   },
   {
-   "id": "I088",
+   "id": "I085",
    "cat": "الأداء",
    "text": "تجميع استعلامات Room المستقبلية في جلسة واحدة.",
    "desc": "عند الترحيل إلى Room؛ استعلامات مجمّعة تقلل زمن الوصول."
   },
   {
-   "id": "I089",
+   "id": "I086",
    "cat": "الأداء",
    "text": "فحص حجم الذاكرة (LeakCanary) في نسخ التطوير.",
    "desc": "كشف التسريبات أثناء التطوير قبل وصولها للإنتاج."
   },
   {
-   "id": "I090",
+   "id": "I087",
    "cat": "الأداء",
    "text": "تأجيل تهيئة المكتبات الثقيلة (analytics/backup) عند أول استخدام لها.",
    "desc": "بدء أسرع بثوانٍ؛ التهيئة عند الحاجة فقط."
   },
   {
-   "id": "I091",
+   "id": "I088",
    "cat": "الأداء",
    "text": "ضغط JSON المحفوظ محلياً (gzip) للملفات الكبيرة.",
    "desc": "state.json مضغوط؛ مساحة أقل وقراءة أسرع."
   },
   {
-   "id": "I092",
+   "id": "I089",
    "cat": "الأداء",
    "text": "استخدام Flow مبرّداً (conflate) لتحديثات العدادات السريعة.",
    "desc": "تحديثات UI مهدأة أثناء العد السريع؛ CPU أقل."
   },
   {
-   "id": "I093",
+   "id": "I090",
    "cat": "الأداء",
    "text": "حدود صارمة لحجم richBody في المذكرات (تفادي مقالات عملاقة).",
    "desc": "حد أقصى مع تلميح؛ يحافظ على سرعة المحرر."
   },
   {
-   "id": "I094",
+   "id": "I091",
    "cat": "الأداء",
    "text": "تحويل صور الخلفيات إلى WebP داخل التطبيق بعد أول تحميل.",
    "desc": "ترميز أسرع في المرات التالية؛ ذاكرة أقل."
   },
   {
-   "id": "I095",
+   "id": "I092",
    "cat": "الأداء",
    "text": "قائمة LazyColumn بمفاتيح ثابتة لكل السجلات (تقليل إعادة البناء).",
    "desc": "مفاتيح مستقرة تمنع إعادة بناء الصفوف عند الحذف."
   },
   {
-   "id": "I096",
+   "id": "I093",
    "cat": "الأداء",
    "text": "قياس وتفعيل Baseline Profiles للـgitbook على الأجهزة الضعيفة.",
    "desc": "أداء مقبول على الأجهزة الاقتصادية؛ سوق أوسع."
   },
   {
-   "id": "I097",
+   "id": "I094",
    "cat": "الأداء",
    "text": "إلغاء تحميلات الشبكة الملغاة فعلاً (Coroutine cancellation).",
    "desc": "إلغاء حقيقي عند مغادرة الشاشة؛ بطارية وبيانات أقل."
   },
   {
-   "id": "I098",
+   "id": "I095",
    "cat": "الأداء",
    "text": "ذاكرة مؤقتة للبحث (search cache) في ToolsTab.",
    "desc": "نتائج فورية للبحث المتكرر؛ تجربة أسلس."
   },
   {
-   "id": "I099",
+   "id": "I096",
    "cat": "الأداء",
    "text": "ضغط نسخ الحالة المرسلة للخادم (minify JSON).",
    "desc": "حذف الحقول الفارغة قبل الإرسال؛ نقل أقل."
   },
   {
-   "id": "I100",
+   "id": "I097",
    "cat": "الأداء",
    "text": "استخدام WebP lossy للصور المشاركة آلياً.",
    "desc": "صور مشاركة أخف مع جودة كافية."
   },
   {
-   "id": "I101",
+   "id": "I098",
    "cat": "الذكاء الاصطناعي",
    "text": "مساعد «نور» حقيقي: LLM عبر API مع ذاكرة سياق من مهام/عادات المستخدم (Onboarding يقدّم الشخصية).",
    "desc": "ربط الشخصية المقدَّمة حالياً بمحرك حوار حقيقي مع خصوصية: ملخص سياق فقط لا بيانات خام."
   },
   {
-   "id": "I102",
+   "id": "I099",
    "cat": "الذكاء الاصطناعي",
    "text": "اقتراح تلقائي لأولويات المهام بناءً على وقت الإنجاز التاريخي.",
    "desc": "من ينجز المهام الثقيلة صباحاً؟ اقتراح ترتيب يطابق إيقاع المستخدم."
   },
   {
-   "id": "I103",
+   "id": "I100",
    "cat": "الذكاء الاصطناعي",
    "text": "تلخيص يومي تلقائي من المذكرات (يحتاج خصوصية: معالجة على الجهاز أولاً).",
    "desc": "سطر خلاصة لكل يوم من مذكراته؛ معالجة محلية اختيارية قبل أي إرسال."
   },
   {
-   "id": "I104",
+   "id": "I101",
    "cat": "الذكاء الاصطناعي",
    "text": "تصنيف تلقائي للمعاملات المالية من النص (WalletTxParser قاعدة جيدة).",
    "desc": "توسيع المحلل ليقترح فئة (طعام/مواصلات) من الكلمات المفتاحية."
   },
   {
-   "id": "I105",
+   "id": "I102",
    "cat": "الذكاء الاصطناعي",
    "text": "كشف الشذوذ في الإنفاق («إنفاقك اليوم أعلى 30% من متوسطك»).",
    "desc": "تنبيه لطيف عند انحراف الإنفاق؛ إحصاء بسيط بلا نماذج معقدة."
   },
   {
-   "id": "I106",
+   "id": "I103",
    "cat": "الذكاء الاصطناعي",
    "text": "توليد خطط تعلّم مخصّصة (LearnScreen + LearningPrompt قابلان للربط بـLLM).",
    "desc": "توليد خطة أسبوعية من الهدف والمدة المتاحة؛ الواجهة موجودة."
   },
   {
-   "id": "I107",
+   "id": "I104",
    "cat": "الذكاء الاصطناعي",
    "text": "مساعد إعدادات: «أريد النوم مبكراً» → يقترح تعديل التنبيهات تلقائياً.",
    "desc": "تحويل نيّة المستخدم إلى تغييرات إعدادات مقترحة بضغطة موافقة."
   },
   {
-   "id": "I108",
+   "id": "I105",
    "cat": "الذكاء الاصطناعي",
    "text": "توليد تمارين مخصّصة حسب التجهيز المتاح (WorkoutPlans).",
    "desc": "وصف التجهيز → خطة تمرين مناسبة؛ مكتبة التمارين جاهزة للربط."
   },
   {
-   "id": "I109",
+   "id": "I106",
    "cat": "الذكاء الاصطناعي",
    "text": "إجابات على أسئلة الكتاب من محتوى المستخدم (RAG على المذكرات/الكتب).",
    "desc": "استرجاع مقاطع ذات صلة من محتوى المستخدم نفسه ثم الإجابة باقتباس."
   },
   {
-   "id": "I110",
+   "id": "I107",
    "cat": "الذكاء الاصطناعي",
    "text": "تنبؤ أسبوعي بالإنجاز («احتمال إكمال خطتك 62%») لتعديل الأهداف.",
    "desc": "نسبة ثقة بسيطة من تاريخ الإنجاز؛ تحفّز وتعديل الأهداف واقعياً."
   },
   {
-   "id": "I111",
+   "id": "I108",
    "cat": "الذكاء الاصطناعي",
    "text": "صياغة تلقائية لرسائل المنتدى/الديون المهذبة.",
    "desc": "اقتراح صياغة مهذبة بزر واحد؛ يوفر الوقت ويرفع جودة التواصل."
   },
   {
-   "id": "I112",
+   "id": "I109",
    "cat": "الذكاء الاصطناعي",
    "text": "مساعد اختبار ذاتي: يقترح اختبارات يدوية جديدة بناءً على آخر تغييرات الكود.",
    "desc": "من git diff إلى قائمة اختبارات مقترحة في DevmodeScreen."
   },
   {
-   "id": "I113",
+   "id": "I110",
    "cat": "الذكاء الاصطناعي",
    "text": "ترجمة فورية للمذكرات ثنائية اللغة.",
    "desc": "زر ترجمة داخل المحرر مع حفظ النصين معاً."
   },
   {
-   "id": "I114",
+   "id": "I111",
    "cat": "الذكاء الاصطناعي",
    "text": "«ذكاء البطارية»: جدولة المهام الثقيلة/التحديثات في أوقات الشحن.",
    "desc": "تأجيل المزامنة/التحديثات حتى الشحن أو Wi-Fi؛ بطارية أطول."
   },
   {
-   "id": "I115",
+   "id": "I112",
    "cat": "الذكاء الاصطناعي",
    "text": "اقتراح تلقائي لأسماء المذكرات من محتواها.",
    "desc": "عنوان مقترح من أول سطر؛ يوفر الكتابة ويحسّن البحث."
   },
   {
-   "id": "I116",
+   "id": "I113",
    "cat": "الذكاء الاصطناعي",
    "text": "ملخص أسبوعي ذكي يجمع المال والعادات والنوم في فقرات.",
    "desc": "تقرير أسبوعي مكتوب آلياً يُرسل كإشعار أو يُحفظ في المذكرات."
   },
   {
-   "id": "I117",
+   "id": "I114",
    "cat": "الذكاء الاصطناعي",
    "text": "كشف لغة العدوان في رسائل المنتدى مع اقتراح تلطيف.",
    "desc": "تنبيه لطيف للكاتب قبل النشر؛ مجتمع أصح."
   },
   {
-   "id": "I118",
+   "id": "I115",
    "cat": "الذكاء الاصطناعي",
    "text": "اقتراح تصنيف أولي للمهمة (عمل/منزل/صحة) عند الإنشاء.",
    "desc": "تصنيف تلقائي يوفر الحقول اليدوية."
   },
   {
-   "id": "I119",
+   "id": "I116",
    "cat": "الذكاء الاصطناعي",
    "text": "محرك «ذكريات»: إعادة عرض ذكرى مذكرة قبل سنة.",
    "desc": "إشعار أسبوعي بذكرى قديمة؛ قيمة عاطفية عالية."
   },
   {
-   "id": "I120",
+   "id": "I117",
    "cat": "الذكاء الاصطناعي",
    "text": "تنبؤ تكلفة الشهر المتبقية من إيقاع الإنفاق.",
    "desc": "رقم تقديري: «باقي الشهر نحو 420 ريال»؛ تخطيط أوضح."
   },
   {
-   "id": "I121",
+   "id": "I118",
    "cat": "الذكاء الاصطناعي",
    "text": "اقتراح أوقات تمارين مناسبة من نمط النشاط.",
    "desc": "موعد تمرين مقترح حين تكون طاقتك الأعلى تاريخياً."
   },
   {
-   "id": "I122",
+   "id": "I119",
    "cat": "الذكاء الاصطناعي",
    "text": "تلخيص نقاشات المنتدى في نقاط للعضو الجديد.",
    "desc": "خلاصة موضوع طويلة في 3 نقاط؛ توفير قراءة."
   },
   {
-   "id": "I123",
+   "id": "I120",
    "cat": "الذكاء الاصطناعي",
    "text": "مساعد قواعد اللغة العربية للمذكرات (تدقيق بسيط).",
    "desc": "تصحيح إملائي خفيف أثناء الكتابة؛ مظهر احترافي."
   },
   {
-   "id": "I124",
+   "id": "I121",
    "cat": "الذكاء الاصطناعي",
    "text": "اقتراح عادات جديدة مرتبطة بعاداتك الحالية.",
    "desc": "«من يشرب ماء كثيراً ينام أفضل — جرّب تتبع النوم»؛ نمو عضوي."
   },
   {
-   "id": "I125",
+   "id": "I122",
    "cat": "الذكاء الاصطناعي",
    "text": "كشف التناقضات في بيانات المستخدم (هدف ماء 10 لكن متوسط 3).",
    "desc": "سؤال تصحيحي لطيف؛ بيانات أنظف."
   },
   {
-   "id": "I126",
+   "id": "I123",
    "cat": "الذكاء الاصطناعي",
    "text": "توليد اقتباس تحفيزي يومي مخصص حسب هدفك.",
    "desc": "سطر تحفيز يومي مرتبط بهدفك الفعلي لا عبارات عامة."
   },
   {
-   "id": "I127",
+   "id": "I124",
    "cat": "الذكاء الاصطناعي",
    "text": "مساعد استيراد: قراءة لقطة شاشة لإشعار بنك واستخراج المبلغ.",
    "desc": "OCR على لقطة الإشعار مباشرة؛ يعالج الحالات التي يفشل فيها الالتقاط."
   },
   {
-   "id": "I128",
+   "id": "I125",
    "cat": "الذكاء الاصطناعي",
    "text": "تصنيف تلقائي للإشعارات الملتقطة (مالي/ترويجي/شخصي).",
    "desc": "تنظيم سجل الإشعارات تلقائياً؛ بحث أسرع."
   },
   {
-   "id": "I129",
+   "id": "I126",
    "cat": "الذكاء الاصطناعي",
    "text": "توقع اكتمال خطة التعلم بناءً على وتيرة الأسبوع.",
    "desc": "«ستنهي الدورة في 3 أسابيع بهذا الإيقاع»؛ إدارة توقعات."
   },
   {
-   "id": "I130",
+   "id": "I127",
    "cat": "الذكاء الاصطناعي",
    "text": "اقتراح مهام مكررة ذكية من سلوك الإنجاز المتكرر.",
    "desc": "«تنتهي شراء البقالة كل جمعة — أنشئ مهمة متكررة؟»."
   },
   {
-   "id": "I131",
+   "id": "I128",
    "cat": "الأتمتة",
    "text": "أتمتة الإصدارات: سكربت واحد يرفع versionName + يولّد panel data + zip + وسم (حلّت مشكلة 3 فشلات).",
    "desc": "سكربت release.sh ينفّذ الخطوات الثماني الموثّقة في CHANGELOG؛ يمنع خطوات النشر المنسية."
   },
   {
-   "id": "I132",
+   "id": "I129",
    "cat": "الأتمتة",
    "text": "GitHub Action لاختبار Lighthouse على لوحة التحكم مع كل PR.",
    "desc": "درجة أداء/جودة لكل PR للموقع واللوحة؛ تراجع مبكر عن التدهور."
   },
   {
-   "id": "I133",
+   "id": "I130",
    "cat": "الأتمتة",
    "text": "مزامنة ليلية تلقائية (WorkManager) مع تقرير صباحي بالفشل/النجاح.",
    "desc": "مزامنة أثناء الشحن الليلي + سطر حالة في إشعار الصباح."
   },
   {
-   "id": "I134",
+   "id": "I131",
    "cat": "الأتمتة",
    "text": "قواعد أتمتة المهام: «المهمة المتأخرة 3 أيام تُرفع أولويتها تلقائياً».",
    "desc": "محرك قواعد صغير داخل التطبيق يعمل على حالة المهام كل ليلة."
   },
   {
-   "id": "I135",
+   "id": "I132",
    "cat": "الأتمتة",
    "text": "تنظيف تلقائي للإشعارات القديمة (cleanup موجود جزئياً — يُفعَّل افتراضياً).",
    "desc": "تفعيل التنظيف الجاهز افتراضياً مع الاحتفاظ بالمفضلة."
   },
   {
-   "id": "I136",
+   "id": "I133",
    "cat": "الأتمتة",
    "text": "تصدير بيانات أسبوعي تلقائي إلى مجلد المستخدم (SAF).",
    "desc": "نسخة JSON أسبوعية في مجلد يختاره المستخدم؛ أمان نفسي دون جهد."
   },
   {
-   "id": "I137",
+   "id": "I134",
    "cat": "الأتمتة",
    "text": "إغلاق تلقائي للمهام المتكررة المنجزة عند منتصف الليل.",
    "desc": "توليد نسخة جديدة نظيفة كل يوم بدل تراكم المكتمل."
   },
   {
-   "id": "I138",
+   "id": "I135",
    "cat": "الأتمتة",
    "text": "جدولة نسخ احتياطي من الخادم (cron على الاستضافة) مع إشعار بالنتيجة.",
    "desc": "cron يومي ينسخ قاعدة البيانات ويرسل نتيجة نجاح/فشل."
   },
   {
-   "id": "I139",
+   "id": "I136",
    "cat": "الأتمتة",
    "text": "توليد تقرير CI أسبوعي يُرسل للبريد (نجاح/فشل/زمن البناء).",
    "desc": "ملخص أسبوعي لأداء سلسلة البناء؛ ظهور الاتجاهات مبكراً."
   },
   {
-   "id": "I140",
+   "id": "I137",
    "cat": "الأتمتة",
    "text": "أتمتة الرد على استفسارات المنتدى الشائعة (مقترحات جاهزة للمشرف).",
    "desc": "اقتراح رد من الأسئلة السابقة؛ يسرّع دعم المجتمع."
   },
   {
-   "id": "I141",
+   "id": "I138",
    "cat": "الأتمتة",
    "text": "تحديث تلقائي لأسعار العملات (money متعدد العملات يحتاج أسعاراً — API مجاني).",
    "desc": "سعر صرف يومي لتحويل الأرصدة بين العملات تلقائياً."
   },
   {
-   "id": "I142",
+   "id": "I139",
    "cat": "الأتمتة",
    "text": "تفعيل/تعطيل الإشعارات حسب وضع التركيز في النظام (Do Not Disturb access).",
    "desc": "احترام وضع التركيز: كتم كل إشعارات التطبيق تلقائياً معه."
   },
   {
-   "id": "I143",
+   "id": "I140",
    "cat": "الأتمتة",
    "text": "روبوت استيراد من تطبيقات أخرى (CSV من تطبيقات المهام الشهيرة).",
    "desc": "معالج استيراد CSV بأنماط شائعة؛ يقلل حاجز الترحيل."
   },
   {
-   "id": "I144",
+   "id": "I141",
    "cat": "الأتمتة",
    "text": "إغلاق حلقة التذاكر: كل فشل مزامنة يفتح بطاقة تشخيص تلقائياً.",
    "desc": "فشل مزامنة → بطاقة تشخيص جاهزة تُرسل للدعم مباشرة."
   },
   {
-   "id": "I145",
+   "id": "I142",
    "cat": "الأتمتة",
    "text": "مؤقّت «وضع النوم» التلقائي: يبدأ الاستشعار حسب موعد النوم المعتاد.",
    "desc": "تعلم موعد النوم من التاريخ واقتراح بدء وضع النوم تلقائياً."
   },
   {
-   "id": "I146",
+   "id": "I143",
    "cat": "الأتمتة",
    "text": "تذكير تلقائي بشرب الماء عند انقطاع طويل (العداد موجود).",
    "desc": "إشعار لطيف بعد ساعتين بلا تسجيل ماء؛ حسب نمط المستخدم."
   },
   {
-   "id": "I147",
+   "id": "I144",
    "cat": "الأتمتة",
    "text": "إعادة جدولة تلقائية للمهام الفائتة إلى أول وقت فراغ.",
    "desc": "نقل الفائت ذكياً بدل تراكمه في الأحمر."
   },
   {
-   "id": "I148",
+   "id": "I145",
    "cat": "الأتمتة",
    "text": "وضع الصمت التلقائي أثناء اجتماعات التقويم.",
    "desc": "كتم تلقائي مرتبط بمواعيد التقويم المدمجة."
   },
   {
-   "id": "I149",
+   "id": "I146",
    "cat": "الأتمتة",
    "text": "نسخ احتياطي تلقائي قبل كل تحديث إصدار.",
    "desc": "أمان إضافي في لحظة الخطر الأعلى (الترقية)."
   },
   {
-   "id": "I150",
+   "id": "I147",
    "cat": "الأتمتة",
    "text": "تذكير تلقائي بمراجعة الاشتراكات الشهرية المتكررة.",
    "desc": "مراجعة المصروفات المتكررة شهرياً؛ توفير صامت."
   },
   {
-   "id": "I151",
+   "id": "I148",
    "cat": "الأتمتة",
    "text": "إغلاق تلقائي للنافذة المنبثقة بعد قراءتها (اختياري).",
    "desc": "تنظيف مسار القراءة اليومي؛ أقل نقرات."
   },
   {
-   "id": "I152",
+   "id": "I149",
    "cat": "الأتمتة",
    "text": "زامن تلقائي لحالة المهام مع ودجت بعد كل تغيير.",
    "desc": "الودجت يعكس الحالة دائماً دون تحديث يدوي."
   },
   {
-   "id": "I153",
+   "id": "I150",
    "cat": "الأتمتة",
    "text": "تصدير تلقائي للشهادات/التقارير عند نهاية كل شهر.",
    "desc": "ملف PDF شهري جاهز في مجلد المستخدم."
   },
   {
-   "id": "I154",
+   "id": "I151",
    "cat": "الأتمتة",
    "text": "تذكير تلقائي بتجديد الترخيص قبل انتهائه بـ7 أيام.",
    "desc": "تنبيه مبكر يمنع انقطاع الخدمة."
   },
   {
-   "id": "I155",
+   "id": "I152",
    "cat": "الأتمتة",
    "text": "مهام آلية عند شروط البطارية (تحت 20%: كتم المزامنة).",
    "desc": "حفظ الطاقة تلقائياً في الحرجة."
   },
   {
-   "id": "I156",
+   "id": "I153",
    "cat": "الأتمتة",
    "text": "إنشاء نسخة احتياطية عند أول تشغيل بعد الترقية.",
    "desc": "نقطة استرجاع فورية بعد التحديث."
   },
   {
-   "id": "I157",
+   "id": "I154",
    "cat": "الأتمتة",
    "text": "تشغيل التنظيف العميق (Cleaner) أسبوعياً في الخلفية.",
    "desc": "صيانة دورية تلقائية؛ الجهاز يبقى نظيفاً."
   },
   {
-   "id": "I158",
+   "id": "I155",
    "cat": "الأتمتة",
    "text": "تذكير تلقائي بالصدقة الأسبوعية (مبلغ محسوب من الدخل).",
    "desc": "اقتراح مبلغ صدقة أسبوعي من متوسط الدخل."
   },
   {
-   "id": "I159",
+   "id": "I156",
    "cat": "الأتمتة",
    "text": "إيقاف الإنذارات المكررة الفاشلة بعد 3 محاولات.",
    "desc": "منع استهلاك البطارية على إنذار لا يُسمع."
   },
   {
-   "id": "I160",
+   "id": "I157",
    "cat": "الأتمتة",
    "text": "تبديل الثيم تلقائياً حسب الوقت (فاتح نهاراً/داكن ليلاً).",
    "desc": "جدولة ثيم يومية؛ راحة بصرية تلقائية."
   },
   {
-   "id": "I161",
+   "id": "I158",
    "cat": "الأمان والخصوصية",
    "text": "تشفير state.json كامل (VaultCrypto أثبت النمط — وسّعه لكل البيانات).",
    "desc": "نفس تشفير الخزنة AES-GCM لكل بيانات التطبيق؛ مفتاح في AndroidKeyStore."
   },
   {
-   "id": "I162",
+   "id": "I159",
    "cat": "الأمان والخصوصية",
    "text": "قفل بالبصمة للخزنة موجود — أضفه للمذكرات/المال اختيارياً.",
    "desc": "مفتاح قفل لكل قسم حسّاس؛ البنية (AppLockGate) موجودة."
   },
   {
-   "id": "I163",
+   "id": "I160",
    "cat": "الأمان والخصوصية",
    "text": "مصادقة ثنائية حقيقية للحساب (TOTP مبني في core/security/Totp — فعّله للخادم).",
    "desc": "الكود موجود في التطبيق؛ يلزم تفعيله في auth.php فقط."
   },
   {
-   "id": "I164",
+   "id": "I161",
    "cat": "الأمان والخصوصية",
    "text": "إخفاء المبالغ في الشاشة الرئيسية (privacy mode) — سريع للنظرة العامة.",
    "desc": "زر عين يخفي الأرقام خلف رموز؛ خصوصية في الأماكن العامة."
   },
   {
-   "id": "I165",
+   "id": "I162",
    "cat": "الأمان والخصوصية",
    "text": "مراجعة أذونات دورية داخل التطبيق (شاشة تعرض ما مُنح ولماذا).",
    "desc": "جدول صلاحيات مع سبب كل منها ورابط الإعدادات؛ ثقة وشفافية."
   },
   {
-   "id": "I166",
+   "id": "I163",
    "cat": "الأمان والخصوصية",
    "text": "عزل بيانات الحسابات المتعددة تشفيراً (الآن ملفات منفصلة بلا تشفير).",
    "desc": "تشفير كل مجلد حساب بمفتاح مشتق من الرمز؛ لا قراءة بين الحسابات."
   },
   {
-   "id": "I167",
+   "id": "I164",
    "cat": "الأمان والخصوصية",
    "text": "إشعار عند تسجيل دخول من جهاز جديد (DevicesScreen يملك البيانات).",
    "desc": "تنبيه فوري عند deviceUid جديد؛ كشف اختراق مبكر."
   },
   {
-   "id": "I168",
+   "id": "I165",
    "cat": "الأمان والخصوصية",
    "text": "سجل جلسات نشطة مع إمكانية الإنهاء عن بعد.",
    "desc": "قائمة الأجهزة النشطة + زر إنهاء؛ موجود جزئياً في devices.php."
   },
   {
-   "id": "I169",
+   "id": "I166",
    "cat": "الأمان والخصوصية",
    "text": "Auto-lock تلقائي بعد خلفية X دقائق (AppLockGate موجود — أضف مؤقّت إعدادي).",
    "desc": "إعداد مدة قفل تلقائي (1/5/15 دقيقة)؛ تطبيق فوري عند العودة."
   },
   {
-   "id": "I170",
+   "id": "I167",
    "cat": "الأمان والخصوصية",
    "text": "منع لقطات الشاشة للخزنة (FLAG_SECURE).",
    "desc": "سطر واحد يمنع لقطات الشاشة في الشاشات الحساسة."
   },
   {
-   "id": "I171",
+   "id": "I168",
    "cat": "الأمان والخصوصية",
    "text": "تدوير رموز API تلقائياً (appToken/deviceUid).",
    "desc": "تجديد دوري للرموز مع إشعار قبل الانتهاء؛ تقليل نافذة سوء الاستخدام."
   },
   {
-   "id": "I172",
+   "id": "I169",
    "cat": "الأمان والخصوصية",
    "text": "سياسة احتفاظ بالبيانات: حذف تلقائي للمذكرات القديمة (> سنة) اختيارياً.",
    "desc": "إعداد احتفاظ اختياري؛ من يريد أرشفة خفيفة تلقائياً."
   },
   {
-   "id": "I173",
+   "id": "I170",
    "cat": "الأمان والخصوصية",
    "text": "فحص SSL pinning لنطاق الخادم (منع MITM على الشبكات العامة).",
    "desc": "تثبيت بصمة شهادة الخادم في الاتصالات؛ حماية على Wi-Fi العام."
   },
   {
-   "id": "I174",
+   "id": "I171",
    "cat": "الأمان والخصوصية",
    "text": "«وضع الضيف» مؤقت يخفي البيانات الحساسة دون تسجيل خروج.",
    "desc": "زر يُظهر نسخة مخفية البيانات لحظة إعارة الهاتف."
   },
   {
-   "id": "I175",
+   "id": "I172",
    "cat": "الأمان والخصوصية",
    "text": "تقرير خصوصية داخل التطبيق يشرح كل إذن بلغة بسيطة (RightsScreen قابل للتوسعة).",
    "desc": "توسعة شاشة الحقوق لتعرض كل إذن فعلي مطلوب ولماذا."
   },
   {
-   "id": "I176",
+   "id": "I173",
    "cat": "الأمان والخصوصية",
    "text": "أمان النسخ الاحتياطية: تشفير Zip + كلمة مرور (BackupManager).",
    "desc": "كل نسخة احتياطية مشفّرة؛ لا نسخ خام على التخزين."
   },
   {
-   "id": "I177",
+   "id": "I174",
    "cat": "الأمان والخصوصية",
    "text": "تشفير المرفقات المحلية (صور/تسجيلات المذكرات).",
    "desc": "الملفات المرفقة مشفّرة كالمحتوى؛ لا ثغرة جانبية."
   },
   {
-   "id": "I178",
+   "id": "I175",
    "cat": "الأمان والخصوصية",
    "text": "إخفاء إشعارات المحتوى الحساس على شاشة القفل.",
    "desc": "معاينة إشعار محايدة للمبالغ والمذكرات."
   },
   {
-   "id": "I179",
+   "id": "I176",
    "cat": "الأمان والخصوصية",
    "text": "كلمة مرور منفصلة للخزنة عن حساب الدخول.",
    "desc": "عزل أقوى؛ اختراق حساب لا يعني قراءة الخزنة."
   },
   {
-   "id": "I180",
+   "id": "I177",
    "cat": "الأمان والخصوصية",
    "text": "سجل تدقيق للدخول (آخر 20 دخولة بالجهاز/المدينة).",
    "desc": "شفافية كاملة لنشاط الحساب."
   },
   {
-   "id": "I181",
+   "id": "I178",
    "cat": "الأمان والخصوصية",
    "text": "قفل بيومتري لتفعيل النسخ الاحتياطي.",
    "desc": "خطوة تأكيد قبل أي نقل للبيانات."
   },
   {
-   "id": "I182",
+   "id": "I179",
    "cat": "الأمان والخصوصية",
    "text": "وضع قراءة آمن للمذكرات عند العرض العلني (تمويه اختياري).",
    "desc": "تمويه سطور محددة أثناء العرض العلني."
   },
   {
-   "id": "I183",
+   "id": "I180",
    "cat": "الأمان والخصوصية",
    "text": "تحذير من شبكات Wi-Fi غير الموثوقة قبل المزامنة.",
    "desc": "تنبيه اختياري على الشبكات المفتوحة."
   },
   {
-   "id": "I184",
+   "id": "I181",
    "cat": "الأمان والخصوصية",
    "text": "حماية قوة غاشمة على قفل التطبيق (تأخير تصاعدي).",
    "desc": "بعد 5 محاولات؛ تأخير متزايد يوقف التخمين."
   },
   {
-   "id": "I185",
+   "id": "I182",
    "cat": "الأمان والخصوصية",
    "text": "مسح آلي للبيانات بعد محاولات فاشلة كثيرة (اختياري).",
    "desc": "حماية قصوى للحساسين؛ اختيار صريح للمستخدم."
   },
   {
-   "id": "I186",
+   "id": "I183",
    "cat": "الأمان والخصوصية",
    "text": "فصل صلاحيات الحساب عن صلاحيات اللوحة (roles أدق).",
    "desc": "صلاحيات دقيقة للمشرفين والمطورين في لوحة الأم."
   },
   {
-   "id": "I187",
+   "id": "I184",
    "cat": "الأمان والخصوصية",
    "text": "إعادة تشفير البيانات عند تغيير رمز القفل.",
    "desc": "عملية إعادة تشفير آمنة وشفافة للمستخدم."
   },
   {
-   "id": "I188",
+   "id": "I185",
    "cat": "الأمان والخصوصية",
    "text": "توقيع محلي للنسخ الاحتياطية (كشف العبث).",
    "desc": "بصمة توقيع تكشف أي تعديل على النسخة."
   },
   {
-   "id": "I189",
+   "id": "I186",
    "cat": "الأمان والخصوصية",
    "text": "وضع تصفح محدود لحسابات الأطفال (لوحة أمان أسرية).",
    "desc": "ملف طفل بإعدادات مخففة ومحفوظة."
   },
   {
-   "id": "I190",
+   "id": "I187",
    "cat": "الأمان والخصوصية",
    "text": "إشعار انتهاء صلاحية الجلسات مع تجديد سلس.",
    "desc": "لا انقطاع مفاجئ؛ تجديد تلقائي آمن."
   },
   {
-   "id": "I191",
+   "id": "I188",
    "cat": "المزامنة والخادم",
    "text": "Offline-first حقيقي: طابور عمليات (outbox) مع إعادة المحاولة عند العودة — sync.php ينتظر ذلك.",
    "desc": "كل تعديل يُسجَّل في طابور ثم يُرسل؛ لا فشل مزامنة بسبب انقطاع لحظي."
   },
   {
-   "id": "I192",
+   "id": "I189",
    "cat": "المزامنة والخادم",
    "text": "حل تعارضات مزامنة واضح (last-write-wins اليوم مخفي — اعرض التعارض للمستخدم).",
    "desc": "حفظ النسختين وعرض شاشة اختيار عند التعارض؛ لا فقدان صامت للبيانات."
   },
   {
-   "id": "I193",
+   "id": "I190",
    "cat": "المزامنة والخادم",
    "text": "ضغط payload المزامنة (gzip) — بعض الحمولات نصوص طويلة.",
    "desc": "ضغط الطلبات الكبيرة؛ توفير نقل وسرعة على الشبكات الضعيفة."
   },
   {
-   "id": "I194",
+   "id": "I191",
    "cat": "المزامنة والخادم",
    "text": "WebSocket/SSE للتحديثات الفورية (المنتدى/ال raids).",
    "desc": "تحديث مباشر بدل الاستعلام الدوري؛ تجربة جماعية حية."
   },
   {
-   "id": "I195",
+   "id": "I192",
    "cat": "المزامنة والخادم",
    "text": "شريط حالة اتصال دائم (متصل/آخر مزامنة/فشل) في شاشة الحساب.",
    "desc": "حالة المزامنة مرئية دائماً؛ قلق أقل وتشخيص أسرع."
   },
   {
-   "id": "I196",
+   "id": "I193",
    "cat": "المزامنة والخادم",
    "text": "بوابة /api/v1 موحّدة (gateway موجود جزئياً) — ألغِ التفرعات if (gateway) المتناثرة في Api.kt.",
    "desc": "مسار API واحد لكل النهايات؛ صيانة أوضح وتوافق أسهل."
   },
   {
-   "id": "I197",
+   "id": "I194",
    "cat": "المزامنة والخادم",
    "text": "إعادة كتابة auth.php مع rate-limiting أقوى (login_throttle جديد — وسّعه لكل endpoints).",
    "desc": "حماية موحّدة لكل نقاط الدخول؛ منع القوة الغاشمة."
   },
   {
-   "id": "I198",
+   "id": "I195",
    "cat": "المزامنة والخادم",
    "text": "دعم المرفقات في المنتدى (صور مضغوطة).",
    "desc": "رفع صورة مضغوطة مع كل موضوع؛ تفاعل أعلى."
   },
   {
-   "id": "I199",
+   "id": "I196",
    "cat": "المزامنة والخادم",
    "text": "نسخ احتياطي سحابي اختياري (Supabase/WebDAV) لمن لا يملك خادم Y-Dimensions.",
    "desc": "خيار نسخ احتياطي لمستخدمي النسخة المستقلة؛ يرفع الثقة."
   },
   {
-   "id": "I200",
+   "id": "I197",
    "cat": "المزامنة والخادم",
    "text": "تقرير صحة الخادم من التطبيق (DiagnosticsScreen → diagnostics.php).",
    "desc": "زر «فحص الخادم» يعرض حالة كل نقطة نهاية؛ تشخيص ذاتي."
   },
   {
-   "id": "I201",
+   "id": "I198",
    "cat": "المزامنة والخادم",
    "text": "دعم عدة بيئات (staging/production) في config/environments.json مع تبديل سهل.",
    "desc": "تبديل بيئة من داخل التطبيق للمطورين؛ يسرّع الاختبار."
   },
   {
-   "id": "I202",
+   "id": "I199",
    "cat": "المزامنة والخادم",
    "text": "إشعارات push حقيقية (FCM أو ntfy self-hosted) بدل الاستعلام الدوري.",
    "desc": "وصول فوري للإشعارات المهمة مع استهلاك بطارية أقل."
   },
   {
-   "id": "I203",
+   "id": "I200",
    "cat": "المزامنة والخادم",
    "text": "API عام موثّق (OpenAPI) للوحة الأم — PanelApiPage يوثّقه يدوياً اليوم.",
    "desc": "ملف OpenAPI مولّد من الكود؛ توثيق حي لا يتقادم."
   },
   {
-   "id": "I204",
+   "id": "I201",
    "cat": "المزامنة والخادم",
    "text": "اختبار حمل بسيط للـsync (k6) ضمن CI الشهري.",
    "desc": "سيناريو حمل صغير يكشف اختناقات القاعدة قبل المستخدمون."
   },
   {
-   "id": "I205",
+   "id": "I202",
    "cat": "المزامنة والخادم",
    "text": "مزامنة إعدادات الثيمات عبر الحساب (الثيم يعود على جهاز جديد).",
    "desc": "حفظ themeKey في state المتزامن؛ تجربة موحّدة بين الأجهزة."
   },
   {
-   "id": "I206",
+   "id": "I203",
    "cat": "المزامنة والخادم",
    "text": "إشعارات موثّقة بالتوقيع (HMAC) لمنع تزوير طلبات اللوحة.",
    "desc": "توقيع الطلبات الحساسة بين التطبيق والخادم؛ طبقة حماية إضافية."
   },
   {
-   "id": "I207",
+   "id": "I204",
    "cat": "المزامنة والخادم",
    "text": "ضغط الصور المرفوعة للمنتدى على الخادم.",
    "desc": "خادم يضغط الصور تلقائياً؛ مساحة وعرض أسرع."
   },
   {
-   "id": "I208",
+   "id": "I205",
    "cat": "المزامنة والخادم",
    "text": "دعم مزامنة انتقائية (نطاقات محددة فقط).",
    "desc": "مزامنة المال فقط مثلاً؛ مرونة وخصوصية."
   },
   {
-   "id": "I209",
+   "id": "I206",
    "cat": "المزامنة والخادم",
    "text": "سجل نسخ احتياطية للخادم مع استرجاع بأحد الأيام.",
    "desc": "نقاط استرجاع يومية على الخادم."
   },
   {
-   "id": "I210",
+   "id": "I207",
    "cat": "المزامنة والخادم",
    "text": "مراقبة Uptime للخادم مع إشعار عند الانقطاع.",
    "desc": "تنبيه سريع عند تعطل الخادم؛ معالجة أسرع."
   },
   {
-   "id": "I211",
+   "id": "I208",
    "cat": "المزامنة والخادم",
    "text": "تشفير قفل نهائي للبيانات على الخادم (zero-knowledge اختياري).",
    "desc": "الخادم يخزن مشفّراً لا يقرؤه؛ خصوصية قصوى."
   },
   {
-   "id": "I212",
+   "id": "I209",
    "cat": "المزامنة والخادم",
    "text": "توحيد أسلوب الأخطاء في كل نقاط PHP (تنسيق واحد).",
    "desc": "ردود خطأ موحدة تسهّل معالجتها في التطبيق."
   },
   {
-   "id": "I213",
+   "id": "I210",
    "cat": "المزامنة والخادم",
    "text": "دعم الحزم الكبيرة (chunked upload) للنسخ الاحتياطية.",
    "desc": "رفع الملفات الكبيرة على دفعات؛ لا فشل بسبب الحد."
   },
   {
-   "id": "I214",
+   "id": "I211",
    "cat": "المزامنة والخادم",
    "text": "دعم WebDAV كهدف مزامنة اختياري.",
    "desc": "خادم المستخدم نفسه كهدف مزامنة؛ استقلالية كاملة."
   },
   {
-   "id": "I215",
+   "id": "I212",
    "cat": "المزامنة والخادم",
    "text": "API لمزامنة الأجهزة المتعددة بلحظة واحدة.",
    "desc": "تعديل على جهاز يظهر على الآخر فوراً عبر SSE."
   },
   {
-   "id": "I216",
+   "id": "I213",
    "cat": "المزامنة والخادم",
    "text": "اختبارات تكامل شهرية لكل نقاط النهاية في CI.",
    "desc": "فحص آلي دوري لكامل API؛ كشف التراجع مبكراً."
   },
   {
-   "id": "I217",
+   "id": "I214",
    "cat": "المزامنة والخادم",
    "text": "نسخ احتياطي متدرج (incremental) بدل النسخة الكاملة.",
    "desc": "نسخ أصغر وأسرع؛ تكلفة تخزين أقل."
   },
   {
-   "id": "I218",
+   "id": "I215",
    "cat": "المزامنة والخادم",
    "text": "دعم مفاتيح API متعددة لكل حساب (أجهزة/تطبيقات).",
    "desc": "مفتاح لكل جهاز؛ سحب مفتاح لا يقطع البقية."
   },
   {
-   "id": "I219",
+   "id": "I216",
    "cat": "المزامنة والخادم",
    "text": "سجل تغييرات موحد على الخادم لكل الجداول الحساسة.",
    "desc": "من غيّر ماذا ومتى على مستوى الخادم."
   },
   {
-   "id": "I220",
+   "id": "I217",
    "cat": "المزامنة والخادم",
    "text": "بوابة صحة مفتوحة (health endpoint) للمراقبة العامة.",
    "desc": "نقطة status بسيطة لأدوات المراقبة المجانية."
   },
   {
-   "id": "I221",
+   "id": "I218",
    "cat": "بنية الكود والجودة",
    "text": "تفكيك Store.kt (2,668 سطراً) إلى TasksRepo/MoneyRepo/HabitsRepo + use-cases قابلة للاختبار.",
    "desc": "تقسيم الكائن العملاق؛ اختبارات وحدة حقيقية لكل مجال."
   },
   {
-   "id": "I222",
+   "id": "I219",
    "cat": "بنية الكود والجودة",
    "text": "إدخال حقن التبعيات (Hilt أو manual DI) لفصل Api/Store عن Composables.",
    "desc": "مكوّنات قابلة للاختبار والمحاكاة؛ بنية اختبارات نظيفة."
   },
   {
-   "id": "I223",
+   "id": "I220",
    "cat": "بنية الكود والجودة",
    "text": "استبدال HttpURLConnection بـOkHttp/Retrofit + Moshi (أو kotlinx.serialization).",
    "desc": "طبقات شبكة حديثة مع logging وinterceptors؛ كود أقل وأخطاء أقل."
   },
   {
-   "id": "I224",
+   "id": "I221",
    "cat": "بنية الكود والجودة",
    "text": "توحيد معالجة الأخطاء: Result<T> sealed class بدل exceptions المتفرقة.",
    "desc": "مسار خطأ موحد في كل API؛ رسائل مفهومة للمستخدم."
   },
   {
-   "id": "I225",
+   "id": "I222",
    "cat": "بنية الكود والجودة",
    "text": "رفع التغطية: اختبارات MoneyMath/Store أولًا (خط النار المالي).",
    "desc": "المنطق المالي أخطر ما يمكن؛ اختبارات تحميه من التراجع."
   },
   {
-   "id": "I226",
+   "id": "I223",
    "cat": "بنية الكود والجودة",
    "text": "Detekt + ktlint في CI (الشيفرة 38k سطراً بلا فاحص أسلوب).",
    "desc": "فحص أسلوب آلي يمنع تراكم الديون التقنية."
   },
   {
-   "id": "I227",
+   "id": "I224",
    "cat": "بنية الكود والجودة",
    "text": "توثيق KDoc للواجهات العامة (الأسماء وحدها لا تكفي بعد 6 أشهر).",
    "desc": "KDoc لكل دوال public في core؛ ذاكرة خارجية للمشروع."
   },
   {
-   "id": "I228",
+   "id": "I225",
    "cat": "بنية الكود والجودة",
    "text": "حذف الكود الميت: SnapshotBackend legacy، المسارات غير المستعملة، الـimports الميتة (git history يظهر جولات حذف سابقة).",
    "desc": "تنظيف دوري موثّق؛ حجم أقل ووضوح أكثر."
   },
   {
-   "id": "I229",
+   "id": "I226",
    "cat": "بنية الكود والجودة",
    "text": "فصل module للميزات (feature:gitbook كـandroid library مستقل).",
    "desc": "وحدات بناء منفصلة تسرّع البناء وتحدّ التبعيات."
   },
   {
-   "id": "I230",
+   "id": "I227",
    "cat": "بنية الكود والجودة",
    "text": "مخطط قاعدة بيانات للمستقبل: Room للبيانات العلائقية (المهام/المعاملات) بدل JSON.",
    "desc": "ترحيل تدريجي إلى Room؛ استعلامات أسرع وثباتية أعلى."
   },
   {
-   "id": "I231",
+   "id": "I228",
    "cat": "بنية الكود والجودة",
    "text": "استخدام kotlinx-datetime بدل java.time المتداخل يدوياً في Store.",
    "desc": "وقت واحد موحد عبر الطبقات؛ أخطاء توقيت أقل."
   },
   {
-   "id": "I232",
+   "id": "I229",
    "cat": "بنية الكود والجودة",
    "text": "واجهات Repository قابلة للمحاكاة لاختبارات التكامل (لا اختبارات UI حقيقية اليوم).",
    "desc": "طبقة محاكاة تسمح اختبارات تدفّق كاملة بلا جهاز."
   },
   {
-   "id": "I233",
+   "id": "I230",
    "cat": "بنية الكود والجودة",
    "text": "سياسات إصدارات semantic + changelog generated من Conventional Commits.",
    "desc": "سجل تغييرات مولّد تلقائياً؛ مستخدمون يفهمون كل إصدار."
   },
   {
-   "id": "I234",
+   "id": "I231",
    "cat": "بنية الكود والجودة",
    "text": "اختبارات screenshot (Paparazzi) لحماية نظام V3 من الانهيار البصري.",
    "desc": "قفل بصري على الشاشات الرئيسية؛ أي تغيير ملوّن يُكتشف فوراً."
   },
   {
-   "id": "I235",
+   "id": "I232",
    "cat": "بنية الكود والجودة",
    "text": "عقد API موحد بين التطبيق والخادم (JSON Schema tests في الطرفين).",
    "desc": "اختبارات تطابق العقد في CI؛ تعارضات التكامل تُكشف قبل الدمج."
   },
   {
-   "id": "I236",
+   "id": "I233",
    "cat": "بنية الكود والجودة",
    "text": "مراجعة أداء دورية (Macrobenchmark) ضمن دورة الإصدار.",
    "desc": "قياسات أداء آلية كل إصدار؛ منع التراجع الصامت."
   },
   {
-   "id": "I237",
+   "id": "I234",
    "cat": "بنية الكود والجودة",
    "text": "توثيق بنية المشروع (ARCHITECTURE.md) مع رسوم تبعيات.",
    "desc": "خريطة معمارية محدّثة؛ انضمام/صيانة أسرع."
   },
   {
-   "id": "I238",
+   "id": "I235",
    "cat": "بنية الكود والجودة",
    "text": "اختبارات عقارية (property-based) للمنطق المالي.",
    "desc": "خصائص رياضية تُفحص آلياً؛ ثقة أعلى من أمثلة ثابتة."
   },
   {
-   "id": "I239",
+   "id": "I236",
    "cat": "بنية الكود والجودة",
    "text": "تقليل التبعيات الخارجية غير المستعملة (dependency cleanup).",
    "desc": "فحص دوري للمكتبات؛ APK أخف وأمان أعلى."
   },
   {
-   "id": "I240",
+   "id": "I237",
    "cat": "بنية الكود والجودة",
    "text": "عقود واجهات موثّقة بـKDoc + أمثلة استخدام.",
    "desc": "كل واجهة public مع مثال؛ توثيق عملي."
   },
   {
-   "id": "I241",
+   "id": "I238",
    "cat": "بنية الكود والجودة",
    "text": "اختبارات تكاملية لـNotificationCollectorService (إشعارات وهمية).",
    "desc": "سيناريوهات إشعار تجريبية تحمي تدفّق المال."
   },
   {
-   "id": "I242",
+   "id": "I239",
    "cat": "بنية الكود والجودة",
    "text": "مقياس تعقيد دوري (cyclomatic) مع حدود مقبولة.",
    "desc": "رصد الدوال المعقّدة قبل تضخّمها."
   },
   {
-   "id": "I243",
+   "id": "I240",
    "cat": "بنية الكود والجودة",
    "text": "فحص اعتمادات معلنة بشكل صحيح (api vs implementation).",
    "desc": "حدود وحدات صحيحة؛ بناء أسرع ووعي أوضح."
   },
   {
-   "id": "I244",
+   "id": "I241",
    "cat": "بنية الكود والجودة",
    "text": "اختبارات تحمّل locale مختلفين (أرقام تواريخ).",
    "desc": "التنسيق العربي/الإنجليزي مُختبر آلياً."
   },
   {
-   "id": "I245",
+   "id": "I242",
    "cat": "بنية الكود والجودة",
    "text": "قالب pull request موحّد (اختبار/توثيق/لقطة).",
    "desc": "جودة مراجعة ثابتة لكل تغيير."
   },
   {
-   "id": "I246",
+   "id": "I243",
    "cat": "بنية الكود والجودة",
    "text": "فهرس قرارات معمارية (ADR) للاختيارات الكبرى.",
    "desc": "توثيق «لماذا» الاختيارات؛ لا إعادة اكتشاف."
   },
   {
-   "id": "I247",
+   "id": "I244",
    "cat": "بنية الكود والجودة",
    "text": "اختبارات محاكاة للـWebView (richBody) ضد تلف HTML.",
    "desc": "اختبارات تحفظ المحرر من تلف التنسيق."
   },
   {
-   "id": "I248",
+   "id": "I245",
    "cat": "بنية الكود والجودة",
    "text": "فحص روابط التوثيق (لا روابط ميتة في README).",
    "desc": "اختبار آلي للروابط؛ توثيق حي."
   },
   {
-   "id": "I249",
+   "id": "I246",
    "cat": "بنية الكود والجودة",
    "text": "قياس زمن اختبارات CI واستبقائه تحت 10 دقائق.",
    "desc": "CI سريع يُستخدم فعلاً؛ قياس وتحسين مستمر."
   },
   {
-   "id": "I250",
+   "id": "I247",
    "cat": "بنية الكود والجودة",
    "text": "توحيد أسماء الحزم والملفات ضمن دليل تسمية قصير.",
    "desc": "اتساق أسماء يسرّع البحث والتنقل."
   },
   {
-   "id": "I251",
+   "id": "I248",
    "cat": "النمو والانتشار",
    "text": "صفحة هبوط بسيطة للمنتج (README فقط اليوم).",
    "desc": "صفحة واحدة بالمشكلة/الحل/روابط التحميل؛ أساس أي إطلاق."
   },
   {
-   "id": "I252",
+   "id": "I249",
    "cat": "النمو والانتشار",
    "text": "فيديو تعريفي 60 ثانية من mockups ui-map.",
    "desc": "الـmockups جاهزة؛ مونتاج قصير يشرح المنتج بسرعة."
   },
   {
-   "id": "I253",
+   "id": "I250",
    "cat": "النمو والانتشار",
    "text": "نموذج انتظار (waitlist) لجمع أول 100 مستخدم مهتم.",
    "desc": "بريد + اهتمام؛ يبني جمهوراً قبل الإطلاق."
   },
   {
-   "id": "I254",
+   "id": "I251",
    "cat": "النمو والانتشار",
    "text": "حزمة Play Store: Data Safety + privacy policy (لا يوجد نص قانوني جاهز).",
    "desc": "نصوص Data Safety وسياسة الخصوصية شرط نشر؛ تُكتب مرة واحدة."
   },
   {
-   "id": "I255",
+   "id": "I252",
    "cat": "النمو والانتشار",
    "text": "برنامج إحالة (invite a friend) داخل اللعبة/المكافآت.",
    "desc": "رابط إحالة بمكافأة نقاط؛ نمو عضوي."
   },
   {
-   "id": "I256",
+   "id": "I253",
    "cat": "النمو والانتشار",
    "text": "دعم اللغات: التركية/الإندونيسية (جماهير المحتملة للتطبيقات الإنتاجية).",
    "desc": "سلاسل strings جاهزة للترجمة؛ توسعة أسواق بأقل تكلفة."
   },
   {
-   "id": "I257",
+   "id": "I254",
    "cat": "النمو والانتشار",
    "text": "تفعيل Firebase App Distribution لنسخ تجريبية سريعة.",
    "desc": "توزيع نسخ تجريبية للمختبرين بضغطة؛ تغذية راجعة أسرع."
   },
   {
-   "id": "I258",
+   "id": "I255",
    "cat": "النمو والانتشار",
    "text": "استطلاع رأي داخل التطبيق بعد 7 أيام استخدام.",
    "desc": "سؤال واحد بسيط يجمع رأي المستخدم المبكر."
   },
   {
-   "id": "I259",
+   "id": "I256",
    "cat": "النمو والانتشار",
    "text": "شراكات محتوى: خطط تعلّم جاهزة من مصادر مفتوحة (learn/).",
    "desc": "استيراد خطط مفتوحة المصدر؛ محتوى فوري بلا تكلفة."
   },
   {
-   "id": "I260",
+   "id": "I257",
    "cat": "النمو والانتشار",
    "text": "مدونة تقنية توثّق رحلة البناء (SEO + ثقة).",
    "desc": "مقالات قصيرة عن القرارات التقنية؛ جذب عضوي طويل الأمد."
   },
   {
-   "id": "I261",
+   "id": "I258",
    "cat": "النمو والانتشار",
    "text": "صفحة «ما الجديد» داخل التطبيق لكل إصدار.",
    "desc": "عرض CHANGELOG بصياغة المستخدم؛ يبرز التحسينات المستمرة."
   },
   {
-   "id": "I262",
+   "id": "I259",
    "cat": "النمو والانتشار",
    "text": "برنامج سفراء لطلاب الجامعات (نسخ مخصصة).",
    "desc": "شراكات جامعية تمنح انتشاراً مبكراً في شريحة نشطة."
   },
   {
-   "id": "I263",
+   "id": "I260",
    "cat": "النمو والانتشار",
    "text": "قالب مشاركة جميل للإنجازات يحمل شعار التطبيق.",
    "desc": "كل بطاقة مشاركة إعلان ضمني للمنتج."
   },
   {
-   "id": "I264",
+   "id": "I261",
    "cat": "النمو والانتشار",
    "text": "دعم RTL/English مزدوج في صفحة الهبوط نفسها.",
    "desc": "صفحة الهبوط بلغتين؛ السوق العالمي جاهز."
   },
   {
-   "id": "I265",
+   "id": "I262",
    "cat": "النمو والانتشار",
    "text": "لوحة مؤشرات نمو بسيطة (تنزيلات/تفعيل/بقاء 7 أيام).",
    "desc": "أرقام النمو مرئية في لوحة الأم؛ قرارات مبنية على بيانات."
   },
   {
-   "id": "I266",
+   "id": "I263",
    "cat": "النمو والانتشار",
    "text": "شراكات مطوري الثيمات (سوق ثيمات يفتح للغير).",
    "desc": "إتاحة تصميم ثيمات لغير المطوّرين مقابل نقاط/إيراد."
   },
   {
-   "id": "I267",
+   "id": "I264",
    "cat": "النمو والانتشار",
    "text": "حزمة صور متجر (screenshots + وصف) جاهزة لكل لغة.",
    "desc": "أصول متجر مجهّزة مسبقاً؛ نشر أسرع."
   },
   {
-   "id": "I268",
+   "id": "I265",
    "cat": "النمو والانتشار",
    "text": "استطلاع سبب إلغاء الاستخدام (exit survey) لطيف.",
    "desc": "سؤال واحد عند إلغاء التفعيل؛ تعلم مبكر."
   },
   {
-   "id": "I269",
+   "id": "I266",
    "cat": "النمو والانتشار",
    "text": "صفحة أسئلة شائعة حيّة تُبنى من أسئلة الاستكشاف.",
    "desc": "محتوى FAQ متجدد من بيانات المستخدمين الفعلية."
   },
   {
-   "id": "I270",
+   "id": "I267",
    "cat": "النمو والانتشار",
    "text": "شراكة مع مؤثرين تقنيين صغار (تجربة صادقة).",
    "desc": "وصول نوعي بتكلفة معقولة."
   },
   {
-   "id": "I271",
+   "id": "I268",
    "cat": "النمو والانتشار",
    "text": "برنامج مكافآت نقاط للمساهمين (مترجمون/مختبرون).",
    "desc": "تكافئ المجتمع المبني حول المنتج."
   },
   {
-   "id": "I272",
+   "id": "I269",
    "cat": "النمو والانتشار",
    "text": "دعم شهادات الإنجاز المطبوعة للخطط التعليمية.",
    "desc": "شهادة PDF بنمط جميل؛ مشاركة وفخر."
   },
   {
-   "id": "I273",
+   "id": "I270",
    "cat": "النمو والانتشار",
    "text": "وضع تعريفي تفاعلي داخل التطبيق (جولة 60 ثانية).",
    "desc": "جولة مصغرة تُظهر القيمة بسرعة."
   },
   {
-   "id": "I274",
+   "id": "I271",
    "cat": "النمو والانتشار",
    "text": "تحويل بنك الأفكار إلى استطلاعات عامة للمجتمع.",
    "desc": "المجتمع يصوّت للأفكار؛ ارتباط أعلى."
   },
   {
-   "id": "I275",
+   "id": "I272",
    "cat": "النمو والانتشار",
    "text": "نشر دراسات حالة (كيف وفّر التطبيق وقتاً/مالاً).",
    "desc": "قصص واقعية تبني ثقة السوق."
   },
   {
-   "id": "I276",
+   "id": "I273",
    "cat": "النمو والانتشار",
    "text": "دعم شارات متجر التطبيقات البديلة (فوري/أوبن).",
    "desc": "أي ميزة يحبها متصفّح المتجر تظهر في الوصف."
   },
   {
-   "id": "I277",
+   "id": "I274",
    "cat": "النمو والانتشار",
    "text": "نسخة تجريبية عامة (beta channel) بتحديثات أسبوعية.",
    "desc": "قناة تجريبية تجمع ملاحظات سريعة."
   },
   {
-   "id": "I278",
+   "id": "I275",
    "cat": "النمو والانتشار",
    "text": "صفحة مقارنة (لماذا نحن) ضد أشهر التطبيقات.",
    "desc": "مقارنة صادقة تُظهر التموضع."
   },
   {
-   "id": "I279",
+   "id": "I276",
    "cat": "النمو والانتشار",
    "text": "نظام تقييم موجّه داخل التطبيق (طلب نجوم بعد إنجاز).",
    "desc": "طلب تقييم في لحظة الرضا؛ تقييمات أعلى."
   },
   {
-   "id": "I280",
+   "id": "I277",
    "cat": "النمو والانتشار",
    "text": "ملصقات/أفاتار قابلة للمشاركة كهوية مجتمعية.",
    "desc": "هوية بصرية يتبناها المستخدمون ويشاركونها."
   },
   {
-   "id": "I281",
+   "id": "I278",
    "cat": "إمكانية الوصول",
    "text": "contentDescription لكل الأيقونات (حالياً null في أغلب الشاشات).",
    "desc": "وصف نصي لكل أيقونة؛ TalkBack يصبح مفيداً فعلياً."
   },
   {
-   "id": "I282",
+   "id": "I279",
    "cat": "إمكانية الوصول",
    "text": "دعم قارئ الشاشة TalkBack: ترتيب التركيز ومنطق RTL في MagicBookCard.",
    "desc": "ترتيب تركيز منطقي بالعربية؛ تجربة كاملة لمستخدمي TalkBack."
   },
   {
-   "id": "I283",
+   "id": "I280",
    "cat": "إمكانية الوصول",
    "text": "أحجام خط ديناميكية (Font Scale) دون كسر التخطيط — اختبر على 200%.",
    "desc": "اختبار 200% لكل شاشة رئيسية؛ الكبار يستخدمون أجهزتهم براحة."
   },
   {
-   "id": "I284",
+   "id": "I281",
    "cat": "إمكانية الوصول",
    "text": "تباين ألوان أعلى في النغمات الثانوية (Theme.kt) وفق WCAG AA.",
    "desc": "رفع تباين النصوص الثانوية؛ وضوح في الإضاءة القوية."
   },
   {
-   "id": "I285",
+   "id": "I282",
    "cat": "إمكانية الوصول",
    "text": "أوضاع مبسطة (Simple mode): عناصر أكبر ونصوص أوضح لكبار السن.",
    "desc": "وضع بعناصر أكبر وخطوات أقل؛ شريحة كبرى مهملة عادة."
   },
   {
-   "id": "I286",
+   "id": "I283",
    "cat": "إمكانية الوصول",
    "text": "اختصارات TalkBack مخصصة للإجراءات السريعة (إضافة مهمة/ماء).",
    "desc": "إيماءات TalkBack لأكثر الإجراءات استخداماً؛ سرعة لمن لا يستخدم اللمس."
   },
   {
-   "id": "I287",
+   "id": "I284",
    "cat": "إمكانية الوصول",
    "text": "زر «تكبير المحتوى» في قارئ PDF والكتب.",
    "desc": "تكبير مريح بضغطة؛ للقراءة الطويلة."
   },
   {
-   "id": "I288",
+   "id": "I285",
    "cat": "إمكانية الوصول",
    "text": "وضع تباين عالٍ كامل يتجاوز الثيمات (أبيض/أسود).",
    "desc": "خيار أخير للرؤية الضعيفة؛ لا يتأثر بأي ثيم."
   },
   {
-   "id": "I289",
+   "id": "I286",
    "cat": "إمكانية الوصول",
    "text": "إعادة تسمية الأزرار النصية لتكون أوامر واضحة («حفظ المذكرة» لا «حفظ» فقط).",
    "desc": "نصوص أوامر صريحة تفيد TalkBack وتقلل اللبس."
   },
   {
-   "id": "I290",
+   "id": "I287",
    "cat": "إمكانية الوصول",
    "text": "اختبار دوري بأداة Accessibility Scanner ضمن الإصدار.",
    "desc": "فحص آلي يكشف مشاكل الوصول الجديدة قبل النشر."
   },
   {
-   "id": "I291",
+   "id": "I288",
    "cat": "إمكانية الوصول",
    "text": "تعزيز أحجام لمس (48dp) لكل أزرار الشريط السفلي.",
    "desc": "أهداف لمس أكبر تقلل النقر الخاطئ؛ خصوصاً بيد واحدة."
   },
   {
-   "id": "I292",
+   "id": "I289",
    "cat": "إمكانية الوصول",
    "text": "دعم Voice Access: أسماء واجهات قابلة للنطق لكل عنصر تفاعلي.",
    "desc": "تسميات تُمكّن التحكم الصوتي بالنظام مباشرة."
   },
   {
-   "id": "I293",
+   "id": "I290",
    "cat": "إمكانية الوصول",
    "text": "ألوان الحالة (نجاح/خطأ) لا تعتمد على اللون وحده (أيقونة + نص).",
    "desc": "رمز بجانب اللون؛ مفهوم لعمى الألوان."
   },
   {
-   "id": "I294",
+   "id": "I291",
    "cat": "إمكانية الوصول",
    "text": "إشعارات مرتبة بأولوية TalkBack (المهم أولاً في قراءة الشاشة).",
    "desc": "ترتيب قراءة منطقي؛ المعلومة الأساسية أولاً."
   },
   {
-   "id": "I295",
+   "id": "I292",
    "cat": "إمكانية الوصول",
    "text": "دليل استخدام قصير مخصص لمستخدمي قارئ الشاشة.",
    "desc": "صفحة تشرح كيفية الاستخدام مع TalkBack؛ اهتمام حقيقي بالشريحة."
   },
   {
-   "id": "I296",
+   "id": "I293",
    "cat": "إمكانية الوصول",
    "text": "وضع اهتزاز اختياري مطوّل للإجراءات المتكررة (ماء/صلاة).",
    "desc": "اهتزاز تأكيد لكل إنجاز؛ إحساس ملموس بدون النظر."
   },
   {
-   "id": "I297",
+   "id": "I294",
    "cat": "إمكانية الوصول",
    "text": "ترتيب تركيز منطقي في شاشات النماذج (نموذج → حفظ).",
    "desc": "Tab order يطابق التدفق البصري؛ أسهل للتنقل بلوحة المفاتيح."
   },
   {
-   "id": "I298",
+   "id": "I295",
    "cat": "إمكانية الوصول",
    "text": "دعم مكبرات الشاشة (Magnification) دون قص المحتوى.",
    "desc": "تخطيطات لا تُقص عند التكبير النظامي."
   },
   {
-   "id": "I299",
+   "id": "I296",
    "cat": "إمكانية الوصول",
    "text": "أزرار إجراء ثابتة في متناول الإبهام (bottom actions).",
    "desc": "الإجراءات الأساسية أسفل الشاشة دائماً؛ استخدام بيد واحدة."
   },
   {
-   "id": "I300",
+   "id": "I297",
    "cat": "إمكانية الوصول",
    "text": "ترجمة نصوص الخطأ بلغة مفهومة (لا رموز تقنية).",
    "desc": "رسائل خطأ بشرية تشرح الخطوة التالية."
   },
   {
-   "id": "I301",
+   "id": "I298",
    "cat": "إمكانية الوصول",
    "text": "دعم الوضع الأفقي في الشاشات الرئيسية.",
    "desc": "تخطيط عمودي/أفقي متجاوب؛ شاشات أكبر مغطاة."
   },
   {
-   "id": "I302",
+   "id": "I299",
    "cat": "إمكانية الوصول",
    "text": "إلغاء عمليات طويلة بزر واضح + تقدّم مرئي.",
    "desc": "لا انتظار أعمى؛ إلغاء متاح دائماً."
   },
   {
-   "id": "I303",
+   "id": "I300",
    "cat": "إمكانية الوصول",
    "text": "عرض زمن القراءة التقديري للمذكرات الطويلة.",
    "desc": "«3 دقائق قراءة»؛ توقع واضح."
   },
   {
-   "id": "I304",
+   "id": "I301",
    "cat": "إمكانية الوصول",
    "text": "تأكيد تراجع (Undo) لكل إجراء حذف (SwipeActionRow يدعمه).",
    "desc": "فرصة التراجع تمنع الحذف بالخطأ؛ التوسع لكل الشاشات."
   },
   {
-   "id": "I305",
+   "id": "I302",
    "cat": "إمكانية الوصول",
    "text": "أصوات إمكانية وصول اختيارية مع كل إجراء (تنبيه صوتي).",
    "desc": "تغذية راجعة صوتية إضافية لضعاف البصر."
   },
   {
-   "id": "I306",
+   "id": "I303",
    "cat": "إمكانية الوصول",
    "text": "فحص RTL كامل للنصوص المختلطة (عربي/إنجليزي/أرقام).",
    "desc": "ضبط اتجاه الفقرات المختلطة؛ احترافية الطباعة."
   },
   {
-   "id": "I307",
+   "id": "I304",
    "cat": "إمكانية الوصول",
    "text": "دعم لوحات المفاتيح الخارجية (اختصارات Ctrl+N مثلاً).",
    "desc": "اختصارات لمن يستخدم لوحة مفاتيح مع الجهاز."
   },
   {
-   "id": "I308",
+   "id": "I305",
    "cat": "إمكانية الوصول",
    "text": "زر «مساعدة» سياقي في كل شاشة معقدة (Git/اللوحة).",
    "desc": "شرح مصغّر للشاشة الحالية؛ تعلم مدمج."
   },
   {
-   "id": "I309",
+   "id": "I306",
    "cat": "إمكانية الوصول",
    "text": "وضع خط موحد (Dyslexia-friendly font) اختياري.",
    "desc": "خط أسهل القراءة لبعض المستخدمين؛ ميزة تميّز."
   },
   {
-   "id": "I310",
+   "id": "I307",
    "cat": "إمكانية الوصول",
    "text": "اختبار تلقائي للتباين لكل ثيم ضمن CI (WCAG scanner).",
    "desc": "كل ثيم جديد يُفحص تباينه آلياً قبل الإضافة."
+  },
+  {
+   "id": "I308",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "حفظ لقطات مؤرخة لخريطة الواجهات ومقارنة التغييرات بين نسختين.",
+   "desc": "يساعد على تمييز الشاشة الجديدة من التعديل البصري؛ ابدأ بتخزين بصمة ui-map لكل مراجعة وإظهار الإضافات والحذف فقط."
+  },
+  {
+   "id": "I309",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "سجل قرارات للمتطلبات المفتوحة والمكتملة مع سبب القرار.",
+   "desc": "يحفظ لماذا أضيف المتطلب أو أُغلق؛ اربط كل قرار بتاريخ ومصدر دون إبقاء المهام المكتملة ضمن القائمة النشطة."
+  },
+  {
+   "id": "I310",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "إرفاق مسار الكود ونتيجة الاختبار بكل متطلب قبل اعتماده.",
+   "desc": "يمنع وضع علامة «منجز» اعتماداً على وصف أو ذاكرة؛ خزّن روابط الملفات/الاختبارات ودليل آخر تحقق."
+  },
+  {
+   "id": "I311",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "حالة «غير قابل للتحقق» مع سبب وعائق واضح.",
+   "desc": "تميّز غياب جهاز/مرجع/صلاحية عن ميزة مفقودة؛ أضف سبباً وخطوة فتح العائق بدل احتسابها ناجحة."
+  },
+  {
+   "id": "I312",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "ملخص إنجاز قصير عند نقل المتطلب إلى الأرشيف.",
+   "desc": "يبقي قائمة العمل قصيرة ويحفظ ما تغيّر؛ سجّل النتيجة وملف الدليل ثم أزل البطاقة من قائمة المفتوح."
+  },
+  {
+   "id": "I313",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "تمييز معاينة HTML عن لقطة Android حقيقية في بطاقة الواجهة.",
+   "desc": "يمنع مقارنة شكل تقريبي على أنه صورة فعلية؛ أظهر نوع المصدر وتاريخ الالتقاط ونسخة التطبيق."
+  },
+  {
+   "id": "I314",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "إضافة تسجيل شاشة قصير لمسار استخدام كامل.",
+   "desc": "يكشف مشكلات الانتقال التي لا تظهر في صورة ثابتة؛ اسمح بإرفاق فيديو مع قائمة خطوات وتعطيل الصوت افتراضياً لحماية الخصوصية."
+  },
+  {
+   "id": "I315",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "بيانات سياق لكل لقطة شاشة (الجهاز، إصدار Android، الثيم).",
+   "desc": "يجعل الملاحظات قابلة لإعادة الإنتاج؛ خزّن هذه البيانات يدوياً أو من ملف وصف بجانب الصورة دون جمع معرّفات الجهاز."
+  },
+  {
+   "id": "I316",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "مصدر وتاريخ لكل تطبيق مرجعي مسجّل.",
+   "desc": "يمنع نسب فكرة لمصدر غير مؤكد؛ اجعل اسم التطبيق ورابطه/ملف صورته والميزة المستلهمة حقولاً منفصلة."
+  },
+  {
+   "id": "I317",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "خريطة روابط من التطبيقات المرجعية إلى المزايا المستوحاة منها.",
+   "desc": "توضح سبب إضافة التطبيق كمرجع؛ اربط المصدر بالفكرة والشاشة ذات الصلة ولا تخلط الاستلهام بالنسخ الحرفي."
+  },
+  {
+   "id": "I318",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "تقدير جهد ومخاطر لكل فكرة قبل اختيارها.",
+   "desc": "يساعد على ترتيب الأفكار الكبيرة دون خلطها بالمهام الصغيرة؛ استخدم مستويات بسيطة مع حقل يشرح الافتراضات."
+  },
+  {
+   "id": "I319",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "حالات عمل للمتطلب: جديد، جارٍ، متوقف، جاهز للتحقق.",
+   "desc": "تُظهر موقع العمل الحقيقي بدل خانة منجز/غير منجز؛ أظهر سبب التوقف والاعتماد الخارجي عند الحاجة."
+  },
+  {
+   "id": "I320",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "تاريخ مراجعة وسبب توقف لكل مهمة معلّقة.",
+   "desc": "يقلل نسيان العوائق القديمة؛ أبرز المهام التي لم تُراجع منذ مدة دون تغيير حالتها تلقائياً."
+  },
+  {
+   "id": "I321",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "حفظ فلاتر البحث وترتيبها في موقع الخطة.",
+   "desc": "يسهّل العودة إلى قوائم مثل «الأمان المفتوح»؛ احفظ الفلاتر محلياً مع اسم قابل للتعديل."
+  },
+  {
+   "id": "I322",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "بحث واحد عبر الواجهات والمتطلبات والملاحظات والأفكار.",
+   "desc": "يقلل التنقل بين التبويبات في خطة كبيرة؛ أظهر نوع النتيجة ومسارها وروابط فتح مباشرة."
+  },
+  {
+   "id": "I323",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "حزم مراجعة قابلة للحفظ حسب هدف الجولة.",
+   "desc": "مثال: مراجعة إصدار، مراجعة خصوصية، أو تدقيق مرجعي؛ احفظ مجموعة الصفحات والمرشحات دون نسخ المحتوى."
+  },
+  {
+   "id": "I324",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "تصدير تقرير انتقائي بدلاً من نسخ كل بيانات الخطة.",
+   "desc": "يمكن مشاركة المتطلبات أو الواجهات وحدها؛ أضف مربعات اختيار واستبعد الملاحظات الشخصية افتراضياً."
+  },
+  {
+   "id": "I325",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "معاينة فروق ملف الاستيراد قبل استبدال بيانات الخطة.",
+   "desc": "تمنع الاستيراد من مسح الاختيارات الحالية؛ اعرض عدد الإضافات والتعديلات والتعارضات قبل التأكيد."
+  },
+  {
+   "id": "I326",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "دمج تصديرين محليين مع كشف التعارضات.",
+   "desc": "يفيد عند العمل على أكثر من متصفح؛ لا تستبدل ملاحظة أقدم بصمت، واعرض اختيار الاحتفاظ بالنسخة أو الجمع."
+  },
+  {
+   "id": "I327",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "نسخة احتياطية زمنية لملاحظات موقع الخطة مع تراجع.",
+   "desc": "يحمي إجابات الاستكشاف وملاحظات الشاشات من الحذف العرضي؛ احتفظ بعدد محدود من النسخ مع حذف يدوي واضح."
+  },
+  {
+   "id": "I328",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "ترقيم مخطط تصدير الخطة وترحيله بأمان.",
+   "desc": "يمنع تعطل ملفات JSON القديمة بعد إضافة حقول؛ افحص رقم المخطط واكتب محولاً واختباراً لكل ترقية."
+  },
+  {
+   "id": "I329",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "فحص أن ملفات البيانات المولّدة تطابق مصادرها قبل النشر.",
+   "desc": "يمنع نشر data.js قديم؛ شغّل أداة التوليد في CI ثم افشل إذا ظهر فرق غير ملتزم به."
+  },
+  {
+   "id": "I330",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "تقرير أثر التغيير يربط الشاشة وملف Compose وAPI والاختبار.",
+   "desc": "يعطي المراجع قائمة تحقق موجّهة عند تعديل ميزة؛ ابدأ ببيانات المصدر وخريطة ui-map بدلاً من إنشاء تخمين آلي."
+  },
+  {
+   "id": "I331",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "فهرس مراجع موثّق مع مقتطف/صفحة لكل مصدر.",
+   "desc": "يسهّل مراجعة كتب PDF والوثائق؛ احتفظ باسم الملف ورقم الصفحة والبيانات الببليوغرافية ولا تنقل نصاً محمياً بلا حاجة."
+  },
+  {
+   "id": "I332",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "سجل تراخيص ومصدر لكل صورة أو ملف كتاب مرفوع.",
+   "desc": "يقلل خطر نشر مواد بلا حق؛ لا تعتمد على اسم الملف فقط، وسجّل الترخيص أو حالة «غير معروف» قبل التوزيع."
+  },
+  {
+   "id": "I333",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "كشف الصور المتشابهة أو المكررة في مساحة المرفقات.",
+   "desc": "يمنع تكرار المراجع وتضخم الأرشيف؛ اعرض بصمة الملف والمعاينة واترك الحذف للمستخدم."
+  },
+  {
+   "id": "I334",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "تنقيح خصوصية اختياري قبل تصدير الملاحظات والصور.",
+   "desc": "يمنع مشاركة بريد أو بيانات شخصية بالخطأ؛ أظهر قائمة الحقول التي ستخرج قبل إنشاء الملف."
+  },
+  {
+   "id": "I335",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "رابط قراءة فقط لمراجعة الخطة مع إخفاء الملاحظات الخاصة.",
+   "desc": "يسمح بطلب رأي على معاينات الواجهات دون نشر اختيارات المستخدم؛ استخدم نسخة تصدير منفصلة وصلاحية واضحة."
+  },
+  {
+   "id": "I336",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "تدقيق إتاحة وأداء لموقع الخطة على الهاتف.",
+   "desc": "الموقع نفسه أداة عمل على شاشة صغيرة؛ اختبر لوحة المفاتيح وقارئ الشاشة والتكبير وتحميل المعاينات الكبيرة."
+  },
+  {
+   "id": "I337",
+   "cat": "إدارة الخطة ومراجعة الجودة",
+   "text": "ملخص مراجعة يُظهر ما تغيّر منذ آخر مرة.",
+   "desc": "يوفّر على المراجع إعادة قراءة القائمة كاملة؛ اعرض فقط المهام والأفكار والواجهات التي تغير مصدرها أو حالتها."
   }
  ],
  "ideaCategories": [
@@ -11134,7 +11911,8 @@ window.YD_DATA = {
   "المزامنة والخادم",
   "بنية الكود والجودة",
   "النمو والانتشار",
-  "إمكانية الوصول"
+  "إمكانية الوصول",
+  "إدارة الخطة ومراجعة الجودة"
  ],
  "themes": [
   {
@@ -11402,6 +12180,13 @@ window.YD_DATA = {
    "kind": "تركيز",
    "ideas": "زر تركيز واحد؛ مكافأة بصرية (شجرة)؛ منع مغادرة التطبيق أثناء الجلسة.",
    "why": "مرجع الأحادية البسيطة: زر واحد = تجربة كاملة — ينطبق على وضع النوم والتركيز."
+  },
+  {
+   "id": "A13",
+   "name": "MacroDroid",
+   "kind": "أتمتة الهاتف دون برمجة",
+   "ideas": "بناء قواعد من مشغّل + شروط + أفعال؛ قوالب جاهزة؛ معاينة واختبار قبل تشغيل الأتمتة.",
+   "why": "ذكره المستخدم صراحةً كنقطة مقارنة لميزة أتمتة هاتف مرئية وسهلة؛ المطلوب دراسة نمط التفاعل والقيود، لا نسخ الاسم أو افتراض صلاحيات Android."
   }
  ],
  "audioLibrary": {
@@ -11423,6 +12208,43 @@ window.YD_DATA = {
    "ناصر القطامي",
    "سعد الحميد",
    "عبدالله عواد الجهني"
+  ],
+  "noorPhrases": [
+   {
+    "title": "التعريف والرفقة",
+    "text": "مرحباً! أنا نور، رفيقتك في رحلتك اليومية.",
+    "tashkeel": "مَرْحَباً! أَنَا نُور، رَفِيقَتُكَ فِي رِحْلَتِكَ الْيَوْمِيَّةِ."
+   },
+   {
+    "title": "التخطيط اليومي",
+    "text": "هيا نخطط ليومك بخطوات صغيرة تدوم.",
+    "tashkeel": "هَيَّا نُخَطِّطْ لِيَوْمِكَ بِخُطُوَاتٍ صَغِيرَةٍ تَدُوم."
+   },
+   {
+    "title": "العودة بعد الانتكاس",
+    "text": "تذكر: الانتكاس ليس فشلاً، العودة هي النجاح.",
+    "tashkeel": "تَذَكَّرْ: الِانْتِكَاسُ لَيْسَ فَشَلاً، الْعَوْدَةُ هِيَ النَّجَاح."
+   },
+   {
+    "title": "إنجازات صغيرة",
+    "text": "كل مهمة صغيرة تكمل لوحة يومك الجميلة.",
+    "tashkeel": "كُلُّ مُهِمَّةٍ صَغِيرَةٍ تُكَمِّلُ لَوْحَةَ يَوْمِكَ الْجَمِيلَة."
+   },
+   {
+    "title": "تذكير الماء",
+    "text": "اشرب كوب ماء الآن، جسدك يشكرك.",
+    "tashkeel": "اشْرَبْ كَوْبَ مَاءٍ الآنَ، جَسَدُكَ يَشْكُرُك."
+   },
+   {
+    "title": "تذكير الصلاة",
+    "text": "صلاة في وقتها تفتح لك أبواب البركة.",
+    "tashkeel": "صَلَاةٌ فِي وَقْتِهَا تَفْتَحُ لَكَ أَبْوَابَ الْبَرَكَة."
+   },
+   {
+    "title": "الأولوية الصباحية",
+    "text": "أنا هنا كل صباح أذكّرك بأولويتك الأولى.",
+    "tashkeel": "أَنَا هُنَا كُلَّ صَبَاحٍ أُذَكِّرُكَ بِأَوْلَوِيَّتِكَ الْأُولَى."
+   }
   ],
   "adhkar": [
    {
@@ -11741,7 +12563,8 @@ window.YD_DATA = {
    "name": "مراقب استهلاك باقات الراوتر",
    "field": "الشبكات والراوترات",
    "desc": "نظام ذكي يراقب استهلاك بيانات الراوتر/الباقات (4G/5G/ألياف) بالوقت الحقيقي: كم استُهلك من الباقة، كم تبقّى، متى تنتهي، وأي جهاز أو تطبيق يلتهم البيانات — مع تنبيهات وتنبؤ يمنع فجأة الفصل.",
-   "prompt": "أنت مساعد تطوير برمجي خبير. مهمتك بناء مخرجات متكاملة لميزة جديدة في تطبيق «Y- Dimensions».\n\n◆ عن التطبيق:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ الميزة المقترحة: «مراقب استهلاك باقات الراوتر» (الشبكات والراوترات).\n◆ وصف صاحب التطبيق لها: نظام ذكي يراقب استهلاك بيانات الراوتر/الباقات (4G/5G/ألياف) بالوقت الحقيقي: كم استُهلك من الباقة، كم تبقّى، متى تنتهي، وأي جهاز أو تطبيق يلتهم البيانات — مع تنبيهات وتنبؤ يمنع فجأة الفصل.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) قسم «اقتراحات تطوير الفكرة»: فوق 100 اقتراح مرقّم (رقم + عنوان قصير + شرح واضح)، مرتّبة في مجموعات (النواة التقنية، تجربة المستخدم، الذكاء، التكاملات، الأمان، الأداء، التوسع…)، بنفس أسلوب قوائم بنك الأفكار، وكل اقتراح مستقل قابل للاختيار.\n2) قسم «أسئلة واستفسارات»: 12 سؤالاً دقيقة توضّح الجوانب الغامضة من الفكرة.\n3) قسم «برومت إضافة الميزة»: برومبت جاهز يطلب فقط إضافة هذه الميزة إلى التطبيق دون أي شيء آخر، مراعياً قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة، أزرار مرتّبة ومركزة، وكل شيء مبني على تحليل الكود الفعلي.\n",
+   "scope": "in_app_feature",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «مراقب استهلاك باقات الراوتر» (الشبكات والراوترات).\n◆ وصف صاحب التطبيق لها: نظام ذكي يراقب استهلاك بيانات الراوتر/الباقات (4G/5G/ألياف) بالوقت الحقيقي: كم استُهلك من الباقة، كم تبقّى، متى تنتهي، وأي جهاز أو تطبيق يلتهم البيانات — مع تنبيهات وتنبؤ يمنع فجأة الفصل.\n◆ حدود النطاق: فكرة داخل Y-Dimensions؛ افحص توافقها مع المنتج ولا تُنشئ تطبيقاً منفصلاً.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
    "groups": [
     {
      "g": "جمع البيانات ودقة القياس",
@@ -12208,7 +13031,8 @@ window.YD_DATA = {
    "name": "التحكم بالراوتر وإعدادات الأدمن والأجهزة المتصلة",
    "field": "الشبكات والإدارة",
    "desc": "واجهة إنسانية سهلة تحل محل لوحات الراوتر المعقدة (192.168.x.x): تعرف من هو متصل الآن، وتتحكم بالإنترنت والأدمن بضغطات — إيقاف جهاز، تغيير كلمة السر، فتح منافذ، مراقبة الحركة — دون خبرة تقنية.",
-   "prompt": "أنت مساعد تطوير برمجي خبير. مهمتك بناء مخرجات متكاملة لميزة جديدة في تطبيق «Y- Dimensions».\n\n◆ عن التطبيق:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ الميزة المقترحة: «التحكم بالراوتر وإعدادات الأدمن والأجهزة المتصلة» (الشبكات والإدارة).\n◆ وصف صاحب التطبيق لها: واجهة إنسانية سهلة تحل محل لوحات الراوتر المعقدة (192.168.x.x): تعرف من هو متصل الآن، وتتحكم بالإنترنت والأدمن بضغطات — إيقاف جهاز، تغيير كلمة السر، فتح منافذ، مراقبة الحركة — دون خبرة تقنية.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) قسم «اقتراحات تطوير الفكرة»: فوق 100 اقتراح مرقّم (رقم + عنوان قصير + شرح واضح)، مرتّبة في مجموعات (النواة التقنية، تجربة المستخدم، الذكاء، التكاملات، الأمان، الأداء، التوسع…)، بنفس أسلوب قوائم بنك الأفكار، وكل اقتراح مستقل قابل للاختيار.\n2) قسم «أسئلة واستفسارات»: 12 سؤالاً دقيقة توضّح الجوانب الغامضة من الفكرة.\n3) قسم «برومت إضافة الميزة»: برومبت جاهز يطلب فقط إضافة هذه الميزة إلى التطبيق دون أي شيء آخر، مراعياً قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة، أزرار مرتّبة ومركزة، وكل شيء مبني على تحليل الكود الفعلي.\n",
+   "scope": "in_app_feature",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «التحكم بالراوتر وإعدادات الأدمن والأجهزة المتصلة» (الشبكات والإدارة).\n◆ وصف صاحب التطبيق لها: واجهة إنسانية سهلة تحل محل لوحات الراوتر المعقدة (192.168.x.x): تعرف من هو متصل الآن، وتتحكم بالإنترنت والأدمن بضغطات — إيقاف جهاز، تغيير كلمة السر، فتح منافذ، مراقبة الحركة — دون خبرة تقنية.\n◆ حدود النطاق: فكرة داخل Y-Dimensions؛ افحص توافقها مع المنتج ولا تُنشئ تطبيقاً منفصلاً.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
    "groups": [
     {
      "g": "اكتشاف الأجهزة والشبكة",
@@ -12683,7 +13507,8 @@ window.YD_DATA = {
    "name": "أدوات اختبار الاختراق وتحليل الشبكات",
    "field": "الأمن السيبراني",
    "desc": "صندوق أدوات أمني أخلاقي داخل Y-Dimensions: تحليل الشبكات، فحص الثغرات، تدقيق واي فاي، وتحليل المرور — لحماية بيتك أو شبكتك مع تقارير مفهومة وقواعد أخلاقية صارمة تمنع أي استخدام ضار.",
-   "prompt": "أنت مساعد تطوير برمجي خبير. مهمتك بناء مخرجات متكاملة لميزة جديدة في تطبيق «Y- Dimensions».\n\n◆ عن التطبيق:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ الميزة المقترحة: «أدوات اختبار الاختراق وتحليل الشبكات» (الأمن السيبراني).\n◆ وصف صاحب التطبيق لها: صندوق أدوات أمني أخلاقي داخل Y-Dimensions: تحليل الشبكات، فحص الثغرات، تدقيق واي فاي، وتحليل المرور — لحماية بيتك أو شبكتك مع تقارير مفهومة وقواعد أخلاقية صارمة تمنع أي استخدام ضار.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) قسم «اقتراحات تطوير الفكرة»: فوق 100 اقتراح مرقّم (رقم + عنوان قصير + شرح واضح)، مرتّبة في مجموعات (النواة التقنية، تجربة المستخدم، الذكاء، التكاملات، الأمان، الأداء، التوسع…)، بنفس أسلوب قوائم بنك الأفكار، وكل اقتراح مستقل قابل للاختيار.\n2) قسم «أسئلة واستفسارات»: 12 سؤالاً دقيقة توضّح الجوانب الغامضة من الفكرة.\n3) قسم «برومت إضافة الميزة»: برومبت جاهز يطلب فقط إضافة هذه الميزة إلى التطبيق دون أي شيء آخر، مراعياً قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة، أزرار مرتّبة ومركزة، وكل شيء مبني على تحليل الكود الفعلي.\n",
+   "scope": "in_app_feature",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «أدوات اختبار الاختراق وتحليل الشبكات» (الأمن السيبراني).\n◆ وصف صاحب التطبيق لها: صندوق أدوات أمني أخلاقي داخل Y-Dimensions: تحليل الشبكات، فحص الثغرات، تدقيق واي فاي، وتحليل المرور — لحماية بيتك أو شبكتك مع تقارير مفهومة وقواعد أخلاقية صارمة تمنع أي استخدام ضار.\n◆ حدود النطاق: فكرة داخل Y-Dimensions؛ افحص توافقها مع المنتج ولا تُنشئ تطبيقاً منفصلاً.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
    "groups": [
     {
      "g": "تحليل الشبكة والاكتشاف",
@@ -13151,6 +13976,806 @@ window.YD_DATA = {
     "هل تقبل تحديد نطاق اختبار صارم في التطبيق حتى لا يُساء استخدامه؟",
     "ما نوع تقاريرك المطلوبة: PDF أنيقة، تصدير بيانات خام، أم اللتان معاً؟",
     "هل تريد مقارنة أمان شبكتك بمعايير دولية (CIS) أم معايير مبسطة؟"
+   ]
+  },
+  {
+   "id": "W04",
+   "name": "تطبيق iPhone مستقل ومرافق",
+   "field": "تطبيقات مستقبلية · iPhone/iOS",
+   "desc": "تصميم تطبيق iPhone حقيقي بواجهة وتجربة iOS أصلية. هذا مشروع مستقبلي مستقل عن تطبيق Android؛ لا تبدأ دمجه في Y-Dimensions قبل تحديد مشاركة الحساب والبيانات وما الذي يجب أن يتوافر على iOS.",
+   "scope": "separate_app",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «تطبيق iPhone مستقل ومرافق» (تطبيقات مستقبلية · iPhone/iOS).\n◆ وصف صاحب التطبيق لها: تصميم تطبيق iPhone حقيقي بواجهة وتجربة iOS أصلية. هذا مشروع مستقبلي مستقل عن تطبيق Android؛ لا تبدأ دمجه في Y-Dimensions قبل تحديد مشاركة الحساب والبيانات وما الذي يجب أن يتوافر على iOS.\n◆ حدود النطاق: تطبيق/مشروع مستقل عن عميل Android؛ لا تدمجه في Y-Dimensions ولا تشارك الحساب أو البيانات قبل قرار صريح.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
+   "groups": [
+    {
+     "g": "النطاق والقرار التقني",
+     "items": [
+      {
+       "t": "قائمة نواة iOS",
+       "d": "اختر أهم المهام والمال والمذكرات التي تستحق إصداراً أولاً، ولا تنقل كل الشاشات بلا ترتيب."
+      },
+      {
+       "t": "قرار SwiftUI أو Kotlin Multiplatform",
+       "d": "قارن صيانة SwiftUI الأصلية بمشاركة منطق Kotlin؛ اتخذ القرار بعد نموذج صغير واختبارات لا بالافتراض."
+      },
+      {
+       "t": "عقد بيانات متوافق",
+       "d": "عرّف صيغة وتوافق API/النسخ بين Android وiOS قبل بناء مخازن منفصلة."
+      },
+      {
+       "t": "تحديد مستقل/مرافق",
+       "d": "قرر هل حساب iOS جزء من الحساب الحالي أو منتج مستقل؛ لا تدمج قاعدة مستخدمين قبل قرار صريح."
+      }
+     ]
+    },
+    {
+     "g": "تصميم iOS والإتاحة",
+     "items": [
+      {
+       "t": "تخطيط iOS أصلي",
+       "d": "استخدم أنماط التنقل وعناصر النظام المعتادة بدلاً من نسخ Compose بكسل ببكسل."
+      },
+      {
+       "t": "عربية RTL حقيقية",
+       "d": "اختبر اتجاه القوائم والنص المختلط والتواريخ والأرقام على iPhone فعلي."
+      },
+      {
+       "t": "Dynamic Type وVoiceOver",
+       "d": "تحقق من تكبير الخط وأسماء العناصر وترتيب قارئ الشاشة في المسارات الأساسية."
+      },
+      {
+       "t": "شاشات بلا بيانات",
+       "d": "صمم حالات البداية والخطأ وانقطاع الشبكة والاستعادة، لا الشاشة المكتملة فقط."
+      }
+     ]
+    },
+    {
+     "g": "البيانات والخصوصية",
+     "items": [
+      {
+       "t": "مزامنة اختيارية واضحة",
+       "d": "اشرح ما يغادر الجهاز ومتى، واجعل المذكرات والمال غير مرفوعين دون علم المستخدم."
+      },
+      {
+       "t": "استعادة الحساب",
+       "d": "اختبر الدخول على جهاز جديد وفقدان الجهاز وتغيير كلمة المرور من دون فقد البيانات."
+      },
+      {
+       "t": "إذن الإشعارات عند الحاجة",
+       "d": "اطلب الإذن عند تفعيل ميزة تستفيد منه، مع شرح وبديل عند الرفض."
+      },
+      {
+       "t": "حذف الحساب والبيانات",
+       "d": "ضع مساراً موثقاً لحذف الحساب محلياً وعلى الخادم إذا قرر المستخدم ذلك."
+      }
+     ]
+    },
+    {
+     "g": "الاختبار والتوزيع",
+     "items": [
+      {
+       "t": "مصفوفة iPhone",
+       "d": "اختبر أحجام الشاشات وإصدارات iOS المدعومة ومقاسات الخط قبل الإصدار."
+      },
+      {
+       "t": "اختبار ترقية المزامنة",
+       "d": "تحقق من تعديلين على iPhone وAndroid في الوقت نفسه ومن عرض التعارض."
+      },
+      {
+       "t": "توقيع وتوزيع تجريبي",
+       "d": "جهّز TestFlight وشهادات التوقيع خارج Git وبمفاتيح محفوظة."
+      },
+      {
+       "t": "مراجعة متجر Apple",
+       "d": "وثّق الخصوصية والأذونات والاشتراكات واللقطات الحقيقية قبل طلب المراجعة."
+      }
+     ]
+    }
+   ],
+   "questions": [
+    "هل تريد تطبيق iPhone مستقلاً بالكامل أم مرافقاً لحساب Android الحالي؟",
+    "ما أول ثلاث ميزات يجب أن تكون على iPhone في الإصدار الأول؟",
+    "هل يجب أن تتزامن البيانات مع لوحة الأم الحالية، أم تبقى محلية؟",
+    "هل يوجد جهاز Mac أو مطور iOS متاح للبناء والتوقيع والاختبار؟"
+   ]
+  },
+  {
+   "id": "W05",
+   "name": "تطبيق Y-Dimensions للحاسوب — Windows",
+   "field": "تطبيقات مستقبلية · Windows",
+   "desc": "نسخة سطح مكتب مستقلة لـWindows تركز على لوحة واسعة وإدخال بلوحة المفاتيح، مع إبقاء التطبيق الحالي Android مصدراً وظيفياً منفصلاً حتى يتحدد عقد البيانات والمزامنة.",
+   "scope": "separate_app",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «تطبيق Y-Dimensions للحاسوب — Windows» (تطبيقات مستقبلية · Windows).\n◆ وصف صاحب التطبيق لها: نسخة سطح مكتب مستقلة لـWindows تركز على لوحة واسعة وإدخال بلوحة المفاتيح، مع إبقاء التطبيق الحالي Android مصدراً وظيفياً منفصلاً حتى يتحدد عقد البيانات والمزامنة.\n◆ حدود النطاق: تطبيق/مشروع مستقل عن عميل Android؛ لا تدمجه في Y-Dimensions ولا تشارك الحساب أو البيانات قبل قرار صريح.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
+   "groups": [
+    {
+     "g": "المنتج والتجربة",
+     "items": [
+      {
+       "t": "حالات استخدام المكتب",
+       "d": "اختر المهام التي تستفيد فعلاً من الشاشة الكبيرة مثل المراجعة والكتابة والتقارير."
+      },
+      {
+       "t": "قائمة تنقل جانبية",
+       "d": "صمم تنقلاً للحاسوب مع مساحة عمل واسعة بدلاً من تمديد شريط الهاتف كما هو."
+      },
+      {
+       "t": "اختصارات لوحة مفاتيح",
+       "d": "أضف اختصارات قابلة للاكتشاف مع بدائل واضحة لكل إجراء."
+      },
+      {
+       "t": "نوافذ متعددة",
+       "d": "ادرس فتح تقرير أو مذكرة في نافذة منفصلة دون إفساد حالة الشاشة الرئيسية."
+      }
+     ]
+    },
+    {
+     "g": "التخزين والتكامل",
+     "items": [
+      {
+       "t": "مزامنة موثوقة",
+       "d": "حدد API وتعارضات التحرير مع الهاتف قبل عرض بيانات حية."
+      },
+      {
+       "t": "موقع التخزين",
+       "d": "اختر حفظاً محلياً واضحاً ومجلد تصدير يحدده المستخدم."
+      },
+      {
+       "t": "إشعارات Windows",
+       "d": "استخدم إشعارات النظام باختيار المستخدم واحترم وضع التركيز."
+      },
+      {
+       "t": "بدء التشغيل",
+       "d": "اجعل التشغيل مع Windows اختيارياً ومطفأ افتراضياً."
+      }
+     ]
+    },
+    {
+     "g": "الأمان والواجهة",
+     "items": [
+      {
+       "t": "قفل الجهاز",
+       "d": "استفد من Windows Hello عند توفره مع بديل PIN أو كلمة مرور."
+      },
+      {
+       "t": "تجربة DPI",
+       "d": "اختبر 100–200% وتعدد الشاشات حتى لا تصغر الأزرار أو تتشوه الخطوط."
+      },
+      {
+       "t": "الوضع الداكن والفاتح",
+       "d": "اتبع إعداد النظام مع تحكم مستقل ومعاينة مفهومة."
+      },
+      {
+       "t": "قابلية الاستخدام بلا شبكة",
+       "d": "حدد بصراحة ما يعمل محلياً وما يتطلب اتصالاً بالخادم."
+      }
+     ]
+    },
+    {
+     "g": "البناء والإصدار",
+     "items": [
+      {
+       "t": "توقيع المثبت",
+       "d": "وقّع حزمة التثبيت بمفتاح محمي ولا تضع الشهادة أو كلمة المرور في المستودع."
+      },
+      {
+       "t": "تحديث آمن",
+       "d": "تحقق من توقيع التحديث وسلامته قبل التثبيت، مع مسار رجوع عند الفشل."
+      },
+      {
+       "t": "حزم MSI/MSIX",
+       "d": "قارن تنسيقات التوزيع والتثبيت والإزالة النظيفة على جهاز تجريبي."
+      },
+      {
+       "t": "اختبارات Windows",
+       "d": "شغّل اختبارات آلية على تثبيت جديد وترقية وإزالة قبل اعتماد الحزمة."
+      }
+     ]
+    }
+   ],
+   "questions": [
+    "ما أهم عمل تريد إنجازه على Windows ولا يناسب الهاتف؟",
+    "هل يجب أن تعمل البيانات محلياً أم تتم مزامنتها مع Android؟",
+    "هل تفضّل حزمة MSIX/MSI أم نسخة محمولة بلا تثبيت؟",
+    "هل تحتاج استخدام عدة حسابات Windows أو مستخدم واحد فقط؟"
+   ]
+  },
+  {
+   "id": "W06",
+   "name": "تطبيق Y-Dimensions للحاسوب — Linux",
+   "field": "تطبيقات مستقبلية · Linux",
+   "desc": "عميل Linux مستقل يراعي اختلاف التوزيعات ومديري الحزم. لا تفترض وجود تطبيق Linux جاهز ولا تختَر إطاراً أو مستودع حزم قبل اختبار نموذج وتحديد دعم التوزيعات.",
+   "scope": "separate_app",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «تطبيق Y-Dimensions للحاسوب — Linux» (تطبيقات مستقبلية · Linux).\n◆ وصف صاحب التطبيق لها: عميل Linux مستقل يراعي اختلاف التوزيعات ومديري الحزم. لا تفترض وجود تطبيق Linux جاهز ولا تختَر إطاراً أو مستودع حزم قبل اختبار نموذج وتحديد دعم التوزيعات.\n◆ حدود النطاق: تطبيق/مشروع مستقل عن عميل Android؛ لا تدمجه في Y-Dimensions ولا تشارك الحساب أو البيانات قبل قرار صريح.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
+   "groups": [
+    {
+     "g": "النطاق والتوزيعات",
+     "items": [
+      {
+       "t": "تحديد التوزيعات المدعومة",
+       "d": "اختر إصدارات Ubuntu/Debian/Fedora أو غيرها بناءً على أجهزة اختبار حقيقية."
+      },
+      {
+       "t": "جلسة Wayland وX11",
+       "d": "اختبر النوافذ والإشعارات والاختصارات على بيئتي العرض الشائعتين."
+      },
+      {
+       "t": "تطبيق أصلي أم PWA",
+       "d": "قارن تجربة التطبيق الأصلي بالتطبيق الويب التقدمي قبل إضافة عبء صيانة جديد."
+      },
+      {
+       "t": "مصفوفة المعماريات",
+       "d": "وثّق x86_64 وARM64 فقط إذا توفر بناء واختبار لكل هدف."
+      }
+     ]
+    },
+    {
+     "g": "تكامل سطح المكتب",
+     "items": [
+      {
+       "t": "إشعارات النظام",
+       "d": "ادمج إشعارات سطح المكتب مع إعدادات الصمت والخصوصية."
+      },
+      {
+       "t": "أيقونة النظام",
+       "d": "أضف أيقونة علبة اختيارية قابلة للإيقاف ولا تترك عملية خفية."
+      },
+      {
+       "t": "ملفات التصدير",
+       "d": "استعمل منتقي ملفات النظام مع دعم المسارات العربية والمسافات."
+      },
+      {
+       "t": "نسخ احتياطي مرئي",
+       "d": "أظهر موقع النسخة وتاريخها وخيار استعادتها من الواجهة."
+      }
+     ]
+    },
+    {
+     "g": "الأمان والصيانة",
+     "items": [
+      {
+       "t": "صلاحيات أقل",
+       "d": "لا تطلب صلاحية الجذر ولا تقرأ مجلدات النظام لأجل ميزات تنظيمية."
+      },
+      {
+       "t": "تخزين الأسرار",
+       "d": "استخدم مخزن أسرار سطح المكتب المتاح، ولا تحفظ رمز API في ملف نصي."
+      },
+      {
+       "t": "توافق المكتبات",
+       "d": "وثق المكتبات الأصلية المطلوبة ورسالة واضحة إذا كانت مفقودة."
+      },
+      {
+       "t": "سجلات منقّحة",
+       "d": "لا تكتب نصوص المذكرات أو العمليات المالية في سجلات التطبيق."
+      }
+     ]
+    },
+    {
+     "g": "التوزيع والاختبار",
+     "items": [
+      {
+       "t": "حزم Flatpak أو AppImage",
+       "d": "قارن خيارات التوزيع وقيود الوصول قبل اختيار حزمة رسمية."
+      },
+      {
+       "t": "تحديث قابل للتحقق",
+       "d": "استخدم مستودعاً موثوقاً وتحقق من التوقيع قبل تنزيل تحديث."
+      },
+      {
+       "t": "اختبار التثبيت النظيف",
+       "d": "تحقق من تثبيت/ترقية/إزالة دون ترك إعدادات أو خدمات غير مرغوبة."
+      },
+      {
+       "t": "تغطية عدة بيئات",
+       "d": "اختبر GNOME وKDE أو اذكر بوضوح ما لم يُختبر."
+      }
+     ]
+    }
+   ],
+   "questions": [
+    "أي توزيعة Linux تستخدمها وإصدارها ومعمارية معالجها؟",
+    "هل تريد تطبيقاً أصلياً أم يكفي موقع ويب/PWA على الحاسوب؟",
+    "هل تحتاج العمل بلا إنترنت أم المزامنة فقط؟",
+    "هل ترغب أن تكون الحزمة رسمية في متجر توزيع أم تحميل مباشر؟"
+   ]
+  },
+  {
+   "id": "W07",
+   "name": "تطبيق Y-Dimensions للحاسوب — macOS",
+   "field": "تطبيقات مستقبلية · macOS",
+   "desc": "نسخة macOS مستقلة تراعي عناصر النظام والتوزيع الموقّع. المشروع منفصل عن عميل Android، ويحتاج قراراً حول مشاركة البيانات والبناء على جهاز Mac قبل البدء.",
+   "scope": "separate_app",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «تطبيق Y-Dimensions للحاسوب — macOS» (تطبيقات مستقبلية · macOS).\n◆ وصف صاحب التطبيق لها: نسخة macOS مستقلة تراعي عناصر النظام والتوزيع الموقّع. المشروع منفصل عن عميل Android، ويحتاج قراراً حول مشاركة البيانات والبناء على جهاز Mac قبل البدء.\n◆ حدود النطاق: تطبيق/مشروع مستقل عن عميل Android؛ لا تدمجه في Y-Dimensions ولا تشارك الحساب أو البيانات قبل قرار صريح.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
+   "groups": [
+    {
+     "g": "نطاق العمل",
+     "items": [
+      {
+       "t": "اختيار ميزات المكتب",
+       "d": "اجعل الكتابة والتقارير وإدارة الحسابات أولويات محتملة، ولا تنقل كل تبويب بلا تحقق."
+      },
+      {
+       "t": "قواعد التنقل الأصلية",
+       "d": "اختبر شريط القوائم والنوافذ ولوحات التفاصيل وفق عادات macOS."
+      },
+      {
+       "t": "اختصارات النظام",
+       "d": "وفّر اختصارات لوحة مفاتيح مع احترام اختصارات النظام وإمكانية تعديلها."
+      },
+      {
+       "t": "شاشات Retina",
+       "d": "افحص وضوح الأيقونات وقياس الواجهة على دقات مختلفة."
+      }
+     ]
+    },
+    {
+     "g": "البيانات والميزات",
+     "items": [
+      {
+       "t": "مزامنة منضبطة",
+       "d": "استخدم عقداً موحداً للبيانات وتعارضات محددة قبل ربط الحسابات."
+      },
+      {
+       "t": "استيراد وتصدير",
+       "d": "استخدم منتقي الملفات وخيارات تصدير آمنة للمذكرات والتقارير."
+      },
+      {
+       "t": "إشعارات اختيارية",
+       "d": "اعرض تنبيهات ذات قيمة فقط مع إعدادات للنوم والتركيز."
+      },
+      {
+       "t": "تجربة بلا شبكة",
+       "d": "اعرض آخر تحديث بوضوح ولا تترك المستخدم أمام شاشة تحميل لا تنتهي."
+      }
+     ]
+    },
+    {
+     "g": "الأمان والإتاحة",
+     "items": [
+      {
+       "t": "Keychain",
+       "d": "خزّن رموز الجلسة في Keychain ولا تحفظها في ملفات التطبيق العادية."
+      },
+      {
+       "t": "Touch ID",
+       "d": "أضف قفلاً بيومترياً اختيارياً مع مسار بديل آمن."
+      },
+      {
+       "t": "VoiceOver وZoom",
+       "d": "اختبر قارئ الشاشة وتكبير الواجهة مع تسميات مفهومة."
+      },
+      {
+       "t": "جمع بيانات محدود",
+       "d": "لا ترسل تحليلات أو محتوى خاصاً دون موافقة واضحة وإعداد إيقاف."
+      }
+     ]
+    },
+    {
+     "g": "التوقيع والإصدار",
+     "items": [
+      {
+       "t": "توافق Apple Silicon",
+       "d": "ابنِ واختبر على أجهزة Apple Silicon الفعلية قبل ادعاء الدعم."
+      },
+      {
+       "t": "توقيع وتوثيق التطبيق",
+       "d": "أدر شهادات Developer ID وnotarization خارج المستودع."
+      },
+      {
+       "t": "تحديث موثوق",
+       "d": "تحقق من سلامة التحديث واحتفظ بخيار الإلغاء عند فشل التثبيت."
+      },
+      {
+       "t": "اختبار الترقية",
+       "d": "اختبر نقل قاعدة محلية بين نسختين مع نسخة احتياطية قبل التحديث."
+      }
+     ]
+    }
+   ],
+   "questions": [
+    "هل تملك جهاز Mac لاختبار البناء والتوقيع أم تريد البدء بتصميم فقط؟",
+    "ما الفائدة الخاصة بعميل macOS مقارنة بالموقع الحالي؟",
+    "هل ستشارك البيانات مع الهاتف أم تستخدم ملفات مستقلة؟",
+    "هل ترغب توزيع التطبيق خارج App Store أم من خلاله؟"
+   ]
+  },
+  {
+   "id": "W08",
+   "name": "محول صيغ ملفات متعدد وآمن",
+   "field": "أدوات مستقبلية · تحويل الملفات",
+   "desc": "أداة لتحويل صيغ المستندات والصور والصوت والفيديو وربما الأرشيفات. يجب تحديد الصيغ المرخصة والمسموحة وقدرة الجهاز؛ لا يُفترض أن كل تحويل ممكن محلياً أو أن الملفات ترفع لخادم.",
+   "scope": "scope_pending",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «محول صيغ ملفات متعدد وآمن» (أدوات مستقبلية · تحويل الملفات).\n◆ وصف صاحب التطبيق لها: أداة لتحويل صيغ المستندات والصور والصوت والفيديو وربما الأرشيفات. يجب تحديد الصيغ المرخصة والمسموحة وقدرة الجهاز؛ لا يُفترض أن كل تحويل ممكن محلياً أو أن الملفات ترفع لخادم.\n◆ حدود النطاق: مكان الاستضافة غير محدد؛ اعرض خيارات مستقل/داخل Y-Dimensions واطلب حسمها قبل كتابة خطة دمج.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
+   "groups": [
+    {
+     "g": "الصيغ ومسارات التحويل",
+     "items": [
+      {
+       "t": "مصفوفة صيغ واضحة",
+       "d": "حدد صيغ الإدخال والإخراج لكل فئة، واعرض التحويلات غير المدعومة بدلاً من الإيحاء بدعم عام."
+      },
+      {
+       "t": "تحويلات قابلة للعكس",
+       "d": "بيّن ما يفقد الجودة أو التنسيق، ولا تسمّ التحويل lossless إلا بعد اختبار."
+      },
+      {
+       "t": "تحويل المستندات",
+       "d": "ابدأ بصيغ شائعة، مع فحص الخطوط والجداول واللغة العربية بعد التحويل."
+      },
+      {
+       "t": "الصور والصوت",
+       "d": "حدد الجودة والدقة والترميز والحجم لكل إعداد مسبق."
+      }
+     ]
+    },
+    {
+     "g": "تجربة المستخدم",
+     "items": [
+      {
+       "t": "اختيار متعدد الملفات",
+       "d": "أضف دفعة واحدة مع شريط تقدم وإلغاء لكل مهمة."
+      },
+      {
+       "t": "معاينة قبل الحفظ",
+       "d": "اعرض معاينة واسم الملف الناتج ومكانه قبل الكتابة فوق الأصل."
+      },
+      {
+       "t": "إعدادات جاهزة",
+       "d": "قدّم إعدادات مناسبة للمشاركة أو الطباعة أو الأرشفة مع شرح تأثيرها."
+      },
+      {
+       "t": "سجل محلي",
+       "d": "أظهر تاريخ التحويل ونتيجته مع زر لمسح السجل."
+      }
+     ]
+    },
+    {
+     "g": "الخصوصية والأمان",
+     "items": [
+      {
+       "t": "معالجة محلية افتراضية",
+       "d": "لا ترفع ملف المستخدم إلى خادم إلا بعد موافقة محددة وشرح موقعه وفترة الاحتفاظ."
+      },
+      {
+       "t": "حماية الملفات",
+       "d": "افحص نوع الملف الحقيقي والحجم والمساحة المتوقعة قبل بدء التحويل."
+      },
+      {
+       "t": "حدود الضغط",
+       "d": "امنع ملفات zip bomb والأبعاد غير المعقولة وحدد وقتاً وذاكرة للعملية."
+      },
+      {
+       "t": "محو الملفات المؤقتة",
+       "d": "احذف الملفات المؤقتة بعد النجاح أو الإلغاء ولا تحتفظ بها خفية."
+      }
+     ]
+    },
+    {
+     "g": "التحقق والتراخيص",
+     "items": [
+      {
+       "t": "التحقق من سلامة الناتج",
+       "d": "افتح الملف الناتج واختبره ببصمة أو قارئ مناسب قبل إظهاره للمستخدم."
+      },
+      {
+       "t": "حقوق برامج الترميز",
+       "d": "راجع تراخيص المكتبات والصيغ وبراءات الاختراع قبل توزيع المحول."
+      },
+      {
+       "t": "رسالة فشل مفيدة",
+       "d": "اذكر الصيغة والمرحلة التي فشلت وخطوة علاج آمنة دون كشف بيانات الملف."
+      },
+      {
+       "t": "اختبار عينات حقيقية",
+       "d": "اختبر ملفات صغيرة وكبيرة وعربية ومعطوبة دون رفع بيانات المستخدم للإنترنت."
+      }
+     ]
+    }
+   ],
+   "questions": [
+    "ما أول ثلاث صيغ يجب تحويلها فعلياً؟",
+    "هل التحويل جزء من Y-Dimensions أم تطبيق مستقل؟",
+    "هل يجب أن تعمل كل التحويلات على الجهاز دون رفع الملفات؟",
+    "هل تريد التحويل الدفعي أو يكفي ملف واحد في كل مرة؟"
+   ]
+  },
+  {
+   "id": "W09",
+   "name": "مركز ألعاب متنوعة داخل التطبيق",
+   "field": "ترفيه مستقبلي · ألعاب",
+   "desc": "إضافة ألعاب قصيرة ومتنوعة لا تخلط الترفيه ببيانات المال أو العادات ولا تستخدم المقامرة. اختبر أن اللعب اختياري ومناسباً لعمر المستخدم ويمكن إيقاف الإشعارات والمكافآت.",
+   "scope": "in_app_feature",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «مركز ألعاب متنوعة داخل التطبيق» (ترفيه مستقبلي · ألعاب).\n◆ وصف صاحب التطبيق لها: إضافة ألعاب قصيرة ومتنوعة لا تخلط الترفيه ببيانات المال أو العادات ولا تستخدم المقامرة. اختبر أن اللعب اختياري ومناسباً لعمر المستخدم ويمكن إيقاف الإشعارات والمكافآت.\n◆ حدود النطاق: فكرة داخل Y-Dimensions؛ افحص توافقها مع المنتج ولا تُنشئ تطبيقاً منفصلاً.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
+   "groups": [
+    {
+     "g": "أنواع اللعب",
+     "items": [
+      {
+       "t": "ألغاز منطقية",
+       "d": "ألعاب قصيرة تتدرج صعوبتها مع شرح الحل دون عقاب على المحاولة."
+      },
+      {
+       "t": "ألعاب ذاكرة",
+       "d": "جلسات قصيرة بصور/أصوات قابلة للتعطيل ومناسبة لإتاحة الشاشة."
+      },
+      {
+       "t": "ألعاب كلمات عربية",
+       "d": "دعم تشكيل واختلاف تهجئة العربية، مع مستوى إنجليزي اختياري."
+      },
+      {
+       "t": "ألعاب رد الفعل",
+       "d": "ألعاب لا تعتمد على السرعة وحدها، مع خيار إيقاف الحركة السريعة."
+      }
+     ]
+    },
+    {
+     "g": "التقدم والمكافآت",
+     "items": [
+      {
+       "t": "مكافأة شكلية غير مالية",
+       "d": "اربط التقدم بشارات أو فتح مستويات لا برصيد مالي أو شراء قسري."
+      },
+      {
+       "t": "حفظ محلي للتقدم",
+       "d": "احفظ المرحلة على الجهاز مع خيار نسخ احتياطي واضح."
+      },
+      {
+       "t": "جلسات بحد اختياري",
+       "d": "وفّر مؤقتاً أو تذكيراً لطيفاً للخروج دون عقوبة أو ضغط يومي."
+      },
+      {
+       "t": "مستويات قابلة للتخطي",
+       "d": "اسمح بتجاوز مستوى صعب أو إعادة المحاولة دون فقدان تقدم سابق."
+      }
+     ]
+    },
+    {
+     "g": "الوصول والخصوصية",
+     "items": [
+      {
+       "t": "تحكم بالصوت والاهتزاز",
+       "d": "أوقف المؤثرات والاهتزاز من إعداد اللعبة نفسها."
+      },
+      {
+       "t": "حركة مخفّضة",
+       "d": "وفّر إعداداً يقلل الوميض والانتقالات السريعة."
+      },
+      {
+       "t": "بدون ملفات شخصية",
+       "d": "لا تجمع اسم المستخدم أو جهات الاتصال لبدء لعبة محلية."
+      },
+      {
+       "t": "حماية الأطفال",
+       "d": "لا دردشة مفتوحة ولا شراء داخل اللعبة دون موافقة واضحة."
+      }
+     ]
+    },
+    {
+     "g": "التطوير والاختبار",
+     "items": [
+      {
+       "t": "نواة لعب معزولة",
+       "d": "افصل قواعد اللعبة عن Store وباقي بيانات الحساب لتسهيل الاختبار."
+      },
+      {
+       "t": "اختبار حفظ واستعادة",
+       "d": "تحقق من استمرار مستوى المستخدم بعد تحديث التطبيق أو استعادة نسخة."
+      },
+      {
+       "t": "اختبار أداء",
+       "d": "قِس استهلاك البطارية والذاكرة على جهاز متوسط ومنخفض."
+      },
+      {
+       "t": "حزمة ألعاب قابلة للإضافة",
+       "d": "أضف ألعاباً عبر وحدات موثقة بدلاً من شاشة واحدة ضخمة."
+      }
+     ]
+    }
+   ],
+   "questions": [
+    "ما الألعاب التي تفضّلها: ألغاز، كلمات، ذاكرة، أم أركيد؟",
+    "هل تكون الألعاب جزءاً من التطبيق أم موقعاً/تطبيقاً منفصلاً؟",
+    "هل ترتبط المكافآت بالنقاط الحالية أم تبقى تقدمها مستقلاً؟",
+    "ما الألعاب التي يجب استبعادها بسبب المقامرة أو العمر أو الإعلانات؟"
+   ]
+  },
+  {
+   "id": "W10",
+   "name": "أتمتة الهاتف دون برمجة — مشغلات وشروط وأفعال",
+   "field": "أتمتة مستقبلية · MacroDroid",
+   "desc": "منشئ قواعد للهاتف قريب في سهولة الفهم من MacroDroid أو أفضل: يختار المستخدم مشغّلاً ثم شروطاً وأفعالاً وقالباً جاهزاً دون كتابة كود. يجب احترام قيود Android وشرح الصلاحيات، وعدم تشغيل إجراء حساس بصمت.",
+   "scope": "in_app_feature",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «أتمتة الهاتف دون برمجة — مشغلات وشروط وأفعال» (أتمتة مستقبلية · MacroDroid).\n◆ وصف صاحب التطبيق لها: منشئ قواعد للهاتف قريب في سهولة الفهم من MacroDroid أو أفضل: يختار المستخدم مشغّلاً ثم شروطاً وأفعالاً وقالباً جاهزاً دون كتابة كود. يجب احترام قيود Android وشرح الصلاحيات، وعدم تشغيل إجراء حساس بصمت.\n◆ حدود النطاق: فكرة داخل Y-Dimensions؛ افحص توافقها مع المنتج ولا تُنشئ تطبيقاً منفصلاً.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
+   "groups": [
+    {
+     "g": "المشغلات",
+     "items": [
+      {
+       "t": "مشغلات الوقت",
+       "d": "وقت محدد أو نافذة متكررة، مع احترام المنطقة الزمنية وتغيير الساعة."
+      },
+      {
+       "t": "مشغلات البطارية والاتصال",
+       "d": "حالات شحن أو Wi-Fi/بلوتوث بعد شرح ما يستطيع Android قراءته فعلياً."
+      },
+      {
+       "t": "مشغلات الإشعار",
+       "d": "تفعيل قاعدة من إشعار بعد موافقة Notification Access مع معاينة النص الحساس."
+      },
+      {
+       "t": "مشغلات المستخدم",
+       "d": "زر يدوي أو اختصار هو خيار واضح عندما لا يسمح النظام بالتشغيل الخلفي."
+      }
+     ]
+    },
+    {
+     "g": "الشروط والأفعال",
+     "items": [
+      {
+       "t": "شروط متعددة AND/OR",
+       "d": "اكتبها بعبارات بسيطة مع تجميع مرئي لتجنب قواعد غير مفهومة."
+      },
+      {
+       "t": "أفعال مسموحة أولاً",
+       "d": "ابدأ بإشعار أو تعديل إعداد داخلي قبل إضافة إجراء يحتاج صلاحية قوية."
+      },
+      {
+       "t": "تأكيد الأفعال الحساسة",
+       "d": "اطلب موافقة مباشرة قبل مسح أو إرسال أو تغيير إعداد أمني."
+      },
+      {
+       "t": "معاينة القاعدة",
+       "d": "اعرض جملة مفهومة: «إذا حدث كذا وكان كذا، فافعل كذا» قبل الحفظ."
+      }
+     ]
+    },
+    {
+     "g": "البناء والقوالب",
+     "items": [
+      {
+       "t": "محرر دون كود",
+       "d": "واجهة خطوات قابلة لإعادة الترتيب، لا محرر نص أو صيغة برمجية مخفية."
+      },
+      {
+       "t": "قوالب جاهزة موثقة",
+       "d": "قوالب للتركيز والنسخ الاحتياطي والتذكير، مع بيان الصلاحيات قبل الاستيراد."
+      },
+      {
+       "t": "نسخ احتياطي للقواعد",
+       "d": "استورد/صدّر القواعد مع إصدار مخطط وتحذير عن الصلاحيات المطلوبة."
+      },
+      {
+       "t": "محاكاة قبل التفعيل",
+       "d": "اختبر القاعدة على أحداث تجريبية محلية قبل السماح لها بالعمل بالخلفية."
+      }
+     ]
+    },
+    {
+     "g": "السلامة والاختبارات",
+     "items": [
+      {
+       "t": "إيقاف شامل سريع",
+       "d": "زر يوقف كل القواعد فوراً دون حذفها."
+      },
+      {
+       "t": "سجل تنفيذ منقّح",
+       "d": "اعرض ما نُفذ وسبب التشغيل مع إخفاء نصوص الإشعارات الحساسة."
+      },
+      {
+       "t": "حدود تشغيل",
+       "d": "أضف منعاً للتكرار اللانهائي وتحديد عدد التنفيذات واستهلاك البطارية."
+      },
+      {
+       "t": "شرح حدود Android",
+       "d": "اذكر الحالات التي يمنعها النظام أو المصنع بدلاً من وعد المستخدم بأتمتة غير مضمونة."
+      }
+     ]
+    }
+   ],
+   "questions": [
+    "ما أهم ثلاثة مشغلات تريدها في البداية؟",
+    "هل يسمح التطبيق بالإجراءات على إعدادات الهاتف أم يكتفي بإشعارات وتغييرات داخله؟",
+    "هل تريد استيراد قوالب من المجتمع أم قوالب رسمية فقط؟",
+    "ما الإجراءات التي يجب أن تتطلب تأكيداً دائماً؟"
+   ]
+  },
+  {
+   "id": "W11",
+   "name": "تطبيق مواصفات الجهاز وتشخيصه — النطاق قيد الحسم",
+   "field": "أدوات مستقبلية · معلومات الجهاز",
+   "desc": "فكرة تطبيق يقرأ مواصفات الهاتف ومكوّناته ويعرضها بوضوح. وصف المستخدم أنه يريد شكلاً قريباً جداً من مرجع مرفوع، لكن صورة/اسم المرجع غير موجودين في مساحة العمل؛ لذلك لا يُفترض التصميم أو مكان الاستضافة أو نطاق الدمج قبل الاطلاع على المرجع وحسم القرار.",
+   "scope": "scope_pending",
+   "prompt": "أنت مساعد تطوير برمجي خبير. حلّل الفكرة وحدّد منتجها ونطاقها قبل اقتراح أي كود.\n\n◆ عن التطبيق الحالي:\nتطبيق «Y- Dimensions»: تطبيق أندرويد شخصي متكامل (Material 3 + Compose، عربي RTL، يعمل بلا إنترنت في أغلب ميزاته) يضم: مهام وعادات ومؤقت تركيز، مال وميزانيات بعملتين، ماء ونوم، أذكار صباح/مساء بصوت ومفضلة، مذكرات خاصة، أدوات (كتب، حسابات، تحويلات)، ثيمات ديناميكية، ونظام نقاط ورتب. له أيضاً لوحة أم ويبية وموقع خطة تفاعلي. قواعد المشروع: لا بيانات وهمية، واجهة سريعة نظيفة تُستخدم بيد واحدة على الجوال، أزرار مرتّبة ومركزة، كل ميزة تُبنى على تحليل الكود الفعلي.\n\n◆ المفهوم المقترح: «تطبيق مواصفات الجهاز وتشخيصه — النطاق قيد الحسم» (أدوات مستقبلية · معلومات الجهاز).\n◆ وصف صاحب التطبيق لها: فكرة تطبيق يقرأ مواصفات الهاتف ومكوّناته ويعرضها بوضوح. وصف المستخدم أنه يريد شكلاً قريباً جداً من مرجع مرفوع، لكن صورة/اسم المرجع غير موجودين في مساحة العمل؛ لذلك لا يُفترض التصميم أو مكان الاستضافة أو نطاق الدمج قبل الاطلاع على المرجع وحسم القرار.\n◆ حدود النطاق: مكان الاستضافة غير محدد؛ اعرض خيارات مستقل/داخل Y-Dimensions واطلب حسمها قبل كتابة خطة دمج.\n\n◆ أنشئ المخرجات التالية بالعربية الواضحة:\n1) فوق 100 اقتراح تطوير فريد ومرقّم، مجمّع حسب المنتج والتقنية وتجربة الاستخدام والأمان والاختبار والتوسع؛ لا تكرر بنداً ولا تفترض تكاملاً غير مصرح به.\n2) اثنا عشر سؤالاً دقيقاً تكشف القيود والقرارات الغامضة، وتضع قرار مكان التطبيق ضمنها إذا كان النطاق غير محسوم.\n3) برومت تنفيذ نهائي يطلب المفهوم المحدد فقط، ويلتزم بالخصوصية والإتاحة، ولا يزعم تطبيقاً أو اختباراً لم يُبنَ فعلياً.\nلا تخترع مرجعاً أو نتائج اختبار، ولا تطلب أسراراً أو بيانات شخصية.\n",
+   "groups": [
+    {
+     "g": "المعلومات الأساسية",
+     "items": [
+      {
+       "t": "هوية الجهاز من واجهات النظام",
+       "d": "اعرض الشركة والطراز وإصدار Android من المصادر المتاحة، وبيّن إذا كانت القيمة عامة أو غير دقيقة."
+      },
+      {
+       "t": "المعالج والرسوميات",
+       "d": "اعرض ما تسمح به واجهات Android؛ لا تختلق أسماء شرائح أو ترددات غير مكشوفة."
+      },
+      {
+       "t": "الذاكرة والتخزين",
+       "d": "فرّق بين السعة الاسمية والمساحة المتاحة للتطبيق، واشرح أن بعض المساحات محجوبة."
+      },
+      {
+       "t": "نظام التشغيل والبناء",
+       "d": "اعرض نسخة Android ومستوى API وتحديث الأمان عند السماح بهما."
+      }
+     ]
+    },
+    {
+     "g": "المكوّنات والتشخيص",
+     "items": [
+      {
+       "t": "قائمة الحساسات",
+       "d": "اكتشف الحساسات المتاحة من SensorManager مع اسم المصدر ودقة القراءة."
+      },
+      {
+       "t": "البطارية والشحن",
+       "d": "اعرض نسبة البطارية والحالة والصحة فقط عندما توفر واجهة النظام ذلك."
+      },
+      {
+       "t": "الكاميرا والشاشة",
+       "d": "اعرض دقة وقدرات معلنة دون التقاط صورة أو تشغيل الكاميرا بلا سبب."
+      },
+      {
+       "t": "فحص سريع",
+       "d": "اختبر مستشعراً أو اتصالاً بعد ضغط المستخدم، وبيّن حدود الاختبار لا تشخيصاً قاطعاً."
+      }
+     ]
+    },
+    {
+     "g": "التقارير والواجهة",
+     "items": [
+      {
+       "t": "صفحة مواصفات قابلة للمشاركة",
+       "d": "أنشئ تقريراً نصياً/صورة مع إخفاء الأرقام والمعرّفات الحساسة افتراضياً."
+      },
+      {
+       "t": "تصنيف مواصفات مبسّط",
+       "d": "اشرح المصطلح التقني بجانب قيمته بدلاً من إضافة رقم بلا معنى."
+      },
+      {
+       "t": "مقارنة جهازين يدوياً",
+       "d": "اسمح بمقارنة مواصفات أضافها المستخدم دون إرسال IMEI أو الرقم التسلسلي."
+      },
+      {
+       "t": "تحديث القراءة عند الطلب",
+       "d": "اعرض وقت آخر فحص ولا تستخدم جمعاً مستمراً يستهلك البطارية."
+      }
+     ]
+    },
+    {
+     "g": "الموثوقية والخصوصية",
+     "items": [
+      {
+       "t": "بدون صلاحيات غير لازمة",
+       "d": "لا تطلب جهات الاتصال أو الموقع أو سجل الهاتف لعرض المواصفات."
+      },
+      {
+       "t": "إفصاح عن الحقول المحظورة",
+       "d": "اشرح أن Android قد يخفي بعض أرقام العتاد ولا تحاول التحايل على قيوده."
+      },
+      {
+       "t": "اختبار أجهزة متعددة",
+       "d": "تحقق من اختلاف القيم بين شركات وأجيال Android وسجّل ما لا يمكن قراءته."
+      },
+      {
+       "t": "قرار الاستضافة بعد المرجع",
+       "d": "افصل التطبيق كمنتج مستقل إلى أن يقرر المستخدم خلاف ذلك بعد فحص المرجع."
+      }
+     ]
+    }
+   ],
+   "questions": [
+    "أعد رفع لقطة/ملف تطبيق المواصفات أو اذكر اسمه ورابطه حتى أراجعه بدقة.",
+    "هل تريد هذا التطبيق مستقلاً أم جزءاً من Y-Dimensions؟ لا يوجد قرار مدمج بعد.",
+    "ما المعلومات التي تريدها في الشاشة الأولى تحديداً؟",
+    "هل تريد فحصاً تشخيصياً تفاعلياً أم عرض مواصفات فقط؟"
    ]
   }
  ],

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
-"""Build a Mother-Panel ZIP for a domain that already hosts another site/panel."""
+"""Build the app-panel ZIP and sync its upload mirrors in the temporary workspace."""
 
 import json
 import re
@@ -9,6 +9,10 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "docs/mother-panel" / "y-dimensions-mother-panel.zip"
+MIRRORS = [
+    ROOT / "ملفات-مؤقتة-للرفع/02-application-control-panel/latest/y-dimensions-mother-panel.zip",
+    ROOT / "ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/data/boards/y-dimensions/panel.zip",
+]
 SIGN = "يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com"
 SIGN_START = "توقيع المطوّر: " + SIGN + " (بداية الملف)"
 SIGN_END = "توقيع المطوّر: " + SIGN + " (نهاية الملف)"
@@ -236,6 +240,11 @@ def main():
             "public",
             skip={"admin/", "boards/", ".gitkeep", "panel/settings.php"},
         )
+    payload = OUT.read_bytes()
+    for mirror in MIRRORS:
+        mirror.parent.mkdir(parents=True, exist_ok=True)
+        mirror.write_bytes(payload)
+        print(f"synced {mirror}")
     print(f"built {OUT} ({OUT.stat().st_size} bytes)")
 
 
