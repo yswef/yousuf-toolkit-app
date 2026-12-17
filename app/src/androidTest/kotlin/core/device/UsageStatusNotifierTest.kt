@@ -68,8 +68,19 @@ class UsageStatusNotifierTest {
         try {
             store.updateUsageStatusEnabled(true)
             UsageStatusNotifier.update(context)
-            val active = manager.activeNotifications.firstOrNull { it.id == UsageStatusNotifier.NOTIFICATION_ID }
-            assertNotNull(active)
+            val publishDeadline = android.os.SystemClock.elapsedRealtime() + 5_000L
+            var active = manager.activeNotifications.firstOrNull { it.id == UsageStatusNotifier.NOTIFICATION_ID }
+            while (active == null && android.os.SystemClock.elapsedRealtime() < publishDeadline) {
+                Thread.sleep(50)
+                active = manager.activeNotifications.firstOrNull { it.id == UsageStatusNotifier.NOTIFICATION_ID }
+            }
+            assertNotNull(
+                "Usage status notification was not posted (enabled=${store.usageStatusEnabled}, " +
+                    "permission=${context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)}, " +
+                    "notificationsEnabled=${manager.areNotificationsEnabled()}, " +
+                    "channelImportance=${manager.getNotificationChannel(UsageStatusNotifier.CHANNEL)?.importance})",
+                active
+            )
             val dismissed = requireNotNull(active!!.notification.deleteIntent)
             manager.cancel(UsageStatusNotifier.NOTIFICATION_ID)
             // NotificationManager.cancel() is asynchronous: the system removes the
