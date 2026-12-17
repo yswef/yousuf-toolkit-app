@@ -1698,5 +1698,15 @@
     <string name="exp_char_panda">الباندا</string>
     <string name="exp_char_balloon">البالون</string>
     <string name="shop_theme_buy_points">%d◆ شراء</string>
+    <string name="workout_motion_title">حركة التمرين</string>
+    <string name="workout_motion_pause">إيقاف مؤقت</string>
+    <string name="workout_motion_play">تشغيل</string>
+    <string name="workout_motion_show">عرض الحركة</string>
+    <string name="workout_motion_selected">المعاينة الحالية</string>
+    <string name="workout_motion_loading">نحمّل وضعيتي الحركة…</string>
+    <string name="workout_motion_photo_caption">وضعيّتا التمرين الأصليتان · تشغيل تلقائي</string>
+    <string name="workout_motion_vector_caption">رسم حركي مناسب · يعمل دون إنترنت</string>
+    <string name="workout_motion_image_desc">عرض متحرك لتمرين %1$s</string>
+    <string name="workout_motion_pose">الوضعية %1$d من 2</string>
 </resources>
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

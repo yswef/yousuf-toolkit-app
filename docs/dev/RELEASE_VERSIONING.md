@@ -1,8 +1,44 @@
-# Release numbering
+<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
 
-- Last published baseline: `0.25.3` (`versionCode` 29).
-- Version in this branch: `0.25.4` (`versionCode` 30), with matching panel data and package.
-- Increment patch only for subsequent releases: `0.25.2`, `0.25.3`, and so on.
-- Keep the middle component at `25` until the developer explicitly asks to roll it over; then continue at `0.26.0`.
-- Increase Android `versionCode` by one for every APK and keep `config/releases.json` current in the same change.
-- Do not retain release-history entries below semantic version `0.23.0`; older entries were intentionally pruned.
+# سياسة أرقام الإصدارات
+
+## مصدر الحقيقة
+
+- `build-config.json` هو المصدر الوحيد لرقمي `versionName` و`versionCode` في بناء Android.
+- في لقطة المستودع الحالية: `0.26.0` و`2600`، والقناة `beta`. هذا توصيف إعداد البناء، وليس إثباتاً بأن الإصدار نُشر.
+- مضاهاة المصادر بتاريخ 2026-12-11 لم تحسم الإصدار: رأس `CHANGELOG.md` يذكر `v0.27.4` و`versionCode 2600`، و`build-config.json` يحدد `0.26.0` و`2600`، بينما أحدث عنوان في `handover_state.md` هو `v0.30.0` بتاريخ 2026-12-16. أظهر `gh release list --limit 30` أحدث إصدار باسم `v0.29.5` كـPre-release (وكانت الإصدارات الـ27 الظاهرة كلها Pre-release)، وأظهر `git ls-remote --tags origin` تاغات حتى `v0.29.5` بلا `v0.30.0`. تاريخ GitHub الظاهر لـ`v0.29.5` هو 2026-12-16، أي بعد تاريخ هذه المضاهاة؛ لذلك لا يُستنتج من هذه البيانات إصدار مستقر منشور. لا تخمّن النسخة ولا تغيّر أرقامها أو تنشئ tag قبل تفسير هذا التعارض ومطابقة سجل البناء والأصول.
+
+## قاعدة الترقية
+
+يتكون `versionName` من `major.minor.patch`:
+
+1. يزداد `patch` من `0` إلى `9`.
+2. بعد `x.y.9` ينتقل الإصدار إلى `x.(y+1).0`، ويُصفّر `patch`.
+3. لا يتغير `major` إلا بقرار صريح.
+
+أمثلة:
+
+- `0.26.0 → 0.26.1`
+- `0.26.8 → 0.26.9`
+- `0.26.9 → 0.27.0`
+
+المنفّذ هو `tools/version_next.py`. اختبارات الحدّ في `tools/test_version_next.py`.
+
+```bash
+python3 tools/version_next.py --rule
+python3 tools/version_next.py
+python3 -m unittest tools.test_version_next
+```
+
+- `--set` يكتب النسخة التالية ويفعّل رفع `versionCode` المحلي.
+- `--release` يتخطى tags المستخدمة، ثم يحسب `versionCode` متزايداً قبل أن يحدّث `build-config.json`؛ يُستخدمه سير عمل الإصدار فقط.
+- لا تشغّل `--set` أو `--release` لمجرد اختبار القاعدة؛ استخدم الاختبارات أعلاه.
+- لا تعدّل `versionCode` يدوياً ولا تعِد استخدام مفتاح توقيع إنتاجي غير موثّق. التحقق من التوافق مع الشهادة السابقة شرط قبل النشر.
+
+## قبل النشر
+
+1. احسم تعارض `CHANGELOG.md` و`build-config.json`، وراجع الـtags والأصول الفعلية؛ لا تعتمد على اسم ملف أو نص وثيقة منفردة.
+2. شغّل اختبارات Android والخادم واللوحة، وتأكد أن مرآة ZIP في مساحة الرفع تطابق الحزمة الرسمية.
+3. تحقق من توقيع APK ومن مصدر مفاتيح الإنتاج دون طباعتها.
+4. حدّث `CHANGELOG.md` و`README.md` و`handover_state.md` بعد التحقق، ولا تكتب أن الإصدار منشور قبل وجود أصل/وسم موثوق.
+<!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

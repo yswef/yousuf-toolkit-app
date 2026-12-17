@@ -14,10 +14,10 @@ node_modules/
 package-lock.json
 
 # حساس: لا يُرفع أبداً (بيانات الموقع الحقيقية)
-ملفات-مؤقتة-للرفع/files/config.php
-ملفات-مؤقتة-للرفع/files/data/backups/
-ملفات-مؤقتة-للرفع/files/data/site.sqlite
-ملفات-مؤقتة-للرفع/files/data/update/*.zip
+ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/config.php
+ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/data/backups/
+ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/data/site.sqlite
+ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/data/update/*.zip
 
 # مجلد تجميع مؤقت (المصدر يُنسخ إلى res/raw ولا يُرفع مرتين)
 assts/

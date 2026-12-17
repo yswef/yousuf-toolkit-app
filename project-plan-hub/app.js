@@ -12,7 +12,7 @@ function loadState() {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) return JSON.parse(raw);
   } catch (e) { /* تجاهل ملفات تالفة */ }
-  return { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, askNotes: [], stateOpen: false, adminNotes: "" };
+  return { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, askNotes: [], warnings: [], closedAlerts: {}, stateOpen: false, adminNotes: "" };
 }
 function save() { localStorage.setItem(LS_KEY, JSON.stringify(S)); }
 function saveField(k, v) { S[k] = v; save(); }
@@ -45,7 +45,7 @@ function importData(ev) {
   r.readAsText(f);
 }
 function resetData() {
-  S = { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, askNotes: [], stateOpen: false, adminNotes: "" };
+  S = { notes: {}, checks: {}, answers: {}, ideas: {}, reqs: {}, admin: {}, apps: {}, askNotes: [], warnings: [], closedAlerts: {}, stateOpen: false, adminNotes: "" };
   save(); renderAll();
   toast("تمت إعادة التعيين ♻");
 }
@@ -393,6 +393,14 @@ function renderAudioLibrary() {
         ${r.priority ? `<div class="small muted">${esc(r.kind)}</div>` : ""}
       </div>
     </div>`).join("");
+  const noorPhrases = (A.noorPhrases || []).map((p, i) => `
+    <div class="audio-item">
+      <span class="ai-ic">${i + 1}</span>
+      <div style="flex:1;min-width:0"><b>${esc(p.title)}</b>
+        <div class="small muted">${esc(p.text)}</div>
+        <div class="code-box"><code dir="auto">${esc(p.tashkeel)}</code><button class="copy-btn" onclick="copyText(this.parentElement.querySelector('code').textContent)">نسخ التشكيل</button></div>
+      </div>
+    </div>`).join("");
   box.innerHTML = `
   <div class="card">
     <h2 style="margin-top:0">🎧 مكتبة الصوتيات — الأذان منفصل عن الأذكار</h2>
@@ -405,6 +413,9 @@ function renderAudioLibrary() {
     <h3>🎙️ القرّاء والمؤذّنون</h3>
     ${reciters}
     <div class="muted small" style="margin-top:8px">⭐ طلبك الخاص: <b>فارس عباد</b> أولاً — ثم بقية القائمة. كل تفصيلة في المتطلبات R23–R26.</div>
+    <h3>🗣️ عبارات نور — نصوص بالتشكيل قابلة للنسخ</h3>
+    <div class="muted small">هذه نصوص جاهزة لمولّد صوت خارجي؛ لا تعني أن تسجيلات صوت نور أُنتجت أو أُدمجت في التطبيق.</div>
+    ${noorPhrases}
   </div>`;
 }
 
@@ -429,6 +440,8 @@ function renderReqs() {
       <li>${esc(st.text)}</li>
       ${st.code ? `<div class="code-box">${esc(st.code)}<button class="copy-btn" onclick="copyText(this.parentElement.firstChild.textContent)">نسخ</button></div>` : ""}`
     ).join("");
+    const terms = (r.terms || []).map(t => `<div><b>${esc(t.term)}</b> — ${esc(t.meaning)}</div>`).join("");
+    const stateLabel = r.state === "needs-external-input" ? "بانتظار اعتماد أو بيئة خارجية" : "مفتوح";
     return `
     <div class="req ${on ? "done" : ""}" id="req-${r.id}">
       <div class="req-head">
@@ -436,11 +449,16 @@ function renderReqs() {
         <button class="req-title" onclick="document.getElementById('req-${r.id}').classList.toggle('open')" style="text-align:right">
           <span class="tag">${esc(r.cat)}</span> ${esc(r.title)}
         </button>
+        <span class="req-state ${r.state === "needs-external-input" ? "waiting" : ""}">${stateLabel}</span>
       </div>
       <div class="req-body">
-        ${hintHtml(r.why, "لماذا هذا مهم؟")}
+        <div class="req-explain"><b>الوضع الحالي وسبب الحاجة</b>${esc(r.why)}</div>
+        <div class="req-benefit"><b>الفائدة المتوقعة</b><br>${esc(r.benefit)}</div>
+        <div class="req-terms"><b>مصطلحات مبسّطة</b>${terms}</div>
         <h3>خطوات التنفيذ خطوة بخطوة</h3>
         <ol class="step-list">${steps}</ol>
+        <div class="req-verify"><b>طريقة التحقق والنتيجة المتوقعة</b>${esc(r.verify)}</div>
+        ${r.dependency ? `<div class="req-dependency"><b>اعتماد أو عائق خارجي</b>${esc(r.dependency)}</div>` : ""}
       </div>
     </div>`;
   }).join("");
@@ -449,6 +467,117 @@ function toggleReq(id, ev) {
   ev.stopPropagation();
   S.reqs[id] = !S.reqs[id]; save(); renderReqs();
   toast(S.reqs[id] ? "تم الإنجاز ✓" : "أُلغي التحديد");
+}
+
+/* ================== الملاحظات والتنبيهات ================== */
+function openReviewWarnings() {
+  if (!Array.isArray(S.warnings)) S.warnings = [];
+  if (!S.closedAlerts || typeof S.closedAlerts !== "object") S.closedAlerts = {};
+  const staticItems = (D.reviewAlerts || []).map(a => ({
+    ...a,
+    sourceType: "static",
+    resolved: !!S.closedAlerts[a.id],
+    resolution: S.closedAlerts[a.id]?.evidence || ""
+  }));
+  const localItems = S.warnings.map(a => ({
+    ...a,
+    sourceType: "local",
+    isWarning: (a.type || "warning") === "warning",
+    resolved: !!a.resolved
+  }));
+  return [...staticItems, ...localItems];
+}
+function renderWarnings() {
+  const box = document.getElementById("warnings-list");
+  const items = openReviewWarnings();
+  const openCount = items.filter(a => a.isWarning !== false && !a.resolved).length;
+  const button = document.getElementById("warning-alert");
+  const count = document.getElementById("warning-count");
+  if (button) button.hidden = openCount === 0;
+  if (count) count.textContent = openCount;
+  if (!box) return;
+  box.innerHTML = items.map(a => {
+    const type = a.isWarning === false || a.type === "note" ? "ملاحظة" : (a.resolved ? "أُغلق بعد التحقق" : "تنبيه مفتوح");
+    const cls = a.isWarning === false || a.type === "note" ? "is-note" : "is-warning";
+    const resolution = a.resolution ? `<div class="warning-entry-source">دليل الإغلاق: ${esc(a.resolution)}</div>` : "";
+    const source = a.source ? `<div class="warning-entry-source">المصدر: <code dir="auto">${esc(a.source)}</code></div>` : "";
+    let actions = "";
+    if (a.sourceType === "static") {
+      actions = a.resolved
+        ? `<button onclick="reopenReviewAlert('${esc(a.id)}')">إعادة فتح التنبيه</button>`
+        : `<button onclick="closeReviewAlert('${esc(a.id)}')">✓ إغلاق مع تسجيل الدليل</button>`;
+    } else {
+      actions = a.isWarning === false || a.type === "note"
+        ? ""
+        : (a.resolved
+          ? `<button onclick="reopenWarning('${esc(a.id)}')">إعادة فتح</button>`
+          : `<button onclick="resolveWarning('${esc(a.id)}')">✓ تسجيل المعالجة</button>`);
+      actions += `<button onclick="deleteWarning('${esc(a.id)}')">حذف</button>`;
+    }
+    return `<div class="warning-entry ${cls} ${a.resolved ? "is-resolved" : ""}">
+      <div class="warning-entry-head"><span class="tag ${a.resolved ? "" : (a.isWarning === false || a.type === "note" ? "info" : "danger")}">${type}</span><span class="warning-entry-title">${esc(a.title)}</span></div>
+      <div class="warning-entry-body">${esc(a.detail || a.message || "")}</div>${source}${resolution}
+      ${a.createdAt ? `<div class="warning-entry-source">أُضيف: ${esc(new Date(a.createdAt).toLocaleString())}</div>` : ""}
+      ${actions ? `<div class="warning-entry-actions">${actions}</div>` : ""}
+    </div>`;
+  }).join("") || `<div class="muted small">لا توجد ملاحظات أو تنبيهات محفوظة.</div>`;
+}
+function addWarning() {
+  const title = (document.getElementById("warning-title").value || "").trim();
+  const detail = (document.getElementById("warning-detail").value || "").trim();
+  const source = (document.getElementById("warning-source").value || "").trim();
+  if (!title || !detail) return toast("أضف عنواناً وشرحاً قبل الحفظ ⚠");
+  if (!Array.isArray(S.warnings)) S.warnings = [];
+  S.warnings.push({
+    id: "N" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    type: document.getElementById("warning-kind").value === "note" ? "note" : "warning",
+    title, detail, source, createdAt: new Date().toISOString(), resolved: false
+  });
+  save();
+  document.getElementById("warning-title").value = "";
+  document.getElementById("warning-detail").value = "";
+  document.getElementById("warning-source").value = "";
+  renderWarnings();
+  toast("أُضيفت الملاحظة إلى سجل المراجعة");
+}
+function closeReviewAlert(id) {
+  const evidence = (prompt("اكتب مسار الملف أو دليل التحقق الذي يثبت معالجة التنبيه:") || "").trim();
+  if (!evidence) return toast("لا يُغلق التنبيه قبل تسجيل دليل المعالجة 🔴");
+  S.closedAlerts = S.closedAlerts || {};
+  S.closedAlerts[id] = { evidence, at: new Date().toISOString() };
+  save(); renderWarnings();
+}
+function reopenReviewAlert(id) {
+  if (S.closedAlerts) delete S.closedAlerts[id];
+  save(); renderWarnings();
+}
+function resolveWarning(id) {
+  const item = (S.warnings || []).find(a => a.id === id);
+  if (!item) return;
+  const evidence = (prompt("اكتب دليل المعالجة أو الملف الذي تحققت منه:") || "").trim();
+  if (!evidence) return toast("لا يُغلق التنبيه قبل تسجيل دليل المعالجة 🔴");
+  item.resolved = true;
+  item.resolution = evidence;
+  item.resolvedAt = new Date().toISOString();
+  save(); renderWarnings();
+}
+function reopenWarning(id) {
+  const item = (S.warnings || []).find(a => a.id === id);
+  if (!item) return;
+  item.resolved = false;
+  item.resolution = "";
+  save(); renderWarnings();
+}
+function deleteWarning(id) {
+  if (!confirm("حذف هذه الملاحظة من بيانات الخطة؟")) return;
+  S.warnings = (S.warnings || []).filter(a => a.id !== id);
+  save(); renderWarnings();
+}
+function showWarnings() {
+  const navButton = document.querySelector('#nav button[data-page="settings"]');
+  if (navButton) navButton.click();
+  renderWarnings();
+  document.getElementById("warnings-card")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 /* ================== 4) الاستكشاف ================== */
@@ -554,6 +683,9 @@ function renderIdeas() {
   const hidden = D.ideas.filter(i => S.ideas[i.id]?.hidden).length;
   const deferred = D.ideas.filter(i => S.ideas[i.id]?.deferred).length;
   document.getElementById("ideas-picked").textContent = picked;
+  document.getElementById("ideas-total-title").textContent = D.ideas.length;
+  document.getElementById("ideas-total-count").textContent = D.ideas.length;
+  document.getElementById("ideas-visible-count").textContent = D.ideas.length;
   document.getElementById("ideas-hidden").textContent = hidden;
   document.getElementById("ideas-deferred").textContent = deferred;
   const items = D.ideas.filter(i => {
@@ -728,6 +860,96 @@ function generateMaster() {
   toast("تم توليد البرومت الشامل ✨");
 }
 
+/* ================== برومت إعادة التقييم الصارمة ================== */
+function buildReauditPrompt() {
+  const screenNotes = Object.entries(S.notes || {}).filter(([, value]) => value && value.trim());
+  const answers = Object.entries(S.answers || {}).filter(([, value]) => value && value.trim());
+  const askNotes = (S.askNotes || []).filter(value => value && value.trim());
+  const appNotes = Object.entries(S.apps || {}).filter(([, value]) => (value?.experience || value?.comparison || "").trim());
+  const selectedIdeas = D.ideas.filter(i => S.ideas?.[i.id]?.done || S.ideas?.[i.id]?.deferred || S.ideas?.[i.id]?.note?.trim());
+  const customWild = (S.wild?.custom || []).map(i => `- ${i.name} [${i.field || "فكرة خاصة"}]: ${i.desc || ""}`);
+  const savedShots = typeof loadShots === "function" ? loadShots() : [];
+  const screenshotNotes = savedShots.map(i => `- الصورة ${i.n}: ${i.note || "لا توجد ملاحظة"}`).join("\n");
+  const openItems = openReviewWarnings();
+  const screenMap = D.screens.map(s => `- ${s.name} | ${s.kind || "واجهة"} | ${s.file || "ملف غير مسجل"} | ${s.role || ""}`).join("\n");
+  const popupMap = D.popups.map(p => `- ${p.name} | ${p.file || "ملف غير مسجل"} | ${p.role || ""}`).join("\n");
+  const requirementMap = D.requirements.map(r => `- ${S.reqs?.[r.id] || r.done ? "موسوم منجز" : "مفتوح"}: ${r.id} ${r.title}`).join("\n");
+  const appRefs = D.apps.map(a => `- ${a.name} (${a.kind}): ${a.ideas}`).join("\n");
+  const userNotes = screenNotes.map(([name, value]) => `- ${name}: ${value.trim()}`).join("\n");
+  const personalNotes = askNotes.map((value, i) => `${i + 1}. ${value.trim()}`).join("\n");
+  const answersText = answers.map(([id, value]) => {
+    const q = D.questions.find(item => item.id === id);
+    return `- ${q?.text || id}\n  الإجابة: ${value.trim()}`;
+  }).join("\n");
+  const appReviewText = appNotes.map(([id, value]) => {
+    const app = D.apps.find(item => item.id === id);
+    return `- ${app?.name || id}: التجربة=${value.experience || "—"}؛ المقارنة=${value.comparison || "—"}`;
+  }).join("\n");
+  const ideaText = selectedIdeas.map(i => {
+    const state = S.ideas[i.id] || {};
+    return `- [${i.cat}] ${i.text} | مختارة=${!!state.done}؛ مؤجلة=${!!state.deferred}${state.note ? `؛ الملاحظة=${state.note}` : ""}`;
+  }).join("\n");
+  const alertsText = openItems.map(a => `- ${a.resolved ? "مغلق بدليل" : "مفتوح"}: ${a.title} — ${a.detail || a.message || ""}${a.source ? ` (المصدر: ${a.source})` : ""}${a.resolution ? ` (دليل الإغلاق: ${a.resolution})` : ""}`).join("\n");
+
+  return [
+    `# برومت إعادة تقييم مستقل وصارم — ${D.meta.app} (${D.meta.version})`,
+    "",
+    "أنت مراجع برمجيات ومنتج مستقل ومحترف. نفّذ تدقيقاً حقيقياً لمستودع العمل الحالي، ملفاً ملفاً وميزةً ميزةً. لا تعتمد على هذا البرومت أو README أو سجل التغييرات بوصفها دليلاً كافياً: افتح الملفات، تتبّع الاستدعاءات والواجهات والبيانات والاختبارات، وقارن الادعاءات بالكود القابل للتشغيل.",
+    "",
+    "## منهج إلزامي للأدلة",
+    "1. ابدأ بحالة Git والفرع والملفات المعدلة/المولدة. لا تتخلّص من تغييرات موجودة، ولا تشغّل أدوات حذف مثل `done`.",
+    "2. افحص المستودع ملفاً ملفاً وميزةً ميزةً: شجرة الملفات ومصادر Android/Compose وPHP/API والترحيلات وموقع الخطة واللوحة والوثائق والاختبارات؛ اربط كل نتيجة بمسار ملف/دليل أو اختبار محدد.",
+    "3. تتبّع كل ميزة من مدخل الواجهة إلى المنطق والتخزين وAPI/الصلاحيات والاختبار؛ لا تعتبر وجود شاشة أو اسم وظيفة دليلاً على اكتمالها.",
+    "4. صنّف كل ادعاء: متحقق من الكود والاختبار، موجود جزئياً، غير موجود، أو غير قابل للتحقق. اذكر مستوى الخطر (حرج/عالٍ/متوسط/منخفض) والأثر وطريقة إعادة الإنتاج.",
+    "5. شغّل الاختبارات الممكنة وسجّل الأمر والنتيجة حرفياً. إن تعذر اختبار بسبب JDK/جهاز/اعتماد/مرجع مفقود، صرّح بذلك ولا تكتب أن البناء نجح.",
+    "6. انتقد فكرة المنتج نفسها: من المستخدم المستهدف؟ ما المشكلة الأساسية؟ ما القيمة التي لا يقدمها بديل أبسط؟ أين التشتت، عبء الصيانة، الخصوصية، نموذج الدعم، وأولويات الإطلاق؟ قدّم بدائل واقعية، لا مجاملة تسويقية.",
+    "7. افحص المراجع والملفات المرفوعة فعلياً. لا تخترع اسم تطبيق مرجعي أو ميزة أو طراز جهاز. مرجع إيموجي المذكرات ومرجع تطبيق مواصفات الجهاز غير موجودين في مساحة الرفع المفحوصة: لا تدّع تقليدهما ولا تدمج تطبيق المواصفات داخل Y-Dimensions حتى يظهر المرجع ويُحسم نطاق الاستضافة.",
+    "8. افحص الخصوصية والأمان والإتاحة والأداء وقابلية الاستعادة والتوافق والترخيص والتحديث، إضافة إلى الوظائف؛ لا تكتفِ بمراجعة الألوان أو أسماء الملفات.",
+    "",
+    "## تحديث موقع الخطة بعد التحقق",
+    "- حدّث مصدر المتطلبات ثم البيانات المولّدة: احذف المتطلبات التي ثبت اكتمالها، وأبقِ الجزئي بصياغة ما ينقص فقط. لكل متطلب مفتوح اكتب الوضع الحالي، الفائدة، شرح المصطلحات بلغة بسيطة، خطوات قصيرة، ودليل تحقق.",
+    "- نظّف بنك الأفكار: احذف المنفّذ بالكامل والمكرر، واكتب 30 اقتراح تطوير/تحسين جديدة وفريدة على الأقل في هذه الجولة؛ لكل اقتراح فائدة ونطاق/مخاطر، ولا تحتسب الأفكار المنفّذة ضمن الثلاثين.",
+    "- زامن خريطة الواجهات مع Compose واللوحة، وأرفق لقطة فعلية من التطبيق إن أمكن؛ وإلا وسمها بوضوح «معاينة HTML تقريبية».",
+    "- سجّل الملاحظات ومصادر التطبيقات المرجعية التي تحقق منها فقط، وأضف التحذيرات بمسارات دليلها. أبقِ النقطة الحمراء ظاهرة حتى تسجيل دليل معالجة.",
+    "- زامن لوحة التطبيق الأم وملفاتها محلياً بلا طلب مراجعة إضافية: `python3 server/tools/build_panel_data.py` ثم `python3 server/tools/build_mother_panel_zip.py`. تحقق من تطابق المرايا بايتاً ببايت، ولا تنشر إلى الاستضافة.",
+    "- حدّث README وCHANGELOG وhandover_state عند تغير الحقيقة، ثم أعد توليد ملفات الموقع واختبره.",
+    "- لا تنشئ إصداراً أو tag أو PR ولا تغيّر إعداد إنتاج أو سرّاً ضمن هذا التدقيق.",
+    "",
+    "## بيانات المراجعة المحفوظة في موقع الخطة",
+    `- بيانات البناء الموصوفة: ${D.meta.builtFrom}`,
+    `- صفحات الخريطة (${D.screens.length}):\n${screenMap}`,
+    `- النوافذ المنبثقة (${D.popups.length}):\n${popupMap}`,
+    `- حالة المتطلبات المسجلة محلياً:\n${requirementMap}`,
+    `- التطبيقات المرجعية المسجلة (تحقق منها ولا تفترض صحتها):\n${appRefs}`,
+    `- خبرتي ومقارناتي المسجلة:\n${appReviewText || "لا توجد ملاحظات تطبيقات محفوظة."}`,
+    `- ملاحظات الواجهات:\n${userNotes || "لا توجد ملاحظات واجهات محفوظة."}`,
+    `- ملاحظات ما قبل الأسئلة:\n${personalNotes || "لا توجد ملاحظات تمهيدية محفوظة."}`,
+    `- إجابات الاستكشاف:\n${answersText || "لا توجد إجابات محفوظة."}`,
+    `- أفكار مختارة/مؤجلة/عليها ملاحظات:\n${ideaText || "لا توجد أفكار موسومة أو ملاحظات محفوظة."}`,
+    `- أفكار شاطحة أضافها المستخدم:\n${customWild.join("\n") || "لا توجد أفكار مخصصة محفوظة."}`,
+    `- تنبيهات وملاحظات الخطة:\n${alertsText || "لا توجد تنبيهات مفتوحة."}`,
+    `- صور المراجعة المضافة وأوصافها (لا تُرفق بايتات الصور داخل البرومت):\n${screenshotNotes || "لا توجد صور وملاحظات محفوظة في هذا المتصفح."}`,
+    "",
+    "## شكل المخرج المطلوب",
+    "أ) ملخص تنفيذي صريح من صفحة واحدة، ثم خريطة تدقيق لكل مجموعة ملفات وميزة مع الحالة والدليل والاختبار.",
+    "ب) قائمة أعلى المخاطر مرتبة بالأولوية مع خطوات معالجة صغيرة، والاعتماد/القرار المطلوب من صاحب التطبيق فقط عند وجود غموض حقيقي.",
+    "ج) قائمة تحديثات موقع الخطة: المتطلبات التي أزيلت أو أُعيدت صياغتها، 30 فكرة جديدة مرقمة، المراجع التي ثبتت، الملاحظات والتحذيرات.",
+    "د) مصفوفة ما اختُبر وما لم يُختبر، وحالة النسخة والمرايا. لا تدّع موافقة صاحب التطبيق أو نشر إصدار.",
+    "",
+    "تنبيه خصوصية: هذا النص يحتوي ملاحظات الخطة التي أدخلها المستخدم وأسماء ملفات/شاشات. لا تُضمّن كلمات مرور أو مفاتيح أو محتوى قواعد بيانات، ولا ترسله إلى خدمة خارجية دون مراجعة المستخدم له."
+  ].join("\n");
+}
+function generateReauditPrompt() {
+  const output = buildReauditPrompt();
+  document.getElementById("reaudit-prompt-out").value = output;
+  document.getElementById("reaudit-stats").textContent = `تم التوليد: ${output.length.toLocaleString()} حرفاً · ${D.screens.length} واجهة في الخريطة · ${D.requirements.length} متطلباً · ${openReviewWarnings().filter(a => !a.resolved).length} تنبيه/ملاحظة للمراجعة`;
+  toast("تم توليد برومت التدقيق الصارم ✨");
+  return output;
+}
+function copyReauditPrompt() {
+  copyText(generateReauditPrompt());
+}
+
 /* ================== 7) لوحة الأم ================== */
 function renderAdmin() {
   const groups = [
@@ -899,7 +1121,7 @@ function renderAll() {
   renderScreenFilters(); renderScreens();
   renderThemes();
   renderApps();
-  renderReqFilters(); renderReqs();
+  renderReqFilters(); renderReqs(); renderWarnings();
   renderAudioLibrary();
   renderAskNotes();
   renderAsk();
@@ -1130,16 +1352,26 @@ function closeWildIdea() {
   window.scrollTo({ top: 0 });
 }
 
+function wildScopeText(idea) {
+  return {
+    in_app_feature: "ميزة داخل Y-Dimensions فقط؛ لا تنشئ تطبيقاً مستقلاً.",
+    separate_app: "مشروع مستقل عن Y-Dimensions؛ لا تدمجه ولا تشارك الحساب أو البيانات قبل قرار صريح.",
+    scope_pending: "مكان الاستضافة غير محسوم؛ اعرض الخيارات وأسئلة القرار ولا تكتب خطة دمج أو كوداً قبل حسمه.",
+    standalone_pending_confirmation: "الافتراض المبدئي تطبيق مستقل؛ لا تصمم تقليداً للمرجع ولا تدمجه قبل ظهور المرجع وموافقة صاحب التطبيق."
+  }[idea.scope] || "لا تفترض مكان الاستضافة؛ اذكر الخيارات والقرار المطلوب قبل أي دمج.";
+}
+
 function wildInitialPrompt(idea) {
   if (idea.prompt) return idea.prompt;
-  return "أنت مساعد تطوير برمجي خبير. مهمتك بناء مخرجات متكاملة لميزة جديدة في تطبيق «Y- Dimensions».\n\n"
-    + "◆ عن التطبيق:\n" + (D.appBrief || "") + "\n\n"
-    + `◆ الميزة المقترحة: «${idea.name}» (${idea.field || "فكرة خاصة"}).\n`
-    + `◆ وصف صاحب التطبيق لها: ${idea.desc || ""}\n\n`
+  return "أنت مساعد تطوير برمجي خبير. حلّل المفهوم ونطاقه قبل أي كود.\n\n"
+    + "◆ عن التطبيق الحالي:\n" + (D.appBrief || "") + "\n\n"
+    + `◆ المفهوم: «${idea.name}» (${idea.field || "فكرة خاصة"}).\n`
+    + `◆ وصف صاحب التطبيق لها: ${idea.desc || ""}\n`
+    + `◆ حدود النطاق: ${wildScopeText(idea)}\n\n`
     + "◆ أنشئ المخرجات التالية بالعربية الواضحة:\n"
-    + "1) قسم «اقتراحات تطوير الفكرة»: فوق 100 اقتراح مرقّم (رقم + عنوان قصير + شرح واضح) في مجموعات، بنفس أسلوب بنك الأفكار.\n"
-    + "2) قسم «أسئلة واستفسارات»: 12 سؤالاً دقيقة توضّح الجوانب الغامضة.\n"
-    + "3) قسم «برومت إضافة الميزة»: برومبت جاهز يطلب فقط إضافة هذه الميزة، مراعياً: لا بيانات وهمية، واجهة سريعة بيد واحدة، أزرار مرتّبة ومركزة.\n";
+    + "1) فوق 100 اقتراح تطوير فريد ومرقّم في مجموعات، بلا تكرار أو افتراض دمج.\n"
+    + "2) اثنا عشر سؤالاً دقيقة تكشف القيود والقرارات الغامضة.\n"
+    + "3) برومت تنفيذ يطلب المفهوم والنطاق المحددين فقط، مع الأمان والإتاحة والاختبارات. لا تخترع مرجعاً أو نتيجة اختبار.\n";
 }
 
 function renderWildDetail() {
@@ -1244,27 +1476,31 @@ function generateWildPrompt() {
     const a = ((w.qnotes[idea.id] || {})[qi] || "").trim();
     return a ? `س${qi + 1}: ${qq}\nج${qi + 1}: ${a}` : null;
   }).filter(Boolean);
-  const out = `أنت مهندس برمجيات محترف في تطوير تطبيق «Y- Dimensions».
+  const scope = wildScopeText(idea);
+  const out = `أنت مهندس برمجيات ومراجع نطاق مستقل. حلّل المشروع المقترح قبل كتابة خطة أو كود.
 
+◆ خلفية Y-Dimensions (للسياق فقط، وليست موافقة على الدمج):
 ${D.appBrief || ""}
 
-◆ المطلوب (إضافة الميزة التالية فقط، لا غيرها):
-«${idea.name}» — ${idea.desc || ""}
+◆ المفهوم: «${idea.name}» — ${idea.desc || ""}
+◆ قرار النطاق الملزم: ${scope}
 
-◆ المواصفات المختارة من صاحب التطبيق (نفّذها بالضبط):
-${pickedList.join("\n") || "- لا توجد مواصفات مختارة بعد — نفّذ النواة الأساسية للميزة."}
+◆ المطلوب:
+${idea.scope === "scope_pending" || idea.scope === "standalone_pending_confirmation" ? "- ابدأ بتلخيص القرارات والمراجع الناقصة. لا تنفذ ولا تدمج قبل حسمها.\n" : "- اقترح خطة تنفيذ للمفهوم المحدد ضمن النطاق أعلاه فقط.\n"}
+◆ المواصفات المختارة من صاحب التطبيق:
+${pickedList.join("\n") || "- لا توجد مواصفات مختارة بعد."}
 
-◆ إجابات صاحب التطبيق على الأسئلة (راعِها في التصميم):
+◆ إجابات صاحب التطبيق على الأسئلة:
 ${answers.join("\n\n") || "- لا توجد إجابات بعد."}
 
-◆ قواعد المشروع (إلزامية):
-- لا بيانات وهمية أو Placeholder — كل المحتوى حقيقي.
-- واجهة سريعة نظيفة سهلة تُستخدم بيد واحدة على الجوال.
-- أزرار مرتّبة ومركزة ومقترنة بعناصرها بصرياً.
-- ابنِ كل شيء على تحليل الكود الفعلي للتطبيق الحالي.
-- سجّل التعديلات في CHANGELOG وحدّث بيانات موقع الخطة.
+◆ قواعد إلزامية:
+- لا بيانات وهمية أو مراجع أو نتائج اختبار مختلقة.
+- لا تشارك حساباً أو بيانات أو صلاحيات بين المشاريع دون قرار صريح.
+- استخدم واجهة واضحة وسريعة ومتاحة، واطلب الحد الأدنى من الصلاحيات.
+- لا تدّع اختباراً لم يُشغّل، وسجّل الملفات والاختبارات المقترحة.
+- حدّث CHANGELOG وموقع الخطة فقط بعد تنفيذ تغييرات فعلية.
 
-◆ المخرجات المطلوبة: خطة تنفيذ مرتّبة (خطوات + ملفات + تغييرات) ثم الكود.`;
+◆ المخرجات: قرار نطاق، أسئلة ناقصة، خطة ملفات واختبارات، ثم كود فقط إذا كان التنفيذ مصرحاً ضمن النطاق المحسوم.`;
   document.getElementById("wild-out").value = out;
   document.getElementById("wild-out-stats").textContent =
     `تم التوليد: ${pickedList.length} مواصفة مختارة + ${answers.length} إجابة.`;

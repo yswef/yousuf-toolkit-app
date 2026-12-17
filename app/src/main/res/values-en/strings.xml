@@ -948,5 +948,15 @@
     <string name="exp_char_panda">The panda</string>
     <string name="exp_char_balloon">The balloon</string>
     <string name="shop_theme_buy_points">Buy %d◆</string>
+    <string name="workout_motion_title">Exercise movement</string>
+    <string name="workout_motion_pause">Pause</string>
+    <string name="workout_motion_play">Play</string>
+    <string name="workout_motion_show">Preview movement</string>
+    <string name="workout_motion_selected">Previewing now</string>
+    <string name="workout_motion_loading">Loading movement poses…</string>
+    <string name="workout_motion_photo_caption">Original exercise poses · auto-play</string>
+    <string name="workout_motion_vector_caption">Movement-matched animation · works offline</string>
+    <string name="workout_motion_image_desc">Animated demonstration of %1$s</string>
+    <string name="workout_motion_pose">Pose %1$d of 2</string>
 </resources>
 <!-- Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension -->
