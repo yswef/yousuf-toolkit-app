@@ -23,9 +23,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,9 +43,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Stroke
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -261,11 +262,32 @@ fun ExerciseMotionPreview(
                     Text(name, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                 }
                 TextButton(onClick = { playing = !playing }) {
-                    Icon(
-                        if (playing) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    if (playing) {
+                        val pauseTint = LocalContentColor.current
+                        Canvas(Modifier.size(18.dp)) {
+                            val barWidth = size.width * 0.18f
+                            val gap = size.width * 0.18f
+                            val barHeight = size.height * 0.68f
+                            val top = (size.height - barHeight) / 2f
+                            val left = (size.width - (barWidth * 2f + gap)) / 2f
+                            drawRect(
+                                color = pauseTint,
+                                topLeft = Offset(left, top),
+                                size = Size(barWidth, barHeight)
+                            )
+                            drawRect(
+                                color = pauseTint,
+                                topLeft = Offset(left + barWidth + gap, top),
+                                size = Size(barWidth, barHeight)
+                            )
+                        }
+                    } else {
+                        Icon(
+                            Icons.Filled.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                     Text(
                         stringResource(if (playing) R.string.workout_motion_pause else R.string.workout_motion_play),
                         style = MaterialTheme.typography.labelMedium
