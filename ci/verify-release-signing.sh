@@ -14,7 +14,7 @@ python3 - "$work/releases.json" "$tag" > "$work/baseline" <<'PY'
 import json, sys
 pages = json.load(open(sys.argv[1], encoding="utf-8"))
 releases = [release for page in pages for release in page]
-releases = [r for r in releases if not r.get("draft") and not r.get("prerelease") and r.get("tag_name") != sys.argv[2]]
+releases = [r for r in releases if not r.get("draft") and r.get("tag_name") != sys.argv[2]]
 for release in sorted(releases, key=lambda r: r.get("published_at") or "", reverse=True):
     assets = [a["name"] for a in release.get("assets", []) if a["name"].lower().endswith(".apk")]
     if assets:
@@ -22,7 +22,7 @@ for release in sorted(releases, key=lambda r: r.get("published_at") or "", rever
         print(sorted(assets)[0])
         break
 else:
-    sys.exit("No previously published stable APK is available for signature comparison")
+    sys.exit("No previously published APK (stable or prerelease) is available for signature comparison")
 PY
 baseline=$(sed -n '1p' "$work/baseline")
 asset=$(sed -n '2p' "$work/baseline")
@@ -48,7 +48,7 @@ fi
 printf 'Previously published APK: %s / %s\n' "$baseline" "$asset"
 printf 'Previous signer(s): %s\nCandidate signer(s): %s\n' "$previous" "$current"
 if [[ "$current" != "$previous" ]]; then
-  echo '::error::The APK signing certificate differs from the latest published stable APK; publishing would break in-place updates.'
+  echo '::error::The APK signing certificate differs from the latest published APK; publishing would break in-place updates.'
   exit 1
 fi
 old_badging=$("$aapt" dump badging "$old" | sed -n '1p')
