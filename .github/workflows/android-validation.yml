@@ -37,6 +37,7 @@ jobs:
         run: |
           set -o pipefail
           set +e
+          cd 01-mobile-app/Android/Y-Dimensions
           status=1
           for attempt in 1 2 3; do
             extra=()
@@ -48,7 +49,7 @@ jobs:
             if [ "$attempt" -lt 3 ]; then sleep 20; fi
           done
           if [ -d app/build/test-results/testDebugUnitTest ]; then
-            python3 ci/annotate_unit_tests.py app/build/test-results/testDebugUnitTest || true
+            python3 "$GITHUB_WORKSPACE/07-development-tools/ci/annotate_unit_tests.py" app/build/test-results/testDebugUnitTest || true
           fi
           { grep -E -A 4 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD))' build.log || tail -n 40 build.log; } | tail -n 80 | while IFS= read -r line; do echo "::error::$line"; done
           exit "$status"
@@ -56,8 +57,8 @@ jobs:
         id: apk
         if: success()
         run: |
-          VERSION="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
-          APK="$(find app/build/outputs/apk/release -name '*.apk' -type f | head -n 1)"
+          VERSION="$(python3 -c "import json;print(json.load(open('01-mobile-app/Android/Y-Dimensions/build-config.json'))['versionName'])")"
+          APK="$(find 01-mobile-app/Android/Y-Dimensions/app/build/outputs/apk/release -name '*.apk' -type f | head -n 1)"
           test -n "$VERSION" && test -n "$APK"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           mkdir -p candidate
@@ -68,9 +69,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.apk.outputs.version }}
-        run: bash ci/verify-release-signing.sh candidate/Y-Dimension-${TAG}.apk "$TAG"
+        run: bash 07-development-tools/ci/verify-release-signing.sh candidate/Y-Dimension-${TAG}.apk "$TAG"
       # Device tests live in the dedicated `instrumentation` job below, which runs
-      # ci/run-android-instrumentation.sh with a managed emulator and retries.
+      # 07-development-tools/ci/run-android-instrumentation.sh with a managed emulator and retries.
       # Duplicating them here used to burn 25 minutes of the validate job and
       # always hit the step timeout.
       - name: Upload versioned APK for testing (not a release)
@@ -86,7 +87,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          { grep -E -A 5 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD)|.*timed out|.*UnknownHostException)' build.log || tail -n 120 build.log; } | head -n 200 > /tmp/build-failure.txt
+          { grep -E -A 5 -B 1 '^(e:|.*error:|FAILURE:|\* What went wrong:|.*Could not (find|GET|HEAD)|.*timed out|.*UnknownHostException)' 01-mobile-app/Android/Y-Dimensions/build.log || tail -n 120 01-mobile-app/Android/Y-Dimensions/build.log; } | head -n 200 > /tmp/build-failure.txt
           { echo '### Android validation failure'; echo '```text'; cat /tmp/build-failure.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           gh pr comment "$PR_NUMBER" --body-file /tmp/build-failure.txt || true
       - name: Upload build diagnostics
@@ -95,9 +96,9 @@ jobs:
         with:
           name: android-validation-logs
           path: |
-            build.log
-            app/build/reports/
-            app/build/outputs/logs/
+            01-mobile-app/Android/Y-Dimensions/build.log
+            01-mobile-app/Android/Y-Dimensions/app/build/reports/
+            01-mobile-app/Android/Y-Dimensions/app/build/outputs/logs/
           if-no-files-found: ignore
 
   instrumentation:
@@ -129,7 +130,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash ci/run-android-instrumentation.sh
+          script: bash 07-development-tools/ci/run-android-instrumentation.sh
       - name: Classify emulator failure
         id: emulator_failure
         if: steps.emulator_first.outcome == 'failure'
@@ -151,7 +152,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash ci/run-android-instrumentation.sh
+          script: bash 07-development-tools/ci/run-android-instrumentation.sh
       - name: Fail when the instrumentation tests failed
         if: steps.emulator_first.outcome == 'failure' && steps.emulator_failure.outputs.retry == 'false'
         run: exit 1
@@ -165,7 +166,7 @@ jobs:
           fi
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
-          for file in glob.glob('app/build/outputs/androidTest-results/**/*.xml', recursive=True):
+          for file in glob.glob('01-mobile-app/Android/Y-Dimensions/app/build/outputs/androidTest-results/**/*.xml', recursive=True):
               try:
                   root = ET.parse(file).getroot()
                   for case in root.iter('testcase'):
@@ -184,8 +185,8 @@ jobs:
         with:
           name: android-instrumentation-results
           path: |
-            app/build/reports/androidTests/
-            app/build/outputs/androidTest-results/
+            01-mobile-app/Android/Y-Dimensions/app/build/reports/androidTests/
+            01-mobile-app/Android/Y-Dimensions/app/build/outputs/androidTest-results/
           if-no-files-found: ignore
 
   stage-matching-draft:
@@ -206,7 +207,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          VERSION="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
+          VERSION="$(python3 -c "import json;print(json.load(open('01-mobile-app/Android/Y-Dimensions/build-config.json'))['versionName'])")"
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
           TAG="v$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -267,11 +268,11 @@ jobs:
           set -euo pipefail
           APK="candidate/Y-Dimension-${TAG}.apk"
           test -s "$APK"
-          python3 server/tools/build_panel_data.py
-          python3 server/tools/build_mother_panel_zip.py
-          git diff --exit-code -- server/public/panel/data server/public/panel/assets docs/mother-panel/y-dimensions-mother-panel.zip
-          unzip -t docs/mother-panel/y-dimensions-mother-panel.zip | tail -1
-          bash ci/verify-release-signing.sh "$APK" "$TAG"
+          python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
+          python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.py
+          git diff --exit-code -- 02-application-control-panel/Y-Dimensions/public/panel/data 02-application-control-panel/Y-Dimensions/public/panel/assets 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip
+          unzip -t 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip | tail -1
+          bash 07-development-tools/ci/verify-release-signing.sh "$APK" "$TAG"
       - name: Attach tested files to the draft only
         if: steps.draft.outputs.ready == 'true'
         env:
@@ -286,7 +287,7 @@ jobs:
             exit 1
           fi
           test -z "$(git ls-remote --tags origin "refs/tags/$TAG")"
-          gh release upload "$TAG" "candidate/Y-Dimension-${TAG}.apk" docs/mother-panel/y-dimensions-mother-panel.zip
+          gh release upload "$TAG" "candidate/Y-Dimension-${TAG}.apk" 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip
           echo "Staged $TAG at $GITHUB_SHA; bundled test key: $TEST_KEY. The release remains a draft." >> "$GITHUB_STEP_SUMMARY"
 
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

@@ -1,6 +1,6 @@
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
-# إصدار تلقائي: عند تغيير التطبيق على main، يُنشر الإصدار غير المنشور المحدد في build-config.json
-# أو تُختار النسخة التالية لأحدث tag. tools/version_next.py يطبق قاعدة .9 → minor التالي .0.
+# إصدار تلقائي: عند تغيير مشروع Android وإعداداته المشتركة على main، يُبنى الإصدار المحدد
+# أو تُختار النسخة التالية لأحدث tag. أداة الترقيم موجودة في 07-development-tools/repository-tools.
 # يُتحقق من توقيع APK وversionCode قبل نشر APK وحزمة لوحة الأم.
 # التغييرات في اللوحة/الخادم/الموقع فقط لا تُطلق أي إصدار.
 name: auto-release
@@ -9,12 +9,16 @@ on:
   push:
     branches: [main]
     paths:
-      - 'app/**'
-      - 'build-config.json'
-      - 'gradle/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'ci/**'
+      - '01-mobile-app/Android/Y-Dimensions/app/**'
+      - '01-mobile-app/Android/Y-Dimensions/build-config.json'
+      - '01-mobile-app/Android/Y-Dimensions/gradle/**'
+      - '01-mobile-app/Android/Y-Dimensions/build.gradle.kts'
+      - '01-mobile-app/Android/Y-Dimensions/settings.gradle.kts'
+      - '01-mobile-app/Android/Y-Dimensions/gradle.properties'
+      - '01-mobile-app/Android/Y-Dimensions/gradlew'
+      - '01-mobile-app/Android/Y-Dimensions/gradlew.bat'
+      - '07-development-tools/ci/**'
+      - '06-shared-components/config/**'
   workflow_dispatch:
 
 permissions:
@@ -33,14 +37,14 @@ jobs:
         id: cfg
         run: |
           set -euo pipefail
-          ICON="$(python3 -c "import json;print(json.load(open('build-config.json')).get('iconPath',''))")"
-          test -z "$ICON" || test -f "$ICON" || { echo "::error::iconPath not found: $ICON"; exit 1; }
+          ICON="$(python3 -c "import json;print(json.load(open('01-mobile-app/Android/Y-Dimensions/build-config.json')).get('iconPath',''))")"
+          test -z "$ICON" || test -f "01-mobile-app/Android/Y-Dimensions/$ICON" || { echo "::error::iconPath not found: $ICON"; exit 1; }
           git fetch --tags --force
-          OLD="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
+          OLD="$(python3 -c "import json;print(json.load(open('01-mobile-app/Android/Y-Dimensions/build-config.json'))['versionName'])")"
           # يحترم نسخة إعداد غير منشورة أعلى من أحدث tag؛ وإلا يتقدم من أحدث tag.
           # versionCode لا يقل عن القيمة المهيأة أو المشتقة من major*10000+minor*100+patch.
-          read -r VERSION CODE <<< "$(python3 tools/version_next.py --release)"
-          CHANNEL="$(python3 -c "import json;print(json.load(open('build-config.json')).get('channel','stable'))")"
+          read -r VERSION CODE <<< "$(python3 07-development-tools/repository-tools/version_next.py --release)"
+          CHANNEL="$(python3 -c "import json;print(json.load(open('01-mobile-app/Android/Y-Dimensions/build-config.json')).get('channel','stable'))")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
@@ -48,15 +52,15 @@ jobs:
           # Keep any automatically advanced config local until APK verification passes.
           git config user.name "Y-Dimensions Release Bot"
           git config user.email "yswefalhmzy@gmail.com"
-          git add build-config.json
+          git add 01-mobile-app/Android/Y-Dimensions/build-config.json
           if ! git diff --cached --quiet; then
             git commit -m "رفع الإصدار التلقائي إلى v$VERSION [skip-release]"
           fi
 
       - name: build panel package
         run: |
-          python3 server/tools/build_panel_data.py
-          python3 server/tools/build_mother_panel_zip.py
+          python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
+          python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.py
 
       - uses: actions/setup-java@v4
         with:
@@ -84,7 +88,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
-            echo "::warning::KEYSTORE_B64 is missing; Gradle will sign with the bundled test key ci/test-signing.p12."
+            echo "::warning::KEYSTORE_B64 is missing; Gradle will sign with the bundled test key 07-development-tools/ci/test-signing.p12."
             exit 0
           fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
@@ -98,6 +102,7 @@ jobs:
         run: |
           set -o pipefail
           set +e
+          cd 01-mobile-app/Android/Y-Dimensions
           status=1
           for attempt in 1 2 3; do
             extra=()
@@ -120,7 +125,7 @@ jobs:
           TAG: v${{ steps.cfg.outputs.version }}
         run: |
           mkdir -p out
-          APK="$(find app/build/outputs/apk -name '*.apk' -type f | head -n 1)"
+          APK="$(find 01-mobile-app/Android/Y-Dimensions/app/build/outputs/apk -name '*.apk' -type f | head -n 1)"
           test -n "$APK" || { echo "::error::no apk produced"; exit 1; }
           cp "$APK" "out/Y-Dimension-${TAG}.apk"
 
@@ -128,7 +133,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.cfg.outputs.version }}
-        run: bash ci/verify-release-signing.sh "out/Y-Dimension-${TAG}.apk" "$TAG"
+        run: bash 07-development-tools/ci/verify-release-signing.sh "out/Y-Dimension-${TAG}.apk" "$TAG"
 
       - name: record verified version on main (best effort)
         env:
@@ -154,6 +159,6 @@ jobs:
           if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "test" ]; then flags+=(--prerelease); fi
           NOTES="إصدار $TAG — versionCode ${{ steps.cfg.outputs.code }}، القناة: $CHANNEL. تم بناء APK والتحقق من توافق توقيعه ورقم تحديثه مع أحدث إصدار منشور."
           gh release create "$TAG" --target "$(git rev-parse HEAD)" --draft --title "Y-Dimension $TAG" --notes "$NOTES" "${flags[@]}"
-          gh release upload "$TAG" "out/Y-Dimension-${TAG}.apk" docs/mother-panel/y-dimensions-mother-panel.zip
+          gh release upload "$TAG" "out/Y-Dimension-${TAG}.apk" 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip
           gh release edit "$TAG" --draft=false
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

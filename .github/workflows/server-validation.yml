@@ -37,18 +37,20 @@ jobs:
       - name: Lint PHP and check security helpers
         run: |
           set -euo pipefail
-          find server -name '*.php' -print0 | xargs -0 -n1 php -l
-          php server/tests/panel_security_test.php
-          python3 -m py_compile server/tests/panel_integration_test.py
+          find 02-application-control-panel/Y-Dimensions -name '*.php' -print0 | xargs -0 -n1 php -l
+          php 02-application-control-panel/Y-Dimensions/tests/panel_security_test.php
+          python3 -m py_compile 02-application-control-panel/Y-Dimensions/tests/panel_integration_test.py
+      - name: Validate child-board source paths and hashes
+        run: python3 07-development-tools/ci/verify_board_map.py
       - name: Apply migrations and verify idempotent currency migration
         env:
           MYSQL_PWD: toolkit-password
         run: |
           set -euo pipefail
-          for migration in server/migrations/*.sql; do
+          for migration in 02-application-control-panel/Y-Dimensions/migrations/*.sql; do
             mysql -h 127.0.0.1 -u toolkit toolkit_test < "$migration"
           done
-          mysql -h 127.0.0.1 -u toolkit toolkit_test < server/migrations/008_money_currencies.sql
+          mysql -h 127.0.0.1 -u toolkit toolkit_test < 02-application-control-panel/Y-Dimensions/migrations/008_money_currencies.sql
       - name: Start isolated PHP server and run MySQL integration checks
         env:
           PANEL_TEST_ADMIN: 'integration-admin-token-with-32-characters'
@@ -58,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf /tmp/panel-integration
-          cp -a server /tmp/panel-integration
+          cp -a 02-application-control-panel/Y-Dimensions /tmp/panel-integration
           cat > "$PANEL_TEST_CONFIG" <<'PHP'
           <?php
           return [
@@ -77,7 +79,7 @@ jobs:
             sleep 1
           done
           set +e
-          python3 -u server/tests/panel_integration_test.py 2>&1 | tee /tmp/panel-integration.log
+          python3 -u 02-application-control-panel/Y-Dimensions/tests/panel_integration_test.py 2>&1 | tee /tmp/panel-integration.log
           status=${PIPESTATUS[0]}
           set -e
           if [ "$status" -ne 0 ]; then
@@ -88,15 +90,16 @@ jobs:
       - name: Test packaged panel preview in Chromium
         run: |
           set -euo pipefail
-          python3 server/tools/build_panel_data.py
-          python3 server/tools/build_mother_panel_zip.py
-          git diff --exit-code -- server/public/panel/data server/public/panel/assets docs/mother-panel/y-dimensions-mother-panel.zip
+          python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
+          python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.py
+          git diff --exit-code -- 02-application-control-panel/Y-Dimensions/public/panel/data 02-application-control-panel/Y-Dimensions/public/panel/assets 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip
           rm -rf /tmp/panel-package /tmp/panel-browser
           mkdir -p /tmp/panel-package /tmp/panel-browser
-          unzip -q docs/mother-panel/y-dimensions-mother-panel.zip -d /tmp/panel-package
+          unzip -q 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip -d /tmp/panel-package
           test -f /tmp/panel-package/public/.htaccess
           test -f /tmp/panel-package/public/panel/index.php
           test -f /tmp/panel-package/migrations/008_money_currencies.sql
+          test -f /tmp/panel-package/migrations/009_security.sql
           (cd /tmp/panel-browser && npm install --no-save playwright-core@1.57.0)
           YD_PANEL_PREVIEW=1 php -S 127.0.0.1:8091 -t /tmp/panel-package/public > /tmp/panel-preview.log 2>&1 &
           server_pid=$!
@@ -106,7 +109,7 @@ jobs:
             sleep 1
           done
           set +e
-          NODE_PATH=/tmp/panel-browser/node_modules CHROME_BIN=$(command -v google-chrome) PANEL_URL='http://127.0.0.1:8091/panel/' node server/tests/panel_browser_test.cjs 2>&1 | tee /tmp/panel-browser.log
+          NODE_PATH=/tmp/panel-browser/node_modules CHROME_BIN=$(command -v google-chrome) PANEL_URL='http://127.0.0.1:8091/panel/' node 02-application-control-panel/Y-Dimensions/tests/panel_browser_test.cjs 2>&1 | tee /tmp/panel-browser.log
           status=${PIPESTATUS[0]}
           set -e
           if [ "$status" -ne 0 ]; then
