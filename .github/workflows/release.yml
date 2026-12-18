@@ -59,16 +59,16 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          test -f gradlew
-          VERSION="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
+          test -f 01-mobile-app/Android/Y-Dimensions/gradlew
+          VERSION="$(python3 -c "import json;print(json.load(open('01-mobile-app/Android/Y-Dimensions/build-config.json'))['versionName'])")"
           BASE_TAG="${TAG%%-*}"
           test "$BASE_TAG" = "v$VERSION" || { echo "::error::Tag and app version differ"; exit 1; }
           SOURCE="$(git rev-parse HEAD)"
           EXISTING="$(git rev-parse -q --verify "refs/tags/${TAG}^{commit}" || true)"
           test -z "$EXISTING" || test "$EXISTING" = "$SOURCE" || { echo "::error::Tag already points to another commit"; exit 1; }
-          python3 server/tools/build_panel_data.py
-          python3 server/tools/build_mother_panel_zip.py
-          git diff --exit-code -- server/public/panel/data server/public/panel/assets docs/mother-panel/y-dimensions-mother-panel.zip
+          python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
+          python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.py
+          git diff --exit-code -- 02-application-control-panel/Y-Dimensions/public/panel/data 02-application-control-panel/Y-Dimensions/public/panel/assets 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip
 
       - uses: actions/setup-java@v4
         with:
@@ -97,7 +97,7 @@ jobs:
           KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
           if [ -z "$KEYSTORE_B64" ]; then
-            echo "::warning::KEYSTORE_B64 is missing; Gradle will sign with the bundled test key ci/test-signing.p12. Set KEYSTORE_B64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD secrets for a production-signed APK."
+            echo "::warning::KEYSTORE_B64 is missing; Gradle will sign with the bundled test key 07-development-tools/ci/test-signing.p12. Set KEYSTORE_B64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD secrets for a production-signed APK."
             exit 0
           fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
@@ -112,6 +112,7 @@ jobs:
         run: |
           set -o pipefail
           set +e
+          cd 01-mobile-app/Android/Y-Dimensions
           status=1
           for attempt in 1 2 3; do
             extra=()
@@ -134,7 +135,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-log
-          path: build.log
+          path: 01-mobile-app/Android/Y-Dimensions/build.log
           if-no-files-found: ignore
 
       - name: report compiler errors
@@ -143,8 +144,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
         run: |
-          if [ -f build.log ]; then
-            python3 -c "import json; print(json.dumps({'body': open('build.log', encoding='utf-8', errors='replace').read()[-45000:]}))" > /tmp/err.json
+          if [ -f 01-mobile-app/Android/Y-Dimensions/build.log ]; then
+            python3 -c "import json; print(json.dumps({'body': open('01-mobile-app/Android/Y-Dimensions/build.log', encoding='utf-8', errors='replace').read()[-45000:]}))" > /tmp/err.json
             gh api "repos/${{ github.repository }}/commits/$SHA/comments" --input /tmp/err.json || true
           fi
 
@@ -153,7 +154,7 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           mkdir -p out
-          APK="$(find app/build/outputs/apk -name '*.apk' -type f | head -n 1)"
+          APK="$(find 01-mobile-app/Android/Y-Dimensions/app/build/outputs/apk -name '*.apk' -type f | head -n 1)"
           if [ -z "$APK" ]; then
             echo "::error::no apk produced"
             exit 1
@@ -162,7 +163,7 @@ jobs:
 
       - name: verify mother-panel package
         run: |
-          ZIP=docs/mother-panel/y-dimensions-mother-panel.zip
+          ZIP=05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip
           test -s "$ZIP" || { echo "::error::missing $ZIP"; exit 1; }
           unzip -t "$ZIP" | tail -1
 
@@ -172,7 +173,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.ref_name }}
-        run: bash ci/verify-release-signing.sh "out/Y-Dimension-${TAG}.apk" "$TAG"
+        run: bash 07-development-tools/ci/verify-release-signing.sh "out/Y-Dimension-${TAG}.apk" "$TAG"
 
       - name: publish release
         env:
@@ -216,6 +217,6 @@ jobs:
             fi
             gh release create "$TAG" --target "$SOURCE" --draft --title "Y-Dimension $TAG" --notes-file /tmp/release-notes.md --generate-notes "${flags[@]}"
           fi
-          gh release upload "$TAG" out/*.apk docs/mother-panel/y-dimensions-mother-panel.zip --clobber
+          gh release upload "$TAG" out/*.apk 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip --clobber
           gh release edit "$TAG" --draft=false
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com

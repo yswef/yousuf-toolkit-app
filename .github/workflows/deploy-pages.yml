@@ -6,11 +6,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'project-plan-hub/**'
-      - 'ui-store/**'
-      - 'server/public/panel/**'
-      - 'server/tools/**'
-      - 'docs/mother-panel/**'
+      - '05-websites-and-documentation/project-plan-hub/**'
+      - '05-websites-and-documentation/ui-store/**'
+      - '02-application-control-panel/Y-Dimensions/public/panel/**'
+      - '02-application-control-panel/Y-Dimensions/tools/**'
+      - '05-websites-and-documentation/docs/mother-panel/**'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
 
@@ -34,22 +34,22 @@ jobs:
 
       - name: build mother panel package
         run: |
-          python3 server/tools/build_panel_data.py
-          python3 server/tools/build_mother_panel_zip.py
+          python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
+          python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.py
 
       - name: assemble site
         run: |
           set -euo pipefail
           rm -rf _site && mkdir -p _site/panel
           # 1) موقع الخطة في الجذر
-          cp -r project-plan-hub/. _site/
+          cp -r 05-websites-and-documentation/project-plan-hub/. _site/
           rm -rf _site/tools
-          # 2) المتجر المستقل (نفس المسار النسبي ../ui-store/index.html)
-          cp -r ui-store _site/ui-store
+          # 2) المتجر المستقل؛ عند النسخ إلى جذر Pages يصبح المسار ui-store/index.html
+          cp -r 05-websites-and-documentation/ui-store _site/ui-store
           # 3) لوحة التحكم الأم: صفحة الانتشار + الحزمة في مسارين ثابتين
-          cp docs/mother-panel/LANDING.html _site/panel/index.html
-          cp docs/mother-panel/y-dimensions-mother-panel.zip _site/panel/y-dimensions-mother-panel.zip
-          cp docs/mother-panel/y-dimensions-mother-panel.zip _site/y-dimensions-mother-panel.zip
+          cp 05-websites-and-documentation/docs/mother-panel/LANDING.html _site/panel/index.html
+          cp 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip _site/panel/y-dimensions-mother-panel.zip
+          cp 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip _site/y-dimensions-mother-panel.zip
           touch _site/.nojekyll
           du -sh _site
 

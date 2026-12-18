@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# ============================================================
+# pu — prepare & upload the temp folder to GitHub
+# Developer: Yousuf Alhamzi — Y-Dimensions — yswefalhmzy@gmail.com
+#
+# What it does:
+#   1) Losslessly optimizes images (png/jpg/gif) and PDFs when tools exist
+#      (missing tools are skipped safely — never re-encodes audio/video).
+#   2) Any folder over 150MB (e.g. the Mother Panel) is archived with the
+#      strongest available compression (7z > zstd > zip > tar.gz).
+#      The original is kept inside .originals/ — data is never deleted.
+#   3) Commits and pushes so the other side can see the files.
+#
+# Golden rule: data is never deleted — compression/archiving keeps content intact.
+# ============================================================
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+FOLDER="$ROOT/08-upload-staging"
+cd "$ROOT"
+
+if [ ! -d "$FOLDER" ]; then
+  echo "[X] Folder not found: 08-upload-staging"
+  exit 1
+fi
+
+echo "----------------------------------------"
+echo "[>] pu — preparing temp upload"
+echo "----------------------------------------"
+
+# ---------- 1) lossless image/pdf optimization ----------
+optimize_lossless() {
+  local f="$1" tmp
+  case "${f,,}" in
+    *.png)
+      if command -v zopflipng >/dev/null 2>&1; then
+        tmp="$(mktemp)"; zopflipng -m "$f" "$tmp" >/dev/null 2>&1 && mv "$tmp" "$f" || rm -f "$tmp"
+      elif command -v optipng >/dev/null 2>&1; then
+        optipng -o2 -quiet "$f" >/dev/null 2>&1 || true
+      fi ;;
+    *.jpg|*.jpeg)
+      if command -v jpegtran >/dev/null 2>&1; then
+        tmp="$(mktemp)"; jpegtran -copy none -optimize -progressive -outfile "$tmp" "$f" >/dev/null 2>&1 && mv "$tmp" "$f" || rm -f "$tmp"
+      fi ;;
+    *.gif)
+      if command -v gifsicle >/dev/null 2>&1; then
+        tmp="$(mktemp)"; gifsicle -O3 "$f" -o "$tmp" >/dev/null 2>&1 && mv "$tmp" "$f" || rm -f "$tmp"
+      fi ;;
+    *.pdf)
+      if command -v qpdf >/dev/null 2>&1; then
+        tmp="$(mktemp)"; qpdf --optimize "$f" "$tmp" >/dev/null 2>&1 && mv "$tmp" "$f" || rm -f "$tmp"
+      fi ;;
+  esac
+}
+
+echo "[.] Optimizing images/PDFs (lossless)..."
+count=0
+while IFS= read -r -d '' f; do
+  optimize_lossless "$f"
+  count=$((count + 1))
+done < <(find "$FOLDER" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.gif' -o -iname '*.pdf' \) -print0 2>/dev/null)
+echo "[.] Optimized $count files (missing tools are skipped safely)."
+
+# ---------- 2) archive big folders (Mother Panel) ----------
+archive_big_folders() {
+  local dir size_mb out
+  while IFS= read -r -d '' dir; do
+    size_mb=$(du -sm "$dir" 2>/dev/null | cut -f1)
+    if [ "${size_mb:-0}" -gt 150 ]; then
+      out="$dir.7z"
+      if command -v 7z >/dev/null 2>&1; then
+        7z a -t7z -mx=9 -mfb=64 -ms=on "$out" "$dir" >/dev/null
+      elif command -v zstd >/dev/null 2>&1; then
+        out="$dir.tar.zst"
+        tar -I 'zstd -19 -T0' -cf "$out" "$dir"
+      elif command -v zip >/dev/null 2>&1; then
+        out="$dir.zip"
+        zip -r9 -q "$out" "$dir"
+      else
+        out="$dir.tar.gz"
+        tar -cz9 -cf "$out" "$dir"
+      fi
+      # original moves to a backup inside the folder (no deletion)
+      mkdir -p "$FOLDER/.originals"
+      mv "$dir" "$FOLDER/.originals/"
+      echo "[.] Archived: $(basename "$dir") (${size_mb}MB) -> $(basename "$out") — original kept in .originals/"
+    fi
+  done < <(find "$FOLDER" -mindepth 1 -maxdepth 1 -type d ! -name '.originals' -print0 2>/dev/null)
+}
+archive_big_folders
+
+# ---------- 3) commit and push ----------
+cd "$ROOT"
+git add "08-upload-staging"
+if git diff --cached --quiet; then
+  echo "[i] No new changes to upload."
+  exit 0
+fi
+git commit -m "temp upload: files into the temp download folder [skip-release]" >/dev/null
+git push origin "$(git rev-parse --abbrev-ref HEAD)" >/dev/null 2>&1 || git push origin HEAD >/dev/null
+
+echo "[OK] Files pushed to GitHub — tell me what to do with them next."
+echo "     When finished run: 08-upload-staging/done — for permanent history removal."

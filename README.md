@@ -1,73 +1,82 @@
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->
 
-# Y- Dimensions
+# Y-Dimensions — مستودع متعدد المنتجات
 
-تطبيق Android متكامل للمهام والمال والعادات والصحة والمذكرات والأدوات، مع خادم PHP ولوحة تحكم. المصدر هنا هو المستودع؛ لا تُعدّ أي ميزة أو حزمة منشورة لمجرد وجودها في الملفات.
+هذا المستودع يجمع تطبيقات Y-Dimensions وخدماتها ومواقعها في مكان واحد، مع فصل كل منصة ومنتج حتى يمكن إضافة نسخ Android وiPhone وWindows وLinux وmacOS مستقلة لاحقاً. المجلدات المستقبلية لا تعني وجود تطبيق جاهز ما لم يوجد مصدر وبناء واختبار فعلي.
 
-## النسخة وسياسة الإصدار
+## خريطة جذر المستودع
 
-- مصدر رقم النسخة الوحيد هو `build-config.json`: يحدد هذا الفرع مرشح الإصدار التالي **0.29.6 · versionCode 2906 · beta**؛ أحدث إصدار منشور موثّق هو `v0.29.5`، ولا يُعد `0.29.6` منشوراً قبل نجاح CI والتحقق من التوقيع وظهور أصوله.
-- سياسة الترقية المعتمدة: يصعد الرقم الثالث من `0` إلى `9`؛ بعد `x.y.9` يصبح الإصدار التالي `x.(y+1).0`. مثال: `0.29.9 → 0.30.0`.
-- يعالجها `tools/version_next.py`، ويُنشر الإصدار عبر GitHub Actions. لا تغيّر `versionCode` يدوياً ولا تنشئ tag على بناء غير متحقق.
-- كل إصدار يرفق APK وحزمة `y-dimensions-mother-panel.zip`. عند تحديث الخادم، يُعاد توليد الحزمة ومراياها محلياً.
-
-## أقسام المصدر
-
-| المسار | دوره |
+| القسم | المحتوى والحالة |
 |---|---|
-| `app/` | تطبيق Android الفعلي (Kotlin + Jetpack Compose)، وملف الموديول الذي يحمّله Gradle من الجذر. |
-| `server/` | API وPHP ولوحة تطبيق Y-Dimensions وترحيلات قاعدة البيانات. |
-| `config/` | إعدادات البناء والبيئات؛ لا تضع أسراراً حقيقية فيه. |
-| `project-plan-hub/` | موقع الخطة: خريطة الواجهات، المتطلبات المفتوحة، الأفكار، المراجعة والتصدير. |
-| `ui-map.json` | مصدر معاينات/جرد الواجهات؛ عدّله عبر `project-plan-hub/tools/update_ui_map.py` ثم أعد توليد البيانات. |
-| `docs/` | أدلة المستخدم والمطور ولوحة الأم. |
-| `ci/`, `.github/`, `gradle/`, `tools/` | التحقق والبناء والإصدارات؛ تبقى في الجذر لأن سير العمل يعتمد عليها. |
-| `ملفات-مؤقتة-للرفع/` | مساحة مرفقات مؤقتة منظمة حسب Android/iPhone، لوحة التطبيق، موقع الملف الشخصي، الحاسوب، والمواقع/الوثائق. لا تشغّل `done` إلا بطلب صريح. |
+| `01-mobile-app/` | تطبيقات الهاتف. المشروع الحالي `Android/Y-Dimensions/`؛ لكل تطبيق Android أو iOS مستقبلي مجلد مشروع مستقل. |
+| `02-application-control-panel/` | خدمات التطبيق ولوحة التحكم. مصدر Y-Dimensions الحالي داخل `Y-Dimensions/` ويضم API وPHP والترحيلات واللوحة. |
+| `03-profile-site-mother-panel/` | المصدر النشط لموقع الملف الشخصي ولوحة الأم داخل `site-root/`. |
+| `04-computer-application/` | أقسام Windows وLinux وmacOS؛ مساحات مستقبلية، ولا يوجد إصدار سطح مكتب حالي. |
+| `05-websites-and-documentation/` | `project-plan-hub/` و`ui-store/` والوثائق الفعالة. |
+| `06-shared-components/` | الإعدادات والبيانات المشتركة بين المنتجات في `config/`. إعداد الإصدار الخاص بكل تطبيق يبقى بجانب مشروعه. |
+| `07-development-tools/` | أدوات CI وسكربتات المستودع والبناء والإصدارات. |
+| `08-upload-staging/` | مرفقات ومساحة رفع مؤقتة فقط؛ ليست مصدر التطبيق النشط. لا تشغّل `done` إلا بطلب صريح، لأنه يحذف هذه المساحة من التاريخ. |
 
-المجلدات `01-mobile-app/iPhone/` و`04-computer-application/{Windows,Linux,macOS}/` داخل مساحة الرفع هي **مساحات مستقبلية فقط**؛ لا يوجد حالياً تطبيق iOS أو تطبيق سطح مكتب جاهز.
+تبقى `README.md` و`CHANGELOG.md` و`.gitignore` في الجذر، كما تبقى `.github/workflows/` في الجذر لأن GitHub يشترط ذلك.
 
-## تجربة موقع الخطة
+## إضافة تطبيق أو منصة جديدة
+
+- Android: أنشئ مشروعاً مستقلاً تحت `01-mobile-app/Android/<product-slug>/`؛ المشروع الحالي `Y-Dimensions/`.
+- iPhone/iOS: أنشئ مشروع Xcode مستقلاً تحت `01-mobile-app/iPhone/<product-slug>/`.
+- سطح المكتب: استخدم `04-computer-application/<Windows|Linux|macOS>/<product-slug>/` لكل تطبيق ومنصة.
+- خدمات API أو لوحات إضافية: أضف مجلداً مستقلاً تحت `02-application-control-panel/`.
+- المواقع الإضافية: أضف مجلداً مستقلاً تحت `05-websites-and-documentation/`.
+
+لا توضع نسخ منتجات مختلفة داخل مشروع Gradle واحد؛ لكل منتج إعدادات بناء وإصدار واختبارات وسير CI خاص به. ضع فقط البيانات التي تستخدمها عدة منتجات في `06-shared-components/`.
+
+## نسخة Android وسياسة الإصدار
+
+- إعداد تطبيق Android الحالي في `01-mobile-app/Android/Y-Dimensions/build-config.json` هو `0.29.6` (beta) و`versionCode 2906`؛ حالة النشر غير محسومة بسبب اختلاف تواريخ GitHub عن تاريخ هذه المراجعة. راجع `05-websites-and-documentation/docs/dev/RELEASE_VERSIONING.md` قبل إعلان إصدار أو إنشاء tag.
+- تصعد خانة patch حتى `.9` ثم تنتقل خانة minor إلى الرقم التالي وتبدأ بـ`.0`؛ مثال `0.29.9 → 0.30.0`.
+- أداة الاختيار `07-development-tools/repository-tools/version_next.py`. لا تنشئ tag يدوياً على APK غير متحقق.
+- إصدارات Android ترفق APK وحزمة لوحة الأم `y-dimensions-mother-panel.zip` بعد تحقق CI من توقيع الشهادة ومعرّف التطبيق وزيادة `versionCode`.
+
+## موقع الخطة التفاعلي
+
+مصدر الموقع وخريطة الواجهات في `05-websites-and-documentation/project-plan-hub/`، والوثائق الفعالة في `05-websites-and-documentation/docs/`.
 
 ```bash
-python3 project-plan-hub/tools/update_ui_map.py
-python3 project-plan-hub/tools/build_data.py
+python3 05-websites-and-documentation/project-plan-hub/tools/update_ui_map.py
+python3 05-websites-and-documentation/project-plan-hub/tools/build_data.py
 ```
 
-افتح `project-plan-hub/index.html` محلياً. بنك الخطة الحالي يضم 337 فكرة في 12 فئة، منها 30 إضافة جديدة لمراجعة الجودة، و36 متطلباً مفتوحاً موضحاً لكل منها الوضع الحالي والفائدة والمصطلحات والخطوات وطريقة التحقق والاعتمادات الخارجية عند الحاجة. أُعيد فتح R33 لأن مراجعة الكود وجدت فجوات في ترحيل ميزانية الظرف والتحذير عند الاقتراب أو التجاوز؛ تقرير PDF الشهري موجود. تكلفة خطة الوجبة تُحفظ حالياً كـ`ExtraRecord` ولا تنشئ حركة في `ledger`، وهذه ملاحظة سلوك خارج نطاق R33. أما R20 فالتزام توثيق متكرر نُقل إلى `docs/dev/RULES.md` وقائمة الإصدار، وليس ميزةً مفتوحة.
+افتح `05-websites-and-documentation/project-plan-hub/index.html` محلياً. خريطة الواجهات `ui-map.json` موجودة بجانب الموقع. الموقع يعرض معاينات HTML مبنية عليها، وليست تشغيل Compose أو لقطات فعلية من جهاز؛ اترك المعاينة موسومة بأنها تقريبية إن لم توجد لقطة حقيقية.
 
-زر «نسخ برومت إعادة التقييم» قرب تصدير/استيراد بيانات الخطة يولّد تعليمات مراجعة صارمة للمساعد، تشمل فحص الملفات والميزات، نقد الفكرة والنواقص، تنظيف المكتمل، إضافة 30 فكرة جديدة في كل جولة مراجعة، تسجيل الملاحظات والتنبيهات، ومزامنة الواجهات واللوحة والـREADME. ويوجد نسخ للبرومت قرب استخراج ZIP للصور والملاحظات. يتضمن سجل المراجعة نقطة حمراء تبقى حتى تسجيل دليل المعالجة. ملاحظات الموقع تحفظ محلياً في متصفحك؛ لا تُرسل تلقائياً إلى خدمة خارجية.
-
-الأفكار المستقبلية تشمل محوّل صيغ ملفات، ألعاباً متنوعة، أتمتة هاتف بلا برمجة، وتصورات منفصلة لـiPhone وWindows/Linux/macOS. هذه أفكار وليست تطبيقات موجودة. روجعت كل 35 صورة في المستودع، واستُخرج النص القابل للبحث من 6 ملفات PDF فريدة (1,282 صفحة؛ نسخ المكتبة مطابقة بالهاش). لم يظهر مرجع تطبيقي واضح؛ ظهرت كلمات «إيموجي/مفكرة/مواصفات» في سياقات كتابية غير مرتبطة بواجهات التطبيقات. 921 صفحة في ثلاثة كتب لا تتيح نصاً قابلاً للبحث تقريباً ولم تُراجع بصرياً صفحةً صفحة، لذلك تبقى R41 مفتوحة والمراجعة غير شاملة. لا يُحدّد تصميم تطبيق مواصفات الجهاز أو استضافته قبل استلام مرجعه وحسم النطاق.
-
-الواجهات على الموقع حالياً معاينات HTML مبنية على `ui-map.json`، وليست تشغيل Compose مباشرة. إذا لم تتوفر لقطة فعلية من جهاز أو محاكي، اتركها موسومة بأنها تقريبية؛ لا يلتقط الموقع صور Compose تلقائياً ولا تُسمِّ محاكاة HTML لقطة فعلية.
+بنك الخطة يحتوي الأفكار والمتطلبات المفتوحة وسجل المراجعة. ملاحظات الموقع تحفظ محلياً في المتصفح ولا تُرسل تلقائياً إلى خدمة خارجية. تُراجع الوثائق تحت `05-websites-and-documentation/docs/` قبل اتخاذ تغييرات نطاق أو استضافة.
 
 ## تحديث حزمة لوحة التطبيق وموقع الملف الشخصي
 
-مصدر اللوحة هو `server/`. لتوليد الحزمة وتحديث نسخة `latest` في مساحة الرفع ونسخة اللوحة في الموقع الشخصي:
+مصدر API ولوحة التطبيق هو `02-application-control-panel/Y-Dimensions/`. لتوليد بيانات اللوحة والحزمة ومزامنة النسخ:
 
 ```bash
-python3 server/tools/build_panel_data.py
-python3 server/tools/build_mother_panel_zip.py
+python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
+python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.py
 ```
 
-ينتج المصدر `docs/mother-panel/y-dimensions-mother-panel.zip` ويزامن النسخ المطابقة داخل `ملفات-مؤقتة-للرفع/02-application-control-panel/latest/` و`ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/data/boards/y-dimensions/`. لا تعدّل ملفات ZIP يدوياً ولا تنشر لوحة حيّة أو تغيّر أسرار الاستضافة من هذه الخطوة.
+تُحفظ الحزمة الرسمية في `05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip`، وتُزامن نسخة التوزيع في `08-upload-staging/02-application-control-panel/latest/` ونسخة الموقع في `03-profile-site-mother-panel/site-root/data/boards/y-dimensions/`. لا تعدّل ملفات ZIP يدوياً ولا تنشر إلى استضافة حيّة من هذه الخطوة.
 
 ## البناء والاختبار
 
-ابدأ من `docs/dev/BUILD_LOCAL.md`. يحتاج بناء Android إلى **JDK 17+** وAndroid SDK 36:
+Android يحتاج **JDK 17+** وAndroid SDK 36:
 
 ```bash
+cd 01-mobile-app/Android/Y-Dimensions
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-تحقق أيضاً من اختبارات الخادم (`.github/workflows/server-validation.yml`) وموقع الخطة بعد توليد `ui-map.json` و`data.js`. إذا تعذر اختبار Android محلياً، اذكر ذلك بوضوح ولا تقدّم تحليل الصياغة على أنه build ناجح.
+تُشغّل اختبارات الخادم واللوحة عبر `.github/workflows/server-validation.yml`، واختبارات Android عبر `.github/workflows/android-validation.yml`. عند تعذر البناء محلياً، لا تقدّم تحليل الصياغة على أنه build ناجح.
 
 ## الأمان والتوقيع
 
-إذا لم تُضبط الأسرار `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD` في GitHub، قد يُستخدم مفتاح الاختبار المضمّن `ci/test-signing.p12` مع تحذير. توقيع الاختبار ليس مفتاح إنتاج. لا تضع رموزاً أو كلمات مرور أو قواعد بيانات حيّة في المستودع أو مساحة الرفع.
+أسرار توقيع الإنتاج هي `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, و`KEY_PASSWORD` في GitHub Actions. قد تستخدم التهيئة المحلية مفتاح اختبار موجوداً في `07-development-tools/ci/test-signing.p12`؛ لا تستخدمه كتوقيع إنتاج ولا تضع أسراراً أو قواعد بيانات حيّة في Git أو مساحة الرفع.
 
 ## قواعد العمل
 
-اقرأ `docs/dev/RULES.md` و`handover_state.md` قبل التعديل. بعد كل تغيير واجهة حدّث خريطة الواجهات والمعاينة واختبارها؛ وبعد كل تغيير API/مخطط بيانات زامن حزمة لوحة التطبيق. حدّث هذا الملف، `CHANGELOG.md`، و`handover_state.md` عندما تتغير حالة المشروع.
+اقرأ `05-websites-and-documentation/docs/dev/RULES.md` و`05-websites-and-documentation/docs/dev/handover_state.md` قبل التعديل. حدّث خريطة الواجهات بعد تغييرات UI، وأعد توليد حزمة اللوحة بعد تغييرات API أو مخطط البيانات. حدّث هذا الملف و`CHANGELOG.md` عند تغير بنية المستودع أو حالة الإصدار.
 
 <!-- توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com -->

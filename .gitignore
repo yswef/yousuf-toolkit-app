@@ -4,7 +4,7 @@ build/
 local.properties
 *.jks
 *.keystore
-server/config/config.php
+02-application-control-panel/Y-Dimensions/config/config.php
 .idea/
 
 .arena/
@@ -14,10 +14,14 @@ node_modules/
 package-lock.json
 
 # حساس: لا يُرفع أبداً (بيانات الموقع الحقيقية)
-ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/config.php
-ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/data/backups/
-ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/data/site.sqlite
-ملفات-مؤقتة-للرفع/03-profile-site-mother-panel/site-root/data/update/*.zip
+03-profile-site-mother-panel/site-root/config.php
+03-profile-site-mother-panel/site-root/data/backups/
+03-profile-site-mother-panel/site-root/data/site.sqlite
+03-profile-site-mother-panel/site-root/data/update/*.zip
 
-# مجلد تجميع مؤقت (المصدر يُنسخ إلى res/raw ولا يُرفع مرتين)
-assts/
+# مصدر الأصول المجمّع (لا يُنسخ تلقائياً إلى APK)
+01-mobile-app/Android/Y-Dimensions/assets-source/
+
+# مستندات Word محلية في مجلد الوثائق غير مخصصة للرفع
+/05-websites-and-documentation/docs/word/*.doc
+/05-websites-and-documentation/docs/word/*.docx
