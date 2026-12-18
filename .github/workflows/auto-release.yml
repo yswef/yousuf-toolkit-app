@@ -1,7 +1,7 @@
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
-# إصدار تلقائي: أي push إلى main يغيّر كود التطبيق ← يُرفع رقم الإصدار تلقائياً
-# (tools/version_next.py: بعد الرقم 9 يرتفع الثاني ويصفّر الثالث) ثم يُنشر الإصدار الجديد
-# بتاغه vX.Y.Z — versionCode يزيد دائماً فيُثبَّت التحديث فوق القديم بلا حظر.
+# إصدار تلقائي: عند تغيير التطبيق على main، يُنشر الإصدار غير المنشور المحدد في build-config.json
+# أو تُختار النسخة التالية لأحدث tag. tools/version_next.py يطبق قاعدة .9 → minor التالي .0.
+# يُتحقق من توقيع APK وversionCode قبل نشر APK وحزمة لوحة الأم.
 # التغييرات في اللوحة/الخادم/الموقع فقط لا تُطلق أي إصدار.
 name: auto-release
 
@@ -29,7 +29,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: read and bump build config (الرقم يرتفع ليُثبَّت فوق القديم)
+      - name: select verified release version and update build config
         id: cfg
         run: |
           set -euo pipefail
@@ -37,33 +37,21 @@ jobs:
           test -z "$ICON" || test -f "$ICON" || { echo "::error::iconPath not found: $ICON"; exit 1; }
           git fetch --tags --force
           OLD="$(python3 -c "import json;print(json.load(open('build-config.json'))['versionName'])")"
-          # القاعدة: بعد الرقم 9 يرتفع الثاني ويصفّر الثالث — مع تخطي التاغات المستخدمة،
-          # وversionCode مشتق ومتزايد دائماً (major*10000+minor*100+patch) فيُثبَّت فوق القديم.
+          # يحترم نسخة إعداد غير منشورة أعلى من أحدث tag؛ وإلا يتقدم من أحدث tag.
+          # versionCode لا يقل عن القيمة المهيأة أو المشتقة من major*10000+minor*100+patch.
           read -r VERSION CODE <<< "$(python3 tools/version_next.py --release)"
           CHANNEL="$(python3 -c "import json;print(json.load(open('build-config.json')).get('channel','stable'))")"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "channel=$CHANNEL" >> "$GITHUB_OUTPUT"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "رفع الإصدار التلقائي: $OLD → $VERSION (versionCode $CODE)"
-          # محاولة حفظ الترقية في المستودع — قد تمنعها حماية الفرع؛ لا توقف الإصدار.
+          echo "إصدار البناء والتحقق: $OLD → $VERSION (versionCode $CODE)"
+          # Keep any automatically advanced config local until APK verification passes.
           git config user.name "Y-Dimensions Release Bot"
           git config user.email "yswefalhmzy@gmail.com"
           git add build-config.json
-          git commit -m "رفع الإصدار التلقائي إلى v$VERSION [skip-release]" || true
-          git push origin HEAD:main 2>/dev/null || echo "::warning::تعذّر حفظ الترقية في build-config.json (حماية الفرع) — التصاعد مضمون عبر التاغات."
-
-      - name: delete previous release at same tag (إن وُجد)
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: v${{ steps.cfg.outputs.version }}
-        run: gh release delete "$TAG" -y 2>/dev/null || echo "لا يوجد إصدار سابق بـ $TAG"
-
-      - name: tag the new version
-        env:
-          TAG: v${{ steps.cfg.outputs.version }}
-        run: |
-          git tag -f "$TAG" HEAD
-          git push -f origin "$TAG"
+          if ! git diff --cached --quiet; then
+            git commit -m "رفع الإصدار التلقائي إلى v$VERSION [skip-release]"
+          fi
 
       - name: build panel package
         run: |
@@ -136,6 +124,25 @@ jobs:
           test -n "$APK" || { echo "::error::no apk produced"; exit 1; }
           cp "$APK" "out/Y-Dimension-${TAG}.apk"
 
+      - name: verify APK update compatibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.cfg.outputs.version }}
+        run: bash ci/verify-release-signing.sh "out/Y-Dimension-${TAG}.apk" "$TAG"
+
+      - name: record verified version on main (best effort)
+        env:
+          VERSION: ${{ steps.cfg.outputs.version }}
+        run: |
+          git push origin HEAD:main 2>/dev/null || echo "::warning::تعذّر حفظ build-config.json على main بسبب حماية الفرع؛ سيُستخدم التاغ لتخطي النسخ المنشورة لاحقاً."
+
+      - name: tag verified release
+        env:
+          TAG: v${{ steps.cfg.outputs.version }}
+        run: |
+          git tag "$TAG" HEAD
+          git push origin "$TAG"
+
       - name: publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -145,7 +152,8 @@ jobs:
           set -euo pipefail
           flags=()
           if [ "$CHANNEL" = "beta" ] || [ "$CHANNEL" = "test" ]; then flags+=(--prerelease); fi
-          NOTES="إصدار تلقائي $TAG — رُفع رقم الإصدار تلقائياً (versionCode ${{ steps.cfg.outputs.code }}، القناة: $CHANNEL) بعد push تغيّر فيه كود التطبيق، فيُثبَّت فوق النسخة السابقة مباشرة."
-          gh release create "$TAG" --target "$(git rev-parse HEAD)" --title "Y-Dimension $TAG" --notes "$NOTES" "${flags[@]}"
-          gh release upload "$TAG" "out/Y-Dimension-${TAG}.apk" docs/mother-panel/y-dimensions-mother-panel.zip --clobber
+          NOTES="إصدار $TAG — versionCode ${{ steps.cfg.outputs.code }}، القناة: $CHANNEL. تم بناء APK والتحقق من توافق توقيعه ورقم تحديثه مع أحدث إصدار منشور."
+          gh release create "$TAG" --target "$(git rev-parse HEAD)" --draft --title "Y-Dimension $TAG" --notes "$NOTES" "${flags[@]}"
+          gh release upload "$TAG" "out/Y-Dimension-${TAG}.apk" docs/mother-panel/y-dimensions-mother-panel.zip
+          gh release edit "$TAG" --draft=false
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
