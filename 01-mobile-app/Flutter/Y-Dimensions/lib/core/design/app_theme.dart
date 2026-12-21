@@ -1,0 +1,116 @@
+// بناء ThemeData كاملاً (فاتح/داكن) من ثيم التجربة + وضع الواجهة.
+// نظام الألوان: ColorScheme.fromSeed (Material 3) من بذرة الثيم. الخط: Cairo مدمج (OFL).
+import 'package:flutter/material.dart';
+
+import 'experience_themes.dart';
+import 'tokens.dart';
+
+/// وضع الواجهة: «مبسّط» = خطوط أكبر لكبار السن، «احترافي» = الكامل.
+enum UiMode { simple, professional }
+
+const String kFontFamily = 'Cairo';
+
+TextTheme buildTextTheme(ColorScheme scheme, {double scale = 1}) {
+  final base = Typography.material2021(platform: TargetPlatform.android);
+  final t = scheme.brightness == Brightness.dark ? base.white : base.black;
+  return t
+      .apply(
+        fontFamily: kFontFamily,
+        displayColor: scheme.onSurface,
+        bodyColor: scheme.onSurface,
+        fontSizeFactor: scale,
+      )
+      .copyWith(
+        // تدرّج واضح: العناوين Bold، النصوص Regular، التسميات Medium.
+        displaySmall: t.displaySmall?.copyWith(fontWeight: FontWeight.w700),
+        headlineMedium: t.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
+        headlineSmall: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+        titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+        titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w500),
+        labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w500),
+      )
+      .apply(fontFamily: kFontFamily, displayColor: scheme.onSurface, bodyColor: scheme.onSurface);
+}
+
+/// نظام الألوان يُشتق من بذرة الثيم (يضمن تباين WCAG تلقائياً).
+/// ألوان الأصل الثانوية/الثالثة (exp.secondary / exp.tertiary) تُستخدم فقط
+/// كلمسات زخرفية (تدرجات/مؤشرات) عبر `ExperienceTheme` لا كأدوار ألوان نصية.
+ColorScheme schemeFor(ExperienceTheme exp, Brightness b) =>
+    ColorScheme.fromSeed(seedColor: exp.seed, brightness: b);
+
+ThemeData buildTheme(ExperienceTheme exp, Brightness brightness, UiMode mode) {
+  final scheme = schemeFor(exp, brightness);
+  final scale = mode == UiMode.simple ? 1.15 : 1.0;
+  final text = buildTextTheme(scheme, scale: scale);
+
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    textTheme: text,
+    fontFamily: kFontFamily,
+    scaffoldBackgroundColor: scheme.surface,
+    visualDensity: VisualDensity.standard,
+    splashFactory: InkSparkle.splashFactory,
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: ZoomPageTransitionsBuilder(),
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    }),
+    appBarTheme: AppBarTheme(
+      centerTitle: false,
+      scrolledUnderElevation: 0,
+      backgroundColor: scheme.surface,
+      titleTextStyle: text.titleLarge,
+    ),
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: scheme.surfaceContainerHigh,
+      shape: const RoundedRectangleBorder(borderRadius: Rad.card),
+      margin: EdgeInsets.zero,
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(Sizes.minTap, Sizes.minTap),
+        shape: const StadiumBorder(),
+        textStyle: text.labelLarge,
+      ),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surfaceContainerHighest,
+      border: OutlineInputBorder(borderRadius: Rad.of(Rad.md), borderSide: BorderSide.none),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: Rad.of(Rad.md),
+        borderSide: BorderSide(color: scheme.primary, width: 2),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: const StadiumBorder(),
+      side: BorderSide.none,
+      labelStyle: text.labelLarge,
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 72,
+      backgroundColor: scheme.surfaceContainer,
+      indicatorColor: scheme.secondaryContainer,
+      indicatorShape: const StadiumBorder(),
+      labelTextStyle: WidgetStatePropertyAll(text.labelMedium),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: scheme.surfaceContainer,
+      indicatorColor: scheme.secondaryContainer,
+      indicatorShape: const StadiumBorder(),
+      minWidth: Sizes.railWidth,
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: scheme.surfaceContainerLow,
+      showDragHandle: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Rad.xl)),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: Rad.of(Rad.md)),
+    ),
+  );
+}

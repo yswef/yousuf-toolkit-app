@@ -1,0 +1,42 @@
+name: yousuf_toolkit
+description: "Y-Dimensions toolkit — Flutter rebuild (Clean Architecture + Riverpod + go_router)."
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+  dio: ^5.7.0
+  path_provider: ^2.1.5
+  connectivity_plus: ^6.1.0
+  flutter_secure_storage: ^9.2.2
+  crypto: ^3.0.6
+  intl: ">=0.19.0 <0.21.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/config/app.json
+    - assets/l10n/
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/cairo_regular.ttf
+          weight: 400
+        - asset: assets/fonts/cairo_medium.ttf
+          weight: 500
+        - asset: assets/fonts/cairo_bold.ttf
+          weight: 700
