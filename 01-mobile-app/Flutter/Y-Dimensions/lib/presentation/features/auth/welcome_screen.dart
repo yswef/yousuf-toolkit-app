@@ -40,7 +40,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               duration: Motion.slow,
               curve: Curves.elasticOut,
               builder: (_, v, c) => Transform.scale(scale: v, child: c),
-              child: Text(exp.characters.first, textAlign: TextAlign.center, style: const TextStyle(fontSize: 96)),
+              child: Text(exp.primaryCharacter, textAlign: TextAlign.center, style: const TextStyle(fontSize: 96)),
             ),
             const SizedBox(height: Sp.xl),
             Text(l.t('welcome_title'), textAlign: TextAlign.center, style: text.headlineMedium),

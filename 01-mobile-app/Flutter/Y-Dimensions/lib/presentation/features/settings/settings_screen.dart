@@ -101,12 +101,12 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: locked ? null : () => n.setTheme(t.key),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
-                      Text(t.characters.first, style: const TextStyle(fontSize: 24)),
+                      Text(t.primaryCharacter, style: const TextStyle(fontSize: 24)),
                       const Spacer(),
                       if (locked) const Icon(Icons.lock_outline, size: Sizes.iconSm),
                     ]),
                     const Spacer(),
-                    Text(t.name(lang), style: text.titleSmall),
+                    Text(l.t(t.nameKey), style: text.titleSmall),
                     if (locked)
                       Text(l.t('premium_theme', {'n': t.pricePoints}), style: text.labelSmall),
                   ]),

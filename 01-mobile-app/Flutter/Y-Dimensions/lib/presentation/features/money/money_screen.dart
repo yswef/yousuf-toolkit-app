@@ -64,7 +64,12 @@ class MoneyScreen extends ConsumerWidget {
                     child: ExpressiveCard(
                       color: scheme.primaryContainer,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                        Text(w.name, style: text.labelLarge?.copyWith(color: scheme.onPrimaryContainer)),
+                        Text(
+                          // اسم المحفظة تلقائي الإنشاء يصل فارغاً من Domain؛ يُترجَم هنا
+                          // حسب العملة بدل تضمين نص عرض صلب في طبقة المجال (3.3/4.3).
+                          w.name.isNotEmpty ? w.name : l.t('wallet_${w.currency.toLowerCase()}'),
+                          style: text.labelLarge?.copyWith(color: scheme.onPrimaryContainer),
+                        ),
                         Text('${formatAmount(w.balance)} ${w.currency}',
                             style: text.headlineSmall?.copyWith(color: scheme.onPrimaryContainer)),
                         Text('− ${formatAmount(monthSpend(w.currency))}',

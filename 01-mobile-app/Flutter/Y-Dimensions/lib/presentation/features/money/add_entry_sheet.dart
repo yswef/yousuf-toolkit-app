@@ -45,7 +45,7 @@ class _AddEntrySheetState extends ConsumerState<_AddEntrySheet> {
     final amount = positiveMoneyAmount(_amount.text);
     setState(() {
       _amountError = amount == null ? l.t('amount_invalid') : null;
-      _titleError = _title.text.trim().isEmpty ? l.t('task_title_required') : null;
+      _titleError = _title.text.trim().isEmpty ? l.t('title_required') : null;
     });
     if (amount == null || _titleError != null) return;
     final ok = ref.read(lifeProvider.notifier).addLedger(

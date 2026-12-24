@@ -70,7 +70,7 @@ class TodayScreen extends ConsumerWidget {
                     ]),
                   ),
                   const SizedBox(width: Sp.lg),
-                  Text(exp.characters.first, style: const TextStyle(fontSize: 56)),
+                  Text(exp.primaryCharacter, style: const TextStyle(fontSize: 56)),
                 ]),
               ),
             ),
@@ -140,7 +140,7 @@ class TodayScreen extends ConsumerWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: Sp.page,
-              child: EmptyStateInline(emoji: exp.characters.last, title: l.t('no_tasks')),
+              child: EmptyStateInline(emoji: exp.secondaryCharacter, title: l.t('no_tasks')),
             ),
           )
         else

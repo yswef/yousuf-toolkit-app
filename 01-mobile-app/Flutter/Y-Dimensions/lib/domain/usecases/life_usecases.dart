@@ -146,12 +146,21 @@ class LifeRules {
       return Ok(next.copyWith(tasks: tasks, seq: seq));
     }
 
-    // تراجع عن الإنجاز.
+    // تراجع عن الإنجاز. إن كانت نسخة لاحقة (ابن) من هذه المهمة المتكررة
+    // منجزة بالفعل، نمنع التراجع بدل حذف الابن المنجز أو تركه يتيماً بأب غير
+    // منجز (يصلح البند 1.6: التراجع عن الاثنين بعد إكمال الثلاثاء كان يترك
+    // سلسلة تكرار مختلّة وقد يمنع توليد نسخة جديدة عند إعادة الإكمال).
+    if (s.tasks.any((t) => t.repeatParentId == id && t.done)) {
+      return const Err(Failure(FailureKind.rule, 'task_child_completed'));
+    }
     var next = s.copyWith(energy: _capInt(s.energy + cfg.energyCost, energyMax(s)));
     next = _takePoints(next, cfg.pointsTask);
     final tasks = [
       for (final t in next.tasks)
         if (t.id == id) t.copyWith(done: false, completedAt: 0) else t,
+      // الابن غير المنجز (إن وُجد) يُحذف لأن الأب لم يعد منجزاً فلا يصح أن
+      // توجد نسخته التالية بعد؛ الابن المنجز مستحيل الوصول هنا لأن الحارس
+      // أعلاه يمنع التراجع في تلك الحالة أصلاً.
     ]..removeWhere((t) => t.repeatParentId == id && !t.done);
     return Ok(next.copyWith(tasks: tasks));
   }
@@ -254,12 +263,10 @@ class LifeRules {
     if (i >= 0) {
       wallets = [for (final w in wallets) w.id == wallets[i].id ? w.copyWith(balance: w.balance + delta) : w];
     } else {
-      final name = switch (code) {
-        'SAR' => 'محفظة الريال السعودي',
-        'USD' => 'محفظة الدولار',
-        _ => 'محفظة الريال اليمني',
-      };
-      wallets = [...wallets, Wallet(id: seq++, name: name, balance: delta, currency: code)];
+      // بلا اسم نصي صلب هنا (يصلح البندين 3.3/4.3): حقل `name` يبقى فارغاً،
+      // وطبقة العرض (money_screen.dart) تولّد اسماً مُترجماً من مفتاح
+      // `wallet_<currency>` عند الفراغ — فلا تُقحَم نصوص عرض داخل Domain.
+      wallets = [...wallets, Wallet(id: seq++, name: '', balance: delta, currency: code)];
     }
     return Ok(s.copyWith(ledger: [...s.ledger, entry], wallets: wallets, seq: seq));
   }
@@ -289,13 +296,19 @@ class LifeRules {
     final next = _capInt(current + deltaMl, _waterMaxMl);
     if (next == current) return s;
     final cap = s.waterGoalMl;
-    final rewarded = (next < cap ? next : cap) - (current < cap ? current : cap);
+    // حدود خطوات متّسقة في الاتجاهين (طرح/قسمة صحيحة بالأرضية للسالب
+    // والموجب كليهما) بدل منح الإضافة بسقف الخطوة (ceil) وعقاب الإنقاص
+    // بأرضيتها مع حدّ أدنى خطوة واحدة — عدم التناظر السابق كان يسمح بتضخيم
+    // النقاط بتكرار ‎+خطوة/−خطوة بلا حدود (يصلح البند 1.13). الكود القديم
+    // منقول حرفياً من Store.kt الأصل وبه نفس العيب، فهذا تحسين حقيقي وليس
+    // مجرد نقل أمين لمنطق معيب.
+    int cappedSteps(int ml) => (ml < cap ? ml : cap) ~/ _waterRewardStepMl;
+    final steps = cappedSteps(next) - cappedSteps(current);
     var out = s.copyWith(water: {...s.water, day: next});
-    if (rewarded > 0) {
-      out = _addPoints(out, cfg.pointsWater * ((rewarded + _waterRewardStepMl - 1) ~/ _waterRewardStepMl));
-    } else if (rewarded < 0) {
-      final steps = (-rewarded) ~/ _waterRewardStepMl;
-      out = _takePoints(out, cfg.pointsWater * (steps < 1 ? 1 : steps));
+    if (steps > 0) {
+      out = _addPoints(out, cfg.pointsWater * steps);
+    } else if (steps < 0) {
+      out = _takePoints(out, cfg.pointsWater * -steps);
     }
     return out;
   }

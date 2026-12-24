@@ -1,9 +1,19 @@
 // التنقّل بـ go_router: تنقّل تصريحي، روابط عميقة، وحراس (guards) مركزية.
-// الحراس تطابق منطق startDestination في NavGraph.kt:
-//   لم يقبل الحقوق/لم يُكمل البداية → /welcome، وإلا → /home.
+//
+// ملاحظة دقة (تصحيح للبند 7.2 من مراجعة الكود): الحارس أدناه يفحص `onboarded`
+// فقط، وهو تبسيط مقصود للمرحلة الحالية — وليس تطابقاً كاملاً مع تسلسل
+// `startDestination` الرباعي الحقيقي في `NavGraph.kt` الأصلي:
+//   !rightsAccepted → RIGHTS ; authToken فارغ/!onboarded → AUTH ;
+//   licenseCode غير فارغ → HOME ; وإلا → INTRO.
+// `LifeState` الحالي لا يحمل بعد حقول `authToken`/`licenseCode` المنفصلة
+// (المصادقة نفسها غير موصولة شبكياً بعد — انظر docs/inventory وقسم المصادقة)،
+// فتأجيل البوابة الكاملة حتى تُربط المصادقة والترخيص فعلياً أصدق من ادّعاء
+// تطابق غير موجود في الكود.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+import '../core/l10n/strings.dart';
 
 import 'features/auth/auth_screen.dart';
 import 'features/auth/welcome_screen.dart';
@@ -69,8 +79,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.habits, builder: (_, __) => const HabitsScreen()),
       GoRoute(path: Routes.settings, builder: (_, __) => const SettingsScreen()),
     ],
-    errorBuilder: (context, state) => Scaffold(
-      body: Center(child: Text(state.error?.toString() ?? '404')),
-    ),
+    // نعرض رسالة مُترجمة عامة بدل نص الاستثناء الداخلي الخام بالإنجليزية
+    // (يصلح البند 4.6 من مراجعة الكود)؛ تفصيل الاستثناء يبقى متاحاً فقط في
+    // سجلات التصحيح عبر debugPrint لمن يحقق لاحقاً.
+    errorBuilder: (context, state) {
+      if (state.error != null) debugPrint('router error: ${state.error}');
+      return Scaffold(body: Center(child: Text(context.l.t('error_generic'))));
+    },
   );
 });

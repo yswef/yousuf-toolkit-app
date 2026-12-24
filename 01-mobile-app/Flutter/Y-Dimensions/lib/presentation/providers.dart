@@ -40,6 +40,8 @@ final economyConfigProvider = FutureProvider<EconomyConfig>((ref) async {
 });
 
 final lifeRulesProvider = Provider<LifeRules>((ref) {
+  // يُستخدم فقط بعد اكتمال economyConfigProvider (نُنتظره صراحة في build() أدناه)،
+  // لذا .valueOrNull هنا دائماً محمّل فعلياً لا افتراضياً (يصلح البند 1.4 من مراجعة الكود).
   final cfg = ref.watch(economyConfigProvider).valueOrNull ?? const EconomyConfig();
   return LifeRules(cfg);
 });
@@ -57,17 +59,31 @@ class LifeController extends AsyncNotifier<LifeState> {
   late LifeRepository _repo;
   Timer? _debounce;
 
+  LifeState? _pending;
+
   @override
   Future<LifeState> build() async {
-    ref.onDispose(() => _debounce?.cancel());
+    ref.onDispose(() {
+      _debounce?.cancel();
+      // لا نُفرّغ _pending هنا لأن ref.read بعد onDispose غير آمن؛ المسار الطبيعي
+      // لحفظ آخر تعديل هو flush() المستدعى من مراقب دورة حياة التطبيق (main.dart).
+    });
     _repo = await ref.watch(lifeRepositoryProvider.future);
-    final rules = ref.read(lifeRulesProvider);
+    // ننتظر إعدادات الاقتصاد صراحة بدل قراءتها عبر .valueOrNull (يصلح البند 1.4):
+    // هكذا نضمن أن rules أدناه يستخدم القيم الفعلية من app.json لا الافتراضية.
+    final cfg = await ref.watch(economyConfigProvider.future);
+    final rules = LifeRules(cfg);
     final now = ref.read(clockProvider)();
     final loaded = await _repo.load();
-    final base = loaded.when(ok: (s) => s, err: (f) {
-      ref.read(lastFailureProvider.notifier).state = f;
-      return const LifeState();
-    });
+    final base = loaded.when(
+      ok: (s) => s,
+      err: (f) {
+        // لا نبتلع الفشل بحالة فارغة تُحفظ لاحقاً فوق الملف التالف (يصلح البند 1.1 الحرج):
+        // رمي الفشل هنا يحوّل build() إلى AsyncError حقيقي، فتُعرض شاشة خطأ الإقلاع
+        // في main.dart بدل الاستمرار بصمت ببيانات فارغة.
+        throw f;
+      },
+    );
     // يوم جديد → طاقة كاملة وأرشفة؛ ثم تعبئة تلقائية.
     return rules.refillEnergy(rules.ensureDay(base, now), now);
   }
@@ -76,19 +92,39 @@ class LifeController extends AsyncNotifier<LifeState> {
 
   void _commit(LifeState next) {
     state = AsyncData(next);
-    // تأخير بسيط لدمج ضغطات متتالية (مثل زر الماء) في كتابة واحدة.
+    _pending = next;
+    // تأخير بسيط لدمج ضغطات متتالية (مثل زر الماء) في كتابة واحدة،
+    // مع الاحتفاظ بآخر حالة في _pending حتى لا تُفقد عند قتل التطبيق
+    // قبل انتهاء المهلة — يُفرَّغ المعلَّق فوراً عبر flush() (يصلح البند 1.8).
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 300), () async {
-      final r = await _repo.save(next);
-      r.when(ok: (_) {}, err: (f) => ref.read(lastFailureProvider.notifier).state = f);
-    });
+    _debounce = Timer(const Duration(milliseconds: 300), _flush);
+  }
+
+  /// يحفظ فوراً آخر حالة معلّقة إن وُجدت. يُستدعى من مراقب دورة حياة
+  /// التطبيق (paused/inactive/detached) في main.dart حتى لا يضيع آخر
+  /// تعديل عند قتل التطبيق أو سحب بطاقته داخل نافذة الـ300ms.
+  Future<void> flush() async {
+    final p = _pending;
+    if (p == null) return;
+    _pending = null;
+    _debounce?.cancel();
+    final r = await _repo.save(p);
+    r.when(ok: (_) {}, err: (f) => ref.read(lastFailureProvider.notifier).state = f);
+  }
+
+  void _flush() {
+    unawaited(flush());
   }
 
   /// يطبّق عملية قد تفشل؛ يرجع true عند النجاح وينشر الفشل للواجهة.
+  /// يمرّ أولاً عبر ensureDay حتى لا تُنسى تهيئة اليوم الجديد قبل أي تعديل
+  /// (يصلح البند 1.9: كل مسارات التعديل الآن متسقة بلا استثناء).
   bool _apply(Result<LifeState> Function(LifeState s, DateTime now) op) {
-    final s = _s;
-    if (s == null) return false;
-    return op(s, ref.read(clockProvider)()).when(
+    final raw = _s;
+    if (raw == null) return false;
+    final now = ref.read(clockProvider)();
+    final s = _r.ensureDay(raw, now);
+    return op(s, now).when(
       ok: (n) {
         _commit(n);
         return true;
@@ -101,9 +137,11 @@ class LifeController extends AsyncNotifier<LifeState> {
   }
 
   void _mutate(LifeState Function(LifeState s, DateTime now) op) {
-    final s = _s;
-    if (s == null) return;
-    _commit(op(s, ref.read(clockProvider)()));
+    final raw = _s;
+    if (raw == null) return;
+    final now = ref.read(clockProvider)();
+    final s = _r.ensureDay(raw, now);
+    _commit(op(s, now));
   }
 
   LifeRules get _r => ref.read(lifeRulesProvider);

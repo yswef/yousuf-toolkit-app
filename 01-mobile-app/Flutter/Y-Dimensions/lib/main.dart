@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,11 +19,41 @@ Future<void> main() async {
   runApp(const ProviderScope(child: YousufApp()));
 }
 
-class YousufApp extends ConsumerWidget {
+class YousufApp extends ConsumerStatefulWidget {
   const YousufApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<YousufApp> createState() => _YousufAppState();
+}
+
+class _YousufAppState extends ConsumerState<YousufApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // يحفظ فوراً آخر تعديل معلّق عند الخروج/الإخفاء بدل انتظار مهلة الـ300ms
+    // للحفظ المؤجَّل — يصلح البند 1.8 (فقدان بيانات عند قتل التطبيق بسرعة
+    // بعد ضغطة واحدة، مثل تسجيل كوب ماء ثم إغلاق التطبيق فوراً).
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      final notifier = ref.read(lifeProvider.notifier);
+      unawaited(notifier.flush());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final exp = ref.watch(experienceProvider);
     final mode = ref.watch(uiModeProvider);
     final lang = ref.watch(langProvider);
