@@ -31,7 +31,7 @@ void main() {
 
   test('motion counting removes duplicate pulses and sorts samples', () {
     final samples = [
-      const MotionSample(atMs: 600, magnitude: 2),
+      const MotionSample(atMs: 700, magnitude: 2),
       const MotionSample(atMs: 100, magnitude: 2.1),
       const MotionSample(atMs: 0, magnitude: 2),
       const MotionSample(atMs: 300, magnitude: 0.5),
