@@ -128,6 +128,9 @@
   "timeout": "Connection timed out",
   "title": "Title",
   "title_required": "Enter a title",
+  "tmdb_api_key_required": "TMDB API key is not configured",
+  "tmdb_bad_response": "Invalid TMDB response",
+  "tmdb_http_error": "Could not reach TMDB",
   "tool_habits": "Habits",
   "tool_prayer": "Prayer",
   "tool_settings": "Settings",
@@ -147,5 +150,11 @@
   "water_goal": "Goal {ml} ml",
   "water_title": "Today's water",
   "welcome_sub": "Tasks, money, water, prayer — with points and daily motivation",
-  "welcome_title": "Your life, in one place"
+  "welcome_title": "Your life, in one place",
+  "widget_habits": "Habits",
+  "widget_level": "Level",
+  "widget_money": "Money",
+  "widget_prayer": "Prayer",
+  "widget_tasks": "Today’s tasks",
+  "widget_water": "Water"
 }

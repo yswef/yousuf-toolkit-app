@@ -128,6 +128,9 @@
   "timeout": "انتهت مهلة الاتصال",
   "title": "العنوان",
   "title_required": "اكتب العنوان",
+  "tmdb_api_key_required": "مفتاح TMDB غير مضبوط",
+  "tmdb_bad_response": "استجابة TMDB غير صالحة",
+  "tmdb_http_error": "تعذر الاتصال بخدمة TMDB",
   "tool_habits": "العادات",
   "tool_prayer": "الصلاة",
   "tool_settings": "الإعدادات",
@@ -147,5 +150,11 @@
   "water_goal": "الهدف {ml} مل",
   "water_title": "ماء اليوم",
   "welcome_sub": "مهام، مال، ماء، صلاة… بنقاط وتحفيز يومي",
-  "welcome_title": "حياتك في مكان واحد"
+  "welcome_title": "حياتك في مكان واحد",
+  "widget_habits": "العادات",
+  "widget_level": "المستوى",
+  "widget_money": "المال",
+  "widget_prayer": "الصلاة",
+  "widget_tasks": "مهام اليوم",
+  "widget_water": "الماء"
 }
