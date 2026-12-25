@@ -13,23 +13,41 @@ const String kFontFamily = 'Cairo';
 TextTheme buildTextTheme(ColorScheme scheme, {double scale = 1}) {
   final base = Typography.material2021(platform: TargetPlatform.android);
   final t = scheme.brightness == Brightness.dark ? base.white : base.black;
-  return t
-      .apply(
-        fontFamily: kFontFamily,
-        displayColor: scheme.onSurface,
-        bodyColor: scheme.onSurface,
-        fontSizeFactor: scale,
-      )
-      .copyWith(
-        // تدرّج واضح: العناوين Bold، النصوص Regular، التسميات Medium.
-        displaySmall: t.displaySmall?.copyWith(fontWeight: FontWeight.w700),
-        headlineMedium: t.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-        headlineSmall: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-        titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-        titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w500),
-        labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w500),
-      )
-      .apply(fontFamily: kFontFamily, displayColor: scheme.onSurface, bodyColor: scheme.onSurface);
+
+  // TextTheme.apply(fontSizeFactor:) تفترض وجود fontSize في كل النماذج؛
+  // بعض نماذج Typography لها fontSize=null فتحدث assertion عند scale != 1.
+  // نكبّر المقاسات الموجودة فقط ونبقي الباقي كما هو.
+  TextStyle? style(TextStyle? source, {FontWeight? weight}) {
+    if (source == null) return null;
+    final size = source.fontSize;
+    return source.copyWith(
+      fontSize: size == null ? null : size * scale,
+      fontWeight: weight ?? source.fontWeight,
+    );
+  }
+
+  return TextTheme(
+    displayLarge: style(t.displayLarge),
+    displayMedium: style(t.displayMedium),
+    // تدرّج واضح: العناوين Bold، النصوص Regular، التسميات Medium.
+    displaySmall: style(t.displaySmall, weight: FontWeight.w700),
+    headlineLarge: style(t.headlineLarge),
+    headlineMedium: style(t.headlineMedium, weight: FontWeight.w700),
+    headlineSmall: style(t.headlineSmall, weight: FontWeight.w700),
+    titleLarge: style(t.titleLarge, weight: FontWeight.w700),
+    titleMedium: style(t.titleMedium, weight: FontWeight.w500),
+    titleSmall: style(t.titleSmall),
+    bodyLarge: style(t.bodyLarge),
+    bodyMedium: style(t.bodyMedium),
+    bodySmall: style(t.bodySmall),
+    labelLarge: style(t.labelLarge, weight: FontWeight.w500),
+    labelMedium: style(t.labelMedium),
+    labelSmall: style(t.labelSmall),
+  ).apply(
+    fontFamily: kFontFamily,
+    displayColor: scheme.onSurface,
+    bodyColor: scheme.onSurface,
+  );
 }
 
 /// نظام الألوان يُشتق من بذرة الثيم (يضمن تباين WCAG تلقائياً).
