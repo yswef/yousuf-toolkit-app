@@ -69,9 +69,9 @@ jobs:
       - name: Static analysis
         run: |
           set +e
-          # تشغيل تشخيصي مؤقت: نصل إلى الاختبارات رغم تحذيرات الأسلوب.
-          # نعيد --fatal-warnings بعد تنظيفها؛ Errors ما زالت قاتلة.
-          flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee /tmp/flutter-analyze.log
+          # تنبيهات info مثل deprecated_member_use ناتجة عن SDK الأحدث ولا
+          # تمنع صحة الكود؛ Errors/Warnings ما زالت تفشل خطوة التحليل.
+          flutter analyze --no-fatal-infos --fatal-warnings 2>&1 | tee /tmp/flutter-analyze.log
           status=${PIPESTATUS[0]}
           printf '::notice::flutter_analyze_exit=%s\n' "$status"
           if [ "$status" -ne 0 ]; then
