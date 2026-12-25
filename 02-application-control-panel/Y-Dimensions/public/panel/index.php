@@ -285,10 +285,15 @@ $endpoints = [
     ['courses.php?action=attendance', 'POST', 'تسجيل حضور يومي وتقدّم الخطة', ['Authorization', 'enrollment_id', 'attended_on']],
     ['courses.php?action=upload', 'POST', 'رفع كورس للمراجعة', ['Authorization', 'title', 'site_url']],
     ['courses.php?action=review', 'POST', 'قبول أو رفض كورس مرفوع', ['X-Admin-Token', 'upload_id', 'status']],
+    ['product_prices.php?action=list', 'GET', 'الأسعار المنشورة حسب الدولة', ['country_code']],
+    ['product_prices.php?action=mine', 'GET', 'عروض السعر الخاصة بالمستخدم', ['Authorization', 'country_code']],
+    ['product_prices.php?action=offer', 'POST', 'إرسال عرض سعر خاص', ['Authorization', 'product_key', 'country_code', 'price']],
+    ['product_prices.php?action=admin_set', 'POST', 'تثبيت سعر أدمن حسب الدولة', ['X-Admin-Token', 'product_key', 'country_code', 'price']],
 ];
 $tableNames = ['users', 'tokens', 'profiles', 'journal', 'ledger', 'books', 'wallets', 'threads', 'posts',
                'items', 'purchases', 'raid_seasons', 'raid_members', 'licenses', 'vault_items', 'announcements', 'admin_log',
-               'learning_plans', 'courses', 'course_enrollments', 'course_attendance', 'course_uploads'];
+               'learning_plans', 'courses', 'course_enrollments', 'course_attendance', 'course_uploads',
+               'product_price_offers', 'product_country_prices'];
 
 $commands = [
     'health.check' => 'فحص config.php وقاعدة البيانات وكل ملفات API',

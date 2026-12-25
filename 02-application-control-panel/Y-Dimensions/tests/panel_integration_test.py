@@ -219,6 +219,52 @@ def main():
     status, _, body = request(api, "/api/courses.php?action=list")
     assert all(row["title"] != "Rejected course" for row in json.loads(body)["courses"])
 
+    # Private price offers become public only after three-user consensus.
+    price_payload = {
+        "product_key": "barcode:123456",
+        "product_name": "Price product",
+        "country_code": "SA",
+        "price": 12.5,
+    }
+    status, _, body = request(api, "/api/product_prices.php?action=offer", token=token, payload=price_payload)
+    expect(status, 200, body)
+    assert json.loads(body)["published"] is False
+    status, _, body = request(api, "/api/product_prices.php?action=list&country_code=SA")
+    assert all(row["product_key"] != "barcode:123456" for row in json.loads(body)["prices"])
+    status, _, body = request(api, "/api/product_prices.php?action=mine&country_code=SA", token=token)
+    expect(status, 200, body)
+    assert json.loads(body)["offers"][0]["published"] is False
+
+    price_tokens = []
+    for index in (2, 3):
+        status, _, body = request(client(), "/api/auth.php?action=register", payload={
+            "name": f"Price user {index}", "email": f"price{index}@example.test", "password": "test-password-123",
+        })
+        expect(status, 201, body)
+        price_tokens.append(json.loads(body)["token"])
+    status, _, body = request(api, "/api/product_prices.php?action=offer", token=price_tokens[0], payload=price_payload)
+    expect(status, 200, body)
+    assert json.loads(body)["published"] is False
+    status, _, body = request(api, "/api/product_prices.php?action=offer", token=price_tokens[1], payload=price_payload)
+    expect(status, 200, body)
+    assert json.loads(body)["published"] is True
+    status, _, body = request(api, "/api/product_prices.php?action=list&country_code=SA")
+    price_row = next(row for row in json.loads(body)["prices"] if row["product_key"] == "barcode:123456")
+    assert price_row["price"] == 12.5 and price_row["offer_count"] == 3 and price_row["source"] == "community"
+
+    # An administrator price has precedence over subsequent community offers.
+    status, _, body = request(api, "/api/product_prices.php?action=admin_set", payload=dict(price_payload, price=99))
+    expect(status, 403, body)
+    status, _, body = request(api, "/api/product_prices.php?action=admin_set", payload=dict(price_payload, price=99), admin_token=ADMIN)
+    expect(status, 200, body)
+    assert json.loads(body)["price"]["source"] == "admin"
+    status, _, body = request(api, "/api/product_prices.php?action=offer", token=token, payload=price_payload)
+    expect(status, 200, body)
+    assert json.loads(body)["published"] is False
+    status, _, body = request(api, "/api/product_prices.php?action=list&country_code=SA&product_key=barcode%3A123456")
+    price_row = json.loads(body)["prices"][0]
+    assert price_row["price"] == 99 and price_row["source"] == "admin"
+
     status, _, body = request(api, "/api/content.php?action=manifest")
     expect(status, 200, body)
     manifest = json.loads(body)
