@@ -96,13 +96,12 @@ jobs:
       - name: Run unit and widget tests
         run: |
           set +e
-          flutter test --coverage --reporter expanded 2>&1 | tee /tmp/flutter-test.log
+          flutter test --coverage --reporter json 2>&1 | tee /tmp/flutter-test.log
           status=${PIPESTATUS[0]}
           printf '::notice::flutter_test_exit=%s\n' "$status"
           if [ "$status" -ne 0 ]; then
-            # ذيل السجل في تنبيه واحد لتجنب حد تنبيهات GitHub، ويظهر أخطاء
-            # التحميل/الترجمة أيضاً، لا حالات expect فقط.
-            python3 -c 'from pathlib import Path; text = Path("/tmp/flutter-test.log").read_text(encoding="utf-8", errors="replace")[-12000:]; text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A"); print("::error::" + text)'
+            # JSON يعطي اسم كل اختبار فاشل ورسالة Expected/Actual كاملة.
+            python3 "$GITHUB_WORKSPACE/.github/scripts/flutter_test_annotations.py" /tmp/flutter-test.log
           fi
           exit "$status"
 
