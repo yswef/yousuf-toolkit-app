@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
+import datetime
 import hashlib
 import http.cookiejar
 import json
@@ -36,7 +37,7 @@ def client():
     return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
-def request(opener, path, *, form=None, payload=None, token=None):
+def request(opener, path, *, form=None, payload=None, token=None, admin_token=None):
     headers = {}
     data = None
     if form is not None:
@@ -46,6 +47,8 @@ def request(opener, path, *, form=None, payload=None, token=None):
         headers["Content-Type"] = "application/json"
     if token:
         headers["Authorization"] = "Bearer " + token
+    if admin_token:
+        headers["X-Admin-Token"] = admin_token
     req = urllib.request.Request(BASE + path, data=data, headers=headers)
     try:
         with opener.open(req, timeout=15) as response:
@@ -151,6 +154,70 @@ def main():
     for name in ("index.html", "course.md", "roadmap.xml", "plan.json"):
         status, _, body = request(api, f"/learn/{plan_id}/{name}")
         expect(status, 404, body)
+
+    # Course catalog, ownership, idempotent enrollment and attendance progress.
+    course_payload = {
+        "title": "Flutter course",
+        "category": "mobile",
+        "description": "A complete course",
+        "rating": 4.5,
+        "lessons_count": 4,
+        "quizzes_count": 2,
+        "assignments_count": 1,
+        "site_url": f"{BASE}/course-demo",
+    }
+    status, _, body = request(api, "/api/courses.php?action=upload", token=token, payload=course_payload)
+    expect(status, 201, body)
+    upload_id = json.loads(body)["id"]
+    review_payload = {"upload_id": upload_id, "status": "approved", "review_note": "ready"}
+    status, _, body = request(api, "/api/courses.php?action=review", payload=review_payload)
+    expect(status, 403, body)
+    status, _, body = request(api, "/api/courses.php?action=review", payload=review_payload, admin_token=ADMIN)
+    expect(status, 200, body)
+    course_id = json.loads(body)["course_id"]
+    assert course_id > 0
+
+    status, _, body = request(api, "/api/courses.php?action=list")
+    expect(status, 200, body)
+    assert any(row["id"] == course_id and row["lessons_count"] == 4 for row in json.loads(body)["courses"])
+    status, _, body = request(api, f"/api/courses.php?action=detail&id={course_id}")
+    expect(status, 200, body)
+    assert json.loads(body)["course"]["site_url"] == f"{BASE}/course-demo"
+
+    status, _, body = request(api, "/api/courses.php?action=enroll", token=token, payload={"course_id": course_id})
+    expect(status, 201, body)
+    enrollment_id = json.loads(body)["enrollment"]["id"]
+    status, _, body = request(api, "/api/courses.php?action=enroll", token=token, payload={"course_id": course_id})
+    expect(status, 200, body)
+    assert json.loads(body)["enrollment"]["id"] == enrollment_id
+
+    attendance_date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    status, _, body = request(api, "/api/courses.php?action=attendance", token=token, payload={
+        "enrollment_id": enrollment_id, "attended_on": attendance_date, "minutes": 30,
+    })
+    expect(status, 200, body)
+    assert json.loads(body)["attendance"]["progress"] == {"days": 1, "minutes": 30}
+    status, _, body = request(api, "/api/courses.php?action=attendance", token=token, payload={
+        "enrollment_id": enrollment_id, "attended_on": attendance_date, "minutes": 45,
+    })
+    expect(status, 200, body)
+    assert json.loads(body)["attendance"]["progress"] == {"days": 1, "minutes": 45}
+    status, _, body = request(api, "/api/courses.php?action=my", token=token)
+    expect(status, 200, body)
+    enrollment = next(row for row in json.loads(body)["enrollments"] if row["id"] == enrollment_id)
+    assert enrollment["progress"] == {"days": 1, "minutes": 45}
+
+    rejected_payload = dict(course_payload, title="Rejected course", site_url=f"{BASE}/rejected-course")
+    status, _, body = request(api, "/api/courses.php?action=upload", token=token, payload=rejected_payload)
+    expect(status, 201, body)
+    rejected_id = json.loads(body)["id"]
+    status, _, body = request(api, "/api/courses.php?action=review", payload={
+        "upload_id": rejected_id, "status": "rejected", "review_note": "needs work",
+    }, admin_token=ADMIN)
+    expect(status, 200, body)
+    assert json.loads(body)["course_id"] is None
+    status, _, body = request(api, "/api/courses.php?action=list")
+    assert all(row["title"] != "Rejected course" for row in json.loads(body)["courses"])
 
     status, _, body = request(api, "/api/content.php?action=manifest")
     expect(status, 200, body)

@@ -280,10 +280,15 @@ $endpoints = [
     ['learning.php?action=upload', 'POST', 'رفع خطة تعليمية للمراجعة', ['Authorization']],
     ['learning.php?action=ready', 'GET', 'الخطط التعليمية المنشورة', []],
     ['learning.php?action=plan', 'GET', 'تنزيل خطة منشورة', ['id']],
+    ['courses.php?action=list', 'GET', 'قائمة الكورسات المنشورة', []],
+    ['courses.php?action=enroll', 'POST', 'تسجيل مستخدم في كورس', ['Authorization', 'course_id']],
+    ['courses.php?action=attendance', 'POST', 'تسجيل حضور يومي وتقدّم الخطة', ['Authorization', 'enrollment_id', 'attended_on']],
+    ['courses.php?action=upload', 'POST', 'رفع كورس للمراجعة', ['Authorization', 'title', 'site_url']],
+    ['courses.php?action=review', 'POST', 'قبول أو رفض كورس مرفوع', ['X-Admin-Token', 'upload_id', 'status']],
 ];
 $tableNames = ['users', 'tokens', 'profiles', 'journal', 'ledger', 'books', 'wallets', 'threads', 'posts',
                'items', 'purchases', 'raid_seasons', 'raid_members', 'licenses', 'vault_items', 'announcements', 'admin_log',
-               'learning_plans'];
+               'learning_plans', 'courses', 'course_enrollments', 'course_attendance', 'course_uploads'];
 
 $commands = [
     'health.check' => 'فحص config.php وقاعدة البيانات وكل ملفات API',
