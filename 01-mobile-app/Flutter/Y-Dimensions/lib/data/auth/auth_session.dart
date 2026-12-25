@@ -44,10 +44,10 @@ class AuthSession {
   Future<Result<String>> refresh() async {
     final sess = await store.read();
     return switch (sess) {
-      Ok(:final s) => s.token.isEmpty
+      Ok(value: final session) => session.token.isEmpty
           ? const Err(Failure(FailureKind.unauthorized, 'no_session'))
-          : switch (await gateway.refreshToken(s.token)) {
-              Ok(:final token) =>
+          : switch (await gateway.refreshToken(session.token)) {
+              Ok(value: final token) =>
                 switch (await store.updateToken(token)) {
                   Ok() => Ok(token),
                   Err(:final failure) => Err(failure),
