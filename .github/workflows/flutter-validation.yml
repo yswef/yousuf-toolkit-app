@@ -94,7 +94,20 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Run unit and widget tests
-        run: flutter test --coverage
+        run: |
+          set +e
+          flutter test --coverage --reporter expanded 2>&1 | tee /tmp/flutter-test.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # أظهر تفاصيل الفشل فقط، بدون ضجيج الاختبارات الناجحة.
+            grep -E -B 2 -A 12 'Test failed|Expected:|Actual:|Which:|EXCEPTION|Error:' /tmp/flutter-test.log |
+              while IFS= read -r line; do
+                if [ -n "$line" ]; then
+                  printf '::error::%s\n' "$line"
+                fi
+              done
+          fi
+          exit "$status"
 
       - name: Upload coverage
         if: always()
