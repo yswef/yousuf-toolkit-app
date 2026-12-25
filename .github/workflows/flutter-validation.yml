@@ -74,7 +74,9 @@ jobs:
       - name: Static analysis
         run: |
           set +e
-          flutter analyze 2>&1 | tee /tmp/flutter-analyze.log
+          # تنبيهات info مثل deprecated_member_use ناتجة عن SDK الأحدث ولا
+          # تمنع صحة الكود؛ Errors/Warnings ما زالت تفشل خطوة التحليل.
+          flutter analyze --no-fatal-infos 2>&1 | tee /tmp/flutter-analyze.log
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             # flutter analyze لا ينشئ annotations تلقائياً. أبْرِز كل سطر

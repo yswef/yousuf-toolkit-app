@@ -94,6 +94,7 @@ class AuthApi implements AuthGateway {
 
   /// يُجدّد التوكن عبر نقطة التجديد (بوابة اللوحة الأم أو الخادم المستقل).
   /// يرجع التوكن الجديد أو خطأ إن كان التوكن الحالي غير صالح.
+  @override
   Future<Result<String>> refreshToken(String token) async {
     final r = _client.gateway
         ? await _client.call('/api/v1/auth/refresh', method: 'POST', body: {}, sessionToken: token)
