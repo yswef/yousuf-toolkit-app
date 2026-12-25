@@ -45,12 +45,6 @@ jobs:
       - name: Flutter doctor
         run: flutter doctor -v
 
-      - name: Generate platform folders if missing (android/ios are not committed yet)
-        run: |
-          if [ ! -d android ]; then
-            flutter create . --platforms=android,ios --org com.yousuf --project-name yousuf_toolkit
-          fi
-
       - name: Install dependencies
         run: flutter pub get
 
@@ -109,6 +103,14 @@ jobs:
           name: flutter-coverage
           path: 01-mobile-app/Flutter/Y-Dimensions/coverage/lcov.info
           if-no-files-found: ignore
+
+      # توليد المنصات بعد analyze/test حتى لا يولّد flutter create ملف
+      # widget_test.dart افتراضياً ويضيف أخطاءً لا تخص التطبيق.
+      - name: Generate platform folders for APK build
+        run: |
+          if [ ! -d android ]; then
+            flutter create . --platforms=android,ios --org com.yousuf --project-name yousuf_toolkit
+          fi
 
       - name: Build debug APK (compile check only, not a release)
         run: flutter build apk --debug
