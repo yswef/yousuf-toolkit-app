@@ -289,11 +289,13 @@ $endpoints = [
     ['product_prices.php?action=mine', 'GET', 'عروض السعر الخاصة بالمستخدم', ['Authorization', 'country_code']],
     ['product_prices.php?action=offer', 'POST', 'إرسال عرض سعر خاص', ['Authorization', 'product_key', 'country_code', 'price']],
     ['product_prices.php?action=admin_set', 'POST', 'تثبيت سعر أدمن حسب الدولة', ['X-Admin-Token', 'product_key', 'country_code', 'price']],
+    ['app_settings.php?action=get', 'GET', 'إعدادات تشغيل التطبيق', []],
+    ['app_settings.php?action=update', 'POST', 'تحديث الصيانة والإصدار وأعلام الميزات', ['X-Admin-Token']],
 ];
 $tableNames = ['users', 'tokens', 'profiles', 'journal', 'ledger', 'books', 'wallets', 'threads', 'posts',
                'items', 'purchases', 'raid_seasons', 'raid_members', 'licenses', 'vault_items', 'announcements', 'admin_log',
                'learning_plans', 'courses', 'course_enrollments', 'course_attendance', 'course_uploads',
-               'product_price_offers', 'product_country_prices'];
+               'product_price_offers', 'product_country_prices', 'app_settings'];
 
 $commands = [
     'health.check' => 'فحص config.php وقاعدة البيانات وكل ملفات API',

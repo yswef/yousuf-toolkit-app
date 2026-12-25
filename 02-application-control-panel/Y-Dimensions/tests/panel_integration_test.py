@@ -265,6 +265,31 @@ def main():
     price_row = json.loads(body)["prices"][0]
     assert price_row["price"] == 99 and price_row["source"] == "admin"
 
+    # Remote app settings are public to read and admin-only to change.
+    status, _, body = request(api, "/api/app_settings.php?action=get")
+    expect(status, 200, body)
+    assert json.loads(body)["settings"]["maintenance_mode"] is False
+    settings_payload = {
+        "maintenance_mode": True,
+        "maintenance_message": "Maintenance soon",
+        "minimum_version_code": 2,
+        "required_update_url": f"{BASE}/update",
+        "features": {"alarms": True, "media": False},
+    }
+    status, _, body = request(api, "/api/app_settings.php?action=update", payload=settings_payload)
+    expect(status, 403, body)
+    status, _, body = request(api, "/api/app_settings.php?action=update", payload=settings_payload, admin_token=ADMIN)
+    expect(status, 200, body)
+    settings = json.loads(body)["settings"]
+    assert settings["maintenance_mode"] is True and settings["minimum_version_code"] == 2
+    assert settings["features"] == {"alarms": True, "media": False}
+    status, _, body = request(api, "/api/app_settings.php?action=get")
+    assert json.loads(body)["settings"]["maintenance_message"] == "Maintenance soon"
+    status, _, body = request(api, "/api/app_settings.php?action=update", payload={
+        "features": {"unknown": True},
+    }, admin_token=ADMIN)
+    expect(status, 422, body)
+
     status, _, body = request(api, "/api/content.php?action=manifest")
     expect(status, 200, body)
     manifest = json.loads(body)
