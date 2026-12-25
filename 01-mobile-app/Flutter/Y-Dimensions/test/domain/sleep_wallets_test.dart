@@ -33,7 +33,7 @@ void main() {
     final s = (r as Ok<LifeState>).value;
     expect(s.wallets.single.currency, 'SAR');
     expect(s.wallets.single.name, 'نقدي');
-    expect(s.seq, 1);
+    expect(s.seq, 2); // seq يبدأ من 1 ثم يتقدم عند إنشاء المعرّف.
   });
 
   test('updateWallet edits only provided fields', () {
