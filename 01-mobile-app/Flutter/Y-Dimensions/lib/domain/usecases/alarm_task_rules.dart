@@ -106,7 +106,7 @@ class AlarmTaskRules {
       .replaceAll(RegExp(r'[أإآٱ]'), 'ا')
       .replaceAll('ى', 'ي')
       .replaceAll('ة', 'ه')
-      .replaceAll(RegExp('[^a-zA-Z0-9_\u0600-\u06FF]+'), ' ')
+      .replaceAll(RegExp('[^a-zA-Z0-9_\u0621-\u063A\u0641-\u064A\u0660-\u0669\u0671-\u06D3\u06F0-\u06F9]+'), ' ')
       .replaceAll(RegExp(r'\s+'), ' ')
       .trim();
 

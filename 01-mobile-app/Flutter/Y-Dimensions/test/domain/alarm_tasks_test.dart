@@ -55,6 +55,10 @@ void main() {
       requiredPhrases: ['الحمد لله', 'رب العالمين'],
     );
     expect(
+      rules.normalizeSpokenText('الحَمْدُ لله، ربِّ العالمين'),
+      'الحمد لله رب العالمين',
+    );
+    expect(
       rules.speechComplete(task, 'الحَمْدُ لله، ربِّ العالمين'),
       isTrue,
     );
