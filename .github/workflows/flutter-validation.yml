@@ -78,13 +78,19 @@ jobs:
           # نعيد --fatal-warnings بعد تنظيفها؛ Errors ما زالت قاتلة.
           flutter analyze --no-fatal-infos --no-fatal-warnings 2>&1 | tee /tmp/flutter-analyze.log
           status=${PIPESTATUS[0]}
+          printf '::notice::flutter_analyze_exit=%s\n' "$status"
           if [ "$status" -ne 0 ]; then
-            # flutter analyze لا ينشئ annotations تلقائياً. أبْرِز كل سطر
-            # غير فارغ ليظهر خطأ التحليل في واجهة GitHub أيضاً.
+            # لا نملأ واجهة GitHub بأسطر info؛ نُبْرِز الأخطاء والتحذيرات
+            # وسائر الرسائل التي قد تكون سبب الفشل الفعلي.
             while IFS= read -r line; do
-              if [ -n "$line" ]; then
-                printf '::error::%s\n' "$line"
-              fi
+              case "$line" in
+                *"info •"*|*Analyzing*) ;;
+                *)
+                  if [ -n "$line" ]; then
+                    printf '::error::%s\n' "$line"
+                  fi
+                  ;;
+              esac
             done < /tmp/flutter-analyze.log
           fi
           exit "$status"
