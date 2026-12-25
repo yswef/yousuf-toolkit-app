@@ -2,7 +2,6 @@
 import '../../core/error/failure.dart';
 import '../economy/economy_config.dart';
 import '../entities/achievement.dart';
-import '../entities/entities.dart';
 import '../entities/life_state.dart';
 
 /// كتالوج الإنجازات الثابتة (المعايير تُقيَّم في RewardRules بناءً على LifeState).
@@ -29,7 +28,7 @@ class RewardRules {
 
   /// يقيّم الإنجازات غير المفتوحة بعد ويفتح ما تحقّق شرطه، مانحاً نقاطه مرة واحدة.
   LifeState evaluateAchievements(LifeState s) {
-    var out = s;
+    final out = s;
     final unlocked = {...out.unlockedAchievements};
     var points = out.points;
     var xp = out.xp;
