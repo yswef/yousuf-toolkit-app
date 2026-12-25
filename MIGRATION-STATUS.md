@@ -1,6 +1,6 @@
 # حالة الهجرة والتسليم — Y-Dimensions
 
-> تاريخ التدقيق: 2026-12-25 (UTC) · الفرع: `arena/9062dcd8-yousuf-toolkit-app` · كود التحقق: `8c94c47`.
+> تاريخ التدقيق: 2026-12-25 (UTC) · الفرع: `arena/9062dcd8-yousuf-toolkit-app` · كود التحقق: `42e4c80` (Flutter نُفّذ على `8c94c47` دون تغييرات Flutter بعدها).
 >
 > هذا الملف هو المرجع الحالي لمطابقة `docs/inventory/*.md` مع الكود. الجرد الأصلي يحتفظ بتفاصيل Kotlin؛ عبارة «منقول» هنا تعني وجود ملف Domain/Data فعلي، ولا تعني اكتمال شاشة أو ربطها بالتطبيق. أي فرق بين تقرير قديم وملف فعلي يُحلّ بهذا التقرير.
 
@@ -79,7 +79,7 @@ flutter_test_exit=0
 
 ### الخادم واللوحة — نجاح على PHP 7.4 و8.3
 
-Run: [`51745893554`](https://github.com/yswef/yousuf-toolkit-app/actions/runs/51745893554) · Commit `8c94c47`.
+Run: [`51748367730`](https://github.com/yswef/yousuf-toolkit-app/actions/runs/51748367730) · Commit `42e4c80`.
 
 ```text
 JOB server (PHP 8.3) success
@@ -104,7 +104,7 @@ JOB PHP 7.4 compatibility success
 
 ### Android القديم — الاختبارات نجحت، لكن توقيع التحديث غير مطابق
 
-Run: [`51746668623`](https://github.com/yswef/yousuf-toolkit-app/actions/runs/51746668623) · Commit `c78db39`.
+Run: [`51748367734`](https://github.com/yswef/yousuf-toolkit-app/actions/runs/51748367734) · Commit `42e4c80`.
 
 ```text
 validate: success
