@@ -64,7 +64,6 @@ List<T> _list<T>(Object? v, T Function(Map<String, Object?>) f) {
 LifeState decodeLifeState(Map<String, Object?> j) {
   const d = LifeState();
   int i(String k, int def) => j[k] is num ? (j[k]! as num).toInt() : def;
-  double f(String k, double def) => j[k] is num ? (j[k]! as num).toDouble() : def;
   String s(String k, String def) => j[k] is String ? j[k]! as String : def;
   bool b(String k, bool def) => j[k] is bool ? j[k]! as bool : def;
   // تحقق من القيم المسموحة عند فكّ الترميز (يصلح البند 1.5): قيمة قديمة/تالفة
