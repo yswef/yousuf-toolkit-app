@@ -11,21 +11,21 @@ on:
     branches: ['flutter/**', 'arena/**', 'dev', 'main']
     paths:
       - '01-mobile-app/Flutter/Y-Dimensions/**'
+      - '02-application-control-panel/Y-Dimensions/**'
+      - 'scripts/release.sh'
       - '.github/workflows/flutter-validation.yml'
       - '.github/scripts/**'
   pull_request:
     branches: [dev, main]
     paths:
       - '01-mobile-app/Flutter/Y-Dimensions/**'
+      - '02-application-control-panel/Y-Dimensions/**'
+      - 'scripts/release.sh'
   workflow_dispatch:
 
 permissions:
   contents: read
   pull-requests: write
-
-defaults:
-  run:
-    working-directory: 01-mobile-app/Flutter/Y-Dimensions
 
 jobs:
   validate:
@@ -46,65 +46,10 @@ jobs:
       - name: Flutter doctor
         run: flutter doctor -v
 
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Verify translation files are in sync (ar/en parity)
-        run: |
-          python3 - <<'PY'
-          import json, sys
-          en = json.load(open('assets/l10n/en.json', encoding='utf-8'))
-          ok = True
-          import glob
-          for path in glob.glob('assets/l10n/*.json'):
-              table = json.load(open(path, encoding='utf-8'))
-              missing = set(en) - set(table)
-              extra = set(table) - set(en)
-              if missing or extra:
-                  ok = False
-                  print(f"::error file={path}::missing={sorted(missing)} extra={sorted(extra)}")
-          sys.exit(0 if ok else 1)
-          PY
-
-      - name: Static analysis
-        run: |
-          set +e
-          # تنبيهات info مثل deprecated_member_use ناتجة عن SDK الأحدث ولا
-          # تمنع صحة الكود؛ Errors/Warnings ما زالت تفشل خطوة التحليل.
-          flutter analyze --no-fatal-infos --fatal-warnings 2>&1 | tee /tmp/flutter-analyze.log
-          status=${PIPESTATUS[0]}
-          printf '::notice::flutter_analyze_exit=%s\n' "$status"
-          if [ "$status" -ne 0 ]; then
-            # لا نملأ واجهة GitHub بأسطر info؛ نُبْرِز الأخطاء والتحذيرات
-            # وسائر الرسائل التي قد تكون سبب الفشل الفعلي.
-            while IFS= read -r line; do
-              case "$line" in
-                *"info •"*|*Analyzing*) ;;
-                *)
-                  if [ -n "$line" ]; then
-                    printf '::error::%s\n' "$line"
-                  fi
-                  ;;
-              esac
-            done < /tmp/flutter-analyze.log
-          fi
-          exit "$status"
-
-      - name: Check formatting
-        continue-on-error: true # تحذيري فقط في أول مرحلة؛ يُشدَّد لاحقاً بعد أول تمريرة dart format
-        run: dart format --output=none --set-exit-if-changed lib test
-
-      - name: Run unit and widget tests
-        run: |
-          set +e
-          flutter test --coverage --reporter json 2>&1 | tee /tmp/flutter-test.log
-          status=${PIPESTATUS[0]}
-          printf '::notice::flutter_test_exit=%s\n' "$status"
-          if [ "$status" -ne 0 ]; then
-            # JSON يعطي اسم كل اختبار فاشل ورسالة Expected/Actual كاملة.
-            python3 "$GITHUB_WORKSPACE/.github/scripts/flutter_test_annotations.py" /tmp/flutter-test.log
-          fi
-          exit "$status"
+      # Single entry point for dependency installation, analysis, tests,
+      # signed debug APK/AAB generation and parent-panel ZIP packaging.
+      - name: Unified Flutter build and panel package
+        run: bash scripts/release.sh all
 
       - name: Upload coverage
         if: always()
@@ -114,13 +59,12 @@ jobs:
           path: 01-mobile-app/Flutter/Y-Dimensions/coverage/lcov.info
           if-no-files-found: ignore
 
-      # توليد المنصات بعد analyze/test حتى لا يولّد flutter create ملف
-      # widget_test.dart افتراضياً ويضيف أخطاءً لا تخص التطبيق.
-      - name: Generate platform folders for APK build
-        run: |
-          if [ ! -d android ]; then
-            flutter create . --platforms=android,ios --org com.yousuf --project-name yousuf_toolkit
-          fi
-
-      - name: Build debug APK (compile check only, not a release)
-        run: flutter build apk --debug
+      - name: Upload installable debug artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-debug-artifacts
+          path: |
+            01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/flutter-apk/app-debug.apk
+            01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/bundle/debug/app-debug.aab
+          if-no-files-found: error
