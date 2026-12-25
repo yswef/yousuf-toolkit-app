@@ -17,9 +17,13 @@ TextTheme buildTextTheme(ColorScheme scheme, {double scale = 1}) {
   // TextTheme.apply(fontSizeFactor:) تفترض وجود fontSize في كل النماذج؛
   // بعض نماذج Typography لها fontSize=null فتحدث assertion عند scale != 1.
   // نكبّر المقاسات الموجودة فقط ونبقي الباقي كما هو.
-  TextStyle? style(TextStyle? source, {FontWeight? weight}) {
-    if (source == null) return null;
-    final size = source.fontSize;
+  TextStyle? style(TextStyle? source, {FontWeight? weight, double? fallbackSize}) {
+    if (source == null) {
+      return fallbackSize == null
+          ? null
+          : TextStyle(fontSize: fallbackSize * scale, fontWeight: weight);
+    }
+    final size = source.fontSize ?? fallbackSize;
     return source.copyWith(
       fontSize: size == null ? null : size * scale,
       fontWeight: weight ?? source.fontWeight,
@@ -38,7 +42,7 @@ TextTheme buildTextTheme(ColorScheme scheme, {double scale = 1}) {
     titleMedium: style(t.titleMedium, weight: FontWeight.w500),
     titleSmall: style(t.titleSmall),
     bodyLarge: style(t.bodyLarge),
-    bodyMedium: style(t.bodyMedium),
+    bodyMedium: style(t.bodyMedium, fallbackSize: 14),
     bodySmall: style(t.bodySmall),
     labelLarge: style(t.labelLarge, weight: FontWeight.w500),
     labelMedium: style(t.labelMedium),
