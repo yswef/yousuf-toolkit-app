@@ -72,7 +72,31 @@ jobs:
           PY
 
       - name: Static analysis
-        run: flutter analyze
+        run: |
+          set +e
+          flutter analyze 2>&1 | tee /tmp/flutter-analyze.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            # flutter analyze لا ينشئ annotations تلقائياً. حوّل أسطره إلى
+            # annotations حتى تظهر رسالة كل خطأ في واجهة GitHub أيضاً.
+            python3 - <<'PY'
+            import re
+
+            pattern = re.compile(r'^(error|warning|info) • (.+?):(\d+):(\d+) • (.*)$')
+            with open('/tmp/flutter-analyze.log', encoding='utf-8') as log:
+                for raw in log:
+                    line = raw.strip()
+                    if not line:
+                        continue
+                    match = pattern.match(line)
+                    if match:
+                        level, path, line_no, column, message = match.groups()
+                        print(f'::{level} file={path},line={line_no},col={column}::{message}')
+                    else:
+                        print(f'::error::{line}')
+            PY
+          fi
+          exit "$status"
 
       - name: Check formatting
         continue-on-error: true # تحذيري فقط في أول مرحلة؛ يُشدَّد لاحقاً بعد أول تمريرة dart format
