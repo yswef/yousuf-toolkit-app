@@ -3,6 +3,7 @@
 import '../../core/l10n/supported_locales.dart';
 import '../../domain/entities/entities.dart';
 import '../../domain/entities/life_state.dart';
+import '../../domain/entities/sleep.dart';
 
 const int kSchemaVersion = 1;
 
@@ -31,6 +32,12 @@ Map<String, Object?> encodeLifeState(LifeState s) => {
       'profileName': s.profileName,
       'profileAge': s.profileAge,
       'profileGender': s.profileGender,
+      'licenseCode': s.licenseCode,
+      'appLockEnabled': s.appLockEnabled,
+      'appLockPinHash': s.appLockPinHash,
+      'unlockedAchievements': s.unlockedAchievements.toList(),
+      'purchasedShopItems': s.purchasedShopItems.toList(),
+      'sleepLog': s.sleepLog.map((e) => e.toJson()).toList(),
       'accent': s.themeKey,
       'themeMode': s.themeMode,
       'uiMode': s.uiMode,
@@ -87,6 +94,10 @@ LifeState decodeLifeState(Map<String, Object?> j) {
   };
   final rawFaith = j['faithDays'];
 
+  final rawUnlocked = j['unlockedAchievements'];
+  final rawPurchased = j['purchasedShopItems'];
+  final rawSleep = j['sleepLog'];
+
   return LifeState(
     onboarded: b('onboarded', d.onboarded),
     rightsAccepted: b('rightsAccepted', d.rightsAccepted),
@@ -111,6 +122,16 @@ LifeState decodeLifeState(Map<String, Object?> j) {
     profileName: s('profileName', d.profileName),
     profileAge: i('profileAge', d.profileAge),
     profileGender: s('profileGender', d.profileGender),
+    licenseCode: s('licenseCode', d.licenseCode),
+    appLockEnabled: b('appLockEnabled', d.appLockEnabled),
+    appLockPinHash: s('appLockPinHash', d.appLockPinHash),
+    unlockedAchievements: {
+      if (rawUnlocked is List) for (final x in rawUnlocked) x.toString(),
+    },
+    purchasedShopItems: {
+      if (rawPurchased is List) for (final x in rawPurchased) x.toString(),
+    },
+    sleepLog: _list(rawSleep, SleepEntry.fromJson),
     themeKey: s('accent', d.themeKey),
     themeMode: enumStr('themeMode', const {'system', 'light', 'dark'}, d.themeMode),
     uiMode: enumStr('uiMode', const {'simple', 'professional'}, d.uiMode),

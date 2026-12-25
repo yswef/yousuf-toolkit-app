@@ -15,7 +15,16 @@ class AuthResult {
   final RemoteUser user;
 }
 
-class AuthApi {
+/// عقد المصادقة (مستقل عن التنفيذ) ليسهّل اختبار AuthSession بفئة وهمية.
+abstract interface class AuthGateway {
+  Future<Result<AuthResult>> login(String email, String password, {String deviceName});
+  Future<Result<AuthResult>> register(String name, String email, String password, {String deviceName});
+  Future<Result<void>> forgot(String email);
+  Future<Result<void>> logout(String token);
+  Future<Result<String>> refreshToken(String token);
+}
+
+class AuthApi implements AuthGateway {
   AuthApi(this._client);
   final ApiClient _client;
 
@@ -81,5 +90,20 @@ class AuthApi {
         ? await _client.call('/api/v1/auth/logout', method: 'POST', body: {}, sessionToken: token)
         : await _client.call('/api/auth.php?action=logout', method: 'POST', sessionToken: token);
     return r.when(ok: (_) => const Ok(null), err: Err.new);
+  }
+
+  /// يُجدّد التوكن عبر نقطة التجديد (بوابة اللوحة الأم أو الخادم المستقل).
+  /// يرجع التوكن الجديد أو خطأ إن كان التوكن الحالي غير صالح.
+  Future<Result<String>> refreshToken(String token) async {
+    final r = _client.gateway
+        ? await _client.call('/api/v1/auth/refresh', method: 'POST', body: {}, sessionToken: token)
+        : await _client.call('/api/auth.php?action=refresh', method: 'POST', sessionToken: token);
+    return r.when(
+      ok: (m) {
+        final t = (m['token'] as String?) ?? (m['session_token'] as String?) ?? '';
+        return t.isEmpty ? const Err(Failure(FailureKind.server, 'bad_json')) : Ok(t);
+      },
+      err: Err.new,
+    );
   }
 }
