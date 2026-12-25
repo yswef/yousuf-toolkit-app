@@ -5,6 +5,7 @@ import '../../core/error/failure.dart';
 import '../economy/economy_config.dart';
 import '../entities/entities.dart';
 import '../entities/life_state.dart';
+import '../entities/sleep.dart';
 
 const int _archiveDoneAfterMs = 30 * 24 * 60 * 60 * 1000;
 const int _archiveMax = 300;
@@ -114,7 +115,7 @@ class LifeRules {
       if (s.energy < cfg.energyCost) {
         return const Err(Failure(FailureKind.rule, 'not_enough_energy'));
       }
-      var next = _addPoints(s.copyWith(energy: s.energy - cfg.energyCost), cfg.pointsTask);
+      final next = _addPoints(s.copyWith(energy: s.energy - cfg.energyCost), cfg.pointsTask);
       var tasks = [
         for (final t in next.tasks) t.id == id ? t.copyWith(done: true, completedAt: nowMs) : t,
       ];
@@ -184,6 +185,111 @@ class LifeRules {
 
   LifeState clearDoneTasks(LifeState s) =>
       s.copyWith(tasks: s.tasks.where((t) => !t.done).toList());
+
+  // ---------- النوم ----------
+  /// يسجّل نومة (bedAt/wakeAt بـ epoch ms) ويمنح نقاط النوم. يفشل إن كان
+  /// وقت الاستيقاظ لا يسبق وقت النوم أو جودة خارج 1..5.
+  Result<LifeState> addSleep(
+    LifeState s,
+    DateTime now, {
+    required int bedAt,
+    required int wakeAt,
+    int quality = 3,
+    String note = '',
+  }) {
+    if (wakeAt <= bedAt) return const Err(Failure(FailureKind.rule, 'sleep_invalid'));
+    final q = quality < 1 ? 1 : quality > 5 ? 5 : quality;
+    final entry = SleepEntry(
+      id: s.seq,
+      bedAt: bedAt,
+      wakeAt: wakeAt,
+      quality: q,
+      note: note.trim(),
+    );
+    final out = _addPoints(
+      s.copyWith(sleepLog: [...s.sleepLog, entry], seq: s.seq + 1),
+      cfg.pointsSleep,
+    );
+    return Ok(out);
+  }
+
+  /// عدد الليالي المتتالية المسجَّلة (من أحدث إدخال للوراء).
+  int sleepStreak(LifeState s) {
+    if (s.sleepLog.isEmpty) return 0;
+    final days = s.sleepLog
+        .map((e) => dayKey(DateTime.fromMillisecondsSinceEpoch(e.bedAt)))
+        .toSet()
+        .toList()
+      ..sort((a, b) => b.compareTo(a));
+    var streak = 1;
+    for (var i = 1; i < days.length; i++) {
+      final prev = DateTime.parse(days[i - 1]);
+      final cur = DateTime.parse(days[i]);
+      if (prev.difference(cur).inDays == 1) {
+        streak++;
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  // ---------- المحافظ (CRUD يدوي كامل) ----------
+  static String _walletCurrency(String c) {
+    final t = c.trim().toUpperCase();
+    return t.isEmpty ? 'YER' : t;
+  }
+
+  /// يضيف محفظة يدوية (بخلاف التلقائية من addLedger).
+  Result<LifeState> addWallet(
+    LifeState s, {
+    required String name,
+    required String currency,
+    double balance = 0,
+  }) {
+    if (name.trim().isEmpty) {
+      return const Err(Failure(FailureKind.rule, 'wallet_name_required'));
+    }
+    final cur = _walletCurrency(currency);
+    final wallet = Wallet(
+      id: s.seq,
+      name: name.trim(),
+      balance: balance.isFinite ? balance : 0,
+      currency: cur,
+    );
+    return Ok(s.copyWith(wallets: [...s.wallets, wallet], seq: s.seq + 1));
+  }
+
+  /// يعدّل محفظة موجودة (الحقول الفارغة تبقى كما هي).
+  Result<LifeState> updateWallet(
+    LifeState s,
+    int id, {
+    String? name,
+    String? currency,
+    double? balance,
+  }) {
+    final i = s.wallets.indexWhere((w) => w.id == id);
+    if (i < 0) return const Err(Failure(FailureKind.rule, 'wallet_not_found'));
+    final w = s.wallets[i];
+    final cur = currency == null ? w.currency : _walletCurrency(currency);
+    final updated = Wallet(
+      id: id,
+      name: (name ?? w.name).trim(),
+      balance: balance == null ? w.balance : (balance.isFinite ? balance : w.balance),
+      currency: cur,
+    );
+    return Ok(s.copyWith(
+      wallets: [for (final x in s.wallets) x.id == id ? updated : x],
+    ));
+  }
+
+  /// يحذف محفظة يدوية (لا يمسّ القيود المالية الأخرى).
+  Result<LifeState> deleteWallet(LifeState s, int id) {
+    if (!s.wallets.any((w) => w.id == id)) {
+      return const Err(Failure(FailureKind.rule, 'wallet_not_found'));
+    }
+    return Ok(s.copyWith(wallets: s.wallets.where((w) => w.id != id).toList()));
+  }
 
   // ---------- العادات ----------
   Result<LifeState> addHabit(LifeState s, String title) {

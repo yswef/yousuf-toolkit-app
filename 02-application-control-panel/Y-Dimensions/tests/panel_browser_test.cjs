@@ -30,11 +30,31 @@ async function main() {
 
   const mobile = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   mobile.on('pageerror', e => errors.push(e.message));
-  const views = ['home', 'apps', 'books', 'tools', 'users', 'licenses', 'opinions', 'commands', 'fields', 'api', 'requirements', 'content', 'devices', 'releases', 'developers', 'devtests', 'diagnostics', 'learning'];
+  const views = ['home', 'apps', 'books', 'tools', 'users', 'licenses', 'opinions', 'commands', 'fields', 'api', 'requirements', 'content', 'devices', 'releases', 'developers', 'devtests', 'diagnostics', 'learning', 'courses', 'prices', 'app_settings'];
   for (const view of views) {
     const response = await mobile.goto(`${panelUrl}?p=${view}`, { waitUntil: 'domcontentloaded' });
     assert.equal(response.status(), 200, `view ${view}`);
-    assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `horizontal overflow in ${view}`);
+    const dimensions = await mobile.evaluate(() => ({
+      viewport: innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      offenders: [...document.querySelectorAll('body *')].map(element => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName,
+          className: element.getAttribute('class') || '',
+          left: rect.left,
+          right: rect.right,
+          width: rect.width,
+          scrollWidth: element.scrollWidth,
+          text: (element.textContent || '').trim().slice(0, 120),
+        };
+      }).filter(item => item.right > innerWidth + 1 || item.left < -1 || item.scrollWidth > item.width + 1).slice(0, 12),
+    }));
+    assert.equal(
+      dimensions.scrollWidth <= dimensions.viewport,
+      true,
+      `horizontal overflow in ${view}: ${JSON.stringify(dimensions)}`,
+    );
   }
   await mobile.locator('.nav-disclosure summary').click();
   await mobile.locator('#nav-search').fill('الإصدارات');

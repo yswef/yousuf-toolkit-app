@@ -22,13 +22,13 @@
    `INSTALL.md`, `mother-panel.json`, `.htaccess`, `config/`, `src/`, `migrations/`,
    و`public/` وفيه `index.php`, `api/`, `content/`, `learn/`, `panel/`.
    `public/admin/` و`public/boards/` مستبعدان عمداً: لا لوحة إدارة ثانية، ولا خلط باللوحة التابعة.
-4. انسخ `.../config/config.example.php` إلى `config.php` **في نفس المجلد المخصص**، واملأ
-   `db`, `base_url`, `license_secret`, `admin_token`, `allowed_origins` من مالك لوحة الأم/الاستضافة.
+4. انسخ `.../config/config.example.php` إلى `config.php` **في نفس المجلد المخصص**، أو انسخ `.env.example` إلى `.env` واملأ
+   `YD_*` من مالك لوحة الأم/الاستضافة.
    `base_url = https://<domain>/<allocated-path>/public`. لا تلمس `public_html/config.php`
-   ولا `config-sample.php`، ولا ترفع `config.php` إلى Git.
+   ولا `config-sample.php`، ولا ترفع `config.php` أو `.env` إلى Git.
 5. **قاعدة واحدة و`users` موحّد** كما في `05-websites-and-documentation/docs/dev/RULES.md` و`05-websites-and-documentation/docs/mother-panel/MOTHER_PANEL_HANDOFF.md`.
    ملف `001_init.sql` ينشئ `users`؛ لا تستورده كما هو على قاعدة لوحة الأم. نفّذ عقد التسليم
-   (توحيد الجداول) ثم استورد الترحيلات غير المكررة `002_admin.sql`…`009_security.sql`.
+   (توحيد الجداول) ثم استورد الترحيلات غير المكررة `002_admin.sql`…`013_subscriptions.sql`.
    إلى أن يتم ذلك تعمل اللوحة في **وضع القراءة فقط**.
 6. لوحة الأم تُرجع `app_public_url`، `panel_url`، `api_base`، وتسجّل
    `mother_panel.apps.open_panel` → `panel_url` في **تبويب/صفحة جديدة**. اللوحة ترسل
@@ -48,11 +48,11 @@ JSON لا HTML، و`panel_url?p=learning` يفتح التبويبات، وبطا
 
 هذا القسم **لا يُستخدم على دومينك الحالي**؛ يصلح فقط لو كان `public_html/` جديداً بلا أي موقع:
 
-1. من hPanel فعّل PHP 8.1+ وأنشئ قاعدة MySQL ومستخدماً لها.
+1. من hPanel فعّل PHP 7.4+ وأنشئ قاعدة MySQL ومستخدماً لها.
 2. ارفع محتويات `02-application-control-panel/Y-Dimensions/public/` كاملة إلى `public_html/`، و`02-application-control-panel/Y-Dimensions/src/` و`02-application-control-panel/Y-Dimensions/config/`
    و`02-application-control-panel/Y-Dimensions/migrations/` خارجه في `domains/<site>/`.
-3. انسخ `config/config.example.php` إلى `config.php` واملأ القيم، ثم استورد
-   `001_init.sql`…`009_security.sql` بالترتيب، وفعّل SSL. فعّل إعداد إرسال البريد في PHP (`mail()`) قبل استخدام توثيق البريد ورمز المكافأة.
+3. انسخ `config/config.example.php` إلى `config.php` أو `.env.example` إلى `.env` واملأ القيم، ثم استورد
+   `001_init.sql`…`013_subscriptions.sql` بالترتيب، وفعّل SSL. فعّل إعداد إرسال البريد في PHP (`mail()`) قبل استخدام توثيق البريد ورمز المكافأة.
 4. افتح `https://<domain>/` لفحص الصحة، و`https://<domain>/panel/` للوحة، و`.../admin/`
    للوحة التفصيلية، ثم أضف `items` و`raid_seasons` من phpMyAdmin.
 5. لتوليد كود ترخيص: `php 02-application-control-panel/Y-Dimensions/tools/code.php <user_id>` بعد ضبط `license_secret`.

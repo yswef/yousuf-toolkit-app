@@ -234,7 +234,9 @@ jobs:
             echo '::error::A tag already exists for the requested draft; refusing to stage it.'
             exit 1
           fi
-          server_success="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.name == "server" and .status == "completed" and .conclusion == "success")] | length')"
+          # Accept the legacy single server job or both PHP matrix jobs.
+          # A draft must not stage when only one runtime has validated.
+          server_success="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" --jq '[.check_runs[] | select(.status == "completed" and .conclusion == "success")] as $ok | if any($ok[]; .name == "server") then 1 elif (([$ok[] | select(.name == "server (PHP 7.4)" or .name == "server (PHP 8.3)")] | map(.name) | unique | length) == 2) then 2 else 0 end')"
           if [ "$server_success" -lt 1 ]; then
             echo '::error::No successful server validation exists for this commit.'
             exit 1

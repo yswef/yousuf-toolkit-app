@@ -4,6 +4,7 @@
 import 'package:flutter/foundation.dart' show immutable;
 
 import 'entities.dart';
+import 'sleep.dart';
 
 @immutable
 class LifeState {
@@ -31,6 +32,12 @@ class LifeState {
     this.profileName = '',
     this.profileAge = 0,
     this.profileGender = '',
+    this.licenseCode = '',
+    this.appLockEnabled = false,
+    this.appLockPinHash = '',
+    this.unlockedAchievements = const {},
+    this.purchasedShopItems = const {},
+    this.sleepLog = const [],
     this.themeKey = 'neon',
     this.themeMode = 'system',
     this.uiMode = 'professional',
@@ -69,6 +76,22 @@ class LifeState {
   final int profileAge;
   final String profileGender;
 
+  /// رمز الترخيص (licenseCode): إن لم يكن فارغاً فُضِلت الشاشة الرئيسية.
+  final String licenseCode;
+
+  /// قفل التطبيق (AppLock): هل PIN مفعّل، وما تجزئة PIN المخزَّنة ("salt:hash").
+  final bool appLockEnabled;
+  final String appLockPinHash;
+
+  /// الإنجازات المفتوحة فعلاً (معرّفات من kAchievements).
+  final Set<String> unlockedAchievements;
+
+  /// عناصر المتجر المملوكة (معرّفات من kShopItems).
+  final Set<String> purchasedShopItems;
+
+  /// سجلّ النوم (اقرأ/اكتب فقط عبر addSleep).
+  final List<SleepEntry> sleepLog;
+
   final String themeKey;
 
   /// 'system' | 'light' | 'dark'
@@ -105,6 +128,12 @@ class LifeState {
     String? profileName,
     int? profileAge,
     String? profileGender,
+    String? licenseCode,
+    bool? appLockEnabled,
+    String? appLockPinHash,
+    Set<String>? unlockedAchievements,
+    Set<String>? purchasedShopItems,
+    List<SleepEntry>? sleepLog,
     String? themeKey,
     String? themeMode,
     String? uiMode,
@@ -135,6 +164,12 @@ class LifeState {
         profileName: profileName ?? this.profileName,
         profileAge: profileAge ?? this.profileAge,
         profileGender: profileGender ?? this.profileGender,
+        licenseCode: licenseCode ?? this.licenseCode,
+        appLockEnabled: appLockEnabled ?? this.appLockEnabled,
+        appLockPinHash: appLockPinHash ?? this.appLockPinHash,
+        unlockedAchievements: unlockedAchievements ?? this.unlockedAchievements,
+        purchasedShopItems: purchasedShopItems ?? this.purchasedShopItems,
+        sleepLog: sleepLog ?? this.sleepLog,
         themeKey: themeKey ?? this.themeKey,
         themeMode: themeMode ?? this.themeMode,
         uiMode: uiMode ?? this.uiMode,

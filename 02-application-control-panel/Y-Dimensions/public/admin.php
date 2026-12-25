@@ -10,9 +10,10 @@ declare(strict_types=1);
  */
 
 $configFile = dirname(__DIR__) . '/config/config.php';
-if (!is_file($configFile)) {
+$envFile = dirname(__DIR__) . '/.env';
+if (!is_file($configFile) && !is_file($envFile)) {
     http_response_code(500);
-    exit('config/config.php is missing');
+    exit('config/config.php or .env is missing');
 }
 require_once dirname(__DIR__) . '/src/config_loader.php';
 $config = yd_load_config($configFile);

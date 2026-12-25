@@ -66,8 +66,7 @@ jobs:
           SOURCE="$(git rev-parse HEAD)"
           EXISTING="$(git rev-parse -q --verify "refs/tags/${TAG}^{commit}" || true)"
           test -z "$EXISTING" || test "$EXISTING" = "$SOURCE" || { echo "::error::Tag already points to another commit"; exit 1; }
-          python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
-          python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.py
+          bash scripts/release.sh panel
           git diff --exit-code -- 02-application-control-panel/Y-Dimensions/public/panel/data 02-application-control-panel/Y-Dimensions/public/panel/assets 05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip
 
       - uses: actions/setup-java@v4

@@ -28,7 +28,7 @@ function diagnostics_clean($value): bool {
     foreach ($value as $k => $v) {
         $key = strtolower((string) $k);
         foreach ($forbidden as $bad) {
-            if (str_contains($key, $bad)) return false;
+            if (strpos($key, $bad) !== false) return false;
         }
         if (is_array($v) && !diagnostics_clean($v)) return false;
     }

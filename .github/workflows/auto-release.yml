@@ -58,9 +58,7 @@ jobs:
           fi
 
       - name: build panel package
-        run: |
-          python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
-          python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.py
+        run: bash scripts/release.sh panel
 
       - uses: actions/setup-java@v4
         with:

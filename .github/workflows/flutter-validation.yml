@@ -11,20 +11,21 @@ on:
     branches: ['flutter/**', 'arena/**', 'dev', 'main']
     paths:
       - '01-mobile-app/Flutter/Y-Dimensions/**'
+      - '02-application-control-panel/Y-Dimensions/**'
+      - 'scripts/release.sh'
       - '.github/workflows/flutter-validation.yml'
+      - '.github/scripts/**'
   pull_request:
     branches: [dev, main]
     paths:
       - '01-mobile-app/Flutter/Y-Dimensions/**'
+      - '02-application-control-panel/Y-Dimensions/**'
+      - 'scripts/release.sh'
   workflow_dispatch:
 
 permissions:
   contents: read
   pull-requests: write
-
-defaults:
-  run:
-    working-directory: 01-mobile-app/Flutter/Y-Dimensions
 
 jobs:
   validate:
@@ -45,41 +46,10 @@ jobs:
       - name: Flutter doctor
         run: flutter doctor -v
 
-      - name: Generate platform folders if missing (android/ios are not committed yet)
-        run: |
-          if [ ! -d android ]; then
-            flutter create . --platforms=android,ios --org com.yousuf --project-name yousuf_toolkit
-          fi
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Verify translation files are in sync (ar/en parity)
-        run: |
-          python3 - <<'PY'
-          import json, sys
-          en = json.load(open('assets/l10n/en.json', encoding='utf-8'))
-          ok = True
-          import glob
-          for path in glob.glob('assets/l10n/*.json'):
-              table = json.load(open(path, encoding='utf-8'))
-              missing = set(en) - set(table)
-              extra = set(table) - set(en)
-              if missing or extra:
-                  ok = False
-                  print(f"::error file={path}::missing={sorted(missing)} extra={sorted(extra)}")
-          sys.exit(0 if ok else 1)
-          PY
-
-      - name: Static analysis
-        run: flutter analyze
-
-      - name: Check formatting
-        continue-on-error: true # تحذيري فقط في أول مرحلة؛ يُشدَّد لاحقاً بعد أول تمريرة dart format
-        run: dart format --output=none --set-exit-if-changed lib test
-
-      - name: Run unit and widget tests
-        run: flutter test --coverage
+      # Single entry point for dependency installation, analysis, tests,
+      # signed debug APK/AAB generation and parent-panel ZIP packaging.
+      - name: Unified Flutter build and panel package
+        run: bash scripts/release.sh all
 
       - name: Upload coverage
         if: always()
@@ -89,5 +59,12 @@ jobs:
           path: 01-mobile-app/Flutter/Y-Dimensions/coverage/lcov.info
           if-no-files-found: ignore
 
-      - name: Build debug APK (compile check only, not a release)
-        run: flutter build apk --debug
+      - name: Upload installable debug artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-debug-artifacts
+          path: |
+            01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/flutter-apk/app-debug.apk
+            01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/bundle/debug/app-debug.aab
+          if-no-files-found: error

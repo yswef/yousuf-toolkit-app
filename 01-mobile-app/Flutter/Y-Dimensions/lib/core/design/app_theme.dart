@@ -13,23 +13,45 @@ const String kFontFamily = 'Cairo';
 TextTheme buildTextTheme(ColorScheme scheme, {double scale = 1}) {
   final base = Typography.material2021(platform: TargetPlatform.android);
   final t = scheme.brightness == Brightness.dark ? base.white : base.black;
-  return t
-      .apply(
-        fontFamily: kFontFamily,
-        displayColor: scheme.onSurface,
-        bodyColor: scheme.onSurface,
-        fontSizeFactor: scale,
-      )
-      .copyWith(
-        // تدرّج واضح: العناوين Bold، النصوص Regular، التسميات Medium.
-        displaySmall: t.displaySmall?.copyWith(fontWeight: FontWeight.w700),
-        headlineMedium: t.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-        headlineSmall: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-        titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-        titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w500),
-        labelLarge: t.labelLarge?.copyWith(fontWeight: FontWeight.w500),
-      )
-      .apply(fontFamily: kFontFamily, displayColor: scheme.onSurface, bodyColor: scheme.onSurface);
+
+  // TextTheme.apply(fontSizeFactor:) تفترض وجود fontSize في كل النماذج؛
+  // بعض نماذج Typography لها fontSize=null فتحدث assertion عند scale != 1.
+  // نكبّر المقاسات الموجودة فقط ونبقي الباقي كما هو.
+  TextStyle? style(TextStyle? source, {FontWeight? weight, double? fallbackSize}) {
+    if (source == null) {
+      return fallbackSize == null
+          ? null
+          : TextStyle(fontSize: fallbackSize * scale, fontWeight: weight);
+    }
+    final size = source.fontSize ?? fallbackSize;
+    return source.copyWith(
+      fontSize: size == null ? null : size * scale,
+      fontWeight: weight ?? source.fontWeight,
+    );
+  }
+
+  return TextTheme(
+    displayLarge: style(t.displayLarge),
+    displayMedium: style(t.displayMedium),
+    // تدرّج واضح: العناوين Bold، النصوص Regular، التسميات Medium.
+    displaySmall: style(t.displaySmall, weight: FontWeight.w700),
+    headlineLarge: style(t.headlineLarge),
+    headlineMedium: style(t.headlineMedium, weight: FontWeight.w700),
+    headlineSmall: style(t.headlineSmall, weight: FontWeight.w700),
+    titleLarge: style(t.titleLarge, weight: FontWeight.w700),
+    titleMedium: style(t.titleMedium, weight: FontWeight.w500),
+    titleSmall: style(t.titleSmall),
+    bodyLarge: style(t.bodyLarge),
+    bodyMedium: style(t.bodyMedium, fallbackSize: 14),
+    bodySmall: style(t.bodySmall),
+    labelLarge: style(t.labelLarge, weight: FontWeight.w500),
+    labelMedium: style(t.labelMedium),
+    labelSmall: style(t.labelSmall),
+  ).apply(
+    fontFamily: kFontFamily,
+    displayColor: scheme.onSurface,
+    bodyColor: scheme.onSurface,
+  );
 }
 
 /// نظام الألوان يُشتق من بذرة الثيم (يضمن تباين WCAG تلقائياً).
@@ -51,9 +73,13 @@ ThemeData buildTheme(ExperienceTheme exp, Brightness brightness, UiMode mode) {
     scaffoldBackgroundColor: scheme.surface,
     visualDensity: VisualDensity.standard,
     splashFactory: InkSparkle.splashFactory,
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
-      TargetPlatform.android: ZoomPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+    pageTransitionsTheme: PageTransitionsTheme(builders: {
+      TargetPlatform.android: const ZoomPageTransitionsBuilder(),
+      // اقرأ الانتقال الافتراضي لنظام iOS بدلاً من تسمية الصنف مباشرة؛ فقد
+      // انتقل CupertinoPageTransitionsBuilder من material إلى cupertino في
+      // Flutter 3.44+, وهذا يبقى متوافقاً مع الإصدارات الأقدم أيضاً.
+      TargetPlatform.iOS: const PageTransitionsTheme()
+          .builders[TargetPlatform.iOS]!,
     }),
     appBarTheme: AppBarTheme(
       centerTitle: false,

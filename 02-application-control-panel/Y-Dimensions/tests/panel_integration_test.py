@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # Developer signature: Yousuf Alhamzi — yswefalhmzy@gmail.com — Y-Dimension
+import datetime
 import hashlib
 import http.cookiejar
 import json
@@ -36,7 +37,7 @@ def client():
     return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
-def request(opener, path, *, form=None, payload=None, token=None):
+def request(opener, path, *, form=None, payload=None, token=None, admin_token=None):
     headers = {}
     data = None
     if form is not None:
@@ -46,6 +47,8 @@ def request(opener, path, *, form=None, payload=None, token=None):
         headers["Content-Type"] = "application/json"
     if token:
         headers["Authorization"] = "Bearer " + token
+    if admin_token:
+        headers["X-Admin-Token"] = admin_token
     req = urllib.request.Request(BASE + path, data=data, headers=headers)
     try:
         with opener.open(req, timeout=15) as response:
@@ -84,6 +87,28 @@ def main():
     expect(status, 201, body)
     registered = json.loads(body)
     token, user_id = registered["token"], registered["user"]["id"]
+    old_token = token
+    old_hash = hashlib.sha256(old_token.encode()).hexdigest()
+
+    # The Flutter AuthSession rotates a real server token, not just local state.
+    # The old session must stop working and the device catalogue must follow the new one.
+    status, _, body = request(api, "/api/auth.php?action=refresh", payload={})
+    expect(status, 401, body)
+    status, _, body = request(api, "/api/auth.php?action=refresh", token=old_token, payload={})
+    expect(status, 200, body)
+    refreshed = json.loads(body)
+    token = refreshed["token"]
+    assert token and token != old_token and refreshed["user"]["id"] == user_id
+    new_hash = hashlib.sha256(token.encode()).hexdigest()
+    assert database(f"SELECT COUNT(*) FROM tokens WHERE token_hash='{old_hash}'") == "0"
+    assert database(f"SELECT COUNT(*) FROM tokens WHERE token_hash='{new_hash}'") == "1"
+    assert database(f"SELECT COUNT(*) FROM devices WHERE app_id='y-dimensions' AND user_id={int(user_id)} AND token_hash='{new_hash}'") == "1"
+    status, _, body = request(api, "/api/auth.php?action=refresh", token=old_token, payload={})
+    expect(status, 401, body)
+    status, _, body = request(api, "/api/devices.php?action=list", token=old_token)
+    expect(status, 401, body)
+    status, _, body = request(api, "/api/devices.php?action=list", token=token)
+    expect(status, 200, body)
 
     status, _, body = request(api, "/api/sync.php", token=token, payload={
         "points": 1, "xp": 1, "level": 1, "profile": {},
@@ -152,6 +177,237 @@ def main():
         status, _, body = request(api, f"/learn/{plan_id}/{name}")
         expect(status, 404, body)
 
+    # Course catalog, ownership, idempotent enrollment and attendance progress.
+    course_payload = {
+        "title": "Flutter course",
+        "category": "mobile",
+        "description": "A complete course",
+        "rating": 4.5,
+        "lessons_count": 4,
+        "quizzes_count": 2,
+        "assignments_count": 1,
+        "site_url": f"{BASE}/course-demo",
+    }
+    status, _, body = request(api, "/api/courses.php?action=upload", token=token, payload=course_payload)
+    expect(status, 201, body)
+    upload_id = json.loads(body)["id"]
+    review_payload = {"upload_id": upload_id, "status": "approved", "review_note": "ready"}
+    status, _, body = request(api, "/api/courses.php?action=review", payload=review_payload)
+    expect(status, 403, body)
+    status, _, body = request(api, "/api/courses.php?action=review", payload=review_payload, admin_token=ADMIN)
+    expect(status, 200, body)
+    course_id = json.loads(body)["course_id"]
+    assert course_id > 0
+
+    status, _, body = request(api, "/api/courses.php?action=list")
+    expect(status, 200, body)
+    assert any(row["id"] == course_id and row["lessons_count"] == 4 for row in json.loads(body)["courses"])
+    status, _, body = request(api, f"/api/courses.php?action=detail&id={course_id}")
+    expect(status, 200, body)
+    assert json.loads(body)["course"]["site_url"] == f"{BASE}/course-demo"
+
+    status, _, body = request(api, "/api/courses.php?action=enroll", token=token, payload={"course_id": course_id})
+    expect(status, 201, body)
+    enrollment_id = json.loads(body)["enrollment"]["id"]
+    status, _, body = request(api, "/api/courses.php?action=enroll", token=token, payload={"course_id": course_id})
+    expect(status, 200, body)
+    assert json.loads(body)["enrollment"]["id"] == enrollment_id
+
+    attendance_date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    status, _, body = request(api, "/api/courses.php?action=attendance", token=token, payload={
+        "enrollment_id": enrollment_id, "attended_on": attendance_date, "minutes": 30,
+    })
+    expect(status, 200, body)
+    assert json.loads(body)["attendance"]["progress"] == {"days": 1, "minutes": 30}
+    status, _, body = request(api, "/api/courses.php?action=attendance", token=token, payload={
+        "enrollment_id": enrollment_id, "attended_on": attendance_date, "minutes": 45,
+    })
+    expect(status, 200, body)
+    assert json.loads(body)["attendance"]["progress"] == {"days": 1, "minutes": 45}
+    status, _, body = request(api, "/api/courses.php?action=my", token=token)
+    expect(status, 200, body)
+    enrollment = next(row for row in json.loads(body)["enrollments"] if row["id"] == enrollment_id)
+    assert enrollment["progress"] == {"days": 1, "minutes": 45}
+
+    rejected_payload = dict(course_payload, title="Rejected course", site_url=f"{BASE}/rejected-course")
+    status, _, body = request(api, "/api/courses.php?action=upload", token=token, payload=rejected_payload)
+    expect(status, 201, body)
+    rejected_id = json.loads(body)["id"]
+    status, _, body = request(api, "/api/courses.php?action=review", payload={
+        "upload_id": rejected_id, "status": "rejected", "review_note": "needs work",
+    }, admin_token=ADMIN)
+    expect(status, 200, body)
+    assert json.loads(body)["course_id"] is None
+    status, _, body = request(api, "/api/courses.php?action=list")
+    assert all(row["title"] != "Rejected course" for row in json.loads(body)["courses"])
+
+    # The panel form performs the same transactional review as the admin API.
+    panel_course_payload = dict(course_payload, title="Panel reviewed course", site_url=f"{BASE}/panel-course-demo")
+    status, _, body = request(api, "/api/courses.php?action=upload", token=token, payload=panel_course_payload)
+    expect(status, 201, body)
+    panel_upload_id = json.loads(body)["id"]
+    status, _, body = request(primary, "/panel/?p=courses", form={
+        "csrf": token_csrf, "panel_action": "course_review", "upload_id": panel_upload_id,
+        "status": "approved", "review_note": "approved in panel",
+    })
+    expect(status, 200, body)
+    assert "نُشر الكورس" in body
+    status, _, body = request(api, "/api/courses.php?action=list")
+    assert any(row["title"] == "Panel reviewed course" for row in json.loads(body)["courses"])
+
+    # Private price offers become public only after three-user consensus.
+    price_payload = {
+        "product_key": "barcode:123456",
+        "product_name": "Price product",
+        "country_code": "SA",
+        "price": 12.5,
+    }
+    status, _, body = request(api, "/api/product_prices.php?action=offer", token=token, payload=price_payload)
+    expect(status, 200, body)
+    assert json.loads(body)["published"] is False
+    status, _, body = request(api, "/api/product_prices.php?action=list&country_code=SA")
+    assert all(row["product_key"] != "barcode:123456" for row in json.loads(body)["prices"])
+    status, _, body = request(api, "/api/product_prices.php?action=mine&country_code=SA", token=token)
+    expect(status, 200, body)
+    assert json.loads(body)["offers"][0]["published"] is False
+
+    price_tokens = []
+    for index in (2, 3):
+        status, _, body = request(client(), "/api/auth.php?action=register", payload={
+            "name": f"Price user {index}", "email": f"price{index}@example.test", "password": "test-password-123",
+        })
+        expect(status, 201, body)
+        price_tokens.append(json.loads(body)["token"])
+    status, _, body = request(api, "/api/product_prices.php?action=offer", token=price_tokens[0], payload=price_payload)
+    expect(status, 200, body)
+    assert json.loads(body)["published"] is False
+    status, _, body = request(api, "/api/product_prices.php?action=offer", token=price_tokens[1], payload=price_payload)
+    expect(status, 200, body)
+    assert json.loads(body)["published"] is True
+    status, _, body = request(api, "/api/product_prices.php?action=list&country_code=SA")
+    price_row = next(row for row in json.loads(body)["prices"] if row["product_key"] == "barcode:123456")
+    assert price_row["price"] == 12.5 and price_row["offer_count"] == 3 and price_row["source"] == "community"
+
+    # An administrator price has precedence over subsequent community offers.
+    status, _, body = request(api, "/api/product_prices.php?action=admin_set", payload=dict(price_payload, price=99))
+    expect(status, 403, body)
+    status, _, body = request(api, "/api/product_prices.php?action=admin_set", payload=dict(price_payload, price=99), admin_token=ADMIN)
+    expect(status, 200, body)
+    assert json.loads(body)["price"]["source"] == "admin"
+    status, _, body = request(api, "/api/product_prices.php?action=offer", token=token, payload=price_payload)
+    expect(status, 200, body)
+    assert json.loads(body)["published"] is False
+    status, _, body = request(api, "/api/product_prices.php?action=list&country_code=SA&product_key=barcode%3A123456")
+    price_row = json.loads(body)["prices"][0]
+    assert price_row["price"] == 99 and price_row["source"] == "admin"
+
+    # Remote app settings are public to read and admin-only to change.
+    status, _, body = request(api, "/api/app_settings.php?action=get")
+    expect(status, 200, body)
+    assert json.loads(body)["settings"]["maintenance_mode"] is False
+    settings_payload = {
+        "maintenance_mode": True,
+        "maintenance_message": "Maintenance soon",
+        "minimum_version_code": 2,
+        "required_update_url": f"{BASE}/update",
+        "features": {"alarms": True, "media": False},
+    }
+    status, _, body = request(api, "/api/app_settings.php?action=update", payload=settings_payload)
+    expect(status, 403, body)
+    status, _, body = request(api, "/api/app_settings.php?action=update", payload=settings_payload, admin_token=ADMIN)
+    expect(status, 200, body)
+    settings = json.loads(body)["settings"]
+    assert settings["maintenance_mode"] is True and settings["minimum_version_code"] == 2
+    assert settings["features"] == {"alarms": True, "media": False}
+    status, _, body = request(api, "/api/app_settings.php?action=get")
+    assert json.loads(body)["settings"]["maintenance_message"] == "Maintenance soon"
+    status, _, body = request(api, "/api/app_settings.php?action=update", payload={
+        "features": {"unknown": True},
+    }, admin_token=ADMIN)
+    expect(status, 422, body)
+    status, _, body = request(primary, "/panel/?p=app_settings", form={
+        "csrf": token_csrf, "panel_action": "settings_update", "maintenance_mode": "1",
+        "maintenance_message": "Panel maintenance", "minimum_version_code": "3",
+        "required_update_url": f"{BASE}/update", "feature_alarms": "1", "feature_media": "1",
+    })
+    expect(status, 200, body)
+    status, _, body = request(api, "/api/app_settings.php?action=get")
+    panel_settings = json.loads(body)["settings"]
+    assert panel_settings["maintenance_message"] == "Panel maintenance"
+    assert panel_settings["minimum_version_code"] == 3 and panel_settings["features"]["media"] is True
+
+    # License administration is separate from the user's activation flow.
+    status, _, body = request(api, "/api/license.php?action=status", token=token)
+    expect(status, 200, body)
+    assert json.loads(body)["active"] is False
+    status, _, body = request(api, "/api/license.php?action=admin_issue", payload={"user_id": user_id})
+    expect(status, 403, body)
+    status, _, body = request(api, "/api/license.php?action=admin_issue", payload={"user_id": user_id}, admin_token=ADMIN)
+    expect(status, 200, body)
+    license_code = json.loads(body)["code"]
+    assert license_code.startswith("YD-")
+    status, _, body = request(api, "/api/license.php?action=activate", token=token, payload={"code": license_code})
+    expect(status, 200, body)
+    status, _, body = request(api, "/api/license.php?action=status", token=token)
+    assert json.loads(body)["active"] is True
+    status, _, body = request(api, "/api/license.php?action=admin_list", admin_token=ADMIN)
+    expect(status, 200, body)
+    assert any(row["user_id"] == user_id and row["active"] for row in json.loads(body)["licenses"])
+    status, _, body = request(api, "/api/license.php?action=admin_revoke", payload={"user_id": user_id}, admin_token=ADMIN)
+    expect(status, 200, body)
+    assert json.loads(body)["revoked"] is True
+    status, _, body = request(primary, "/panel/?p=licenses", form={
+        "csrf": token_csrf, "panel_action": "license_issue", "user_id": user_id,
+    })
+    expect(status, 200, body)
+    assert "YD-" in body
+    status, _, body = request(api, "/api/license.php?action=status", token=token)
+    assert json.loads(body)["active"] is True
+    status, _, body = request(primary, "/panel/?p=licenses", form={
+        "csrf": token_csrf, "panel_action": "license_revoke", "user_id": user_id,
+    })
+    expect(status, 200, body)
+
+    # Subscription state is readable by its owner and writable only by admin.
+    status, _, body = request(api, "/api/subscriptions.php", token=token)
+    expect(status, 200, body)
+    assert json.loads(body)["subscription"] is None
+    subscription_payload = {"user_id": user_id, "plan": "pro", "status": "active", "duration_days": 30}
+    status, _, body = request(api, "/api/subscriptions.php?action=admin_set", payload=subscription_payload)
+    expect(status, 403, body)
+    status, _, body = request(api, "/api/subscriptions.php?action=admin_set", payload=subscription_payload, admin_token=ADMIN)
+    expect(status, 200, body)
+    subscription = json.loads(body)["subscription"]
+    assert subscription["active"] is True and subscription["ends_at"] - subscription["starts_at"] == 30 * 86400
+    status, _, body = request(api, "/api/subscriptions.php", token=token)
+    assert json.loads(body)["subscription"]["plan"] == "pro"
+    status, _, body = request(api, "/api/subscriptions.php?action=admin_revoke", payload={"user_id": user_id}, admin_token=ADMIN)
+    expect(status, 200, body)
+    assert json.loads(body)["revoked"] is True
+    status, _, body = request(api, "/api/subscriptions.php", token=token)
+    assert json.loads(body)["subscription"]["active"] is False
+    status, _, body = request(primary, "/panel/?p=licenses", form={
+        "csrf": token_csrf, "panel_action": "subscription_set", "user_id": user_id,
+        "plan": "pro", "status": "active", "duration_days": "7",
+    })
+    expect(status, 200, body)
+    status, _, body = request(api, "/api/subscriptions.php", token=token)
+    assert json.loads(body)["subscription"]["active"] is True
+    status, _, body = request(primary, "/panel/?p=licenses", form={
+        "csrf": token_csrf, "panel_action": "subscription_revoke", "user_id": user_id,
+    })
+    expect(status, 200, body)
+
+    # The panel price form writes an administrator price, not a private offer.
+    status, _, body = request(primary, "/panel/?p=prices", form={
+        "csrf": token_csrf, "panel_action": "price_set", "product_key": "barcode:panel",
+        "product_name": "Panel price", "country_code": "EG", "price": "7.25",
+    })
+    expect(status, 200, body)
+    status, _, body = request(api, "/api/product_prices.php?action=list&country_code=EG")
+    assert any(row["product_key"] == "barcode:panel" and row["source"] == "admin"
+               for row in json.loads(body)["prices"])
+
     status, _, body = request(api, "/api/content.php?action=manifest")
     expect(status, 200, body)
     manifest = json.loads(body)
@@ -199,7 +455,13 @@ def main():
         status, _, body = request(account, path)
         expect(status, 200, body)
         assert 'name="code"' in body, f"rotated token did not invalidate session on {path}"
-    print("Panel integration checks passed: MySQL sync, currencies, XSS, CSRF, learning publication and session revocation.")
+
+    # Logout revokes the server session as well as clearing the local Flutter store.
+    status, _, body = request(api, "/api/auth.php?action=logout", token=token, payload={})
+    expect(status, 200, body)
+    status, _, body = request(api, "/api/devices.php?action=list", token=token)
+    expect(status, 401, body)
+    print("Panel integration checks passed: MySQL sync, token rotation/logout, currencies, XSS, CSRF, learning publication and session revocation.")
 
 
 if __name__ == "__main__":
