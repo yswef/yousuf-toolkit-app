@@ -1,6 +1,5 @@
 // تنفيذ مستودع مبدّل الحسابات: تخزين JSON ذرّي عبر JsonFileStore.
 import '../../core/error/failure.dart';
-import '../../domain/entities/account.dart';
 import '../../domain/repositories/account_repository.dart';
 import '../../domain/usecases/account_switcher.dart';
 import '../local/json_file_store.dart';
@@ -14,7 +13,7 @@ class AccountRepositoryImpl implements AccountRepository {
     try {
       final json = await _store.read();
       if (json == null) {
-        return Ok(AccountSwitcher(accounts: const [], activeId: ''));
+        return const Ok(AccountSwitcher(accounts: [], activeId: ''));
       }
       return Ok(AccountSwitcher.fromJson(json));
     } catch (e) {
