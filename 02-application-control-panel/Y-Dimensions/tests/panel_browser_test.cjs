@@ -34,7 +34,27 @@ async function main() {
   for (const view of views) {
     const response = await mobile.goto(`${panelUrl}?p=${view}`, { waitUntil: 'domcontentloaded' });
     assert.equal(response.status(), 200, `view ${view}`);
-    assert.equal(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `horizontal overflow in ${view}`);
+    const dimensions = await mobile.evaluate(() => ({
+      viewport: innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      offenders: [...document.querySelectorAll('body *')].map(element => {
+        const rect = element.getBoundingClientRect();
+        return {
+          tag: element.tagName,
+          className: element.getAttribute('class') || '',
+          left: rect.left,
+          right: rect.right,
+          width: rect.width,
+          scrollWidth: element.scrollWidth,
+          text: (element.textContent || '').trim().slice(0, 120),
+        };
+      }).filter(item => item.right > innerWidth + 1 || item.left < -1 || item.scrollWidth > item.width + 1).slice(0, 12),
+    }));
+    assert.equal(
+      dimensions.scrollWidth <= dimensions.viewport,
+      true,
+      `horizontal overflow in ${view}: ${JSON.stringify(dimensions)}`,
+    );
   }
   await mobile.locator('.nav-disclosure summary').click();
   await mobile.locator('#nav-search').fill('الإصدارات');
