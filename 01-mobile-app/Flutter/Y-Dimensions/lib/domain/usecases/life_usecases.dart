@@ -115,7 +115,7 @@ class LifeRules {
       if (s.energy < cfg.energyCost) {
         return const Err(Failure(FailureKind.rule, 'not_enough_energy'));
       }
-      var next = _addPoints(s.copyWith(energy: s.energy - cfg.energyCost), cfg.pointsTask);
+      final next = _addPoints(s.copyWith(energy: s.energy - cfg.energyCost), cfg.pointsTask);
       var tasks = [
         for (final t in next.tasks) t.id == id ? t.copyWith(done: true, completedAt: nowMs) : t,
       ];
