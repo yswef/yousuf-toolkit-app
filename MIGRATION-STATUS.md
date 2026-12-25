@@ -102,6 +102,26 @@ JOB PHP 7.4 compatibility success
 
 اختبار التكامل شامل الآن لدورة الجلسة: رفض التوكن الناقص، إصدار توكن جديد، رفض القديم، بقاء الجديد صالحاً، تحديث سجل الجهاز، وLogout. هذه نتيجة CI حقيقية على MySQL، وليست فحص صياغة فقط.
 
+### Android القديم — الاختبارات نجحت، لكن توقيع التحديث غير مطابق
+
+Run: [`51746668623`](https://github.com/yswef/yousuf-toolkit-app/actions/runs/51746668623) · Commit `c78db39`.
+
+```text
+validate: success
+instrumentation: success
+stage-matching-draft: success (لم يتم stage أي draft)
+```
+
+ومع ذلك فشلت في خطوة `Compare test APK to the last published signer` (وهي `continue-on-error`):
+
+```text
+The APK signing certificate differs from the latest published APK; publishing would break in-place updates.
+Y-Dimension-v0.29.6.apk V2 Signer SHA-256: 725a02b3693d4e77db46a4d5ea12b6ff9d2bb0fb6ae1e529cb7e667d5de4220e
+Y-Dimension-v0.29.7.apk V2 Signer SHA-256: 5f2b060bf943896e92d2fe312cff3aa0b70bc9e7fa76871275992d7993118eb9
+```
+
+لذلك نجاح الـworkflow الكلي **لا يعني** توافق توقيع الإصدار. لم يُنشر أي APK أو draft؛ توقيع debug Flutter الذي نجح في القسم السابق لا يغيّر هذا الفرق.
+
 ### فحص محلي للأحزمة والسكربتات
 
 ```text
@@ -122,7 +142,8 @@ Verified upload-ready panel ZIP: 05-websites-and-documentation/docs/mother-panel
 3. **الواجهات الناقصة:** Sleep وWorkouts وJournal وAdhkar وAgeCalc وEmergency وLibrary/Media/Watch وRewards/Shop وProfile/Account والعديد من شاشات Home والإعدادات.
 4. **الربط الأمني:** `routing_gate.dart` غير موصول بـ`router.dart`، وواجهة AppLock/البيومترية غير موجودة. `BackupCrypto` و`PasswordTools` و`Totp` و`VaultCrypto` و`BiometricAuth` لم تُنقل بعد.
 5. **عقد API الكامل:** الفجوات في القسم 3، خصوصاً HTTP في release و`health()` ودوال `Api.kt` الناقصة.
-6. **قرار معماري مطلوب من المالك:** مسار Android/Kotlin القديم ما زال مستخدماً في workflows الإصدارات؛ يجب تأكيد هل يبقى مُجمَّداً أم يُستبدل بـFlutter قبل إصدار production.
+6. **توقيع Android القديم:** شهادة APK الاختبار تختلف عن شهادة آخر APK منشور؛ لا يُنشر هذا المسار قبل اختيار مفتاح الإصدار الصحيح أو إنشاء قناة اختبار منفصلة بوعي.
+7. **قرار معماري مطلوب من المالك:** مسار Android/Kotlin القديم ما زال مستخدماً في workflows الإصدارات؛ يجب تأكيد هل يبقى مُجمَّداً أم يُستبدل بـFlutter قبل إصدار production.
 
 ## 6) الأمر الموحّد للمتابعة
 
