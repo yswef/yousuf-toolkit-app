@@ -9,6 +9,22 @@ on:
 permissions:
   contents: read
 jobs:
+  compatibility:
+    name: PHP 7.4 compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          extensions: mbstring
+      - name: Lint shared-host PHP and run dependency-free checks
+        run: |
+          set -euo pipefail
+          find 02-application-control-panel/Y-Dimensions -name '*.php' -print0 | xargs -0 -n1 php -l
+          php 02-application-control-panel/Y-Dimensions/tests/config_env_test.php
+          php 02-application-control-panel/Y-Dimensions/tests/panel_security_test.php
   server:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -39,6 +55,7 @@ jobs:
           set -euo pipefail
           find 02-application-control-panel/Y-Dimensions -name '*.php' -print0 | xargs -0 -n1 php -l
           php 02-application-control-panel/Y-Dimensions/tests/panel_security_test.php
+          php 02-application-control-panel/Y-Dimensions/tests/config_env_test.php
           python3 -m py_compile 02-application-control-panel/Y-Dimensions/tests/panel_integration_test.py
       - name: Validate child-board source paths and hashes
         run: python3 07-development-tools/ci/verify_board_map.py
@@ -66,6 +83,7 @@ jobs:
           return [
             'base_url' => 'http://127.0.0.1:8090',
             'admin_token' => 'integration-admin-token-with-32-characters',
+            'license_secret' => 'integration-license-secret',
             'db' => ['host' => '127.0.0.1', 'name' => 'toolkit_test', 'user' => 'toolkit', 'pass' => 'toolkit-password'],
           ];
           PHP

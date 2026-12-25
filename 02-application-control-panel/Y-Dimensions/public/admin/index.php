@@ -19,9 +19,10 @@ declare(strict_types=1);
 $adminSettings = is_file(__DIR__ . '/settings.php') ? (array) require __DIR__ . '/settings.php' : [];
 $serverRoot = rtrim((string) ($adminSettings['server_root'] ?? getenv('YD_SERVER_ROOT') ?: dirname(__DIR__, 2)), '/\\');
 $configFile = $serverRoot . '/config/config.php';
-if (!is_file($configFile)) {
+$envFile = $serverRoot . '/.env';
+if (!is_file($configFile) && !is_file($envFile)) {
     http_response_code(500);
-    exit('config/config.php is missing (server_root: ' . htmlspecialchars($serverRoot, ENT_QUOTES, 'UTF-8') . ')');
+    exit('config/config.php or .env is missing (server_root: ' . htmlspecialchars($serverRoot, ENT_QUOTES, 'UTF-8') . ')');
 }
 require_once $serverRoot . '/src/config_loader.php';
 $config = yd_load_config($configFile);

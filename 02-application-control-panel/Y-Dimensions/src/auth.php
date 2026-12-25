@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-function auth_register(array $in): never
+function auth_register(array $in)
 {
     $name = trim((string) ($in['name'] ?? ''));
     $email = strtolower(trim((string) ($in['email'] ?? '')));
@@ -35,7 +35,7 @@ function auth_register(array $in): never
     ], 201);
 }
 
-function auth_login(array $in): never
+function auth_login(array $in)
 {
     $email = strtolower(trim((string) ($in['email'] ?? '')));
     $password = (string) ($in['password'] ?? '');
@@ -61,7 +61,7 @@ function auth_login(array $in): never
     ]);
 }
 
-function auth_logout(): never
+function auth_logout()
 {
     $token = bearer();
     if ($token !== '') {
@@ -72,7 +72,7 @@ function auth_logout(): never
     respond(['ok' => true]);
 }
 
-function auth_forgot(array $in): never
+function auth_forgot(array $in)
 {
     $email = strtolower(trim((string) ($in['email'] ?? '')));
     if ($email === '') {
@@ -99,7 +99,7 @@ function auth_forgot(array $in): never
     respond(['ok' => true]);
 }
 
-function auth_reset(array $in): never
+function auth_reset(array $in)
 {
     $token = (string) ($in['token'] ?? '');
     $password = (string) ($in['password'] ?? '');

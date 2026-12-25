@@ -5,10 +5,11 @@ declare(strict_types=1);
 date_default_timezone_set('UTC');
 
 $configFile = dirname(__DIR__) . '/config/config.php';
-if (!is_file($configFile)) {
+$envFile = dirname(__DIR__) . '/.env';
+if (!is_file($configFile) && !is_file($envFile)) {
     http_response_code(500);
     header('Content-Type: application/json; charset=utf-8');
-    echo json_encode(['error' => 'config/config.php is missing']);
+    echo json_encode(['error' => 'config/config.php or .env is missing']);
     exit;
 }
 

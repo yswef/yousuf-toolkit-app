@@ -24,6 +24,7 @@ Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^(src|config|migrations)(/|$) - [F,L]
+    RewriteRule ^(\\.env|\\.env\\.example)$ - [F,L]
     RewriteRule ^(INSTALL\\.md|mother-panel\\.json|config/config\\.example\\.php)$ - [F,L]
 </IfModule>
 # توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
@@ -69,6 +70,7 @@ INSTALL_MD = """<!-- توقيع المطوّر: يوسف الحمزي — Y- Dim
 ├── .htaccess
 ├── INSTALL.md
 ├── mother-panel.json
+├── .env.example     ← انسخه إلى .env عند استخدام الإعداد البيئي
 ├── config/          ← config.example.php + .htaccess، وأنشئ config.php هنا فقط
 ├── src/             ← محمي بـ .htaccess
 ├── migrations/      ← محمي بـ .htaccess
@@ -78,7 +80,7 @@ INSTALL_MD = """<!-- توقيع المطوّر: يوسف الحمزي — Y- Dim
     ├── api/          ← نقاط API الحقيقية
     ├── content/VERSION
     ├── learn/
-    └── panel/        ← لوحة التحكم التنفيذية (18 تبويباً)
+    └── panel/        ← لوحة التحكم التنفيذية (21 تبويباً)
 ```
 
 إن كان في لوحة الأم زر «رفع حزمة تطبيق / Install from ZIP»، ارفع هذا الملف هناك واتركها
@@ -87,10 +89,11 @@ INSTALL_MD = """<!-- توقيع المطوّر: يوسف الحمزي — Y- Dim
 
 ## 2. الإعداد
 
-1. انسخ `config/config.example.php` إلى `config/config.php` **داخل المجلد المخصص**.
-2. املأ `db`, `base_url`, `license_secret`, `admin_token`, `allowed_origins` من مالك
-   لوحة الأم/الاستضافة فقط. لا تخمّنها، ولا تلمس `public_html/config.php` ولا
-   `public_html/config-sample.php`، ولا ترفع `config.php` إلى Git.
+1. انسخ `config/config.example.php` إلى `config/config.php` **داخل المجلد المخصص**،
+   أو انسخ `.env.example` إلى `.env` إذا كانت الاستضافة تدعم الإعداد البيئي.
+2. املأ `db`, `base_url`, `license_secret`, `admin_token`, `allowed_origins` أو مفاتيح `YD_*`
+   من مالك لوحة الأم/الاستضافة فقط. لا تخمّنها، ولا تلمس `public_html/config.php` ولا
+   `public_html/config-sample.php`، ولا ترفع `config.php` أو `.env` إلى Git.
 3. `base_url` هو رابط المجلد العام الذي تعطيه لوحة الأم، مثالاً:
    `https://<domain>/<allocated-path>/public` (بدون `/panel` في النهاية).
 
@@ -99,8 +102,8 @@ INSTALL_MD = """<!-- توقيع المطوّر: يوسف الحمزي — Y- Dim
 القاعدة واحدة و`users` موحّد كما في `05-websites-and-documentation/docs/dev/RULES.md` و`MOTHER_PANEL_HANDOFF.md`.
 ملف `migrations/001_init.sql` في هذه الحزمة **ينشئ جدول `users`**؛ لذلك لا تستورده كما هو
 على قاعدة لوحة الأم الموحّدة. المطلوب من موديل لوحة الأم تنفيذ عقد التسليم: ربط الجداول
-الموحّدة، واستيراد الترحيلات غير المكررة فقط (`002_admin.sql`…`009_security.sql` بعد
-التأكد)، أو تعديل `001_init.sql` إلى `CREATE TABLE IF NOT EXISTS` مع بقاء `users` الأصلي. الترحيلان 008 و009 يضيفان العملات وأدوات الأمان.
+الموحّدة، واستيراد الترحيلات غير المكررة فقط (`002_admin.sql`…`013_subscriptions.sql` بعد
+التأكد)، أو تعديل `001_init.sql` إلى `CREATE TABLE IF NOT EXISTS` مع بقاء `users` الأصلي. الترحيلات 008 و009 تضيفان العملات وأدوات الأمان، و010–013 تضيفان الكورسات وأسعار الدولة وإعدادات التطبيق والاشتراكات.
 عند غياب رمز المشرف تُغلق اللوحة؛ المعاينة المحلية المعزولة متاحة فقط بالتفعيل الصريح `YD_PANEL_PREVIEW=1` ولا تتصل بقاعدة البيانات. لا تُعلن اكتمال التشغيل قبل ربط القاعدة.
 
 ## 4. الروابط التي تُرجعها لوحة الأم
@@ -181,6 +184,7 @@ def manifest():
         "api_base_path": "public/",
         "api_shim_path": "public/panel/",
         "config_template": "config/config.example.php",
+        "env_template": ".env.example",
         "config_target": "config/config.php",
         "private_dirs": ["src", "config", "migrations"],
         "excluded_from_public": ["public/admin/", "public/boards/"],
@@ -231,6 +235,7 @@ def main():
         add_text(z, ".htaccess", ROOT_HTACCESS)
         add_text(z, "INSTALL.md", INSTALL_MD)
         add_text(z, "mother-panel.json", manifest())
+        add_bytes(z, ".env.example", (SERVER / ".env.example").read_bytes())
         add_text(z, "public/.htaccess", PUBLIC_HTACCESS)
         add_text(z, "public/panel/settings.example.php", SETTINGS_EXAMPLE)
         copy_tree(z, SERVER / "config", "config", skip={".gitkeep", "config.php"})

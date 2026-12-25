@@ -5,6 +5,7 @@ local.properties
 *.jks
 *.keystore
 02-application-control-panel/Y-Dimensions/config/config.php
+02-application-control-panel/Y-Dimensions/.env
 .idea/
 
 .arena/

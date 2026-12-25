@@ -26,8 +26,8 @@ python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.p
 
 ```
 <allocated-folder>/            ← المجلد الذي تُرجعه لوحة الأم، وليس public_html/
-├── .htaccess + INSTALL.md + mother-panel.json
-├── config/                    ← config.example.php، وأنشئ config.php هنا فقط
+├── .htaccess + INSTALL.md + mother-panel.json + .env.example
+├── config/                    ← config.example.php، أو استخدم .env في الدليل الخاص
 ├── src/ migrations/           ← محميان بـ .htaccess
 └── public/
     ├── index.php              ← فحص صحة JSON
@@ -41,7 +41,7 @@ python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.p
 
 الدخول: `panel_url` الذي تُرجعه لوحة الأم، مثالاً
 `https://<domain>/<allocated-path>/public/panel/`، برمز `admin_token` من
-`config/config.php` داخل المجلد المخصص. إن لم يكن مضبوطاً، تُغلق اللوحة برمز HTTP 503 حتى يُضبط الرمز (12 حرفاً على الأقل). للمعاينة المحلية فقط يمكن ضبط `YD_PANEL_PREVIEW=1`؛ تستخدم جلسة منفصلة، ولا تتصل بقاعدة البيانات ولا تسمح بالتعديلات.
+`config/config.php` أو `.env` داخل المجلد المخصص. إن لم يكن مضبوطاً، تُغلق اللوحة برمز HTTP 503 حتى يُضبط الرمز (12 حرفاً على الأقل). للمعاينة المحلية فقط يمكن ضبط `YD_PANEL_PREVIEW=1`؛ تستخدم جلسة منفصلة، ولا تتصل بقاعدة البيانات ولا تسمح بالتعديلات.
 
 > للدومين الفارغ فقط: `02-application-control-panel/Y-Dimensions/HOSTINGER.md` يشرح نشر `02-application-control-panel/Y-Dimensions/public/` في `public_html/`.
 
@@ -71,7 +71,7 @@ python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.p
 تحوّل الطلبات إلى `api/*.php`). التطبيق ينادي `POST {api_base}/api/auth.php?action=register`.
 
 **شرط التسجيل السحابي:** أن تكون `api/auth.php` موجودة فعلاً تحت `public/`، و`config/config.php`
-مضبوطاً داخل المجلد المخصص، وقاعدة البيانات موحّدة بلا `users` مكرر. إن جاء الرد صفحة HTML،
+أو `.env` مضبوطاً داخل المجلد المخصص، وقاعدة البيانات موحّدة بلا `users` مكرر. إن جاء الرد صفحة HTML،
 فملفات الـ API غير مرفوعة أو المسار خاطئ. لا تستورد `001_init.sql` كما هو على قاعدة لوحة الأم.
 
 ## تنفيذ الأوامر
@@ -107,6 +107,11 @@ python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
 - صلاحية وضع المطور في التطبيق تأتي من `devmode.php?action=status` فقط.
 - التحديثات الفرعية تضيف `devmode_tests.json` و`releases.json`.
 - `panel/?p=learning` يراجع `learning_plans` بعد استيراد `006_learning.sql`. تُعرض الصفحات المنشورة داخل iframe معزول يسمح بالتفاعل المحلي ويمنع الاتصال الخارجي والنماذج؛ أعد نشر الصفحات القديمة لتطبيق العزل عليها.
+
+## إدارة الكورسات والأسعار والتشغيل
+- `panel/?p=courses` لمراجعة الرفع والقبول/الرفض، و`panel/?p=prices` لتثبيت سعر أدمن حسب الدولة.
+- `panel/?p=app_settings` للصيانة ورسالة التحديث وأقل `versionCode` وأعلام الميزات؛ يقرأها التطبيق من `app_settings.php`.
+- `panel/?p=licenses` لإصدار/إلغاء التراخيص وتعيين الاشتراكات. كل التعديلات تتطلب CSRF ولا تعمل في المعاينة للقراءة فقط.
 
 ## الرفع إلى لوحة التحكم الأم
 

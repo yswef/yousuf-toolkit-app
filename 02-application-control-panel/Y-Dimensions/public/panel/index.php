@@ -18,10 +18,12 @@ if (!empty($settings['server_root'])) {
 }
 $configFile = $serverRoot . '/config/config.php';
 require_once $serverRoot . '/src/config_loader.php';
-$config = is_file($configFile) ? (array) yd_load_config($configFile) : [];
+$config = yd_load_config($configFile);
 $adminToken = (string) ($config['admin_token'] ?? '');
 $licenseSecret = (string) ($config['license_secret'] ?? '');
 require_once $serverRoot . '/src/panel_session.php';
+require_once $serverRoot . '/src/license.php';
+require_once $serverRoot . '/src/panel_management.php';
 
 date_default_timezone_set('UTC');
 $previewFrame = getenv('YD_PANEL_PREVIEW') === '1';
@@ -263,7 +265,8 @@ $endpoints = [
     ['raids.php?action=info', 'GET', 'موسم الحملة', ['Authorization']],
     ['raids.php?action=checkin', 'POST', 'تسجيل حضور', ['Authorization']],
     ['vault.php', 'GET|POST|DELETE', 'الخزنة المشفّرة', ['Authorization']],
-    ['license.php', 'POST', 'تفعيل رمز ترخيص', ['Authorization', 'code']],
+    ['license.php', 'GET|POST', 'حالة الترخيص وتفعليه أو إدارته للأدمن', ['Authorization', 'code', 'X-Admin-Token']],
+    ['subscriptions.php', 'GET|POST', 'حالة الاشتراك وإدارته للأدمن', ['Authorization', 'X-Admin-Token']],
     ['announcements.php', 'GET', 'الإعلانات النشطة', []],
     ['devices.php?action=list', 'GET', 'الأجهزة المسجّلة', ['Authorization']],
     ['devices.php?action=revoke', 'POST', 'تسجيل خروج جهاز عن بُعد', ['Authorization']],
@@ -295,7 +298,7 @@ $endpoints = [
 $tableNames = ['users', 'tokens', 'profiles', 'journal', 'ledger', 'books', 'wallets', 'threads', 'posts',
                'items', 'purchases', 'raid_seasons', 'raid_members', 'licenses', 'vault_items', 'announcements', 'admin_log',
                'learning_plans', 'courses', 'course_enrollments', 'course_attendance', 'course_uploads',
-               'product_price_offers', 'product_country_prices', 'app_settings'];
+               'product_price_offers', 'product_country_prices', 'app_settings', 'subscriptions'];
 
 $commands = [
     'health.check' => 'فحص config.php وقاعدة البيانات وكل ملفات API',
@@ -326,13 +329,16 @@ function tableCount(string $name): int {
 }
 function stats(): array {
     global $pdo;
-    if ($pdo === null) return array_fill_keys(['المستخدمون', 'جدد اليوم', 'جلسات نشطة', 'تراخيص', 'عناصر المتجر', 'مشتريات', 'مواضيع', 'ردود وآراء', 'كتب قيد القراءة', 'محافظ', 'خزنة', 'إعلانات', 'سجل الأوامر'], null);
+    if ($pdo === null) return array_fill_keys(['المستخدمون', 'جدد اليوم', 'جلسات نشطة', 'تراخيص', 'اشتراكات نشطة', 'كورسات منشورة', 'مراجعات كورسات معلقة', 'عناصر المتجر', 'مشتريات', 'مواضيع', 'ردود وآراء', 'كتب قيد القراءة', 'محافظ', 'خزنة', 'إعلانات', 'سجل الأوامر'], null);
     $now = time();
     return [
         'المستخدمون' => tableCount('users'),
         'جدد اليوم' => (int) one('SELECT COUNT(*) FROM users WHERE created_at > ?', [$now - 86400]),
         'جلسات نشطة' => (int) one('SELECT COUNT(*) FROM tokens WHERE last_used > ?', [$now - 86400]),
         'تراخيص' => tableCount('licenses'),
+        'اشتراكات نشطة' => (int) one("SELECT COUNT(*) FROM subscriptions WHERE status='active' AND starts_at<=? AND (ends_at=0 OR ends_at>?)", [$now, $now]),
+        'كورسات منشورة' => (int) one("SELECT COUNT(*) FROM courses WHERE status='published'"),
+        'مراجعات كورسات معلقة' => (int) one("SELECT COUNT(*) FROM course_uploads WHERE status='pending'"),
         'عناصر المتجر' => tableCount('items'),
         'مشتريات' => tableCount('purchases'),
         'مواضيع' => tableCount('threads'),
@@ -465,6 +471,7 @@ function runCommand(string $cmd, string $arg): string {
 $flash = '';
 $commandOutput = '';
 $generatedAdminToken = '';
+$generatedLicenseCode = '';
 $panelTestsPath = $panelDir . '/data/devmode_tests.json';
 $devActions = ['dev_grant', 'dev_revoke', 'test_toggle', 'admin_add', 'admin_drop'];
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && in_array((string) ($_POST['dev_action'] ?? ''), $devActions, true)) {
@@ -619,6 +626,74 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['learning_acti
     }
 }
 
+// Functional management forms for course review, prices, runtime settings,
+// licenses and subscriptions. Every mutation requires the panel CSRF token.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST' && isset($_POST['panel_action'])) {
+    if (!hash_equals($csrf, (string) ($_POST['csrf'] ?? ''))) {
+        http_response_code(403);
+        exit('CSRF');
+    }
+    if ($readOnly || !($pdo instanceof PDO)) {
+        $flash = 'وضع القراءة فقط: اضبط config.php واستورد الترحيلات أولاً.';
+    } else {
+        $panelAction = (string) $_POST['panel_action'];
+        try {
+            $detail = '';
+            switch ($panelAction) {
+                case 'course_review':
+                    $uploadId = (int) ($_POST['upload_id'] ?? 0);
+                    $status = (string) ($_POST['status'] ?? '');
+                    $courseId = yd_panel_course_review($pdo, $uploadId, $status, (string) ($_POST['review_note'] ?? ''));
+                    $detail = 'upload=' . $uploadId . ' status=' . $status . ' course=' . $courseId;
+                    $flash = $status === 'approved' ? 'نُشر الكورس بعد المراجعة.' : 'رُفض الكورس المرفوع.';
+                    break;
+                case 'price_set':
+                    yd_panel_set_price($pdo, $_POST);
+                    $detail = 'product=' . (string) ($_POST['product_key'] ?? ($_POST['barcode'] ?? '')) . ' country=' . (string) ($_POST['country_code'] ?? '');
+                    $flash = 'تم تثبيت السعر حسب الدولة كمصدر أدمن.';
+                    break;
+                case 'settings_update':
+                    yd_panel_update_settings($pdo, $_POST);
+                    $detail = 'runtime settings updated';
+                    $flash = 'تم حفظ إعدادات الصيانة والإصدار وأعلام الميزات.';
+                    break;
+                case 'license_issue':
+                    $userId = (int) ($_POST['user_id'] ?? 0);
+                    $generatedLicenseCode = yd_panel_issue_license($pdo, $userId, $licenseSecret);
+                    $detail = 'user=' . $userId;
+                    $flash = 'أُصدر الترخيص. انسخ الرمز الآن.';
+                    break;
+                case 'license_revoke':
+                    $userId = (int) ($_POST['user_id'] ?? 0);
+                    $deleted = $pdo->prepare('DELETE FROM licenses WHERE user_id=?');
+                    $deleted->execute([$userId]);
+                    $detail = 'user=' . $userId;
+                    $flash = $deleted->rowCount() > 0 ? 'أُلغي ترخيص المستخدم.' : 'لا يوجد ترخيص نشط للمستخدم.';
+                    break;
+                case 'subscription_set':
+                    yd_panel_set_subscription($pdo, $_POST);
+                    $detail = 'user=' . (int) ($_POST['user_id'] ?? 0);
+                    $flash = 'تم حفظ الاشتراك.';
+                    break;
+                case 'subscription_revoke':
+                    $userId = (int) ($_POST['user_id'] ?? 0);
+                    $revoked = yd_panel_revoke_subscription($pdo, $userId);
+                    $detail = 'user=' . $userId;
+                    $flash = $revoked ? 'أُلغي الاشتراك.' : 'لا يوجد اشتراك نشط للمستخدم.';
+                    break;
+                default:
+                    throw new InvalidArgumentException('unknown panel action');
+            }
+            logit('panel.' . $panelAction, $detail);
+        } catch (InvalidArgumentException $error) {
+            $flash = $error->getMessage();
+        } catch (Throwable $error) {
+            $flash = 'تعذّر تنفيذ العملية؛ تحقق من الترحيلات وصلاحيات قاعدة البيانات.';
+            logit('panel.' . $panelAction . '.failed', '');
+        }
+    }
+}
+
 // ---------- views ----------
 $tabs = [
     'home' => 'الرئيسية', 'apps' => 'التطبيقات', 'books' => 'الكتب', 'tools' => 'الأدوات والجداول',
@@ -628,6 +703,7 @@ $tabs = [
     'devices' => 'الأجهزة المسجّلة', 'releases' => 'الإصدارات',
     'developers' => 'المشرفون والمطورون', 'devtests' => 'اختبارات المطور',
     'diagnostics' => 'بلاغات التشخيص', 'learning' => 'خطط التعلم',
+    'courses' => 'مراجعة الكورسات', 'prices' => 'أسعار المنتجات', 'app_settings' => 'إعدادات التطبيق',
 ];
 $page = (string) ($_GET['p'] ?? 'home');
 if (!isset($tabs[$page])) $page = 'home';
@@ -639,7 +715,11 @@ function statc(string $label, $value): string {
     return '<div class="st"><b>' . h($value === null ? '—' : num($value)) . '</b><span>' . h($label) . '</span></div>';
 }
 final class PanelHtml {
-    public function __construct(public string $value) {}
+    public string $value;
+
+    public function __construct(string $value) {
+        $this->value = $value;
+    }
 }
 function panelHtml(string $value): PanelHtml { return new PanelHtml($value); }
 function table(array $headers, array $rows): string {
@@ -668,6 +748,8 @@ if ($page === 'home') {
     echo '<div class="quick-links">'
         . '<a href="?p=users"><b>المستخدمون</b><span>مراجعة الحسابات</span></a>'
         . '<a href="?p=learning"><b>خطط التعلم</b><span>مراجعة ونشر المحتوى</span></a>'
+        . '<a href="?p=courses"><b>مراجعة الكورسات</b><span>قبول أو رفض المحتوى المرفوع</span></a>'
+        . '<a href="?p=prices"><b>أسعار المنتجات</b><span>توافق الدولة وتثبيت الأدمن</span></a>'
         . '<a href="?p=diagnostics"><b>التشخيص</b><span>البلاغات والحلول</span></a>'
         . '<a href="?p=releases"><b>الإصدارات</b><span>تفاصيل النشر</span></a></div>';
     echo '<h2 class="sec">نظرة على البيانات</h2>';
@@ -728,9 +810,94 @@ if ($page === 'home') {
         return [$r['id'], $r['name'], $r['email'], $r['points'] ?? 0, $r['level'] ?? 1, ago($r['created_at'])];
     }, q('SELECT id, name, email, points, level, created_at FROM users ORDER BY id DESC LIMIT 100'))));
 } elseif ($page === 'licenses') {
-    echo card('التراخيص', table(['المستخدم', 'بصمة الرمز', 'التفعيل'], array_map(function ($r) {
-        return [$r['user_id'], substr((string) $r['code_hash'], 0, 16) . '…', ago($r['activated_at'])];
-    }, q('SELECT user_id, code_hash, activated_at FROM licenses ORDER BY activated_at DESC LIMIT 100'))));
+    echo card('إصدار ترخيص', '<p>الرمز يُشتق من معرّف المستخدم و<code>license_secret</code>؛ لا تُحفظ النسخة الخام في قاعدة البيانات.</p>'
+        . '<form method="post" class="cmd"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
+        . '<input type="hidden" name="panel_action" value="license_issue"><label>معرّف المستخدم</label>'
+        . '<input name="user_id" type="number" min="1" placeholder="مثال: 12" required><button>إصدار ترخيص</button></form>');
+    if ($generatedLicenseCode !== '') {
+        echo card('رمز الترخيص الجديد — انسخه الآن', '<pre>' . h($generatedLicenseCode) . '</pre><p class="m">الرصيد الخام يظهر في هذه النتيجة فقط.</p>');
+    }
+    $licenseRows = q('SELECT u.id,u.name,u.email,l.code_hash,l.activated_at FROM users u
+        LEFT JOIN licenses l ON l.user_id=u.id ORDER BY u.id DESC LIMIT 100');
+    $licenseTable = array_map(function ($r) use ($csrf) {
+        $forms = '<form method="post" class="inl"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
+            . '<input type="hidden" name="panel_action" value="license_revoke"><input type="hidden" name="user_id" value="' . (int) $r['id'] . '">'
+            . '<button class="b">إلغاء الترخيص</button></form>';
+        return [$r['id'], $r['name'], $r['email'], $r['code_hash'] === null ? 'غير مفعّل' : 'مفعّل',
+            $r['code_hash'] === null ? '—' : substr((string) $r['code_hash'], 0, 16) . '…', ago($r['activated_at']), panelHtml($forms)];
+    }, $licenseRows);
+    echo card('التراخيص والمستخدمون', table(['#', 'الاسم', 'البريد', 'الحالة', 'بصمة الرمز', 'التفعيل', ''], $licenseTable));
+
+    echo card('تعيين اشتراك', '<form method="post" class="cmd"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
+        . '<input type="hidden" name="panel_action" value="subscription_set"><label>معرّف المستخدم</label>'
+        . '<input name="user_id" type="number" min="1" required><label>الخطة</label><select name="plan">'
+        . '<option value="free">مجاني</option><option value="pro">محترف</option><option value="lifetime">مدى الحياة</option></select>'
+        . '<label>الحالة</label><select name="status"><option value="active">نشط</option><option value="expired">منتهي</option><option value="revoked">ملغي</option></select>'
+        . '<label>المدة بالأيام (0 = بلا انتهاء)</label><input name="duration_days" type="number" min="0" max="36500" value="30">'
+        . '<button>حفظ الاشتراك</button></form>');
+    $subscriptionRows = q('SELECT u.id,u.name,u.email,s.plan,s.status,s.starts_at,s.ends_at,s.updated_at
+        FROM users u LEFT JOIN subscriptions s ON s.user_id=u.id ORDER BY u.id DESC LIMIT 100');
+    $subscriptionTable = array_map(function ($r) use ($csrf) {
+        $active = $r['plan'] !== null && $r['status'] === 'active' && (int) $r['starts_at'] <= time() &&
+            ((int) $r['ends_at'] === 0 || (int) $r['ends_at'] > time());
+        $form = '<form method="post" class="inl"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
+            . '<input type="hidden" name="panel_action" value="subscription_revoke"><input type="hidden" name="user_id" value="' . (int) $r['id'] . '">'
+            . '<button class="b">إلغاء الاشتراك</button></form>';
+        return [$r['id'], $r['name'], $r['plan'] ?? '—', $r['status'] ?? '—', $active ? 'نشط' : 'غير نشط',
+            ago($r['starts_at']), ago($r['ends_at']), panelHtml($form)];
+    }, $subscriptionRows);
+    echo card('الاشتراكات', table(['#', 'المستخدم', 'الخطة', 'الحالة', 'الصلاحية', 'البداية', 'النهاية', ''], $subscriptionTable));
+} elseif ($page === 'courses') {
+    echo card('مراجعة الكورسات المرفوعة', '<p>القبول ينشئ كورساً منشوراً؛ الرفض لا ينشره. كل عملية تُسجّل في <code>admin_log</code>.</p>');
+    $courseUploads = q('SELECT id,user_id,title,category,status,site_url,created_at FROM course_uploads ORDER BY id DESC LIMIT 100');
+    $courseTable = array_map(function ($r) use ($csrf) {
+        $forms = '';
+        if ($r['status'] === 'pending') {
+            $forms = '<form method="post" class="inl"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
+                . '<input type="hidden" name="panel_action" value="course_review"><input type="hidden" name="upload_id" value="' . (int) $r['id'] . '">'
+                . '<input name="review_note" placeholder="ملاحظة المراجعة" maxlength="500">'
+                . '<button class="b" name="status" value="approved">قبول ونشر</button>'
+                . '<button class="b" name="status" value="rejected">رفض</button></form>';
+        }
+        return [$r['id'], $r['user_id'], $r['title'], $r['category'], $r['status'], $r['site_url'], ago($r['created_at']), panelHtml($forms)];
+    }, $courseUploads);
+    echo card('الرفع والمراجعة', table(['#', 'المستخدم', 'العنوان', 'التصنيف', 'الحالة', 'الرابط', 'الرفع', ''], $courseTable));
+    echo card('الكورسات المنشورة', table(['#', 'العنوان', 'التصنيف', 'التقييم', 'الدروس', 'الرابط'], array_map(function ($r) {
+        return [$r['id'], $r['title'], $r['category'], $r['rating'], $r['lessons_count'], $r['site_url']];
+    }, q("SELECT id,title,category,rating,lessons_count,site_url FROM courses WHERE status='published' ORDER BY id DESC LIMIT 100"))));
+} elseif ($page === 'prices') {
+    echo card('تثبيت سعر حسب الدولة', '<p>العروض الخاصة تبقى لدى أصحابها؛ يظهر السعر العام بعد توافق ثلاثة مستخدمين أو بتثبيت الأدمن هنا.</p>'
+        . '<form method="post" class="cmd"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
+        . '<input type="hidden" name="panel_action" value="price_set"><label>مفتاح المنتج أو الباركود</label>'
+        . '<input name="product_key" placeholder="barcode:123456"><label>اسم المنتج</label><input name="product_name">'
+        . '<label>رمز الدولة (حرفان)</label><input name="country_code" maxlength="2" placeholder="SA" required>'
+        . '<label>السعر</label><input name="price" type="number" min="0.01" step="0.01" required><button>تثبيت سعر أدمن</button></form>');
+    echo card('الأسعار المنشورة حسب الدولة', table(['المنتج', 'الدولة', 'السعر', 'عدد المؤيدين', 'المصدر', 'آخر تحديث'], array_map(function ($r) {
+        return [$r['product_name'], $r['country_code'], $r['price'], $r['offer_count'], $r['source'], $r['updated_at']];
+    }, q('SELECT product_name,country_code,price,offer_count,source,updated_at FROM product_country_prices ORDER BY updated_at DESC LIMIT 100'))));
+} elseif ($page === 'app_settings') {
+    $currentSettings = q('SELECT * FROM app_settings WHERE id=1 LIMIT 1');
+    $currentSettings = $currentSettings ? $currentSettings[0] : [];
+    $featureLabels = ['alarms' => 'المنبّهات', 'media' => 'الوسائط', 'learning' => 'التعلّم', 'health' => 'الصحة',
+        'widgets' => 'الودجات', 'rewards' => 'المكافآت', 'wallet' => 'المحفظة', 'app_lock' => 'قفل التطبيق'];
+    $currentFeatures = [];
+    if (!empty($currentSettings['features_json'])) {
+        $decodedFeatures = json_decode((string) $currentSettings['features_json'], true);
+        if (is_array($decodedFeatures)) $currentFeatures = $decodedFeatures;
+    }
+    $featureControls = '';
+    foreach ($featureLabels as $key => $label) {
+        $checked = !empty($currentFeatures[$key]);
+        $featureControls .= '<label><input type="checkbox" name="feature_' . h($key) . '" value="1"' . ($checked ? ' checked' : '') . '> ' . h($label) . '</label>';
+    }
+    echo card('إعدادات التطبيق عن بُعد', '<form method="post" class="cmd"><input type="hidden" name="csrf" value="' . h($csrf) . '">'
+        . '<input type="hidden" name="panel_action" value="settings_update">'
+        . '<label><input type="checkbox" name="maintenance_mode" value="1"' . (!empty($currentSettings['maintenance_mode']) ? ' checked' : '') . '> تفعيل الصيانة</label>'
+        . '<label>رسالة الصيانة</label><input name="maintenance_message" maxlength="500" value="' . h((string) ($currentSettings['maintenance_message'] ?? '')) . '">'
+        . '<label>أقل versionCode مطلوب</label><input name="minimum_version_code" type="number" min="0" value="' . (int) ($currentSettings['minimum_version_code'] ?? 0) . '">'
+        . '<label>رابط التحديث المطلوب</label><input name="required_update_url" type="url" value="' . h((string) ($currentSettings['required_update_url'] ?? '')) . '">'
+        . '<fieldset><legend>أعلام الميزات</legend>' . $featureControls . '</fieldset><button>حفظ الإعدادات</button></form>'
+        . '<p class="m">يقرؤها التطبيق من <code>api/app_settings.php?action=get</code>؛ لا تحتاج شاشة إعدادات جديدة هنا.</p>');
 } elseif ($page === 'opinions') {
     echo card('مواضيع المنتدى / آراء العملاء', table(['#', 'العنوان', 'الكاتب', 'التاريخ'], array_map(function ($r) {
         return [$r['id'], $r['title'], $r['user_id'], ago($r['created_at'])];
@@ -1028,8 +1195,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:start;
       <?php
       $groups = [
           'نظرة عامة' => ['home', 'apps', 'books', 'tools'],
-          'المستخدمون والمحتوى' => ['users', 'licenses', 'opinions', 'learning', 'devices'],
-          'التشغيل والتحديث' => ['commands', 'fields', 'api', 'requirements', 'content', 'releases'],
+          'المستخدمون والمحتوى' => ['users', 'licenses', 'opinions', 'learning', 'courses', 'devices'],
+          'التشغيل والتحديث' => ['prices', 'app_settings', 'commands', 'fields', 'api', 'requirements', 'content', 'releases'],
           'المطور والتشخيص' => ['developers', 'devtests', 'diagnostics'],
       ];
       foreach ($groups as $label => $keys): ?>
