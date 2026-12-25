@@ -87,6 +87,28 @@ def main():
     expect(status, 201, body)
     registered = json.loads(body)
     token, user_id = registered["token"], registered["user"]["id"]
+    old_token = token
+    old_hash = hashlib.sha256(old_token.encode()).hexdigest()
+
+    # The Flutter AuthSession rotates a real server token, not just local state.
+    # The old session must stop working and the device catalogue must follow the new one.
+    status, _, body = request(api, "/api/auth.php?action=refresh", payload={})
+    expect(status, 401, body)
+    status, _, body = request(api, "/api/auth.php?action=refresh", token=old_token, payload={})
+    expect(status, 200, body)
+    refreshed = json.loads(body)
+    token = refreshed["token"]
+    assert token and token != old_token and refreshed["user"]["id"] == user_id
+    new_hash = hashlib.sha256(token.encode()).hexdigest()
+    assert database(f"SELECT COUNT(*) FROM tokens WHERE token_hash='{old_hash}'") == "0"
+    assert database(f"SELECT COUNT(*) FROM tokens WHERE token_hash='{new_hash}'") == "1"
+    assert database(f"SELECT COUNT(*) FROM devices WHERE app_id='y-dimensions' AND user_id={int(user_id)} AND token_hash='{new_hash}'") == "1"
+    status, _, body = request(api, "/api/auth.php?action=refresh", token=old_token, payload={})
+    expect(status, 401, body)
+    status, _, body = request(api, "/api/devices.php?action=list", token=old_token)
+    expect(status, 401, body)
+    status, _, body = request(api, "/api/devices.php?action=list", token=token)
+    expect(status, 200, body)
 
     status, _, body = request(api, "/api/sync.php", token=token, payload={
         "points": 1, "xp": 1, "level": 1, "profile": {},
@@ -433,7 +455,13 @@ def main():
         status, _, body = request(account, path)
         expect(status, 200, body)
         assert 'name="code"' in body, f"rotated token did not invalidate session on {path}"
-    print("Panel integration checks passed: MySQL sync, currencies, XSS, CSRF, learning publication and session revocation.")
+
+    # Logout revokes the server session as well as clearing the local Flutter store.
+    status, _, body = request(api, "/api/auth.php?action=logout", token=token, payload={})
+    expect(status, 200, body)
+    status, _, body = request(api, "/api/devices.php?action=list", token=token)
+    expect(status, 401, body)
+    print("Panel integration checks passed: MySQL sync, token rotation/logout, currencies, XSS, CSRF, learning publication and session revocation.")
 
 
 if __name__ == "__main__":

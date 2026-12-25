@@ -61,13 +61,91 @@ function auth_login(array $in)
     ]);
 }
 
+function auth_refresh()
+{
+    $token = bearer();
+    if ($token === '') {
+        fail('missing token', 401);
+    }
+    $db = db();
+    $oldHash = hash('sha256', $token);
+    $db->beginTransaction();
+    try {
+        // Lock the old session while rotating so two concurrent refreshes cannot
+        // both issue a token from the same session.
+        $query = $db->prepare(
+            'SELECT u.id, u.name, u.email
+             FROM tokens t JOIN users u ON u.id = t.user_id
+             WHERE t.token_hash = ? LIMIT 1 FOR UPDATE'
+        );
+        $query->execute([$oldHash]);
+        $user = $query->fetch();
+        if (!$user) {
+            $db->rollBack();
+            fail('invalid token', 401);
+        }
+
+        $newToken = bin2hex(random_bytes(32));
+        $newHash = hash('sha256', $newToken);
+        $now = time();
+        $delete = $db->prepare('DELETE FROM tokens WHERE token_hash = ?');
+        $delete->execute([$oldHash]);
+        if ($delete->rowCount() !== 1) {
+            $db->rollBack();
+            fail('invalid token', 401);
+        }
+        $insert = $db->prepare(
+            'INSERT INTO tokens (token_hash, user_id, created_at, last_used) VALUES (?, ?, ?, ?)'
+        );
+        $insert->execute([$newHash, (int) $user['id'], $now, $now]);
+
+        // Keep the device catalogue pointed at the live session. Some shared
+        // hosts may not have imported migration 003 yet, so this is optional.
+        $table = $db->prepare(
+            "SELECT 1 FROM information_schema.tables
+             WHERE table_schema = DATABASE() AND table_name = 'devices' LIMIT 1"
+        );
+        $table->execute();
+        if ($table->fetch()) {
+            $device = $db->prepare(
+                'UPDATE devices SET token_hash = ?, last_seen = ?
+                 WHERE app_id = ? AND user_id = ? AND token_hash = ?'
+            );
+            $device->execute([$newHash, $now, 'y-dimensions', (int) $user['id'], $oldHash]);
+        }
+        $db->commit();
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) {
+            $db->rollBack();
+        }
+        throw $e;
+    }
+    respond([
+        'token' => $newToken,
+        'user' => [
+            'id' => (int) $user['id'],
+            'name' => (string) $user['name'],
+            'email' => (string) $user['email'],
+        ],
+    ]);
+}
+
 function auth_logout()
 {
     $token = bearer();
     if ($token !== '') {
         $db = db();
+        $hash = hash('sha256', $token);
+        try {
+            $device = $db->prepare(
+                'UPDATE devices SET revoked = 1 WHERE app_id = ? AND token_hash = ?'
+            );
+            $device->execute(['y-dimensions', $hash]);
+        } catch (Throwable $e) {
+            // The devices table is optional on older installations.
+        }
         $delete = $db->prepare('DELETE FROM tokens WHERE token_hash = ?');
-        $delete->execute([hash('sha256', $token)]);
+        $delete->execute([$hash]);
     }
     respond(['ok' => true]);
 }

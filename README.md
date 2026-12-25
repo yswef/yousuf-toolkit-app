@@ -54,13 +54,20 @@ python3 05-websites-and-documentation/project-plan-hub/tools/build_data.py
 مصدر API ولوحة التطبيق هو `02-application-control-panel/Y-Dimensions/`. لتوليد بيانات اللوحة والحزمة ومزامنة النسخ:
 
 ```bash
-python3 02-application-control-panel/Y-Dimensions/tools/build_panel_data.py
-python3 02-application-control-panel/Y-Dimensions/tools/build_mother_panel_zip.py
+bash scripts/release.sh panel
 ```
 
 تُحفظ الحزمة الرسمية في `05-websites-and-documentation/docs/mother-panel/y-dimensions-mother-panel.zip`، وتُزامن نسخة التوزيع في `08-upload-staging/02-application-control-panel/latest/` ونسخة الموقع في `03-profile-site-mother-panel/site-root/data/boards/y-dimensions/`. لا تعدّل ملفات ZIP يدوياً ولا تنشر إلى استضافة حيّة من هذه الخطوة.
 
 ## البناء والاختبار
+
+للمشروع Flutter الموحّد (تحليل + اختبارات + APK/AAB للـdebug + حزمة اللوحة):
+
+```bash
+bash scripts/release.sh all
+```
+
+يمكن تشغيل `validate` للتحقق من Flutter فقط أو `panel` لتحديث حزمة اللوحة فقط. يبقى مسار Android/Kotlin القديم في workflows إصداراته.
 
 Android يحتاج **JDK 17+** وAndroid SDK 36:
 

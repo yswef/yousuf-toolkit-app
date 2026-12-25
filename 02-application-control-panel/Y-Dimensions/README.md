@@ -17,7 +17,7 @@
 - `GET /` فحص صحة (يعيد أيضاً `panel/`).
 - `GET /panel/` اللوحة الأساسية: الرئيسية، التطبيقات، الكتب، الأدوات والجداول، المستخدمون، التراخيص والاشتراكات، مراجعة الكورسات، أسعار المنتجات، إعدادات التطبيق، الآراء، تنفيذ الأوامر، الحقول التلقائية، الـ API. نفس `admin_token` و`yd_admin`.
 - `GET /panel/api/*.php` محوّلات إلى نقاط `/api/*.php` الحقيقية، ليصلح `/panel` كعنوان API للتطبيق.
-- `POST /api/auth.php?action=register|login|logout|forgot`.
+- `POST /api/auth.php?action=register|login|refresh|logout|forgot` (تجديد التوكن يلغي الجلسة القديمة وينقل سجل الجهاز إلى التوكن الجديد).
 - `POST /api/sync.php` مع `Authorization: Bearer <token>`.
 - `GET|POST /api/forum.php?action=threads|posts|new_thread|new_post`.
 - `GET|POST /api/shop.php?action=list|buy`.

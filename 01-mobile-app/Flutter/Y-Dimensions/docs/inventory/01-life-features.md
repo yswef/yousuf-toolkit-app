@@ -6,15 +6,15 @@
 
 | الشاشة | المسار (Route) | الملف (الحجم بالأسطر) | حالة الاكتمال | نهج فلاتر المقترح |
 |---|---|---|---|---|
-| المهام Tasks | `tasks` | `feature/tasks/TasksScreen.kt` (1140) | مكتملة نسبياً وغنية بالمنطق | منطق `LifeRules`/`Task` منقول فعلاً (`life_usecases.dart`)؛ متبقٍ: شاشة UI فقط |
-| المال Money | `money` | `feature/money/{MoneyScreen,MoneyTools,MoneyStats}.kt` (885+554+230=1669) | غنية، بها أدوات حسابية متعددة | منطق `MoneyMath`/`LifeRules.addLedger/deleteLedger` منقول؛ متبقٍ: `MoneyTools`/`MoneyStats` (أدوات التحويل والإحصاءات) لم تُنقل |
-| المحافظ Wallets | `wallets` | `feature/wallets/WalletsScreen.kt` (193) | بسيطة ومكتملة الوظيفة | نموذج `Wallet` منقول؛ الشاشة غير مبنية بعد في Flutter بكامل التفاصيل (إضافة/تعديل محفظة) |
-| الماء Water | `water` | `feature/water/WaterScreen.kt` (372) | أساسية، بها حاوية مخصّصة (custom container) غير منقولة | `LifeRules.addWater` منقول (هدف يومي + مكافأة)؛ متبقٍ: الحاويات المخصّصة (`addExtra("water_container"...)`) |
-| النوم Sleep | `sleep` | `feature/sleep/SleepScreen.kt` (344) | أساسية | **غير منقولة بعد** إلى Flutter (لا يوجد `sleep_screen.dart`) |
-| التمارين Workouts | `workouts` | `feature/workouts/{WorkoutsScreen,ExerciseLibraryScreen,WorkoutPlans,ExerciseLibrary,ExerciseAnimation}.kt` (335+192+282+111+836=1756) | الأضخم في هذه المجموعة؛ بها مكتبة تمارين ورسوم متحركة توضيحية | **غير منقولة بعد**؛ أعقد شاشة في المجموعة بسبب `ExerciseAnimation.kt` (836 سطر رسوم) |
-| اليوميات Journal | `journal` + `journal_editor` | `feature/journal/*.kt` (72+48+309+247+251+15+560+86=1588) | غنية: محرر HTML، استيراد من تطبيق My Diary، إحصاءات، إعدادات | **غير منقولة بعد**؛ ثاني أعقد شاشة في المجموعة |
-| الصلاة Faith | `faith` + `faith_late` | `feature/faith/FaithScreen.kt` (320) | تستخدم خوارزمية مواقيت الصلاة | خوارزمية `PrayerTimes` منقولة فعلاً؛ شاشة UI أساسية مبنية (`prayer_screen.dart`)؛ متبقٍ: شاشة "القضاء المتأخر" (`faith_late`) |
-| الأذكار Adhkar | `adhkar` | `feature/adhkar/{AdhkarScreen,AdhkarRecitation,AdhkarVoice,AdhkarRepo}.kt` (526+101+43+82=752) | بها تسميع صوتي (recitation/voice) | **غير منقولة بعد**؛ تتطلب حزمة تعرّف صوت (مرتبطة بميزة "قراءة الأذكار بصوت عالٍ" المطلوبة في ملاحظة المنبّه) |
+| المهام Tasks | `tasks` | `feature/tasks/TasksScreen.kt` (1140) | مكتملة نسبياً وغنية بالمنطق | **منطق + UI أساسيان موجودان** (`life_usecases.dart`, `tasks_screen.dart`, `add_task_sheet.dart`)؛ تبقى بعض التفاعلات المتقدمة مقارنة بالأصل |
+| المال Money | `money` | `feature/money/{MoneyScreen,MoneyTools,MoneyStats}.kt` (885+554+230=1669) | غنية، بها أدوات حسابية متعددة | **منطق الدفتر/المحافظ و`MoneyStats` موجودان** (`money_math.dart`, `money_stats.dart`, `life_usecases.dart`) مع UI أساسي؛ أدوات `MoneyTools` الكاملة والرسوم البيانية غير مكتملة |
+| المحافظ Wallets | `wallets` | `feature/wallets/WalletsScreen.kt` (193) | بسيطة ومكتملة الوظيفة | **نموذج وCRUD منطقي موجودان** في `life_usecases.dart`؛ واجهة إضافة/تعديل كاملة غير مبنية بعد |
+| الماء Water | `water` | `feature/water/WaterScreen.kt` (372) | أساسية، بها حاوية مخصّصة (custom container) غير منقولة | **منطق + UI أساسيان موجودان**؛ الحاويات المخصّصة (`addExtra("water_container"...)`) غير منقولة |
+| النوم Sleep | `sleep` | `feature/sleep/SleepScreen.kt` (344) | أساسية | **نموذج `SleepEntry` ودالة `addSleep` موجودان ومختبران**؛ لا توجد `sleep_screen.dart` بعد |
+| التمارين Workouts | `workouts` | `feature/workouts/{WorkoutsScreen,ExerciseLibraryScreen,WorkoutPlans,ExerciseLibrary,ExerciseAnimation}.kt` (335+192+282+111+836=1756) | الأضخم في هذه المجموعة؛ بها مكتبة تمارين ورسوم متحركة توضيحية | **بيانات ونماذج وتتبّع تقدّم موجودة** (`workout_data.dart`, `workout_tracker.dart`)؛ شاشة/رسوم UI غير منقولة |
+| اليوميات Journal | `journal` + `journal_editor` | `feature/journal/*.kt` (72+48+309+247+251+15+560+86=1588) | غنية: محرر HTML، استيراد من تطبيق My Diary، إحصاءات، إعدادات | **نموذج وRepository واستيراد My Diary موجودان** (`journal.dart`, `journal_repository_impl.dart`, `my_diary_importer.dart`)؛ محرر/شاشة UI غير منقولة |
+| الصلاة Faith | `faith` + `faith_late` | `feature/faith/FaithScreen.kt` (320) | تستخدم خوارزمية مواقيت الصلاة | **خوارزمية + UI أساسيان موجودان** (`prayer_times.dart`, `prayer_screen.dart`)؛ الموقع اليدوي و`faith_late` غير مكتملة |
+| الأذكار Adhkar | `adhkar` | `feature/adhkar/{AdhkarScreen,AdhkarRecitation,AdhkarVoice,AdhkarRepo}.kt` (526+101+43+82=752) | بها تسميع صوتي (recitation/voice) | **نماذج نصوص وتقدّم موجودان** (`adhkar.dart`, `adhkar_progress.dart`)؛ شاشة القراءة والتعرّف الصوتي غير منقولة |
 | حاسبة العمر AgeCalc | `agecalc` | `feature/agecalc/AgeCalculatorScreen.kt` (238) | أداة حسابية مستقلة بسيطة | **غير منقولة بعد**؛ منخفضة الأولوية والتعقيد |
 | الطوارئ Emergency | `emergency` | `feature/emergency/EmergencyScreen.kt` (83) | الأصغر في كامل التطبيق | **غير منقولة بعد**؛ شاشة بسيطة جداً (83 سطراً فقط) — تستحق تحسيناً حقيقياً في فلاتر لأنها غالباً شاشة "اتصال سريع بجهة طوارئ" فقط حالياً |
 
@@ -34,9 +34,9 @@
 - **المسار:** `Routes.MONEY = "money"` → `NavGraph.kt:260-263` → `MoneyScreen(onBack, onWallets, embedded, editLedgerId, onEditConsumed)` (التوقيع الأغنى بالمعاملات في كامل المجموعة، يدعم فتح الشاشة مباشرة على تعديل قيد معيّن `editLedgerId`).
 - **الملفات:** `MoneyScreen.kt` (885) + `MoneyTools.kt` (554) + `MoneyStats.kt` (230) = **1669 سطراً**، أكبر مجموعة ملفات في هذه الدفعة.
 - **`MoneyTools.kt` (554 سطر، لم يُنقل بعد):** أدوات حسابية مساعدة (محوّل عملات، حاسبات مالية) — يحتوي على `toDoubleOrNull()` لتحليل مُدخلات رقمية (`MoneyTools.kt:193,524`).
-- **`MoneyStats.kt` (230 سطر، لم يُنقل بعد):** رسوم/إحصاءات الإنفاق الشهري حسب الفئة (`segments.sumOf{...}.toFloat()` في `MoneyStats.kt:183`) — يقابلها في النطاق المجالي دالة `monthlyCategorySpending()` المنقولة فعلاً في `money_math.dart`، لكن **عرضها المرئي (رسم بياني/دائري) لم يُبنَ بعد في فلاتر**.
+- **`MoneyStats.kt` (230 سطر):** رسوم/إحصاءات الإنفاق الشهري حسب الفئة. يوجد مكافئ Domain في `lib/domain/services/money_stats.dart` مع اختبارات، ويقابله `monthlyCategorySpending()` في `money_math.dart`؛ **عرضها المرئي (رسم بياني/دائري) لم يُبنَ بعد في فلاتر**.
 - **حقول `Store`:** `LedgerEntry`, `Wallet` (عملات متعددة)، دوال `normalizeCurrency` (SAR/USD/غيرها → YER)، `adjustWalletForCurrency`.
-- **حالة الاكتمال:** المنطق المالي الأساسي (إضافة/حذف قيد + تحديث المحفظة) منقول ومُصحَّح (انظر قسم "الأخطاء المُصحَّحة" في `deleteLedger` — كانت منطق مطابقة المحفظة في النسخة الأولى من فلاتر معقّدة وغير صحيحة وتم تصحيحها). **لكن `MoneyTools` و`MoneyStats` بالكامل (784 سطراً من أصل 1669) لم يُنقلا بعد** — فجوة حقيقية في الوظائف الحالية لفلاتر مقارنة بالأصل.
+- **حالة الاكتمال:** المنطق المالي الأساسي (إضافة/حذف قيد + تحديث المحفظة) منقول ومُصحَّح، و`MoneyStats` له تنفيذ Domain واختبارات. **أدوات `MoneyTools` الكاملة وعرض الإحصاءات المرئي غير مكتملين** — فجوة وظيفية باقية مقارنة بالأصل.
 
 ## 3) المحافظ — Wallets
 - **المسار:** `Routes.WALLETS = "wallets"` → `NavGraph.kt:284` → `WalletsScreen(onBack)`
@@ -54,8 +54,8 @@
 ## 5) النوم — Sleep
 - **المسار:** `Routes.SLEEP = "sleep"` → `NavGraph.kt:273` → `SleepScreen(onBack)`
 - **الملف:** `feature/sleep/SleepScreen.kt` — 344 سطر، composable رئيسي `:56` + 3 composables فرعية (`:189, 280, 288, 313`).
-- **منطق ملاحظ:** إدخال عدد ساعات النوم يدوياً مع تحقق (`hours.toDoubleOrNull()` في `SleepScreen.kt:316`) وربط بنظام النقاط (`pointsSleep` في `EconomyConfig`، منقول فعلاً كقيمة إعداد لكن بلا منطق استخدام فعلي في `LifeRules` حتى الآن — **غير مؤكَّد**: يحتاج تأكيد وجود/غياب دالة `addSleep` مكافئة في `Store.kt` الأصلي لم تُقرأ تفاصيلها الكاملة بعد).
-- **حالة الاكتمال:** **لم تُنقل أي شاشة Sleep إلى فلاتر حتى الآن** (لا `sleep_screen.dart` في المشروع) — فجوة تنفيذ حقيقية ومعلّقة.
+- **منطق ملاحظ:** إدخال عدد ساعات النوم يدوياً مع تحقق في الأصل. في Flutter يوجد `SleepEntry` ودالة `LifeRules.addSleep` مع نقاط النوم واختبار؛ النموذج يستخدم `bedAt/wakeAt` بدلاً من مجرّد عدد الساعات.
+- **حالة الاكتمال:** **منطق النوم منقول، لكن لا توجد `sleep_screen.dart` في المشروع** — فجوة واجهة تنفيذية معلّقة، وليست غياباً للمنطق.
 - **فرصة تحسين UX مقترحة (دون تغيير الجوهر):** تتبّع نومه عبر إدخال وقت النوم/الاستيقاظ الفعليين بدل "عدد الساعات" فقط، لحساب جودة النوم ومطابقته مع أوقات الصلاة (الفجر) تلقائياً — متوافق مع طبيعة التطبيق الدينية/الصحية المدمجة.
 
 ## 6) التمارين — Workouts
@@ -63,7 +63,7 @@
 - **الملفات:** `WorkoutsScreen.kt` (335) + `ExerciseLibraryScreen.kt` (192) + `WorkoutPlans.kt` (282) + `ExerciseLibrary.kt` (111) + `ExerciseAnimation.kt` (836) = **1756 سطراً، أكبر ميزة في كامل هذه الدفعة**.
 - **`ExerciseAnimation.kt` (836 سطر):** ملف رسوم متحركة توضيحية للتمارين (غالباً Canvas/Compose animations توضح حركة التمرين) — **أعقد ملف تقني في المجموعة بأكملها**؛ يحتاج تخطيطاً خاصاً في فلاتر (خيارات: `Lottie`/`Rive` كما طلب المستخدم صراحة في المتطلبات الأصلية بدل إعادة كتابة Canvas مخصّص).
 - **`WorkoutPlans.kt` (282 سطر):** خطط تمارين جاهزة (مرتبطة مفاهيمياً بطلب المستخدم الجديد "الروتينات" في قسم الصحة — إعادة استخدام قوية محتملة).
-- **حالة الاكتمال:** **لم تُنقل بعد إلى فلاتر**. ميزة ضخمة ومعقّدة — أولوية عالية في التخطيط بسبب الحجم، لكنها مرشّحة ممتازة لإعادة استخدام آلية "الروتينات → مهام متكررة تلقائية" المطلوبة حديثاً في قسم الصحة (`05-feature-requests-plan.md`، القسم 4) بدل بناء نظامين منفصلين.
+- **حالة الاكتمال:** **البيانات والنماذج ومنطق تتبّع التمرين موجودة في Flutter** (`workout_data.dart`, `workout_tracker.dart`, `workout.dart`)، لكن شاشة المكتبة والرسوم المتحركة غير منقولة. تبقى الأولوية لإعادة استخدام آلية "الروتينات → مهام متكررة تلقائية" بدل بناء نظامين منفصلين.
 
 ## 7) اليوميات — Journal (+ محرر اليوميات)
 - **المسار:** `Routes.JOURNAL = "journal"` → `NavGraph.kt:241` → `JournalScreen(onBack, onAdd)`؛ `Routes.JOURNAL_EDITOR = "journal_editor"` → `NavGraph.kt:242` → `JournalEditorScreen(onBack)`.
@@ -71,7 +71,7 @@
 - **اكتشاف مهم:** `JournalEditorHtml.kt` يوحي بأن محرر اليوميات الأصلي **مبني على HTML/WebView داخل التطبيق** (نمط مشابه لما طلبه المستخدم لاحقاً لقسم التعلّم — مواقع HTML مضمّنة داخل التطبيق) — إعادة استخدام معرفي محتمل بين الميزتين عند التنفيذ.
 - **`MyDiaryImporter.kt` (86 سطر):** ميزة استيراد بيانات من تطبيق يوميات خارجي شهير ("My Diary") — ميزة توافق/هجرة بيانات يجب الحفاظ عليها أو توفير بديل واضح لها في فلاتر (وإلا فقدان ميزة حقيقية يستخدمها المستخدمون الحاليون).
 - **`JournalSync.kt` (15 سطر فقط):** غالباً مجرد واجهة/stub صغيرة لمزامنة اليوميات مع الخادم — **غير مؤكَّد** إن كانت فعّالة فعلياً أم عنصر نائب بالكامل نظراً لصغر حجمها الشديد (15 سطراً).
-- **حالة الاكتمال:** **لم تُنقل بعد إلى فلاتر**. ثاني أكبر وأعقد ميزة في هذه الدفعة بعد Workouts، وتحتاج قراراً تصميمياً مبكراً: هل يبقى المحرر HTML/WebView في فلاتر (`webview_flutter`) أم يُستبدل بمحرر نصوص غنيّ Flutter-native (`flutter_quill` أو ما شابه)؟ — القرار الثاني أكثر اتساقاً مع باقي تطبيق فلاتر لكنه يعني إعادة كتابة محرك التنسيق بالكامل.
+- **حالة الاكتمال:** **النموذج وRepository واستيراد My Diary موجودان في Flutter**، لكن شاشة اليوميات ومحررها غير منقولين. يحتاج قراراً تصميمياً مبكراً: هل يبقى المحرر HTML/WebView في فلاتر (`webview_flutter`) أم يُستبدل بمحرر نصوص غنيّ Flutter-native (`flutter_quill` أو ما شابه)؟
 
 ## 8) الصلاة — Faith (+ القضاء المتأخر)
 - **المسار:** `Routes.FAITH = "faith"` → `NavGraph.kt:232` → `FaithScreen(onBack, initialTab)`؛ `Routes.FAITH_LATE = "faith_late"` **غير مُسجَّل في جدول `NavGraph.kt` ضمن الأسطر التي تم فحصها** — **غير مؤكَّد**: إما أنه مُدمَج كـ`initialTab` داخل نفس `FaithScreen` (الأرجح، بالنظر إلى معامل `initialTab: Int = 0` في التوقيع `FaithScreen.kt:69`) أو أنه مسار منفصل في موضع آخر من `NavGraph.kt` لم يُفحص بعد.
@@ -84,7 +84,7 @@
 - **الملفات:** `AdhkarScreen.kt` (526) + `AdhkarRecitation.kt` (101) + `AdhkarVoice.kt` (43) + `AdhkarRepo.kt` (82) = 752 سطراً.
 - **ميزة مهمة جداً للربط المستقبلي:** `AdhkarVoice.kt` + `AdhkarRecitation.kt` تؤكدان وجود آلية **تسميع/تعرّف صوتي** فعلية بالفعل في الأصل لقراءة الأذكار — وهذا **يرتبط مباشرة** بطلب المستخدم الجديد في ملاحظة المنبّه: "قراءة أذكار الصباح بصوت عالٍ كطريقة لإيقاف التنبيه". أي يمكن لفلاتر **إعادة استخدام نفس فكرة Speech-to-Text** الموجودة أصلاً هنا بدل اختراعها من الصفر لميزة المنبّه (كما هو مخطط فعلاً في `05-feature-requests-plan.md` القسم 1 عبر حزمة `speech_to_text`).
 - **`AdhkarRepo.kt` (82 سطر):** مستودع بيانات الأذكار (نصوص الأذكار نفسها) — مصدر بيانات ثابت على الأرجح (**غير مؤكَّد**: محلي bundled أم من خادم).
-- **حالة الاكتمال:** **لم تُنقل بعد إلى فلاتر**. ميزة متوسطة التعقيد تقنياً (التعرّف الصوتي هو الجزء الأصعب) لكنها عالية القيمة لإعادة الاستخدام مع ميزة المنبّه الجديدة.
+- **حالة الاكتمال:** **نماذج الأذكار وتقدّم القراءة موجودان في Flutter** (`adhkar.dart`, `adhkar_progress.dart`)، لكن شاشة القراءة والتعرّف الصوتي غير منقولة. يبقى التعرّف الصوتي الجزء الأصعب والأولوية لإعادة الاستخدام مع ميزة المنبّه الجديدة.
 
 ## 10) حاسبة العمر — AgeCalc
 - **المسار:** `Routes.AGECALC = "agecalc"` → `NavGraph.kt:171` → (composable بدون معامل ظاهر في السطر المفحوص، سطر `:171`).
@@ -105,8 +105,8 @@
 - **الأكبر حجماً وتعقيداً:** Money (1669) > Workouts (1756، الأكبر فعلياً) > Journal (1588) > Tasks (1140) > Adhkar (752).
   - تصحيح الترتيب: **Workouts (1756) هو الأكبر فعلياً**، يليه Money (1669)، ثم Journal (1588)، ثم Tasks (1140).
 - **الأصغر حجماً:** Emergency (83) ثم AgeCalc (238) ثم Wallets (193) — هذه الثلاثة أولوية منخفضة للتنفيذ ويمكن إنجازها بسرعة في مرحلة واحدة.
-- **ما تم نقله فعلياً من هذه المجموعة حتى الآن إلى فلاتر (تأكيد اعتماداً على ما بُني سابقاً في هذا المشروع):** Tasks (منطق + UI)، Money (منطق جزئي: الدفتر/المحفظة فقط، بدون MoneyTools/MoneyStats)، Water (منطق + UI أساسي، بدون الحاويات المخصّصة)، Faith (خوارزمية + UI أساسي، بدون إدخال موقع يدوي).
-- **ما لم يُنقل بتاتاً بعد:** Sleep، Workouts، Journal، Adhkar، AgeCalc، Emergency، Wallets (شاشة UI كاملة)، MoneyTools، MoneyStats.
+- **ما تم نقله فعلياً من هذه المجموعة حتى الآن إلى فلاتر:** Tasks (منطق + UI أساسي)، Money/Wallets (منطق + UI أساسي، مع MoneyStats Domain)، Water (منطق + UI أساسي)، Faith (خوارزمية + UI أساسي)، Sleep/Workouts/Journal/Adhkar (منطق/بيانات فقط).
+- **ما لم تُكتمل واجهاته بعد:** Sleep، Workouts، Journal، Adhkar، AgeCalc، Emergency، Wallets (شاشة UI كاملة)، MoneyTools الكاملة وعرض MoneyStats المرئي، والحاويات المخصّصة للماء.
 - **أعلى فرصة لإعادة استخدام منطقي بين الميزات القديمة والجديدة المطلوبة:**
   1. `AdhkarVoice`/`AdhkarRecitation` (تعرّف صوتي موجود فعلاً) ↔ طلب "قراءة الأذكار بصوت عالٍ لإيقاف المنبّه" الجديد.
   2. `WorkoutPlans.kt` (خطط تمارين جاهزة) ↔ طلب "الروتينات" الجديد في قسم الصحة (تحويل روتين مُختار إلى مهام متكررة تلقائياً في `Tasks`).

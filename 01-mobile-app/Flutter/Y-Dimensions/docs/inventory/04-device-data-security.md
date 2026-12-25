@@ -8,7 +8,7 @@
 |---|---|---|---|
 | `core/device/*` | 16 ملفاً (2006) | طبقات مساعدة للجهاز: صلاحيات، منبهات، استهلاك تطبيقات/شبكة، ملقط إشعارات، حجب عبر Accessibility، مشاركة لان، محوّل SMS↔محفظة | تُعاد كـ Domain/Data نقي بلا أي اعتماد على Android APIs في `lib/domain`؛ الأجزاء التي تتطلب Android APIs تبقى غير منقولة (وظائف `core/device` أصلاً Android-only) |
 | Blocker / Firewall / Cleaner | 4 ملفات (740) + حاوية `feature/device` (1504) | حجب التطبيقات/الميزات/النطاقات بنوافذ زمنية، مسح وحذف الملفات المؤقتة بحماية المجلدات المحمية | منطق القواعد (`shouldBlockPackage`/`shouldBlockDomain`/نافذة الوقت) يُنقل إلى `lib/domain`؛ مسح الملفات Android-only يبقى خارج Flutter |
-| `core/net/Api.kt` + `ApiError.kt` | 2 ملف (613) | عقد مزدوج الوضع (بوابة اللوحة الأم `/api/v1` مقابل خادم التطبيق المستقل `/api/*.php`) + تطبيع العنوان + تصنيف الأخطاء | **مطابَق حرفياً** من `lib/core/network/api_client.dart` + `lib/data/remote/auth_api.dart` (مطابقة سطر-بسطر موثّقة في القسم 3)؛ لوحة التحكم في الخطوة 4 يجب أن تخدم هذا العقد نفسه |
+| `core/net/Api.kt` + `ApiError.kt` | 2 ملف (613) | عقد مزدوج الوضع (بوابة اللوحة الأم `/api/v1` مقابل خادم التطبيق المستقل `/api/*.php`) + تطبيع العنوان + تصنيف الأخطاء | **مطابقة جزئية** في `lib/core/network/api_client.dart` + `lib/data/remote/auth_api.dart`؛ انظر القسم 3.4 للفجوات الفعلية. لوحة التحكم تخدم عقد `auth.php` و`courses.php` و`app_settings.php` الحالي، ولا يعني ذلك نقل كل endpoints الأصلية |
 | `core/security/*` | 5 ملفات (344) | تشفير النسخ الاحتياطي `.ydbackup`، مولّد/مقوّي كلمات المرور، CSV استيراد/تصدير، TOTP، تشفير الخزنة بـ AndroidKeyStore، بيومترية | تُعاد أغلبها كـ pure Dart في `lib/domain` أو `lib/data` (`BackupCrypto`/`PasswordTools`/`Totp` قابلة للنقل كاملاً لأنها لا تستخدم Android APIs)؛ `VaultCrypto` (AndroidKeyStore) و`BiometricAuth` تُستبدل بـ `flutter_secure_storage`/`local_auth` |
 | `data/local/Store.kt` | 1 ملف (3538) | 154 حقل حالة (151 عاماً + 3 خاصاً) + 283 دالة: مخطط التطبيق الكامل بما فيه بوابة التوجيه الرباعية | المخطط المرجعي لطبقة Data في Flutter؛ حقول البوابة (`rightsAccepted` L318، `authToken` L206، `onboarded` L76، `licenseCode` L270) تُبنى Domain-only |
 | اختبارات Kotlin | 18 ملفاً (unit 1164 + androidTest 704) | 70 اختبار unit + 21 اختبار جهاز: أبرزها `StoreRegressionTest` (عزل الحسابات) و`WalletTxParserTest` (10 اختبارات) | تُعاد كمصادر المتطلبات لاختبارات `test/domain/` في Flutter: نفس السلوكيات بقيم فعلية مقارَنة |
@@ -97,9 +97,20 @@
 - الظرف الخطأ: خادم مستقل `{"error":"…"}` مقابل بوابة `{"error":{"code","message"}}` (L543-547)، و`serverCode` يُقبل فقط لو كان ضمن `KNOWN_ERROR_CODES` (`ApiError.kt:4`: `missing_app_token`, `invalid_app_token`, `app_token_invalid`, `missing_token`, `invalid_token`, `unauthorized`, `forbidden`, `legacy_endpoint`).
 - فشل I/O → `NETWORK_ERROR`، وإغلاق الاتصال في `finally`.
 
-### 3.4 التطابق مع Flutter (مُتحقق سطر-بسطر)
+### 3.4 حالة التطابق مع Flutter (تدقيق فعلي 2026-12-25)
 
-`lib/data/remote/auth_api.dart` + `lib/core/network/api_client.dart` يعيدان نفس العقد حرفياً: نفس المسارات والترويسات وظريف `gateway` على `appToken` وظريف `normalizeBase` وتصنيف `health()` وظرف الخطأ المزدوج (المرجع: `auth_api.dart` L32-42 و`api_client.dart` L61-118 كما وُقرأ في الخطوة 0). **أي خادم جديد في الخطوة 4 (رُفِع/أسعار/تراخيص/مراجع) يجب أن يخدم هذا العقد نفسه أو يبقى تحت `/api/*.php` بالنمط الحالي.**
+العبارة القديمة «مطابَق حرفياً» كانت غير صحيحة. الموجود فعلاً هو **نقل جزئي للعقد**، وليس كل `Api.kt`:
+
+| العنصر | حالة Flutter الفعلية |
+|---|---|
+| `normalizeBase` | مطابقة وظيفية أساسية: إزالة `/api` و`/api/v1` من النهاية وتكرار الإزالة؛ لا يوجد اختلاف معروف في الحالات العادية. |
+| `validBase` | **فجوة:** `api_client.dart` يقبل `http://` أيضاً في الإصدارات، بينما الأصل يقبل HTTP فقط في `BuildConfig.DEBUG`. يجب حسم ذلك قبل اعتبار الأمان مطابقاً. |
+| `AuthApi` | login/register/forgot/logout موجودان بالمسارات والترويسات الأساسية. `refreshToken` موجود في Flutter، وأُضيف له endpoint حقيقي `POST /api/auth.php?action=refresh` في الخادم مع اختبار دوران التوكن. |
+| `ApiClient` | ناقل عام لـ`Dio` مع `gateway` والترويسات وظروف JSON الأساسية؛ لا يحتوي كل دوال `Api.kt` عالية المستوى (`sync`, forum, shop, rewards, raids, vault, devices, content, learning, diagnostics, health). |
+| أخطاء JSON | يعالج JSON سليم وظرفي `error` القديم/الكائن؛ لا يعيد `parseServerError` regex للJSON المقطوع كما في الأصل. |
+| `health()` | غير موجود كدالة مكافئة في `ApiClient` الحالي. |
+
+لذلك لا تُستخدم عبارة «مطابقة حرفية» في تقرير التسليم. المطلوب لاستكمال العقد هو إما نقل الدوال الناقصة أو توثيق أن Flutter يستخدم الخادم المستقل فقط مع subset الحالي.
 
 ---
 
@@ -113,7 +124,7 @@
 | `Totp.kt` | 48 | تطبيق مصادقة ثنائية | HMAC-SHA1 بخطوات 30 ثانية، `code` L7 (تأطير 8 بايت للعدّاد)، `secondsLeft` L23، `normalize` L26 (Base32) |
 | `VaultCrypto.kt` | 50 | تشفير ملاحظات الخزنة | مفتاح AndroidKeyStore باسم `y-dimension-vault` L14، AES/GCM/NoPadding، IV مُسبَق للنص Base64 (L18-33)، إنشاء تلقائي للمفتاح L36 |
 
-**نحو Flutter:** `BackupCrypto` و`PasswordTools` و`Totp` قابلة للنقل كـ pure Dart بنفس الخوارزميات (تُغطّى باختبارات تُقارن القيم الفعلية)؛ `VaultCrypto` و`BiometricAuth` تعتمدان Android حصراً وتُستبدلان بـ `flutter_secure_storage` و`local_auth` (وجودهما في `pubspec.yaml` دون استخدام — انظر `CODE_REVIEW_FLUTTER.md` محور 9).
+**نحو Flutter (حالة التدقيق):** `flutter_secure_storage` موجود ومستخدَم للجلسة والبيانات الحساسة. لكن `BackupCrypto` و`PasswordTools` و`Totp` و`VaultCrypto` و`BiometricAuth` **لم تُنقل بعد** كتنفيذ Dart مكافئ؛ لا توجد حزمة `local_auth` في `pubspec.yaml` حالياً. بقاء هذه الفجوات مذكوراً صراحةً في `MIGRATION-STATUS.md`.
 
 ---
 

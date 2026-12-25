@@ -26,6 +26,10 @@ jobs:
           php 02-application-control-panel/Y-Dimensions/tests/config_env_test.php
           php 02-application-control-panel/Y-Dimensions/tests/panel_security_test.php
   server:
+    name: server (PHP ${{ matrix.php-version }})
+    strategy:
+      matrix:
+        php-version: ['7.4', '8.3']
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -45,7 +49,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php-version }}
           extensions: pdo_mysql, mbstring, zip, opcache
       - uses: actions/setup-node@v4
         with:

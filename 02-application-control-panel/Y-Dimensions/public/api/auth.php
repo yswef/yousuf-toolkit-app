@@ -19,6 +19,12 @@ switch ($action) {
         }
         auth_login(input());
         break;
+    case 'refresh':
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
+            fail('use POST', 405);
+        }
+        auth_refresh();
+        break;
     case 'logout':
         if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
             fail('use POST', 405);
