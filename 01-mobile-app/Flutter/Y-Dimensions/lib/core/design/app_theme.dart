@@ -51,9 +51,13 @@ ThemeData buildTheme(ExperienceTheme exp, Brightness brightness, UiMode mode) {
     scaffoldBackgroundColor: scheme.surface,
     visualDensity: VisualDensity.standard,
     splashFactory: InkSparkle.splashFactory,
-    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+    pageTransitionsTheme: PageTransitionsTheme(builders: {
       TargetPlatform.android: ZoomPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      // اقرأ الانتقال الافتراضي لنظام iOS بدلاً من تسمية الصنف مباشرة؛ فقد
+      // انتقل CupertinoPageTransitionsBuilder من material إلى cupertino في
+      // Flutter 3.44+, وهذا يبقى متوافقاً مع الإصدارات الأقدم أيضاً.
+      TargetPlatform.iOS: const PageTransitionsTheme()
+          .builders[TargetPlatform.iOS]!,
     }),
     appBarTheme: AppBarTheme(
       centerTitle: false,
