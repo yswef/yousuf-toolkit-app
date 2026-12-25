@@ -1,7 +1,7 @@
 // نماذج المنبه القوي ومهام الإيقاط — pure data، بلاAndroid أو إشعارات.
 import 'package:flutter/foundation.dart' show immutable;
 
-enum AlarmTaskType { location, motion, math, speech }
+enum AlarmTaskType { location, motion, math, speech, image }
 
 @immutable
 class AlarmTask {
@@ -9,22 +9,46 @@ class AlarmTask {
     required this.id,
     required this.type,
     this.locationKey = '',
+    this.locationLat,
+    this.locationLng,
+    this.locationRadiusMeters = 100,
     this.mathSeed = 0,
     this.requiredPhrases = const [],
+    this.referenceBrightness = 0,
+    this.referenceColorHistogram = const [],
+    this.brightnessTolerance = 20,
+    this.colorTolerance = 0.2,
   });
 
   final String id;
   final AlarmTaskType type;
   final String locationKey;
+  /// إحداثيات الموقع المستهدف؛ locationKey وحده لا يكفي للتحقق.
+  final double? locationLat;
+  final double? locationLng;
+  final double locationRadiusMeters;
   final int mathSeed;
   final List<String> requiredPhrases;
+  /// مرجع الصورة المحلية: سطوع 0..255 وهستغرام ألوان متطابق الطول.
+  final double referenceBrightness;
+  final List<double> referenceColorHistogram;
+  final double brightnessTolerance;
+  /// مسافة Total Variation بين الهستغرامات، من 0 إلى 1.
+  final double colorTolerance;
 
   Map<String, Object?> toJson() => {
         'id': id,
         'type': type.name,
         'locationKey': locationKey,
+        'locationLat': locationLat,
+        'locationLng': locationLng,
+        'locationRadiusMeters': locationRadiusMeters,
         'mathSeed': mathSeed,
         'requiredPhrases': requiredPhrases,
+        'referenceBrightness': referenceBrightness,
+        'referenceColorHistogram': referenceColorHistogram,
+        'brightnessTolerance': brightnessTolerance,
+        'colorTolerance': colorTolerance,
       };
 
   factory AlarmTask.fromJson(Map<String, Object?> j) => AlarmTask(
@@ -34,11 +58,21 @@ class AlarmTask {
           orElse: () => AlarmTaskType.math,
         ),
         locationKey: j['locationKey'] as String? ?? '',
+        locationLat: (j['locationLat'] as num?)?.toDouble(),
+        locationLng: (j['locationLng'] as num?)?.toDouble(),
+        locationRadiusMeters: (j['locationRadiusMeters'] as num?)?.toDouble() ?? 100,
         mathSeed: (j['mathSeed'] as num?)?.toInt() ?? 0,
         requiredPhrases: [
           for (final phrase in (j['requiredPhrases'] as List?) ?? const [])
             phrase.toString(),
         ],
+        referenceBrightness: (j['referenceBrightness'] as num?)?.toDouble() ?? 0,
+        referenceColorHistogram: [
+          for (final value in (j['referenceColorHistogram'] as List?) ?? const [])
+            if (value is num) value.toDouble(),
+        ],
+        brightnessTolerance: (j['brightnessTolerance'] as num?)?.toDouble() ?? 20,
+        colorTolerance: (j['colorTolerance'] as num?)?.toDouble() ?? 0.2,
       );
 }
 
