@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yousuf_toolkit/core/error/failure.dart';
 import 'package:yousuf_toolkit/domain/economy/economy_config.dart';
-import 'package:yousuf_toolkit/domain/entities/entities.dart';
 import 'package:yousuf_toolkit/domain/entities/life_state.dart';
 import 'package:yousuf_toolkit/domain/usecases/life_usecases.dart';
 

@@ -42,7 +42,7 @@ void main() {
     // نمط Failure(...) الذي يحمل رسالة ستُعرض عبر strings.t(f.message) ديناميكياً
     // (failure_listener.dart) — يصلح البند 6.2 الذي كان يتجاهل هذه المسارات
     // تماماً، وهو بالضبط ما أخفى غياب أربعة مفاتيح موجودة الآن.
-    final failureRe = RegExp(r"Failure\([^)]*?,\s*['\"]([a-z0-9_]+)['\"]");
+    final failureRe = RegExp(r"""Failure\([^)]*?,\s*['"]([a-z0-9_]+)['"]""");
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>()) {
       if (!f.path.endsWith('.dart')) continue;
       // تُستبعد أسطر التعليقات (// ...) قبل المسح حتى لا يُدخل نص تعليقي

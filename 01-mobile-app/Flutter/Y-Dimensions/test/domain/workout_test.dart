@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yousuf_toolkit/domain/data/workout_data.dart';
 import 'package:yousuf_toolkit/domain/economy/economy_config.dart';
-import 'package:yousuf_toolkit/domain/entities/workout.dart';
 import 'package:yousuf_toolkit/domain/services/workout_tracker.dart';
 
 void main() {

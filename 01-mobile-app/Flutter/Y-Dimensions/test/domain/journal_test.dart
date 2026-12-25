@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yousuf_toolkit/core/error/failure.dart';
 import 'package:yousuf_toolkit/data/local/json_file_store.dart';
 import 'package:yousuf_toolkit/data/repositories/journal_repository_impl.dart';
 import 'package:yousuf_toolkit/domain/entities/journal.dart';
