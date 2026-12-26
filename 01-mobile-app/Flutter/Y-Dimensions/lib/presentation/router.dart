@@ -1,21 +1,24 @@
 // التنقّل بـ go_router: تنقّل تصريحي، روابط عميقة، وحراس (guards) مركزية.
 //
-// ملاحظة دقة (تصحيح للبند 7.2 من مراجعة الكود): الحارس أدناه يفحص `onboarded`
-// فقط، وهو تبسيط مقصود للمرحلة الحالية — وليس تطابقاً كاملاً مع تسلسل
-// `startDestination` الرباعي الحقيقي في `NavGraph.kt` الأصلي:
-//   !rightsAccepted → RIGHTS ; authToken فارغ/!onboarded → AUTH ;
-//   licenseCode غير فارغ → HOME ; وإلا → INTRO.
-// `LifeState` الحالي لا يحمل بعد حقول `authToken`/`licenseCode` المنفصلة
-// (المصادقة نفسها غير موصولة شبكياً بعد — انظر docs/inventory وقسم المصادقة)،
-// فتأجيل البوابة الكاملة حتى تُربط المصادقة والترخيص فعلياً أصدق من ادّعاء
-// تطابق غير موجود في الكود.
+// البوابة الرباعية الآن موصولة فعلياً عبر `resolveRoute` (lib/domain/usecases/
+// routing_gate.dart، مع اختباره في test/domain/routing_gate_test.dart):
+//   !rightsAccepted → RIGHTS ; !onboarded → AUTH ; licenseCode غير فارغ → HOME ;
+//   وإلا → INTRO.
+// كل شاشة من شاشات البوابة (rights/welcome-auth/intro) تستدعي مُغيّراً مخصصاً
+// في providers.dart (acceptRights/completeOnboarding/activateLicense أو
+// continueWithFreeTier) ثم تُغادر عبر context.go — الـ redirect أدناه يعيد
+// توجيه أي محاولة وصول مباشر (رابط عميق، رجوع المتصفح) إلى المرحلة الصحيحة.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/l10n/strings.dart';
+import '../domain/entities/life_state.dart';
+import '../domain/usecases/routing_gate.dart';
 
 import 'features/auth/auth_screen.dart';
+import 'features/auth/intro_screen.dart';
+import 'features/auth/rights_screen.dart';
 import 'features/auth/welcome_screen.dart';
 import 'features/faith/prayer_screen.dart';
 import 'features/money/money_screen.dart';
@@ -29,8 +32,10 @@ import 'providers.dart';
 import 'shell/home_shell.dart';
 
 abstract final class Routes {
+  static const rights = '/rights';
   static const welcome = '/welcome';
   static const auth = '/auth';
+  static const intro = '/intro';
   static const today = '/today';
   static const tasks = '/tasks';
   static const money = '/money';
@@ -39,14 +44,25 @@ abstract final class Routes {
   static const prayer = '/prayer';
   static const habits = '/habits';
   static const settings = '/settings';
+
+  /// الشاشات الواقعة ضمن تسلسل البوابة نفسها (لا إعادة توجيه بينها قسرياً).
+  static const _gateLocations = {rights, welcome, auth, intro};
 }
 
 final _rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 final routerProvider = Provider<GoRouter>((ref) {
-  // يُعيد تقييم الـ redirect عند تغيّر حالة التحميل/البداية فقط.
+  // يُعيد تقييم الـ redirect عند تغيّر أي حقل من حقول البوابة الرباعية فقط.
   final refresh = ValueNotifier<int>(0);
-  ref.listen(lifeProvider.select((s) => (s.isLoading, s.valueOrNull?.onboarded)), (_, __) => refresh.value++);
+  ref.listen(
+    lifeProvider.select((s) => (
+          s.isLoading,
+          s.valueOrNull?.rightsAccepted,
+          s.valueOrNull?.onboarded,
+          s.valueOrNull?.licenseCode,
+        )),
+    (_, __) => refresh.value++,
+  );
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
@@ -56,15 +72,28 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final life = ref.read(lifeProvider);
       if (life.isLoading && !life.hasValue) return null; // شاشة التحميل تُعرض من MaterialApp.builder
-      final onboarded = life.valueOrNull?.onboarded ?? false;
       final loc = state.matchedLocation;
-      if (!onboarded && loc != Routes.welcome && loc != Routes.auth) return Routes.welcome;
-      if (onboarded && loc == Routes.welcome) return Routes.today;
+      // مرحلة auth تغطّيها شاشتان (ترحيب بلا حساب، أو تسجيل دخول صريح)؛ أي
+      // منهما يُرضي البوابة، فلا نُعيد توجيه من إحداهما إلى الأخرى قسراً.
+      final (gateLoc, allowed) = switch (resolveRoute(life.valueOrNull ?? const LifeState())) {
+        RouteDestination.rights => (Routes.rights, const {Routes.rights}),
+        RouteDestination.auth => (Routes.welcome, const {Routes.welcome, Routes.auth}),
+        RouteDestination.intro => (Routes.intro, const {Routes.intro}),
+        RouteDestination.home => (null, const <String>{}),
+      };
+      // لم تكتمل البوابة بعد: أي محاولة وصول لمسار خارج مرحلتها الحالية تُعاد
+      // إلى الشاشة الصحيحة (رابط عميق، إعادة فتح التطبيق، أو زر رجوع المتصفح).
+      if (gateLoc != null && !allowed.contains(loc)) return gateLoc;
+      // اكتملت البوابة فعلاً (licenseCode غير فارغ) لكن المستخدم ما زال على
+      // إحدى شاشاتها (مثلاً بعد ضغط تفعيل مباشرة قبل أن يصل context.go): وجّهه للرئيسية.
+      if (gateLoc == null && Routes._gateLocations.contains(loc)) return Routes.today;
       return null;
     },
     routes: [
+      GoRoute(path: Routes.rights, builder: (_, __) => const RightsScreen()),
       GoRoute(path: Routes.welcome, builder: (_, __) => const WelcomeScreen()),
       GoRoute(path: Routes.auth, builder: (_, __) => const AuthScreen()),
+      GoRoute(path: Routes.intro, builder: (_, __) => const IntroScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [

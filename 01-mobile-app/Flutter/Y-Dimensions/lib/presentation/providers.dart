@@ -181,8 +181,27 @@ class LifeController extends AsyncNotifier<LifeState> {
   void setThemeMode(String mode) => _mutate((s, _) => s.copyWith(themeMode: mode));
   void setUiMode(String mode) => _mutate((s, _) => s.copyWith(uiMode: mode));
   void setLang(String lang) => _mutate((s, _) => s.copyWith(lang: lang));
+
+  // ---- بوابة التوجيه الرباعية (rights → auth/onboarded → licenseCode → intro) ----
+  /// شاشة الشروط والأحكام (Rights): قبول لمرة واحدة، أول بوابة في `resolveRoute`.
+  void acceptRights() => _mutate((s, _) => s.copyWith(rightsAccepted: true));
+
+  /// شاشة الدخول/الترحيب (Auth): تكتمل بإنشاء/تسجيل حساب أو المتابعة بدون حساب.
+  /// لا تَلمس `rightsAccepted` — تلك مسؤولية شاشة الشروط التي تسبقها دائماً.
   void completeOnboarding({String name = ''}) =>
-      _mutate((s, _) => s.copyWith(onboarded: true, rightsAccepted: true, profileName: name.trim().isEmpty ? s.profileName : name.trim()));
+      _mutate((s, _) => s.copyWith(onboarded: true, profileName: name.trim().isEmpty ? s.profileName : name.trim()));
+
+  /// شاشة المقدّمة (Intro): تفعيل كود ترخيص حقيقي، أو المتابعة بوضع مجاني.
+  /// وضع «FREE» قرار منتجي مؤقت موثَّق هنا: يسمح بإكمال البوابة محلياً دون
+  /// طرف خادم ترخيص متصل بعد؛ يُستبدل متى رُبط Flutter بـ `/api/license.php`
+  /// الذي أنجزه الفريق الآخر فعلياً (انظر 02-application-control-panel).
+  void activateLicense(String code) {
+    final trimmed = code.trim();
+    if (trimmed.isEmpty) return;
+    _mutate((s, _) => s.copyWith(licenseCode: trimmed));
+  }
+
+  void continueWithFreeTier() => _mutate((s, _) => s.copyWith(licenseCode: 'FREE'));
 }
 
 final lifeProvider = AsyncNotifierProvider<LifeController, LifeState>(LifeController.new);

@@ -71,4 +71,9 @@
 ---
 
 ## توزيع الشاشات المتبقية على Claude (مرجع، لا يلمسه الموديل الآخر)
-بمجرد أن ينجز الموديل الآخر منطق كل مرحلة أعلاه، تُبنى فوقه هذه الشاشات بصرياً حصراً من Claude: Sleep، Workouts، Journal/JournalEditor، Adhkar، Wallets (CRUD UI)، AgeCalc، Emergency، Library/PdfReader، Media، Game، Forum، Watch (إعادة تصميم كاملة)، Tests، Rewards/Achievements، Shop، Skin، Profile، Settings الموسّعة (أذونات/تدقيق/رؤية)، License/Licenses، Updater، Apps/SiblingApps، شاشات المصادقة الكاملة (Auth/AppLock/AccountSwitcher)، الودجات (تصميمها المرئي عبر Glance)، وكل شاشات الميزات الخمس الجديدة.
+بمجرد أن ينجز الموديل الآخر منطق كل مرحلة أعلاه، تُبنى فوقه هذه الشاشات بصرياً حصراً من Claude: Sleep، Workouts، Journal/JournalEditor، Adhkar، Wallets (CRUD UI)، AgeCalc، Emergency، Library/PdfReader، Media، Game، Forum، Watch (إعادة تصميم كاملة)، Tests، Rewards/Achievements، Shop، Skin، Profile، Settings الموسّعة (أذونات/تدقيق/رؤية)، License/Licenses، Updater، Apps/SiblingApps، ~~شاشات المصادقة الكاملة (Auth/AppLock/AccountSwitcher)~~، الودجات (تصميمها المرئي عبر Glance)، وكل شاشات الميزات الخمس الجديدة.
+
+### سجل تقدّم Claude (الواجهات)
+
+- ✅ **البوابة الرباعية مكتملة فعلياً (Rights → Auth → License → Home):** بعد أن أنجز الموديل الآخر `routing_gate.dart` (منطق Domain + اختبار)، بُنيت شاشتا `RightsScreen` (شروط وأحكام) و`IntroScreen` (تفعيل ترخيص أو متابعة بوضع مجاني)، وأُضيفت مُغيّرات `acceptRights/activateLicense/continueWithFreeTier` في `providers.dart`، ورُبط `router.dart` فعلياً بـ`resolveRoute` بدل الحارس المبسّط القديم (`onboarded` فقط). التسلسل الآن مطابق لما وثّقه `03-shell-ui-widgets.md`: قبول الشروط ← الدخول/الترحيب ← (ترخيص فمباشرة الرئيسية) ← وإلا شاشة التفعيل.
+- ⏳ متبقٍ من بند «شاشات المصادقة الكاملة»: `AppLock` (قفل برمز/بصمة فعلي فوق منطق `app_lock.dart` الجاهز) و`AccountSwitcher` (واجهة فوق `account_switcher.dart` الجاهز) — لم يُبنيا بعد، ويُعاد تقييمهما في الجولة القادمة.
