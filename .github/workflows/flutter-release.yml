@@ -1,0 +1,101 @@
+# توقيع المطوّر: يوسف الحمزي — Y- Dimensions — yswefalhmzy@gmail.com
+#
+# يبني إصداراً تجريبياً (Preview) من تطبيق Flutter الجديد (01-mobile-app/Flutter/Y-Dimensions)
+# ويرفقه كملف APK قابل للتنزيل والتثبيت مباشرة في إصدار (Release) على GitHub.
+# توقيع debug مؤقت — هذا إصدار تجربة لمستخدم واحد (المالك)، وليس نشراً على متجر.
+# لا علاقة له بإصدارات التطبيق القديم Android/Kotlin (release.yml / auto-release.yml):
+# تلك المسارات مُجمَّدة عمداً ولا يمسّها هذا الملف إطلاقاً، وتاغاتها بصيغة v* بينما
+# تاغات هذا الملف بصيغة flutter-preview-* فلا تتعارض أبداً.
+name: flutter-release
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: ملاحظات إضافية تُضاف لأعلى وصف الإصدار (اختياري)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter doctor
+        run: flutter doctor -v
+
+      - name: Build and validate (analyze + test + debug APK/AAB)
+        run: bash scripts/release.sh validate
+
+      - name: Prepare release assets
+        id: prep
+        run: |
+          set -euo pipefail
+          TAG="flutter-preview-${{ github.run_number }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          mkdir -p out
+          APK="01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/flutter-apk/app-debug.apk"
+          test -s "$APK"
+          cp "$APK" "out/Y-Dimensions-Flutter-${TAG}-debug.apk"
+          SHORT_SHA="$(git rev-parse --short HEAD)"
+          echo "sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Write release notes
+        env:
+          EXTRA_NOTES: ${{ inputs.notes }}
+        run: |
+          cat > /tmp/release-notes.md <<'NOTES'
+          # إصدار تجريبي (Preview) — تطبيق Y-Dimensions الجديد بـ Flutter
+
+          ⚠️ **هذا ليس إصدار متجر.** توقيع تصحيح (debug) مؤقت لتجربة إعادة البناء الكاملة
+          بـ Flutter فقط. تطبيق Android/Kotlin القديم لم يُمسّ ولم يتأثر بهذا الإصدار إطلاقاً
+          (لا يزال مجمَّداً كما هو، إصداراته منفصلة تماماً بتاغات `v*`).
+
+          ## ما يمكن تجربته في هذا الإصدار
+          - بوابة دخول كاملة: شروط وأحكام ← تسجيل دخول/ترحيب ← تفعيل ترخيص (أو متابعة بوضع مجاني) ← الرئيسية.
+          - قفل تطبيق اختياري برمز PIN (من الإعدادات ← الأمان)، يُعاد تفعيله تلقائياً عند إخفاء التطبيق.
+          - مبدّل حسابات أساسي (من الإعدادات ← تبديل الحساب).
+          - المهام والعادات، المال والمحافظ، الماء، الصلاة — مع 8 ثيمات تجربة قابلة للتبديل.
+          - شاشة النوم الجديدة: تسجيل ليلة نوم (وقت نوم/استيقاظ + جودة 1-5) ومتوسط الليالي.
+          - واجهة ثنائية اللغة عربي/إنجليزي كاملة.
+
+          ## معروف وغير مكتمل بعد (لا تتفاجأ)
+          - Workouts وJournal وAdhkar وMoney Tools الكاملة وMedia/Watch وLearning وRewards/Shop:
+            المنطق جاهز خلف الكواليس لكن بلا شاشة بعد — قادمة بالترتيب.
+          - التسجيل الفعلي عبر الشبكة (الحساب الحقيقي) غير مربوط بعد بخادم إنتاج حقيقي من هذا البناء.
+          - هذا توقيع debug وليس توقيع إصدار نهائي؛ لا يُستخدم للتحديث فوق نسخة APK أخرى.
+
+          ## التثبيت
+          نزّل ملف APK المرفق أدناه وثبّته يدوياً (فعّل "السماح بالتثبيت من مصادر غير معروفة" إن طُلب).
+          NOTES
+          if [ -n "$EXTRA_NOTES" ]; then
+            printf '\n## ملاحظات إضافية\n%s\n' "$EXTRA_NOTES" >> /tmp/release-notes.md
+          fi
+          printf '\n---\nمبني من commit `%s`.\n' "${{ steps.prep.outputs.sha }}" >> /tmp/release-notes.md
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.prep.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release create "$TAG" \
+            --target "$(git rev-parse HEAD)" \
+            --title "Y-Dimensions (Flutter) — Preview ${{ github.run_number }}" \
+            --notes-file /tmp/release-notes.md \
+            --prerelease \
+            out/*.apk
