@@ -21,11 +21,16 @@ import '../core/error/failure.dart';
 import '../core/network/api_client.dart';
 import '../data/local/json_file_store.dart';
 import '../data/remote/auth_api.dart';
+import '../data/repositories/account_repository_impl.dart';
 import '../data/repositories/life_repository_impl.dart';
 import '../domain/economy/economy_config.dart';
+import '../domain/entities/account.dart';
 import '../domain/entities/entities.dart';
 import '../domain/entities/life_state.dart';
+import '../domain/repositories/account_repository.dart';
 import '../domain/repositories/life_repository.dart';
+import '../domain/usecases/account_switcher.dart';
+import '../domain/usecases/app_lock.dart';
 import '../domain/usecases/life_usecases.dart';
 
 /// الساعة قابلة للاستبدال في الاختبارات.
@@ -50,6 +55,48 @@ final lifeRepositoryProvider = FutureProvider<LifeRepository>((ref) async {
   final dir = await getApplicationDocumentsDirectory();
   return LifeRepositoryImpl(JsonFileStore(File('${dir.path}/state.json')));
 });
+
+/// مستودع مبدّل الحسابات (AccountSwitcher) — ملف منفصل `accounts.json`،
+/// لا علاقة له بـ `state.json` حتى لا يتشابك حذف/تبديل حساب مع بيانات الحياة.
+final accountRepositoryProvider = FutureProvider<AccountRepository>((ref) async {
+  final dir = await getApplicationDocumentsDirectory();
+  return AccountRepositoryImpl(JsonFileStore(File('${dir.path}/accounts.json')));
+});
+
+/// متحكم مبدّل الحسابات: يحمّل من accountRepositoryProvider ويحفظ فوراً بعد كل
+/// تعديل (بلا تجميع/تأخير كما في LifeController؛ تبديل الحساب نادر الحدوث).
+class AccountController extends AsyncNotifier<AccountSwitcher> {
+  late AccountRepository _repo;
+
+  @override
+  Future<AccountSwitcher> build() async {
+    _repo = await ref.watch(accountRepositoryProvider.future);
+    final loaded = await _repo.load();
+    return loaded.when(ok: (s) => s, err: (f) => throw f);
+  }
+
+  Future<bool> _apply(Result<AccountSwitcher> Function(AccountSwitcher s) op) async {
+    final raw = state.valueOrNull;
+    if (raw == null) return false;
+    return op(raw).when(
+      ok: (next) {
+        state = AsyncData(next);
+        unawaited(_repo.save(next));
+        return true;
+      },
+      err: (f) {
+        ref.read(lastFailureProvider.notifier).state = f;
+        return false;
+      },
+    );
+  }
+
+  Future<bool> switchTo(String id) => _apply((s) => s.switchTo(id));
+  Future<bool> addAccount(Account account) => _apply((s) => s.addAccount(account));
+  Future<bool> removeAccount(String id) => _apply((s) => s.removeAccount(id));
+}
+
+final accountProvider = AsyncNotifierProvider<AccountController, AccountSwitcher>(AccountController.new);
 
 /// رسالة فشل أخيرة تعرضها الواجهة كـ SnackBar ثم تمسحها.
 final lastFailureProvider = StateProvider<Failure?>((_) => null);
@@ -202,9 +249,22 @@ class LifeController extends AsyncNotifier<LifeState> {
   }
 
   void continueWithFreeTier() => _mutate((s, _) => s.copyWith(licenseCode: 'FREE'));
+
+  // ---- قفل التطبيق (AppLock) — منطق AppLock الخالص في domain/usecases/app_lock.dart ----
+  /// يضبط PIN جديداً أو يغيّر الحالي. يرجع false مع نشر Failure('pin_invalid') إن كان غير صالح.
+  bool setAppLockPin(String pin) => _apply((s, _) => const AppLock().setPin(s, pin));
+
+  void clearAppLockPin() => _mutate((s, _) => const AppLock().clearPin(s));
+
+  bool verifyAppLockPin(String pin) => const AppLock().isUnlocked(_s ?? const LifeState(), pin);
 }
 
 final lifeProvider = AsyncNotifierProvider<LifeController, LifeState>(LifeController.new);
+
+/// هل الجلسة الحالية مقفلة؟ `true` افتراضياً عند كل إقلاع بارد؛ تُقفَل ثانيةً
+/// عند تعليق/إيقاف التطبيق (main.dart) إن كان appLockEnabled — راجع router.dart
+/// لرؤية كيف تتحوّل هذه الحالة إلى توجيه فعلي لشاشة AppLockScreen.
+final sessionLockedProvider = StateProvider<bool>((_) => true);
 
 // ---- مزوّدات مشتقة (تعيد البناء فقط عند تغيّر القيمة المحددة) ----
 final experienceProvider = Provider<ExperienceTheme>(

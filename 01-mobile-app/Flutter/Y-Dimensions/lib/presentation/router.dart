@@ -8,6 +8,11 @@
 // في providers.dart (acceptRights/completeOnboarding/activateLicense أو
 // continueWithFreeTier) ثم تُغادر عبر context.go — الـ redirect أدناه يعيد
 // توجيه أي محاولة وصول مباشر (رابط عميق، رجوع المتصفح) إلى المرحلة الصحيحة.
+//
+// فوق البوابة الرباعية توجد بوابة إضافية مستقلة (AppLock): إن وصل المستخدم
+// فعلاً للرئيسية (home) لكن appLockEnabled=true وجلسته الحالية مقفلة
+// (sessionLockedProvider في providers.dart، تُعاد true عند كل إقلاع بارد وعند
+// تعليق التطبيق في main.dart)، يُحوَّل إلى Routes.appLock حتى يُدخل PIN صحيحاً.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -16,6 +21,7 @@ import '../core/l10n/strings.dart';
 import '../domain/entities/life_state.dart';
 import '../domain/usecases/routing_gate.dart';
 
+import 'features/auth/app_lock_screen.dart';
 import 'features/auth/auth_screen.dart';
 import 'features/auth/intro_screen.dart';
 import 'features/auth/rights_screen.dart';
@@ -36,6 +42,7 @@ abstract final class Routes {
   static const welcome = '/welcome';
   static const auth = '/auth';
   static const intro = '/intro';
+  static const appLock = '/applock';
   static const today = '/today';
   static const tasks = '/tasks';
   static const money = '/money';
@@ -60,9 +67,11 @@ final routerProvider = Provider<GoRouter>((ref) {
           s.valueOrNull?.rightsAccepted,
           s.valueOrNull?.onboarded,
           s.valueOrNull?.licenseCode,
+          s.valueOrNull?.appLockEnabled,
         )),
     (_, __) => refresh.value++,
   );
+  ref.listen(sessionLockedProvider, (_, __) => refresh.value++);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
@@ -87,6 +96,15 @@ final routerProvider = Provider<GoRouter>((ref) {
       // اكتملت البوابة فعلاً (licenseCode غير فارغ) لكن المستخدم ما زال على
       // إحدى شاشاتها (مثلاً بعد ضغط تفعيل مباشرة قبل أن يصل context.go): وجّهه للرئيسية.
       if (gateLoc == null && Routes._gateLocations.contains(loc)) return Routes.today;
+      // بوابة AppLock (مستقلة عن البوابة الرباعية، تُفحص فقط بعد الوصول لـ home).
+      final appLockEnabled = life.valueOrNull?.appLockEnabled ?? false;
+      final sessionLocked = ref.read(sessionLockedProvider);
+      if (gateLoc == null && appLockEnabled && sessionLocked && loc != Routes.appLock) {
+        return Routes.appLock;
+      }
+      if (gateLoc == null && loc == Routes.appLock && !(appLockEnabled && sessionLocked)) {
+        return Routes.today;
+      }
       return null;
     },
     routes: [
@@ -94,6 +112,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.welcome, builder: (_, __) => const WelcomeScreen()),
       GoRoute(path: Routes.auth, builder: (_, __) => const AuthScreen()),
       GoRoute(path: Routes.intro, builder: (_, __) => const IntroScreen()),
+      GoRoute(path: Routes.appLock, builder: (_, __) => const AppLockScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
         branches: [

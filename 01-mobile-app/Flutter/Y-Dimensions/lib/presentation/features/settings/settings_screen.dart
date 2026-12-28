@@ -10,6 +10,8 @@ import '../../../core/design/widgets/screen_scaffold.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../core/l10n/supported_locales.dart';
 import '../../providers.dart';
+import '../auth/app_lock_screen.dart';
+import 'account_switcher_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -113,6 +115,50 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               );
             },
+          ),
+        ),
+        SliverToBoxAdapter(child: SectionHeader(l.t('security'))),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: Sp.page,
+            child: Card(
+              shape: RoundedRectangleBorder(borderRadius: Rad.card),
+              child: Column(children: [
+                SwitchListTile(
+                  secondary: const Icon(Icons.lock_outline),
+                  title: Text(l.t('applock_toggle')),
+                  subtitle: Text(l.t('applock_toggle_sub')),
+                  value: s?.appLockEnabled ?? false,
+                  onChanged: (enable) {
+                    if (enable) {
+                      Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const AppLockScreen(mode: AppLockMode.setup),
+                      ));
+                    } else {
+                      Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => const AppLockScreen(mode: AppLockMode.disable),
+                      ));
+                    }
+                  },
+                ),
+                if (s?.appLockEnabled ?? false)
+                  ListTile(
+                    leading: const Icon(Icons.password_rounded),
+                    title: Text(l.t('applock_change')),
+                    onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => const AppLockScreen(mode: AppLockMode.setup),
+                    )),
+                  ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.switch_account_rounded),
+                  title: Text(l.t('account_switcher')),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                    builder: (_) => const AccountSwitcherScreen(),
+                  )),
+                ),
+              ]),
+            ),
           ),
         ),
       ],

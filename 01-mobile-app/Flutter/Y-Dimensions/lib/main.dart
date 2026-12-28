@@ -49,6 +49,12 @@ class _YousufAppState extends ConsumerState<YousufApp> with WidgetsBindingObserv
         state == AppLifecycleState.detached) {
       final notifier = ref.read(lifeProvider.notifier);
       unawaited(notifier.flush());
+      // قفل التطبيق (AppLock): إعادة قفل الجلسة عند الخروج/الإخفاء إن كان
+      // appLockEnabled — router.dart يتولّى توجيه المستخدم لشاشة PIN تلقائياً
+      // عند العودة (sessionLockedProvider في providers.dart).
+      if (ref.read(lifeProvider).valueOrNull?.appLockEnabled ?? false) {
+        ref.read(sessionLockedProvider.notifier).state = true;
+      }
     }
   }
 
