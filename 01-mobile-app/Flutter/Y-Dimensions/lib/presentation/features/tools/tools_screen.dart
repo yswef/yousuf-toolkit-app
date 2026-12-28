@@ -19,6 +19,7 @@ const _tools = [
   _Tool('tool_water', Icons.water_drop, Routes.water),
   _Tool('tool_prayer', Icons.mosque, Routes.prayer),
   _Tool('tool_habits', Icons.local_fire_department, Routes.habits),
+  _Tool('tool_sleep', Icons.bedtime, Routes.sleep),
   _Tool('tool_settings', Icons.settings, Routes.settings),
 ];
 

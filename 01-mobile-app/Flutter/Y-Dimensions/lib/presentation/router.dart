@@ -29,6 +29,7 @@ import 'features/auth/welcome_screen.dart';
 import 'features/faith/prayer_screen.dart';
 import 'features/money/money_screen.dart';
 import 'features/settings/settings_screen.dart';
+import 'features/sleep/sleep_screen.dart';
 import 'features/tasks/habits_screen.dart';
 import 'features/tasks/tasks_screen.dart';
 import 'features/today/today_screen.dart';
@@ -50,6 +51,7 @@ abstract final class Routes {
   static const water = '/water';
   static const prayer = '/prayer';
   static const habits = '/habits';
+  static const sleep = '/sleep';
   static const settings = '/settings';
 
   /// الشاشات الواقعة ضمن تسلسل البوابة نفسها (لا إعادة توجيه بينها قسرياً).
@@ -125,6 +127,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.water, builder: (_, __) => const WaterScreen()),
       GoRoute(path: Routes.prayer, builder: (_, __) => const PrayerScreen()),
       GoRoute(path: Routes.habits, builder: (_, __) => const HabitsScreen()),
+      GoRoute(path: Routes.sleep, builder: (_, __) => const SleepScreen()),
       GoRoute(path: Routes.settings, builder: (_, __) => const SettingsScreen()),
     ],
     // نعرض رسالة مُترجمة عامة بدل نص الاستثناء الداخلي الخام بالإنجليزية

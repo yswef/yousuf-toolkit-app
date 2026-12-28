@@ -223,6 +223,10 @@ class LifeController extends AsyncNotifier<LifeState> {
   void addWater(int ml) => _mutate((s, n) => _r.addWater(s, ml, n));
   bool togglePrayer(String key) => _apply((s, n) => _r.togglePrayer(s, key, n));
 
+  // ---- النوم (Sleep) ----
+  bool addSleep({required int bedAt, required int wakeAt, int quality = 3, String note = ''}) =>
+      _apply((s, n) => _r.addSleep(s, n, bedAt: bedAt, wakeAt: wakeAt, quality: quality, note: note));
+
   // ---- الإعدادات ----
   void setTheme(String key) => _mutate((s, _) => s.copyWith(themeKey: key));
   void setThemeMode(String mode) => _mutate((s, _) => s.copyWith(themeMode: mode));

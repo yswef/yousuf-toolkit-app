@@ -76,4 +76,6 @@
 ### سجل تقدّم Claude (الواجهات)
 
 - ✅ **البوابة الرباعية مكتملة فعلياً (Rights → Auth → License → Home):** بعد أن أنجز الموديل الآخر `routing_gate.dart` (منطق Domain + اختبار)، بُنيت شاشتا `RightsScreen` (شروط وأحكام) و`IntroScreen` (تفعيل ترخيص أو متابعة بوضع مجاني)، وأُضيفت مُغيّرات `acceptRights/activateLicense/continueWithFreeTier` في `providers.dart`، ورُبط `router.dart` فعلياً بـ`resolveRoute` بدل الحارس المبسّط القديم (`onboarded` فقط). التسلسل الآن مطابق لما وثّقه `03-shell-ui-widgets.md`: قبول الشروط ← الدخول/الترحيب ← (ترخيص فمباشرة الرئيسية) ← وإلا شاشة التفعيل.
-- ⏳ متبقٍ من بند «شاشات المصادقة الكاملة»: `AppLock` (قفل برمز/بصمة فعلي فوق منطق `app_lock.dart` الجاهز) و`AccountSwitcher` (واجهة فوق `account_switcher.dart` الجاهز) — لم يُبنيا بعد، ويُعاد تقييمهما في الجولة القادمة.
+- ✅ **AppLock + AccountSwitcher:** بُنيت `AppLockScreen` (تحقق/إنشاء/تعطيل) كبوابة مستقلة فوق البوابة الرباعية في `router.dart` (مع `sessionLockedProvider` يُعيد القفل عند تعليق التطبيق)، و`AccountSwitcherScreen` فوق `AccountController`/`account_switcher.dart` الجاهزين، وقسم «الأمان» جديد في `SettingsScreen`. بهذا اكتمل بند «شاشات المصادقة الكاملة» بالكامل.
+- ✅ **Sleep:** أول شاشة من قائمة الشاشات المتبقية — `SleepScreen` (سجلّ ليالٍ + معدّل + ورقة تسجيل سريعة بوقتي نوم/استيقاظ وجودة 1-5) فوق `SleepEntry`/`LifeRules.addSleep` الجاهزين، مع بلاطة جديدة في `ToolsScreen`.
+- ⏳ التالي في طابور الشاشات (بالترتيب المقترح لأن منطقها الجاهز فعلاً في الكود): Workouts، ثم Journal، ثم Adhkar، ثم Wallets CRUD UI، ثم Rewards/Shop.
