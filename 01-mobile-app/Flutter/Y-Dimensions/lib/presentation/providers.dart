@@ -27,8 +27,10 @@ import '../domain/economy/economy_config.dart';
 import '../domain/entities/account.dart';
 import '../domain/entities/entities.dart';
 import '../domain/entities/life_state.dart';
+import '../domain/entities/workout.dart';
 import '../domain/repositories/account_repository.dart';
 import '../domain/repositories/life_repository.dart';
+import '../domain/services/workout_tracker.dart';
 import '../domain/usecases/account_switcher.dart';
 import '../domain/usecases/app_lock.dart';
 import '../domain/usecases/life_usecases.dart';
@@ -261,9 +263,50 @@ class LifeController extends AsyncNotifier<LifeState> {
   void clearAppLockPin() => _mutate((s, _) => const AppLock().clearPin(s));
 
   bool verifyAppLockPin(String pin) => const AppLock().isUnlocked(_s ?? const LifeState(), pin);
+
+  /// زيادة نقاط مباشرة بلا قاعدة اقتصاد إضافية (لا تكلفة طاقة، لا تأثير تتابع) —
+  /// يُستخدم حالياً فقط من WorkoutController (تتبّع التمارين منفصل عن LifeState
+  /// نفسه في ملفّه الخاص workouts.json). إن اكتسب تتبّع التمارين قواعد اقتصاد
+  /// أعمق لاحقاً، الأنسب نقل هذا إلى دالة عامة في LifeRules (domain) بدل هذا
+  /// المدخل المباشر المحصور هنا عمداً.
+  void addRawPoints(int v) => _mutate((s, _) => s.copyWith(points: s.points + v));
 }
 
 final lifeProvider = AsyncNotifierProvider<LifeController, LifeState>(LifeController.new);
+
+/// تتبّع تقدّم التمارين — ملف منفصل `workouts.json`، بنفس نمط AccountController
+/// (منطق الحساب نفسه WorkoutTracker من domain/services بلا أي تعديل عليه).
+class WorkoutController extends AsyncNotifier<List<ExerciseProgress>> {
+  late JsonFileStore _store;
+
+  @override
+  Future<List<ExerciseProgress>> build() async {
+    final dir = await getApplicationDocumentsDirectory();
+    _store = JsonFileStore(File('${dir.path}/workouts.json'));
+    final json = await _store.read();
+    final raw = (json?['progress'] as List?) ?? const [];
+    return [for (final e in raw) ExerciseProgress.fromJson(e as Map<String, Object?>)];
+  }
+
+  /// يسجّل جلسة تمرين، يحفظها، ويمنح نقاط التمرين داخل LifeState نفسه
+  /// (مصدر الحقيقة الوحيد للنقاط) عبر LifeController.addRawPoints.
+  Future<void> recordSession(String exerciseId, {int seconds = 0}) async {
+    final cfg = await ref.read(economyConfigProvider.future);
+    final tracker = WorkoutTracker(cfg);
+    final current = state.valueOrNull ?? const <ExerciseProgress>[];
+    final (next, points) =
+        tracker.recordSession(current, exerciseId, DateTime.now().millisecondsSinceEpoch, seconds: seconds);
+    state = AsyncData(next);
+    try {
+      await _store.write({'progress': [for (final p in next) p.toJson()]});
+    } catch (_) {
+      // تتبّع التمارين ثانوي: فشل حفظ عابر لا يستحق مقاطعة تجربة المستخدم هنا.
+    }
+    ref.read(lifeProvider.notifier).addRawPoints(points);
+  }
+}
+
+final workoutProvider = AsyncNotifierProvider<WorkoutController, List<ExerciseProgress>>(WorkoutController.new);
 
 /// هل الجلسة الحالية مقفلة؟ `true` افتراضياً عند كل إقلاع بارد؛ تُقفَل ثانيةً
 /// عند تعليق/إيقاف التطبيق (main.dart) إن كان appLockEnabled — راجع router.dart

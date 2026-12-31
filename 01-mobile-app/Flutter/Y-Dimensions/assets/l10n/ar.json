@@ -177,6 +177,7 @@
   "tool_settings": "الإعدادات",
   "tool_sleep": "النوم",
   "tool_water": "الماء",
+  "tool_workouts": "التمارين",
   "tools": "الأدوات",
   "ui_mode": "وضع الواجهة",
   "ui_pro": "احترافي",
@@ -198,5 +199,15 @@
   "widget_money": "المال",
   "widget_prayer": "الصلاة",
   "widget_tasks": "مهام اليوم",
-  "widget_water": "الماء"
+  "widget_water": "الماء",
+  "workouts_completions": "مرّات الإنجاز",
+  "workouts_difficulty_advanced": "متقدّم",
+  "workouts_difficulty_beginner": "مبتدئ",
+  "workouts_difficulty_intermediate": "متوسط",
+  "workouts_done_count": "أُنجز {n} مرة",
+  "workouts_logged": "تم تسجيل التمرين",
+  "workouts_mark_done": "تسجيل كإنجاز",
+  "workouts_minutes": "الدقائق",
+  "workouts_plan_sub": "{difficulty} - {n} مرات/أسبوع",
+  "workouts_title": "التمارين"
 }

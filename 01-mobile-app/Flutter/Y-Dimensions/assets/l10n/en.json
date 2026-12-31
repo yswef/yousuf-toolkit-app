@@ -177,6 +177,7 @@
   "tool_settings": "Settings",
   "tool_sleep": "Sleep",
   "tool_water": "Water",
+  "tool_workouts": "Workouts",
   "tools": "Tools",
   "ui_mode": "Interface mode",
   "ui_pro": "Professional",
@@ -198,5 +199,15 @@
   "widget_money": "Money",
   "widget_prayer": "Prayer",
   "widget_tasks": "Today’s tasks",
-  "widget_water": "Water"
+  "widget_water": "Water",
+  "workouts_completions": "Completed",
+  "workouts_difficulty_advanced": "Advanced",
+  "workouts_difficulty_beginner": "Beginner",
+  "workouts_difficulty_intermediate": "Intermediate",
+  "workouts_done_count": "Done {n} times",
+  "workouts_logged": "Workout logged",
+  "workouts_mark_done": "Mark as done",
+  "workouts_minutes": "Minutes",
+  "workouts_plan_sub": "{difficulty} - {n}x/week",
+  "workouts_title": "Workouts"
 }
