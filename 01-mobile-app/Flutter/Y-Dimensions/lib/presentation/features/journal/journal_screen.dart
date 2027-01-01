@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/design/tokens.dart';
-import '../../../core/design/widgets/components.dart';
 import '../../../core/design/widgets/screen_scaffold.dart';
 import '../../../core/l10n/strings.dart';
 import '../../../domain/entities/journal.dart';
