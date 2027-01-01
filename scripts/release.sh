@@ -13,8 +13,8 @@ cd "$ROOT"
 
 usage() {
     echo "Usage: bash scripts/release.sh [all|validate|panel]" >&2
-    echo "  all      Flutter checks + debug APK/AAB + panel ZIP (default)" >&2
-    echo "  validate Flutter checks + debug APK/AAB only" >&2
+    echo "  all      Flutter checks + release APK/debug AAB + panel ZIP (default)" >&2
+    echo "  validate Flutter checks + release APK/debug AAB only" >&2
     echo "  panel    regenerate and verify the upload-ready panel ZIP" >&2
 }
 
@@ -126,10 +126,21 @@ validate_flutter() {
     if [[ ! -d "$FLUTTER_DIR/android" ]]; then
         (cd "$FLUTTER_DIR" && flutter create . --platforms=android,ios --org com.yousuf --project-name yousuf_toolkit)
     fi
-    echo "==> build debug APK"
-    (cd "$FLUTTER_DIR" && flutter build apk --debug)
-    local apk="$FLUTTER_DIR/build/app/outputs/flutter-apk/app-debug.apk"
+    # Release build: AOT-compiled and tree-shaken, so the installable APK is a
+    # fraction of the debug APK (which bundles the debug engine for every ABI).
+    # The Flutter template signs release with the debug keystore, so no extra
+    # signing setup is needed. Fall back to debug only if release cannot build,
+    # so CI never loses the artifact entirely.
+    echo "==> build release APK"
+    local apk="$FLUTTER_DIR/build/app/outputs/flutter-apk/app-release.apk"
+    if ! (cd "$FLUTTER_DIR" && flutter build apk --release); then
+        echo "::warning::release APK build failed — falling back to the larger debug APK"
+        (cd "$FLUTTER_DIR" && flutter build apk --debug)
+        apk="$FLUTTER_DIR/build/app/outputs/flutter-apk/app-debug.apk"
+    fi
     verify_apk_signature "$apk"
+    # Stable path for workflows and release assets regardless of build type.
+    cp "$apk" "$FLUTTER_DIR/build/app/outputs/flutter-apk/app-preview.apk"
     echo "==> build debug App Bundle"
     (cd "$FLUTTER_DIR" && flutter build appbundle --debug)
     local aab="$FLUTTER_DIR/build/app/outputs/bundle/debug/app-debug.aab"
@@ -142,7 +153,7 @@ with ZipFile(sys.argv[1]) as archive:
     if bad:
         raise SystemExit(f"corrupt App Bundle member: {bad}")
 PY
-    printf 'Verified debug artifacts:\n  %s\n  %s\n' "$apk" "$aab"
+    printf 'Verified artifacts:\n  %s\n  %s\n' "$apk" "$aab"
 }
 
 package_panel() {

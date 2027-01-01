@@ -47,7 +47,7 @@ jobs:
         run: flutter doctor -v
 
       # Single entry point for dependency installation, analysis, tests,
-      # signed debug APK/AAB generation and parent-panel ZIP packaging.
+      # signed release APK / debug AAB generation and parent-panel ZIP packaging.
       - name: Unified Flutter build and panel package
         run: bash scripts/release.sh all
 
@@ -59,12 +59,12 @@ jobs:
           path: 01-mobile-app/Flutter/Y-Dimensions/coverage/lcov.info
           if-no-files-found: ignore
 
-      - name: Upload installable debug artifacts
+      - name: Upload installable preview artifacts
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: flutter-debug-artifacts
+          name: flutter-preview-artifacts
           path: |
-            01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/flutter-apk/app-debug.apk
+            01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/flutter-apk/app-preview.apk
             01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/bundle/debug/app-debug.aab
           if-no-files-found: error

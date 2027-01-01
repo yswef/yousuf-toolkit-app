@@ -39,7 +39,7 @@
 `.github/workflows/flutter-validation.yml` يستدعي `scripts/release.sh all` لهذا المشروع فقط
 (لا يمسّ Android/Kotlin القديم المُجمَّد): `flutter pub get`، تحقّق الترجمات، `flutter analyze`،
 `flutter test`، بناء APK/AAB للـdebug مع التحقق من توقيع APK، ثم حزمة اللوحة. الناتج يُرفع
-كأرشيف `flutter-debug-artifacts` عند نجاح البناء.
+كأرشيف `flutter-preview-artifacts` عند نجاح البناء (يحتوي `app-preview.apk` من بناء release).
 
 ## ما أُنجز / المتبقي
 أُنجز واجهات أساسية: Today، Tasks (سحب حذف/تأجيل + Undo + تكرار)، Habits، Money، Water، Prayer، Tools، Settings، Welcome، Auth، Offline banner، معالجة أخطاء موحّدة، نظام لغات JSON، CI. بالإضافة إلى Domain/Data ل Sleep وWorkouts وJournal وAdhkar والمكافآت والمتجر والجلسة وقفل PIN وبوابة التوجيه؛ هذه الطبقات لا تعني اكتمال شاشاتها.

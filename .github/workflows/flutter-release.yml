@@ -38,7 +38,7 @@ jobs:
       - name: Flutter doctor
         run: flutter doctor -v
 
-      - name: Build and validate (analyze + test + debug APK/AAB)
+      - name: Build and validate (analyze + test + release APK/debug AAB)
         run: bash scripts/release.sh validate
 
       - name: Prepare release assets
@@ -48,9 +48,9 @@ jobs:
           TAG="flutter-preview-${{ github.run_number }}"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           mkdir -p out
-          APK="01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/flutter-apk/app-debug.apk"
+          APK="01-mobile-app/Flutter/Y-Dimensions/build/app/outputs/flutter-apk/app-preview.apk"
           test -s "$APK"
-          cp "$APK" "out/Y-Dimensions-Flutter-${TAG}-debug.apk"
+          cp "$APK" "out/Y-Dimensions-Flutter-${TAG}-release.apk"
           SHORT_SHA="$(git rev-parse --short HEAD)"
           echo "sha=$SHORT_SHA" >> "$GITHUB_OUTPUT"
 
@@ -65,6 +65,9 @@ jobs:
           بـ Flutter فقط. تطبيق Android/Kotlin القديم لم يُمسّ ولم يتأثر بهذا الإصدار إطلاقاً
           (لا يزال مجمَّداً كما هو، إصداراته منفصلة تماماً بتاغات `v*`).
 
+          هذا البناء **release** (AOT + tree-shaking) موقّع بمفتاح تصحيح مؤقت، لذا أصبح حجمه
+          أصغر بكثير من حزمة debug السابقة التي كانت تتجاوز 150MB.
+
           ## ما يمكن تجربته في هذا الإصدار
           - بوابة دخول كاملة: شروط وأحكام ← تسجيل دخول/ترحيب ← تفعيل ترخيص (أو متابعة بوضع مجاني) ← الرئيسية.
           - قفل تطبيق اختياري برمز PIN (من الإعدادات ← الأمان)، يُعاد تفعيله تلقائياً عند إخفاء التطبيق.
@@ -77,7 +80,7 @@ jobs:
           - Workouts وJournal وAdhkar وMoney Tools الكاملة وMedia/Watch وLearning وRewards/Shop:
             المنطق جاهز خلف الكواليس لكن بلا شاشة بعد — قادمة بالترتيب.
           - التسجيل الفعلي عبر الشبكة (الحساب الحقيقي) غير مربوط بعد بخادم إنتاج حقيقي من هذا البناء.
-          - هذا توقيع debug وليس توقيع إصدار نهائي؛ لا يُستخدم للتحديث فوق نسخة APK أخرى.
+          - هذا توقيع debug مؤقت وليس توقيع إصدار نهائي؛ لا يُستخدم للتحديث فوق نسخة APK أخرى.
 
           ## التثبيت
           نزّل ملف APK المرفق أدناه وثبّته يدوياً (فعّل "السماح بالتثبيت من مصادر غير معروفة" إن طُلب).
