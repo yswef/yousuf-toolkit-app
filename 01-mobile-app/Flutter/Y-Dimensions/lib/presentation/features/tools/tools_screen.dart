@@ -21,6 +21,7 @@ const _tools = [
   _Tool('tool_habits', Icons.local_fire_department, Routes.habits),
   _Tool('tool_sleep', Icons.bedtime, Routes.sleep),
   _Tool('tool_workouts', Icons.fitness_center, Routes.workouts),
+  _Tool('tool_journal', Icons.menu_book_rounded, Routes.journal),
   _Tool('tool_settings', Icons.settings, Routes.settings),
 ];
 

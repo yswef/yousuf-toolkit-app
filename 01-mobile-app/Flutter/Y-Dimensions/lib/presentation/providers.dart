@@ -22,13 +22,16 @@ import '../core/network/api_client.dart';
 import '../data/local/json_file_store.dart';
 import '../data/remote/auth_api.dart';
 import '../data/repositories/account_repository_impl.dart';
+import '../data/repositories/journal_repository_impl.dart';
 import '../data/repositories/life_repository_impl.dart';
 import '../domain/economy/economy_config.dart';
 import '../domain/entities/account.dart';
 import '../domain/entities/entities.dart';
+import '../domain/entities/journal.dart';
 import '../domain/entities/life_state.dart';
 import '../domain/entities/workout.dart';
 import '../domain/repositories/account_repository.dart';
+import '../domain/repositories/journal_repository.dart';
 import '../domain/repositories/life_repository.dart';
 import '../domain/services/workout_tracker.dart';
 import '../domain/usecases/account_switcher.dart';
@@ -99,6 +102,84 @@ class AccountController extends AsyncNotifier<AccountSwitcher> {
 }
 
 final accountProvider = AsyncNotifierProvider<AccountController, AccountSwitcher>(AccountController.new);
+
+/// مستودع اليوميات — ملف منفصل `journal.json`، بنفس منطق الحدود المتّبع مع
+/// الحسابات والتمارين (كل دومين مستقل له ملفه الخاص بدل تضخيم `state.json`).
+final journalRepositoryProvider = FutureProvider<JournalRepository>((ref) async {
+  final dir = await getApplicationDocumentsDirectory();
+  return JournalRepositoryImpl(JsonFileStore(File('${dir.path}/journal.json')));
+});
+
+/// متحكم اليوميات: يحمّل كل القيود، ويحفظ القائمة كاملة بعد كل تعديل
+/// (نفس نمط AccountController: لا تجميع/تأخير، لأن الكتابة هنا نادرة الحدوث
+/// نسبياً — قيد جديد أو تعديل/حذف قيد، لا مزامنة مستمرة كما في LifeState).
+class JournalController extends AsyncNotifier<List<JournalEntry>> {
+  late JournalRepository _repo;
+
+  @override
+  Future<List<JournalEntry>> build() async {
+    _repo = await ref.watch(journalRepositoryProvider.future);
+    final loaded = await _repo.load();
+    return loaded.when(ok: (list) => list, err: (f) => throw f);
+  }
+
+  Future<bool> _persist(List<JournalEntry> next) async {
+    final saved = await _repo.save(next);
+    return saved.when(
+      ok: (_) {
+        state = AsyncData(next);
+        return true;
+      },
+      err: (f) {
+        ref.read(lastFailureProvider.notifier).state = f;
+        return false;
+      },
+    );
+  }
+
+  Future<bool> addEntry({
+    required String title,
+    required String body,
+    String mood = '',
+    List<String> tags = const [],
+  }) {
+    final current = state.valueOrNull ?? const <JournalEntry>[];
+    final entry = JournalEntry(
+      id: DateTime.now().microsecondsSinceEpoch,
+      title: title,
+      body: body,
+      createdAt: DateTime.now().millisecondsSinceEpoch,
+      mood: mood,
+      tags: tags,
+    );
+    return _persist([...current, entry]);
+  }
+
+  Future<bool> updateEntry(
+    int id, {
+    String? title,
+    String? body,
+    String? mood,
+    List<String>? tags,
+  }) {
+    final current = state.valueOrNull ?? const <JournalEntry>[];
+    final next = [
+      for (final e in current)
+        if (e.id == id) e.copyWith(title: title, body: body, mood: mood, tags: tags) else e,
+    ];
+    return _persist(next);
+  }
+
+  Future<bool> deleteEntry(int id) {
+    final current = state.valueOrNull ?? const <JournalEntry>[];
+    return _persist([
+      for (final e in current)
+        if (e.id != id) e,
+    ]);
+  }
+}
+
+final journalProvider = AsyncNotifierProvider<JournalController, List<JournalEntry>>(JournalController.new);
 
 /// رسالة فشل أخيرة تعرضها الواجهة كـ SnackBar ثم تمسحها.
 final lastFailureProvider = StateProvider<Failure?>((_) => null);
